@@ -6,12 +6,8 @@ import { useAuthStore } from '../../../shared/stores/authStore';
 import {
   GraduationCap,
   BookOpen,
-  CheckCircle2,
-  Clock,
   ArrowRight,
   Settings,
-  Sparkles,
-  Layers,
   FileCheck2,
   Plus,
   Lock,

@@ -4,7 +4,7 @@ import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { apiClient } from '../../../shared/api/client';
 import { Quiz, BaseQuestion, QuestionType, DifficultyLevel, QuizStatus, Subject, Topic } from '../../../shared/types';
 import { getQuestionEditor } from '../../question/question-editor-registry';
-import { ArrowLeft, Save, Plus, Trash2, ArrowUp, ArrowDown, Check, Eye, Layers, ImagePlus } from 'lucide-react';
+import { ArrowLeft, Save, Plus, Trash2, ArrowUp, ArrowDown, Eye, ImagePlus } from 'lucide-react';
 
 export const QuizEditorPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -157,7 +157,7 @@ export const QuizEditorPage: React.FC = () => {
         setQuestions((prev) => [...prev, res.data]);
       }
       setEditingQuestion(null);
-    } catch (err) {
+    } catch {
       toast.error('Có lỗi khi lưu câu hỏi');
     }
   };
@@ -167,7 +167,7 @@ export const QuizEditorPage: React.FC = () => {
     try {
       await apiClient.delete(`/quizzes/${id}/questions/${qId}`);
       setQuestions((prev) => prev.filter((q) => q.id !== qId));
-    } catch (err) {
+    } catch {
       toast.error('Không thể xóa câu hỏi');
     }
   };

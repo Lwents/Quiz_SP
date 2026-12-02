@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { Quiz } from '../../../shared/types';
-import { Plus, BookOpen, Users, CheckCircle, Clock, Edit, Trash2, Eye, Layers } from 'lucide-react';
+import { Plus, BookOpen, Edit, Trash2, Eye, Layers } from 'lucide-react';
 
 export const TeacherDashboardPage: React.FC = () => {
   const [overview, setOverview] = useState<any>(null);
@@ -47,7 +47,7 @@ export const TeacherDashboardPage: React.FC = () => {
     try {
       await apiClient.delete(`/quizzes/${quizId}`);
       setQuizzes((prev) => prev.filter((q) => q.id !== quizId));
-    } catch (err) {
+    } catch {
       toast.error('Không thể xóa bài kiểm tra');
     }
   };

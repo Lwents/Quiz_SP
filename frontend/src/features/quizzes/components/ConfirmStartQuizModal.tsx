@@ -2,8 +2,6 @@ import React from 'react';
 import {
   Clock,
   Award,
-  AlertTriangle,
-  BookOpen,
   X,
   Play,
   CheckCircle2,

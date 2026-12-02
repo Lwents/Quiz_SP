@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { useAuthStore } from '../../../shared/stores/authStore';
-import { Award, CheckCircle2, Clock, BookOpen, RotateCcw, ArrowRight, TrendingUp } from 'lucide-react';
+import { Award, Clock, BookOpen, RotateCcw, ArrowRight, TrendingUp } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuthStore();

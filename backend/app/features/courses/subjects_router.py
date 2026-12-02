@@ -1,10 +1,9 @@
-from typing import List, Optional
+from typing import List
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_, delete
 from sqlalchemy.dialects.postgresql import insert as pg_insert
-from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.features.courses.access import (

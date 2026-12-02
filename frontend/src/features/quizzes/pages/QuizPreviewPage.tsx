@@ -11,12 +11,10 @@ import {
   ArrowRight,
   Menu,
   X,
-  BookOpen,
   Eye,
   ShieldAlert,
-  HelpCircle,
   Sparkles,
-  CheckCircle
+  CheckCircle,
 } from 'lucide-react';
 
 interface QuizPreviewData {

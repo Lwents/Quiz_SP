@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any, Literal
+from typing import List, Literal
 import httpx
 import json
 import uuid
@@ -281,6 +281,6 @@ Giải thích thật giản dị, trực quan vì sao đáp án chuẩn `{correc
         raise HTTPException(
             status_code=status.HTTP_504_GATEWAY_TIMEOUT,
             detail="Dịch vụ AI hiện không kết nối được. Bạn hãy thử lại sau."
-        )
+        ) from exc
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise HTTPException(status_code=502, detail="AI trả về dữ liệu không đầy đủ. Bạn hãy thử lại.") from exc

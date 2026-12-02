@@ -10,7 +10,6 @@ from httpx import ASGITransport, AsyncClient
 from app.features.auth.deps import get_current_user, get_db
 from app.main import app
 from app.features.accounts.models import UserRole
-from app.features.auth.models import LoginSession
 from app.features.admin.models import AdminSetting
 from app.features.admin.policy import AdminPolicy
 from app.features.auth.login_sessions import validate_session

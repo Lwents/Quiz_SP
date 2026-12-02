@@ -1,7 +1,7 @@
 import uuid
 import random
 from datetime import datetime, timezone, timedelta
-from typing import List, Optional
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_
@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.features.courses.access import ensure_quiz_access
 from app.features.quizzes.models import Quiz, QuizStatus
-from app.features.quizzes.models import Question, QuizQuestion
+from app.features.quizzes.models import QuizQuestion
 from app.features.attempts.models import Attempt, AttemptAnswer, AttemptStatus
 from app.features.accounts.models import User, UserRole
 from app.features.attempts.schemas import (

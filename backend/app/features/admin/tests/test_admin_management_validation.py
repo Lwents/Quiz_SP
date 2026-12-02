@@ -7,9 +7,8 @@ from app.main import app
 from app.features.auth.deps import get_current_user, get_db
 from app.features.accounts.models import User, UserRole
 from app.features.courses.models import Subject, Topic
-from app.features.quizzes.models import Quiz, QuizStatus
-from app.features.courses.models import Lesson
-from app.features.quizzes.models import Question, QuestionType
+from app.features.quizzes.models import Quiz
+from app.features.quizzes.models import Question
 
 
 def make_user(role: UserRole, user_id: str = None) -> User:

@@ -11,7 +11,6 @@ import {
   Clock,
   ArrowRight,
   ArrowLeft,
-  Layers,
   GraduationCap,
   Play,
   Plus,

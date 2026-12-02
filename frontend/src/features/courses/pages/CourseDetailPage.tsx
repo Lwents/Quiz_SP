@@ -7,14 +7,12 @@ import { resolveMediaUrl } from '../../../shared/api/urls';
 import { CourseCurriculum, CourseTopic, LessonSimple } from '../../../shared/types';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import {
-  GraduationCap,
   BookOpen,
   CheckCircle2,
   Clock,
   ArrowRight,
   ArrowLeft,
   Settings,
-  Sparkles,
   Layers,
   FileCheck2,
   PlayCircle,
@@ -22,9 +20,7 @@ import {
   ChevronDown,
   ChevronUp,
   Award,
-  HelpCircle,
   FileText,
-  Download,
 } from 'lucide-react';
 
 export const CourseDetailPage: React.FC = () => {
