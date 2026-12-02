@@ -6,12 +6,8 @@ import { useAuthStore } from '../../../shared/stores/authStore';
 import {
   GraduationCap,
   BookOpen,
-  CheckCircle2,
-  Clock,
   ArrowRight,
   Settings,
-  Sparkles,
-  Layers,
   FileCheck2,
   Plus,
   Lock,
@@ -169,7 +165,13 @@ export const CourseListPage: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Course Details Pills */}
+                  {/* Course Details Pills (unknown until a locked course is unlocked) */}
+                  {sub.has_access === false ? (
+                    <p className="flex items-center gap-1.5 pt-2 text-xs font-medium text-amber-700">
+                      <Lock className="w-3.5 h-3.5" />
+                      Nhập mật khẩu để xem bài học và đề kiểm tra
+                    </p>
+                  ) : (
                   <div className="flex items-center gap-3 pt-2 text-xs font-semibold text-slate-600">
                     <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
                       <BookOpen className="w-3.5 h-3.5 text-blue-600" />
@@ -180,6 +182,7 @@ export const CourseListPage: React.FC = () => {
                       <span>{totalQuizzes} đề kiểm tra</span>
                     </div>
                   </div>
+                  )}
 
                   {/* Progress Bar (if logged in) */}
                   {user && totalLessons > 0 && (

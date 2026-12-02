@@ -2,7 +2,7 @@ import { toast } from '../../../shared/stores/toastStore';
 ﻿import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
-import { AttemptStart, AttemptStatus, BaseQuestion } from '../../../shared/types';
+import { AttemptStart } from '../../../shared/types';
 import { getQuestionRenderer } from '../../question/question-registry';
 import { QuestionContent } from '../../../shared/components/QuestionContent';
 import {

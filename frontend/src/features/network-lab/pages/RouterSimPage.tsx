@@ -3,8 +3,18 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { resolveMediaUrl } from '../../../shared/api/urls';
 import {
-  cableIsActive, createPreset, makeDevice, networkInfo, PRESET_LABELS, simulatePing, simulateRouterPing,
-  type Device, type DeviceKind, type Endpoint, type LabPreset, type Port, type Topology,
+  cableIsActive,
+  createPreset,
+  makeDevice,
+  networkInfo,
+  PRESET_LABELS,
+  simulatePing,
+  type Device,
+  type DeviceKind,
+  type Endpoint,
+  type LabPreset,
+  type Port,
+  type Topology,
 } from '../model';
 import { type ConsoleMode } from '../routerCli';
 import { cdpNeighborTable, runRouterCommand, interactivePrompt, normalizeRouterCommand, type InteractiveRouterSession } from '../routerCommands';
@@ -12,7 +22,7 @@ import { routerHelp, completeRouterCommand } from '../routerHelp';
 import { exportRsm } from '../exportRsm';
 import { HOST_BANNER, runHostCommand } from '../hostCommands';
 import { importRsm } from '../importRsm';
-import { buildTeacherExample, buildTeacherTopology, TEACHER_LABS, teacherText, type TeacherLab } from '../teacherLabs';
+import { buildTeacherTopology, TEACHER_LABS, teacherText, type TeacherLab } from '../teacherLabs';
 import { getTeacherExplanation } from '../teacherExplanation';
 import { getTeacherWalkthrough, type GuideTarget } from '../teacherWalkthrough';
 import { ClickTutor, restoreClickTutorStep } from '../ClickTutor';

@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import field_validator
 from typing import Optional
 
@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     ADMIN_BOOTSTRAP_EMAIL: str = "admin@example.com"
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
     MEDIA_DIR: str = "media"
+    # Interactive API docs (/docs, /redoc, /openapi.json). Disabled in production.
+    API_DOCS_ENABLED: bool = True
     PUBLIC_APP_URL: str = "http://localhost:5173"
 
     @field_validator("SECRET_KEY")
@@ -52,9 +54,7 @@ class Settings(BaseSettings):
     SMTP_FROM_NAME: str = "Lwent Pro"
     INTEGRATIONS_ENV_FILE: str = ".private/integrations.env"
 
-    class Config:
-        env_file = ".env"
-        extra = "allow"
+    model_config = SettingsConfigDict(env_file=".env", extra="allow")
 
 
 settings = Settings()

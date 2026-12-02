@@ -1,28 +1,30 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation } from 'react-router-dom';
 import { Navbar } from './shared/layout/Navbar';
 import { PresenceTracker } from './features/presence/PresenceTracker';
 import { ToastContainer } from './shared/components/Toast';
 import { toast } from './shared/stores/toastStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
-import { RegisterPage } from './features/auth/pages/RegisterPage';
-import { VerifyEmailPage } from './features/auth/pages/VerifyEmailPage';
-import { QuizListPage } from './features/quizzes/pages/QuizListPage';
-import { QuizPlayerPage } from './features/quizzes/pages/QuizPlayerPage';
-import { ResultPage } from './features/quizzes/pages/ResultPage';
-import { DashboardPage } from './features/dashboard/pages/DashboardPage';
-import { ProfilePage } from './features/accounts/pages/ProfilePage';
-import { TeacherDashboardPage } from './features/dashboard/pages/TeacherDashboardPage';
-import { SubjectManagementPage } from './features/courses/pages/SubjectManagementPage';
-import { QuizEditorPage } from './features/quizzes/pages/QuizEditorPage';
-import { QuizPreviewPage } from './features/quizzes/pages/QuizPreviewPage';
-import { CourseListPage } from './features/courses/pages/CourseListPage';
-import { CourseDetailPage } from './features/courses/pages/CourseDetailPage';
-import { LessonPlayerPage } from './features/courses/pages/LessonPlayerPage';
-import { RouterSimPage } from './features/network-lab/pages/RouterSimPage';
-import { AdminCenterPage } from './features/admin/pages/AdminCenterPage';
 import { useAuthStore } from './shared/stores/authStore';
 import type { UserRole } from './shared/types';
+
+// Each page is its own chunk, downloaded the first time it is opened.
+const RegisterPage = lazy(() => import('./features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const VerifyEmailPage = lazy(() => import('./features/auth/pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
+const QuizListPage = lazy(() => import('./features/quizzes/pages/QuizListPage').then((m) => ({ default: m.QuizListPage })));
+const QuizPlayerPage = lazy(() => import('./features/quizzes/pages/QuizPlayerPage').then((m) => ({ default: m.QuizPlayerPage })));
+const ResultPage = lazy(() => import('./features/quizzes/pages/ResultPage').then((m) => ({ default: m.ResultPage })));
+const DashboardPage = lazy(() => import('./features/dashboard/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const ProfilePage = lazy(() => import('./features/accounts/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const TeacherDashboardPage = lazy(() => import('./features/dashboard/pages/TeacherDashboardPage').then((m) => ({ default: m.TeacherDashboardPage })));
+const SubjectManagementPage = lazy(() => import('./features/courses/pages/SubjectManagementPage').then((m) => ({ default: m.SubjectManagementPage })));
+const QuizEditorPage = lazy(() => import('./features/quizzes/pages/QuizEditorPage').then((m) => ({ default: m.QuizEditorPage })));
+const QuizPreviewPage = lazy(() => import('./features/quizzes/pages/QuizPreviewPage').then((m) => ({ default: m.QuizPreviewPage })));
+const CourseListPage = lazy(() => import('./features/courses/pages/CourseListPage').then((m) => ({ default: m.CourseListPage })));
+const CourseDetailPage = lazy(() => import('./features/courses/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage })));
+const LessonPlayerPage = lazy(() => import('./features/courses/pages/LessonPlayerPage').then((m) => ({ default: m.LessonPlayerPage })));
+const RouterSimPage = lazy(() => import('./features/network-lab/pages/RouterSimPage').then((m) => ({ default: m.RouterSimPage })));
+const AdminCenterPage = lazy(() => import('./features/admin/pages/AdminCenterPage').then((m) => ({ default: m.AdminCenterPage })));
 
 const PageTitleHandler: React.FC = () => {
   const location = useLocation();
@@ -133,6 +135,13 @@ const RoleRoute: React.FC<{ allowedRoles: UserRole[]; roleLabel: string }> = ({ 
   return <Outlet />;
 };
 
+const PageLoading: React.FC = () => (
+  <div className="flex items-center justify-center py-24" role="status" aria-live="polite">
+    <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+    <span className="sr-only">Đang tải trang...</span>
+  </div>
+);
+
 const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
   const isNetworkLab = pathname.startsWith('/network-lab');
@@ -170,6 +179,7 @@ export const App: React.FC = () => {
       <PresenceTracker />
       <PageTitleHandler />
       <AppFrame>
+          <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<RootRedirect />} />
             <Route path="/login" element={<LoginPage />} />
@@ -202,6 +212,7 @@ export const App: React.FC = () => {
             </Route>
             <Route path="*" element={<RootRedirect />} />
           </Routes>
+          </Suspense>
       </AppFrame>
     </BrowserRouter>
   );

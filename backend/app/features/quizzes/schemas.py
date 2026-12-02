@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Optional, Dict, Any, List
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.features.courses.schemas import SubjectResponse, TopicResponse
 from app.features.quizzes.models import QuestionType, DifficultyLevel, QuizStatus
@@ -43,8 +43,7 @@ class QuestionStudentResponse(BaseModel):
     config: Dict[str, Any]
     order: Optional[int] = 0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QuestionTeacherResponse(QuestionBase):
@@ -53,8 +52,7 @@ class QuestionTeacherResponse(QuestionBase):
     created_by: Optional[uuid.UUID] = None
     order: Optional[int] = 0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QuizQuestionReorderRequest(BaseModel):
@@ -106,8 +104,7 @@ class QuizListResponse(QuizBase):
     subject: Optional[SubjectResponse] = None
     topic: Optional[TopicResponse] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QuizStudentDetailResponse(QuizBase):
@@ -116,8 +113,7 @@ class QuizStudentDetailResponse(QuizBase):
     question_count: int = 0
     total_points: float = 0.0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QuizTeacherDetailResponse(QuizBase):
@@ -128,5 +124,4 @@ class QuizTeacherDetailResponse(QuizBase):
     question_count: int = 0
     total_points: float = 0.0
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

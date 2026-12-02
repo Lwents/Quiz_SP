@@ -7,30 +7,21 @@ import 'katex/dist/katex.min.css';
 import { apiClient } from '../../../shared/api/client';
 import { resolveMediaUrl } from '../../../shared/api/urls';
 import { QuestionContent } from '../../../shared/components/QuestionContent';
-import { LessonDetail, CourseCurriculum, CourseTopic } from '../../../shared/types';
+import { LessonDetail, CourseCurriculum } from '../../../shared/types';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { toast } from '../../../shared/stores/toastStore';
 import {
-  GraduationCap,
-  BookOpen,
   CheckCircle2,
   Clock,
   ArrowRight,
   ArrowLeft,
   Settings,
-  Sparkles,
-  Layers,
   FileCheck2,
   PlayCircle,
-  Video,
-  ChevronDown,
-  ChevronUp,
   Award,
-  HelpCircle,
   ChevronLeft,
   ChevronRight,
   Check,
-  RotateCcw,
   Menu,
   X,
   ExternalLink,
@@ -43,7 +34,7 @@ const renderKatexSafe = (formula: string, displayMode: boolean = false): string 
   cleaned = cleaned.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
   try {
     return katex.renderToString(cleaned, { displayMode, throwOnError: false, trust: false, maxExpand: 100, maxSize: 12 });
-  } catch (e) {
+  } catch {
     return cleaned.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
   }
 };
@@ -135,7 +126,7 @@ export const LessonPlayerPage: React.FC = () => {
         const cRes = await apiClient.get(`/lessons/subject/${subjectId}`);
         setCurriculum(cRes.data);
       }
-    } catch (err) {
+    } catch {
       toast.error('Không thể cập nhật tiến độ học tập', 'Lỗi lưu tiến độ');
     } finally {
       setCompleting(false);
@@ -231,7 +222,7 @@ export const LessonPlayerPage: React.FC = () => {
 
     const renderInline = (text: string): React.ReactNode => {
       // Split by <br>, code, math, bold, italic, and block math tokens
-      const tokenRegex = /(<br\s*\/?>|__BLOCK_MATH_\d+__|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|`[^`\n]+?`|\$[^\$\n]+?\$|\*\*[^\*\n]+?\*\*|\*[^\*\n]+?\*)/g;
+      const tokenRegex = /(<br\s*\/?>|__BLOCK_MATH_\d+__|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|`[^`\n]+?`|\$[^$\n]+?\$|\*\*[^*\n]+?\*\*|\*[^*\n]+?\*)/g;
       const parts = text.split(tokenRegex);
 
       return parts.map((part, index) => {

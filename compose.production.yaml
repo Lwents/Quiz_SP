@@ -29,6 +29,7 @@ services:
     environment:
       INTEGRATIONS_ENV_FILE: /app/private/integrations.env
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-https://www.lwent.cloud}
+      API_DOCS_ENABLED: "false"
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

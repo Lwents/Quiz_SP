@@ -1,4 +1,3 @@
-import pytest
 from app.features.quizzes.scoring import (
     score_single_choice,
     score_multiple_choice,

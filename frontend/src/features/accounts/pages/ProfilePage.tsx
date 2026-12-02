@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+
 import { apiClient } from '../../../shared/api/client';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { toast } from '../../../shared/stores/toastStore';
@@ -17,10 +17,7 @@ import {
   Award,
   Clock,
   TrendingUp,
-  Sparkles,
   Smile,
-  PlusCircle,
-  Layers,
   X,
 } from 'lucide-react';
 

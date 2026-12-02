@@ -6,9 +6,7 @@ from httpx import AsyncClient, ASGITransport
 from app.main import app
 from app.features.auth.deps import get_current_user, get_db
 from app.features.accounts.models import User, UserRole
-from app.features.quizzes.models import Quiz, QuizStatus
-from app.features.attempts.models import Attempt, AttemptStatus
-from app.features.quizzes.models import Question, QuestionType, QuizQuestion
+from app.features.attempts.models import AttemptStatus
 
 
 def make_user(role: UserRole, user_id: str = None) -> User:

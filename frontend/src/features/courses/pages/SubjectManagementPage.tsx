@@ -22,8 +22,6 @@ import {
   CheckCircle2,
   FileCheck2,
   ExternalLink,
-  FileText,
-  Sparkles,
   Lock,
   Unlock,
 } from 'lucide-react';
@@ -394,7 +392,7 @@ export const SubjectManagementPage: React.FC = () => {
         return next;
       });
       toast.success('Đã lưu thứ tự các chương học thành công!');
-    } catch (err) {
+    } catch {
       toast.error('Không thể lưu thứ tự chủ đề');
     } finally {
       setIsReordering(null);

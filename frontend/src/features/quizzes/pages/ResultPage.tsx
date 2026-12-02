@@ -12,7 +12,6 @@ import { QuestionContent } from '../../../shared/components/QuestionContent';
 import {
   CheckCircle2,
   XCircle,
-  ArrowRight,
   Clock,
   Award,
   RotateCcw,
@@ -88,9 +87,9 @@ const renderProcessedInline = (text: string): React.ReactNode => {
 function safeParseQuizJson(str: string): AIPracticeData | null {
   try {
     // Fix unescaped backslashes in math formulas before parsing
-    const fixed = str.replace(/\\([^"\\\/bfnrtu])/g, '\\\\$1');
+    const fixed = str.replace(/\\([^"\\/bfnrtu])/g, '\\\\$1');
     return JSON.parse(fixed);
-  } catch (e) {
+  } catch {
     try {
       return JSON.parse(str);
     } catch {

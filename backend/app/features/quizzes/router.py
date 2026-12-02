@@ -1,7 +1,7 @@
 import uuid
 import re
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_
 from sqlalchemy.orm import selectinload
@@ -11,7 +11,7 @@ from app.features.courses.access import blocked_subject_ids, ensure_quiz_access
 from app.features.quizzes.models import Quiz, QuizStatus, DifficultyLevel
 from app.features.courses.models import Subject, Topic
 from app.features.quizzes.models import Question, QuizQuestion, QuestionType
-from app.features.attempts.models import Attempt, AttemptAnswer, AttemptStatus
+from app.features.attempts.models import Attempt, AttemptStatus
 from app.features.accounts.models import User, UserRole
 from app.features.quizzes.schemas import (
     QuizCreate,

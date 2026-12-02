@@ -1,7 +1,5 @@
-import uuid
 from collections import Counter
 from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List
 from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, and_
@@ -9,9 +7,8 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.features.quizzes.models import Quiz, QuizStatus
-from app.features.courses.models import Subject, Topic
 from app.features.quizzes.models import Question
-from app.features.attempts.models import Attempt, AttemptAnswer, AttemptStatus
+from app.features.attempts.models import Attempt, AttemptStatus
 from app.features.accounts.models import User, UserRole
 from app.features.admin.models import AuditLog
 from app.features.auth.deps import get_current_user, require_role

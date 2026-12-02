@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, EmailStr, Field, field_validator, SecretStr
+from pydantic import BaseModel, EmailStr, Field, field_validator, SecretStr, ConfigDict
 
 from app.features.accounts.models import UserRole
 
@@ -37,8 +37,7 @@ class UserResponse(UserBase):
     id: uuid.UUID
     is_active: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AdminUserUpdate(BaseModel):

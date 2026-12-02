@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from typing import Optional, Any, List
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 from app.features.attempts.models import AttemptStatus
 from app.features.quizzes.schemas import QuestionStudentResponse, QuestionTeacherResponse
@@ -33,8 +33,7 @@ class AttemptAnswerResponse(BaseModel):
     max_score: float = 1.0
     feedback: Optional[str] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AttemptStartResponse(BaseModel):
@@ -45,8 +44,7 @@ class AttemptStartResponse(BaseModel):
     duration_minutes: int
     questions: List[QuestionStudentResponse] = []
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class AttemptStatusResponse(BaseModel):
@@ -58,8 +56,7 @@ class AttemptStatusResponse(BaseModel):
     duration_seconds: int
     answers: List[AttemptAnswerResponse] = []
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class QuestionReviewItem(BaseModel):
@@ -87,5 +84,4 @@ class AttemptResultResponse(BaseModel):
     unanswered_count: int
     questions_review: Optional[List[QuestionReviewItem]] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

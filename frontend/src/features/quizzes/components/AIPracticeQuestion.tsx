@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, XCircle, Sparkles, ArrowRight, RotateCcw, Lightbulb } from 'lucide-react';
+import { CheckCircle2, XCircle, Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 
@@ -29,7 +29,7 @@ const renderKatexSafe = (formula: string): string => {
 
 const renderMathInString = (text: string): React.ReactNode => {
   // Replace inline math $...$ and bare LaTeX commands
-  const parts = text.split(/(\$[^\$\n]+?\$|`.*?`|\*\*.*?\*\*)/g);
+  const parts = text.split(/(\$[^$\n]+?\$|`.*?`|\*\*.*?\*\*)/g);
 
   return parts.map((part, idx) => {
     if (part.startsWith('$') && part.endsWith('$')) {
