@@ -4,11 +4,11 @@ from unittest.mock import MagicMock
 from httpx import AsyncClient, ASGITransport
 
 from app.main import app
-from app.api.deps import get_current_user, get_db
-from app.models.user import User, UserRole
-from app.models.quiz import Quiz, QuizStatus
-from app.models.attempt import Attempt, AttemptStatus
-from app.models.question import Question, QuestionType, QuizQuestion
+from app.features.auth.deps import get_current_user, get_db
+from app.features.accounts.models import User, UserRole
+from app.features.quizzes.models import Quiz, QuizStatus
+from app.features.attempts.models import Attempt, AttemptStatus
+from app.features.quizzes.models import Question, QuestionType, QuizQuestion
 
 
 def make_user(role: UserRole, user_id: str = None) -> User:

@@ -4,9 +4,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from httpx import AsyncClient, ASGITransport
 from app.main import app
-from app.api.deps import get_current_user, get_db
-from app.models.user import UserRole
-from app.models.attempt import AttemptStatus
+from app.features.auth.deps import get_current_user, get_db
+from app.features.accounts.models import UserRole
+from app.features.attempts.models import AttemptStatus
 from datetime import datetime, timezone
 
 @pytest.mark.asyncio

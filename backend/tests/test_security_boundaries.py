@@ -9,7 +9,7 @@ import pytest
 from fastapi import HTTPException
 from httpx import ASGITransport, AsyncClient
 
-from app.api.deps import get_current_user, get_db
+from app.features.auth.deps import get_current_user, get_db
 from app.core.config import Settings, settings
 from app.core.rate_limit import SlidingWindowLimiter
 from app.core.security import (
@@ -17,11 +17,12 @@ from app.core.security import (
     get_password_hash, token_matches_user,
 )
 from app.main import app
-from app.models.attempt import AttemptStatus
-from app.models.user import UserRole
-from app.schemas.user import UserCreate, LoginRequest, ChangePasswordRequest
-from app.schemas.attempt import SaveAnswerRequest
-from app.student_questions import student_question_config
+from app.features.attempts.models import AttemptStatus
+from app.features.accounts.models import UserRole
+from app.features.accounts.schemas import UserCreate
+from app.features.auth.schemas import LoginRequest, ChangePasswordRequest
+from app.features.attempts.schemas import SaveAnswerRequest
+from app.features.quizzes.student_view import student_question_config
 
 
 @pytest.fixture(autouse=True)

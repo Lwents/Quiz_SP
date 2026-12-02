@@ -4,7 +4,7 @@ import pytest
 
 from app import seed
 from app.core.security import verify_password
-from app.models import UserRole
+from app.features.accounts.models import UserRole
 
 
 def bootstrap_session(monkeypatch, existing_user):
