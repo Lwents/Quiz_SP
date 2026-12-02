@@ -1,4 +1,4 @@
-import { BaseQuestion } from '../../types';
+import { BaseQuestion } from '../../shared/types';
 
 export interface QuestionRendererProps {
   question: BaseQuestion;

@@ -1,7 +1,7 @@
 import React from 'react';
 import { QuestionRendererProps } from '../question.types';
-import { cn } from '../../../utils/cn';
-import { MathText } from '../../../components/MathText';
+import { cn } from '../../../shared/utils/cn';
+import { MathText } from '../../../shared/components/MathText';
 
 export const MultipleChoiceQuestion: React.FC<QuestionRendererProps> = ({
   question,

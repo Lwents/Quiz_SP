@@ -1,6 +1,6 @@
 import React from 'react';
 import { QuestionRendererProps } from '../question.types';
-import { cn } from '../../../utils/cn';
+import { cn } from '../../../shared/utils/cn';
 
 export const TrueFalseQuestion: React.FC<QuestionRendererProps> = ({
   question,

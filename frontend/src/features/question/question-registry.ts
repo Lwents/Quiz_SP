@@ -1,5 +1,5 @@
 import React from 'react';
-import { QuestionType } from '../../types';
+import { QuestionType } from '../../shared/types';
 import { QuestionRendererProps } from './question.types';
 import { SingleChoiceQuestion } from './renderers/SingleChoiceQuestion';
 import { MultipleChoiceQuestion } from './renderers/MultipleChoiceQuestion';
