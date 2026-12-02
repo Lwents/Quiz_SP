@@ -5,9 +5,10 @@ import os
 
 from sqlalchemy import select, text
 
+from app import db_models  # noqa: F401  (registers every model table)
 from app.core.database import AsyncSessionLocal, Base, engine
 from app.core.security import get_password_hash
-from app.models import User, UserRole
+from app.features.accounts.models import User, UserRole
 
 
 async def init_db():

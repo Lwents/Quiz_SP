@@ -1,0 +1,117 @@
+# Kiến trúc mã nguồn Quiz_SP
+
+Mã nguồn được chia **theo chức năng** (feature), lấy cảm hứng từ cách tổ chức
+`codex-rs`: mỗi phần làm một việc, nằm trong một thư mục riêng, test đặt ngay
+cạnh code. Muốn sửa "khóa học" thì mở `features/courses/` ở cả backend lẫn
+frontend, không phải đi tìm trong nhiều thư mục `api/`, `models/`, `pages/`.
+
+## Backend (`backend/app/`)
+
+```
+app/
+  main.py          Điểm vào FastAPI: middleware + đăng ký router của mọi feature
+  seed.py          Tạo bảng + admin đầu tiên (chạy khi container khởi động)
+  db_models.py     Import models của mọi feature để Base.metadata đầy đủ
+  core/            Hạ tầng dùng chung, KHÔNG phụ thuộc feature nào
+  features/<tên>/  Một thư mục cho mỗi chức năng
+  scripts/         Script chạy một lần (seed khóa học, nhập câu hỏi...)
+  data/            Dữ liệu nguồn cho các script
+```
+
+Mỗi feature dùng cùng một bộ tên file:
+
+| File | Vai trò |
+|---|---|
+| `router.py` (hoặc `*_router.py`) | Endpoint HTTP: đọc request, kiểm tra quyền, gọi logic, trả response |
+| `models.py` | Bảng SQLAlchemy của feature |
+| `schemas.py` | Kiểu dữ liệu vào/ra (Pydantic) |
+| các file khác | Logic riêng của feature (vd. `access.py`, `scoring.py`) |
+| `tests/` | Test của feature |
+
+| Feature | Nội dung |
+|---|---|
+| `auth` | Đăng nhập, token, phiên đăng nhập, xác minh email, `deps.py` (`get_current_user`, `require_role`) |
+| `accounts` | Người dùng, hồ sơ, quản lý tài khoản |
+| `admin` | Trung tâm quản trị, chính sách, xác nhận thao tác nguy hiểm, thông báo, audit log |
+| `courses` | Khóa học (`subjects_router`), chủ đề, bài học (`lessons_router`), mật khẩu khóa học (`access.py`) |
+| `quizzes` | Đề thi, ngân hàng câu hỏi (`questions_router`), chấm điểm (`scoring.py`), dạng hiển thị cho học viên (`student_view.py`) |
+| `attempts` | Làm bài, lưu đáp án, nộp bài, kết quả |
+| `ai` | Giải thích bằng AI, trợ giảng phòng lab mạng |
+| `stats` | Số liệu dashboard |
+| `backups` | Sao lưu / khôi phục dữ liệu |
+| `media` | Tải ảnh câu hỏi |
+| `presence` | Ai đang online |
+| `integrations` | Cấu hình AI / SMTP |
+
+Test liên quan nhiều feature cùng lúc (phân quyền, ranh giới bảo mật) nằm ở
+`backend/tests/`.
+
+### Quy tắc
+
+- `core/` không import từ `features/`. Feature được phép import `core/` và
+  import `models`/`schemas` của feature khác khi thật sự cần (vd. `quizzes`
+  dùng `Subject` của `courses`).
+- Thêm bảng mới: khai báo trong `features/<tên>/models.py`, thêm import vào
+  `app/db_models.py` và (nếu cần) vào `OPTIONAL_LEGACY_TABLES` của
+  `features/backups/router.py` để backup cũ vẫn khôi phục được.
+- Thêm router mới: thêm vào danh sách `FEATURE_ROUTERS` trong `main.py`.
+- Script một lần đặt trong `app/scripts/`, chạy bằng
+  `python -m app.scripts.<tên>`; script phải `from app import db_models`.
+- Không đổi đường dẫn `app.main:app` và `app.seed`: server và CI dùng chúng.
+
+### Chạy test
+
+```bash
+cd backend
+SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" python -m pytest -q
+```
+
+Test end-to-end khóa học cần một PostgreSQL dùng tạm:
+`COURSE_LOCK_TEST_DATABASE_URL=<url> DATABASE_URL=<url> python -m pytest app/features/courses`.
+
+## Frontend (`frontend/src/`)
+
+```
+src/
+  App.tsx, main.tsx   Điểm vào + định tuyến
+  shared/             Dùng chung cho mọi feature
+    api/              apiClient, URL, lỗi đăng nhập
+    stores/           authStore, toastStore (Zustand)
+    types/            Kiểu dữ liệu chung với backend
+    layout/           Navbar, hộp thông báo
+    components/       Logo, Toast, MathText, QuestionContent...
+    utils/
+  features/<tên>/
+    pages/            Trang gắn với một route
+    components/       Thành phần chỉ feature này dùng
+```
+
+| Feature | Nội dung |
+|---|---|
+| `auth` | Đăng nhập, đăng ký, xác minh email |
+| `accounts` | Trang cá nhân |
+| `dashboard` | Dashboard học viên và giáo viên |
+| `courses` | Danh sách / chi tiết khóa học, học bài, quản lý môn học, mật khẩu khóa học |
+| `quizzes` | Danh sách đề, làm bài, kết quả, soạn đề, xem trước |
+| `question` | Bộ hiển thị và bộ soạn cho từng dạng câu hỏi |
+| `network-lab` | Mô phỏng router (RouterSim) |
+| `presence` | Báo trạng thái online |
+| `admin` | Trung tâm quản trị, tài khoản, thống kê, sao lưu |
+
+### Quy tắc
+
+- `shared/` không import từ `features/`.
+- Một component chỉ một feature dùng thì để trong feature đó; khi feature thứ
+  hai cần tới thì mới chuyển lên `shared/components/`.
+- File trang quá dài (> ~500 dòng) nên tách hộp thoại / khối giao diện ra
+  `components/` (ví dụ `courses/components/CoursePasswordModal.tsx`).
+
+### Kiểm tra
+
+```bash
+cd frontend
+npm run build              # type-check + build
+npm run lint
+npm run test:router-sim
+node --test src/features/quizzes/components/aiMathTokens.test.mjs src/features/question/renderers/matchingPieces.test.mjs
+```

@@ -28,3 +28,12 @@ When it points to the VPS, use that backend's authenticated API for question/cou
 updates. The local PostgreSQL container and local backend at port 8000 remain a
 separate saved copy; direct SQL edits there do not update the active frontend.
 Do not replace the VPS database with the local snapshot to apply incremental edits.
+
+## Code layout
+
+Read `ARCHITECTURE.md` before adding or moving code. Backend code lives in
+`backend/app/features/<feature>/` (router.py, models.py, schemas.py, logic,
+tests/) with shared infrastructure in `backend/app/core/`; frontend code lives in
+`frontend/src/features/<feature>/` (pages/, components/) with shared code in
+`frontend/src/shared/`. `core/` and `shared/` must not import from `features/`.
+Keep `app.main:app` and `app.seed` at their paths: deployment depends on them.

@@ -6,6 +6,8 @@ Hệ thống Website Full-stack hoàn chỉnh phục vụ thi và luyện tập 
 - **Database**: PostgreSQL 16 Alpine (Asyncpg driver, UUID, JSONB).
 - **DevOps**: Docker, Docker Compose đa container, Nginx alpine reverse proxy.
 
+> 📁 Cấu trúc mã nguồn (chia theo chức năng) và quy ước: xem [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ---
 
 ## 🚀 Khởi chạy hệ thống bằng Docker Compose
@@ -53,7 +55,7 @@ Sau khi đổi cấu hình, chạy `docker compose up -d --build --no-deps front
 
 ### Chuyển một bản sao dữ liệu
 
-Đăng nhập bằng tài khoản `ADMIN`, bấm biểu tượng **Cài đặt sao lưu dữ liệu** trên thanh đầu trang hoặc mở `/settings/backup`.
+Đăng nhập bằng tài khoản `ADMIN`, vào **Quản trị hệ thống** → tab **Sao lưu & khôi phục** (`/admin/analytics?tab=backup`; link cũ `/settings/backup` tự chuyển tới đây).
 
 1. Ở máy nguồn, chọn **Tải bản sao lưu** và giữ tệp JSON tải về ở nơi riêng tư.
 2. Ở máy đích đã cài cùng phiên bản ứng dụng, mở trang này bằng tài khoản admin tạm thời, chọn tệp và bấm **Xem trước bản sao lưu**. Kiểm tra ngày tạo cùng số tài khoản, khóa học, câu hỏi và bài làm.

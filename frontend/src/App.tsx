@@ -1,29 +1,28 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation } from 'react-router-dom';
-import { Navbar } from './layouts/Navbar';
-import { PresenceTracker } from './components/PresenceTracker';
-import { ToastContainer } from './components/Toast';
-import { toast } from './stores/toastStore';
-import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
-import { VerifyEmailPage } from './pages/auth/VerifyEmailPage';
-import { QuizListPage } from './pages/student/QuizListPage';
-import { QuizPlayerPage } from './pages/student/QuizPlayerPage';
-import { ResultPage } from './pages/student/ResultPage';
-import { DashboardPage } from './pages/student/DashboardPage';
-import { ProfilePage } from './pages/student/ProfilePage';
-import { TeacherDashboardPage } from './pages/teacher/TeacherDashboardPage';
-import { SubjectManagementPage } from './pages/teacher/SubjectManagementPage';
-import { QuizEditorPage } from './pages/teacher/QuizEditorPage';
-import { QuizPreviewPage } from './pages/teacher/QuizPreviewPage';
-import { CourseListPage } from './pages/student/CourseListPage';
-import { CourseDetailPage } from './pages/student/CourseDetailPage';
-import { LessonPlayerPage } from './pages/student/LessonPlayerPage';
-import { RouterSimPage } from './pages/student/RouterSimPage';
-import { BackupSettingsPage } from './pages/admin/BackupSettingsPage';
-import { AdminCenterPage } from './pages/admin/AdminCenterPage';
-import { useAuthStore } from './stores/authStore';
-import type { UserRole } from './types';
+import { Navbar } from './shared/layout/Navbar';
+import { PresenceTracker } from './features/presence/PresenceTracker';
+import { ToastContainer } from './shared/components/Toast';
+import { toast } from './shared/stores/toastStore';
+import { LoginPage } from './features/auth/pages/LoginPage';
+import { RegisterPage } from './features/auth/pages/RegisterPage';
+import { VerifyEmailPage } from './features/auth/pages/VerifyEmailPage';
+import { QuizListPage } from './features/quizzes/pages/QuizListPage';
+import { QuizPlayerPage } from './features/quizzes/pages/QuizPlayerPage';
+import { ResultPage } from './features/quizzes/pages/ResultPage';
+import { DashboardPage } from './features/dashboard/pages/DashboardPage';
+import { ProfilePage } from './features/accounts/pages/ProfilePage';
+import { TeacherDashboardPage } from './features/dashboard/pages/TeacherDashboardPage';
+import { SubjectManagementPage } from './features/courses/pages/SubjectManagementPage';
+import { QuizEditorPage } from './features/quizzes/pages/QuizEditorPage';
+import { QuizPreviewPage } from './features/quizzes/pages/QuizPreviewPage';
+import { CourseListPage } from './features/courses/pages/CourseListPage';
+import { CourseDetailPage } from './features/courses/pages/CourseDetailPage';
+import { LessonPlayerPage } from './features/courses/pages/LessonPlayerPage';
+import { RouterSimPage } from './features/network-lab/pages/RouterSimPage';
+import { AdminCenterPage } from './features/admin/pages/AdminCenterPage';
+import { useAuthStore } from './shared/stores/authStore';
+import type { UserRole } from './shared/types';
 
 const PageTitleHandler: React.FC = () => {
   const location = useLocation();
@@ -54,8 +53,6 @@ const PageTitleHandler: React.FC = () => {
       document.title = 'Quản lý môn học | Lwent Pro';
     } else if (path.startsWith('/teacher')) {
       document.title = 'Quản trị đề thi | Lwent Pro';
-    } else if (path.startsWith('/settings/backup')) {
-      document.title = 'Sao lưu dữ liệu | Lwent Pro';
     } else if (path.startsWith('/admin/analytics')) {
       document.title = 'Quản trị hệ thống | Lwent Pro';
     } else if (path.startsWith('/dashboard') || path.startsWith('/profile')) {
@@ -200,7 +197,8 @@ export const App: React.FC = () => {
             </Route>
             <Route element={<RoleRoute allowedRoles={['ADMIN']} roleLabel="quản trị viên" />}>
               <Route path="/admin/analytics" element={<AdminCenterPage />} />
-              <Route path="/settings/backup" element={<BackupSettingsPage />} />
+              {/* Old link: backup now lives as a tab inside the admin center. */}
+              <Route path="/settings/backup" element={<Navigate to="/admin/analytics?tab=backup" replace />} />
             </Route>
             <Route path="*" element={<RootRedirect />} />
           </Routes>

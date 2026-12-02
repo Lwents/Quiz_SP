@@ -1,0 +1,124 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { apiClient } from '../../../shared/api/client';
+import { authErrorMessage } from '../../../shared/api/authErrors';
+import { Logo } from '../../../shared/components/Logo';
+import { Lock, Mail, User as UserIcon, AlertCircle, ArrowRight } from 'lucide-react';
+
+export const RegisterPage: React.FC = () => {
+  const [sent, setSent] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      await apiClient.post('/auth/register', {
+        email: email.trim().toLowerCase(),
+        password,
+        full_name: fullName,
+        role: 'STUDENT',
+      });
+
+      setPassword('');
+      setSent(true);
+    } catch (err: unknown) {
+      setError(authErrorMessage(err, 'Đăng ký không thành công. Vui lòng thử lại.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center py-6 px-4 sm:px-6 lg:px-8 bg-slate-50">
+      <div className="max-w-md w-full min-w-0 space-y-5 bg-white p-5 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
+        <div className="text-center">
+          <div className="flex justify-center">
+            <Logo size="lg" showSubtitle={true} />
+          </div>
+        </div>
+
+        {error && (
+          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2.5">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {sent ? <div className="space-y-4 text-sm text-slate-600" role="status"><h3 className="text-lg font-bold text-slate-900">Kiểm tra email của bạn</h3><p>Đã gửi link xác minh đến <strong className="break-all">{email}</strong>. Hãy kiểm tra hộp thư và thư rác. Link có hiệu lực 24 giờ.</p><Link to="/verify-email" className="block text-blue-600 font-semibold">Chưa nhận được thư? Gửi lại link</Link></div> : <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Họ và tên</label>
+            <div className="relative">
+              <UserIcon className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full pl-11 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                placeholder="Nhập họ và tên..."
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Email</label>
+            <div className="relative">
+              <Mail className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full pl-11 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                placeholder="Nhập email..."
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Mật khẩu</label>
+            <div className="relative">
+              <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full pl-11 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)..."
+              />
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+          >
+            {loading ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </form>}
+
+        <p className="text-sm text-center text-slate-600">
+          Đã có tài khoản?{' '}
+          <Link to="/login" className="text-blue-600 hover:text-blue-700 font-semibold">
+            Đăng nhập ngay
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+};

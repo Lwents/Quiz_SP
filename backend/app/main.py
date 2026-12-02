@@ -5,12 +5,43 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from app import db_models  # noqa: F401  (registers every model table)
 from app.core.config import settings
 from app.core.request_limits import RequestSizeLimitMiddleware
-from app.api.v1 import auth, subjects, quizzes, questions, attempts, stats, ai, lessons, users, backups, media
-from app.api.v1 import admin
-from app.api.v1 import presence
-from app.api.v1 import integrations
+from app.features.accounts.router import router as accounts_router
+from app.features.admin.router import inbox_router as admin_inbox_router, router as admin_router
+from app.features.ai.router import router as ai_router
+from app.features.attempts.router import router as attempts_router
+from app.features.auth.router import router as auth_router
+from app.features.backups.router import router as backups_router
+from app.features.courses.lessons_router import router as lessons_router
+from app.features.courses.subjects_router import router as subjects_router
+from app.features.integrations.router import router as integrations_router
+from app.features.media.router import router as media_router
+from app.features.presence.router import router as presence_router
+from app.features.quizzes.questions_router import router as questions_router
+from app.features.quizzes.router import router as quizzes_router
+from app.features.stats.router import router as stats_router
+
+# Every feature exposes its HTTP routes here; order is kept from the original
+# registration so overlapping paths resolve exactly as before.
+FEATURE_ROUTERS = [
+    auth_router,
+    accounts_router,
+    subjects_router,
+    quizzes_router,
+    questions_router,
+    attempts_router,
+    stats_router,
+    ai_router,
+    lessons_router,
+    backups_router,
+    media_router,
+    admin_router,
+    admin_inbox_router,
+    presence_router,
+    integrations_router,
+]
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -56,21 +87,8 @@ async def security_headers(request: Request, call_next):
 
 # Include Routers
 app.add_middleware(RequestSizeLimitMiddleware)
-app.include_router(auth.router, prefix=settings.API_V1_STR)
-app.include_router(users.router, prefix=settings.API_V1_STR)
-app.include_router(subjects.router, prefix=settings.API_V1_STR)
-app.include_router(quizzes.router, prefix=settings.API_V1_STR)
-app.include_router(questions.router, prefix=settings.API_V1_STR)
-app.include_router(attempts.router, prefix=settings.API_V1_STR)
-app.include_router(stats.router, prefix=settings.API_V1_STR)
-app.include_router(ai.router, prefix=settings.API_V1_STR)
-app.include_router(lessons.router, prefix=settings.API_V1_STR)
-app.include_router(backups.router, prefix=settings.API_V1_STR)
-app.include_router(media.router, prefix=settings.API_V1_STR)
-app.include_router(admin.router, prefix=settings.API_V1_STR)
-app.include_router(admin.inbox_router, prefix=settings.API_V1_STR)
-app.include_router(presence.router, prefix=settings.API_V1_STR)
-app.include_router(integrations.router, prefix=settings.API_V1_STR)
+for feature_router in FEATURE_ROUTERS:
+    app.include_router(feature_router, prefix=settings.API_V1_STR)
 
 
 @app.get("/health")
