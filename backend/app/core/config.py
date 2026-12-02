@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import field_validator
 from typing import Optional
 
@@ -54,9 +54,7 @@ class Settings(BaseSettings):
     SMTP_FROM_NAME: str = "Lwent Pro"
     INTEGRATIONS_ENV_FILE: str = ".private/integrations.env"
 
-    class Config:
-        env_file = ".env"
-        extra = "allow"
+    model_config = SettingsConfigDict(env_file=".env", extra="allow")
 
 
 settings = Settings()

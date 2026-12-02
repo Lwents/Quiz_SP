@@ -29,8 +29,7 @@ class SubjectResponse(SubjectBase):
     is_locked: bool = False
     has_access: bool = True
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class CourseUnlockRequest(BaseModel):
@@ -70,8 +69,7 @@ class TopicResponse(TopicBase):
     id: uuid.UUID
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class LessonCreate(BaseModel):
