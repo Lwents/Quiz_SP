@@ -1,4 +1,5 @@
 import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../../components/ConfirmStartQuizModal";
+import { courseLockedInfo } from '../../components/CourseUnlockPanel';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import katex from 'katex';
@@ -105,6 +106,12 @@ export const LessonPlayerPage: React.FC = () => {
       setCurriculum(cRes.data);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
+      const lockInfo = courseLockedInfo(err);
+      if (lockInfo) {
+        // The course page shows the password form; come back here after unlocking.
+        navigate(`/courses/${lockInfo.subjectId || subjectId}`, { replace: true });
+        return;
+      }
       console.error('Error fetching lesson:', err);
     } finally {
       setLoading(false);

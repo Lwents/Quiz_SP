@@ -1,17 +1,30 @@
 from typing import List, Optional
 import uuid
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import select, func, and_, delete
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
+from app.core.course_access import (
+    course_access_state,
+    ensure_subject_access,
+    is_staff,
+    validate_new_course_password,
+)
+from app.core.rate_limit import limiter
+from app.core.security import get_password_hash, password_fingerprint, verify_password
+from app.models.audit import AuditLog
+from app.models.course_access import SubjectAccess, SubjectUnlock
 from app.models.quiz import Subject, Topic, Quiz
 from app.models.attempt import Attempt
 from app.models.user import User, UserRole
 from app.schemas.quiz import (
     SubjectCreate,
     SubjectResponse,
+    CourseUnlockRequest,
+    CoursePasswordUpdate,
     TopicCreate,
     TopicUpdate,
     TopicResponse,
@@ -21,11 +34,109 @@ from app.api.deps import get_current_user, require_role
 
 router = APIRouter(prefix="/subjects", tags=["subjects"])
 
+# Brute-force limits for course passwords (per process; the deployment runs one worker).
+UNLOCK_LIMIT_PER_COURSE = (5, 300)    # 5 tries / 5 min for one user on one course
+UNLOCK_LIMIT_PER_USER = (20, 3600)    # 20 tries / hour for one user over all courses
+UNLOCK_LIMIT_PER_CLIENT = (30, 3600)  # 30 tries / hour from one client address
+
+
+async def subjects_out(db: AsyncSession, user: User, subjects) -> List[SubjectResponse]:
+    state = await course_access_state(db, user, [s.id for s in subjects])
+    out = []
+    for subject in subjects:
+        locked, has_access = state.get(subject.id, (False, True))
+        item = SubjectResponse.model_validate(subject)
+        item.is_locked = locked
+        item.has_access = has_access
+        out.append(item)
+    return out
+
 
 @router.get("", response_model=List[SubjectResponse])
 async def list_subjects(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
     result = await db.execute(select(Subject).order_by(Subject.name))
-    return result.scalars().all()
+    return await subjects_out(db, current_user, result.scalars().all())
+
+
+@router.post("/{subject_id}/unlock", response_model=SubjectResponse)
+async def unlock_subject(
+    subject_id: uuid.UUID,
+    body: CourseUnlockRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    subject = await db.get(Subject, subject_id)
+    if not subject:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": {"code": "SUBJECT_NOT_FOUND", "message": "Không tìm thấy khóa học"}}
+        )
+    access = (await db.execute(select(SubjectAccess).where(SubjectAccess.subject_id == subject_id))).scalar_one_or_none()
+    if access is None or is_staff(current_user):
+        return (await subjects_out(db, current_user, [subject]))[0]
+
+    # Count every attempt (also correct ones) before the slow hash check.
+    client = request.client.host if request.client else "unknown"
+    limiter.check(("course-unlock", str(current_user.id), str(subject_id)), *UNLOCK_LIMIT_PER_COURSE)
+    limiter.check(("course-unlock-user", str(current_user.id)), *UNLOCK_LIMIT_PER_USER)
+    limiter.check(("course-unlock-client", client), *UNLOCK_LIMIT_PER_CLIENT)
+
+    if not verify_password(body.password, access.password_hash):
+        db.add(AuditLog(user_id=current_user.id, email=current_user.email, action="course_unlock_failed"))
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"error": {"code": "COURSE_PASSWORD_INVALID", "message": "Mật khẩu khóa học không đúng"}}
+        )
+
+    fingerprint = password_fingerprint(access.password_hash)
+    stmt = pg_insert(SubjectUnlock).values(
+        id=uuid.uuid4(), user_id=current_user.id, subject_id=subject_id, password_fp=fingerprint,
+        created_at=func.now(), updated_at=func.now(),
+    ).on_conflict_do_update(
+        constraint="uq_subject_unlock_user_subject",
+        set_={"password_fp": fingerprint, "updated_at": func.now()},
+    )
+    await db.execute(stmt)
+    db.add(AuditLog(user_id=current_user.id, email=current_user.email, action="course_unlocked"))
+    await db.commit()
+    return (await subjects_out(db, current_user, [subject]))[0]
+
+
+@router.put("/{subject_id}/access-password", response_model=SubjectResponse)
+async def set_subject_password(
+    subject_id: uuid.UUID,
+    body: CoursePasswordUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+):
+    subject = await db.get(Subject, subject_id)
+    if not subject:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": {"code": "SUBJECT_NOT_FOUND", "message": "Không tìm thấy khóa học"}}
+        )
+    access = (await db.execute(select(SubjectAccess).where(SubjectAccess.subject_id == subject_id))).scalar_one_or_none()
+
+    if body.password is None or body.password == "":
+        if access is not None:
+            await db.delete(access)
+        action = "course_password_removed"
+    else:
+        validate_new_course_password(body.password)
+        new_hash = get_password_hash(body.password)
+        if access is None:
+            db.add(SubjectAccess(subject_id=subject_id, password_hash=new_hash))
+        else:
+            access.password_hash = new_hash
+        action = "course_password_set"
+
+    # Any change revokes every earlier unlock: students must enter the new password.
+    await db.execute(delete(SubjectUnlock).where(SubjectUnlock.subject_id == subject_id))
+    db.add(AuditLog(user_id=current_user.id, email=current_user.email, action=action))
+    await db.commit()
+    return (await subjects_out(db, current_user, [subject]))[0]
 
 
 @router.post("", response_model=SubjectResponse, status_code=status.HTTP_201_CREATED)
@@ -112,7 +223,7 @@ async def update_subject(
     subject.description = subject_in.description.strip() if subject_in.description else None
     await db.commit()
     await db.refresh(subject)
-    return subject
+    return (await subjects_out(db, current_user, [subject]))[0]
 
 
 @router.delete("/{subject_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -153,6 +264,7 @@ async def delete_subject(
 
 @router.get("/{subject_id}/topics", response_model=List[TopicResponse])
 async def list_topics(subject_id: uuid.UUID, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    await ensure_subject_access(db, current_user, subject_id)
     result = await db.execute(
         select(Topic)
         .where(Topic.subject_id == subject_id)

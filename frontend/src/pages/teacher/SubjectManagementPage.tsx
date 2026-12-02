@@ -23,6 +23,8 @@ import {
   ExternalLink,
   FileText,
   Sparkles,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 
 export const SubjectManagementPage: React.FC = () => {
@@ -36,6 +38,12 @@ export const SubjectManagementPage: React.FC = () => {
   const [subjectName, setSubjectName] = useState('');
   const [subjectCode, setSubjectCode] = useState('');
   const [subjectDesc, setSubjectDesc] = useState('');
+
+  // Course password modal
+  const [passwordSubject, setPasswordSubject] = useState<Subject | null>(null);
+  const [coursePassword, setCoursePassword] = useState('');
+  const [coursePasswordConfirm, setCoursePasswordConfirm] = useState('');
+  const [savingCoursePassword, setSavingCoursePassword] = useState(false);
 
   // Inline add topic state
   const [activeSubjectForTopic, setActiveSubjectForTopic] = useState<string | null>(null);
@@ -96,6 +104,41 @@ export const SubjectManagementPage: React.FC = () => {
       toast.error('Không thể tải danh sách môn học');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const openCoursePasswordModal = (sub: Subject) => {
+    setPasswordSubject(sub);
+    setCoursePassword('');
+    setCoursePasswordConfirm('');
+  };
+
+  const saveCoursePassword = async (password: string | null) => {
+    if (!passwordSubject || savingCoursePassword) return;
+    if (password !== null) {
+      if (password.length < 6) {
+        toast.warning('Mật khẩu khóa học phải có ít nhất 6 ký tự');
+        return;
+      }
+      if (password !== coursePasswordConfirm) {
+        toast.warning('Mật khẩu nhập lại không khớp');
+        return;
+      }
+    } else if (!confirm('Gỡ mật khẩu? Mọi học viên sẽ vào được khóa học này mà không cần mật khẩu.')) {
+      return;
+    }
+    setSavingCoursePassword(true);
+    try {
+      await apiClient.put(`/subjects/${passwordSubject.id}/access-password`, { password });
+      toast.success(password === null ? 'Đã gỡ mật khẩu khóa học' : 'Đã đặt mật khẩu khóa học');
+      setPasswordSubject(null);
+      setCoursePassword('');
+      setCoursePasswordConfirm('');
+      fetchSubjects();
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail?.error?.message || 'Không thể lưu mật khẩu khóa học');
+    } finally {
+      setSavingCoursePassword(false);
     }
   };
 
@@ -515,6 +558,14 @@ export const SubjectManagementPage: React.FC = () => {
 
                       <button
                         type="button"
+                        onClick={() => openCoursePasswordModal(sub)}
+                        className={`p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer ${sub.is_locked ? 'text-amber-600 hover:text-amber-700' : 'text-slate-400 hover:text-amber-600'}`}
+                        title={sub.is_locked ? 'Khóa học đang yêu cầu mật khẩu (đổi/gỡ)' : 'Đặt mật khẩu cho khóa học'}
+                      >
+                        {sub.is_locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => handleOpenSubjectModal(sub)}
                         className="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-slate-100 cursor-pointer"
                         title="Chỉnh sửa thông tin môn học"
@@ -838,6 +889,85 @@ export const SubjectManagementPage: React.FC = () => {
                   className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition shadow-xs cursor-pointer"
                 >
                   {editingSubject ? 'Lưu cập nhật' : 'Tạo môn học'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Mật khẩu khóa học */}
+      {passwordSubject && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Lock className="w-5 h-5 text-amber-600" /> Mật khẩu khóa học
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPasswordSubject(null)}
+                className="text-slate-400 hover:text-slate-600 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <p className="text-sm text-slate-600">
+              <span className="font-semibold text-slate-800">{passwordSubject.name}</span>{' '}
+              {passwordSubject.is_locked
+                ? 'đang yêu cầu mật khẩu. Đặt mật khẩu mới sẽ buộc mọi học viên nhập lại.'
+                : 'đang mở cho mọi học viên. Đặt mật khẩu để chỉ ai có mật khẩu mới vào học được.'}
+            </p>
+
+            <form
+              onSubmit={(e) => { e.preventDefault(); saveCoursePassword(coursePassword); }}
+              className="space-y-3"
+            >
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">
+                  {passwordSubject.is_locked ? 'Mật khẩu mới' : 'Mật khẩu'} (tối thiểu 6 ký tự)
+                </label>
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  maxLength={72}
+                  value={coursePassword}
+                  onChange={(e) => setCoursePassword(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">
+                  Nhập lại mật khẩu
+                </label>
+                <input
+                  type="password"
+                  autoComplete="new-password"
+                  maxLength={72}
+                  value={coursePasswordConfirm}
+                  onChange={(e) => setCoursePasswordConfirm(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                {passwordSubject.is_locked ? (
+                  <button
+                    type="button"
+                    disabled={savingCoursePassword}
+                    onClick={() => saveCoursePassword(null)}
+                    className="px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-xl transition cursor-pointer disabled:opacity-50"
+                  >
+                    Gỡ mật khẩu
+                  </button>
+                ) : <span />}
+                <button
+                  type="submit"
+                  disabled={savingCoursePassword || !coursePassword}
+                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50"
+                >
+                  {savingCoursePassword ? 'Đang lưu...' : passwordSubject.is_locked ? 'Đổi mật khẩu' : 'Đặt mật khẩu'}
                 </button>
               </div>
             </form>

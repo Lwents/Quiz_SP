@@ -6,6 +6,7 @@ from app.models.attempt import Attempt, AttemptAnswer, AttemptStatus
 from app.models.lesson import Lesson, UserLessonProgress
 from app.models.audit import AuditLog
 from app.models.admin import AdminSetting, LoginSession, Announcement, AnnouncementRead, UserPresence, EmailVerification
+from app.models.course_access import SubjectAccess, SubjectUnlock
 
 __all__ = [
     "Base",
@@ -28,4 +29,5 @@ __all__ = [
     "UserLessonProgress",
     "AuditLog",
     "AdminSetting", "LoginSession", "Announcement", "AnnouncementRead", "UserPresence", "EmailVerification",
+    "SubjectAccess", "SubjectUnlock",
 ]

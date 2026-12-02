@@ -8,6 +8,7 @@ from sqlalchemy import select, and_
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
+from app.core.course_access import ensure_quiz_access
 from app.models.quiz import Quiz, QuizStatus
 from app.models.question import Question, QuizQuestion
 from app.models.attempt import Attempt, AttemptAnswer, AttemptStatus
@@ -161,6 +162,7 @@ async def start_quiz_attempt(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"error": {"code": "QUIZ_NOT_PUBLISHED", "message": "Quiz is not published"}}
         )
+    await ensure_quiz_access(db, current_user, quiz)
 
     # Check max attempts
     if quiz.max_attempts > 0 and current_user.role == UserRole.STUDENT:

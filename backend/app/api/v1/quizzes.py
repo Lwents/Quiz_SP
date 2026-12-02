@@ -7,6 +7,7 @@ from sqlalchemy import select, func, and_
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
+from app.core.course_access import blocked_subject_ids, ensure_quiz_access
 from app.models.quiz import Quiz, QuizStatus, DifficultyLevel, Subject, Topic
 from app.models.question import Question, QuizQuestion, QuestionType
 from app.models.attempt import Attempt, AttemptAnswer, AttemptStatus
@@ -69,6 +70,12 @@ async def list_quizzes(
     query = query.order_by(Quiz.created_at.desc())
     result = await db.execute(query)
     quizzes = result.scalars().all()
+
+    # Quizzes of locked courses stay hidden until the student unlocks the course.
+    blocked = await blocked_subject_ids(db, current_user)
+    if blocked:
+        quizzes = [q for q in quizzes
+                   if (q.subject_id or (q.topic.subject_id if q.topic else None)) not in blocked]
 
     response = []
     for q in quizzes:
@@ -280,6 +287,7 @@ async def get_quiz_detail(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"error": {"code": "QUIZ_NOT_PUBLISHED", "message": "This quiz is not available"}}
         )
+    await ensure_quiz_access(db, current_user, quiz)
 
     is_teacher_or_admin = current_user.role in (UserRole.TEACHER, UserRole.ADMIN)
 

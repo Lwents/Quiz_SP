@@ -8,6 +8,7 @@ from sqlalchemy import select, func, and_
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
+from app.core.course_access import ensure_subject_access
 from app.models.quiz import Subject, Topic, Quiz, QuizStatus
 from app.models.lesson import Lesson, UserLessonProgress
 from app.models.user import User, UserRole
@@ -38,6 +39,7 @@ async def get_subject_curriculum(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "SUBJECT_NOT_FOUND", "message": "Không tìm thấy môn học"}}
         )
+    await ensure_subject_access(db, current_user, subject_id)
 
     # Get topics with lessons and quizzes
     topics_res = await db.execute(
@@ -160,6 +162,7 @@ async def get_lesson_detail(
         )
 
     subject = lesson.topic.subject
+    await ensure_subject_access(db, current_user, subject.id)
 
     # Check user completion
     is_completed = False
@@ -253,6 +256,8 @@ async def toggle_lesson_complete(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "LESSON_NOT_FOUND", "message": "Không tìm thấy bài học"}}
         )
+    topic = await db.get(Topic, lesson.topic_id)
+    await ensure_subject_access(db, current_user, topic.subject_id if topic else None)
 
     prog_res = await db.execute(
         select(UserLessonProgress).where(

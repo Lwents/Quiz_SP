@@ -40,6 +40,10 @@ export interface Subject {
   code: string;
   description?: string;
   created_at: string;
+  /** Course requires a password; the password itself is never sent to the browser. */
+  is_locked?: boolean;
+  /** Whether the current user may open it (staff, or a student who unlocked it). */
+  has_access?: boolean;
 }
 
 export interface Topic {

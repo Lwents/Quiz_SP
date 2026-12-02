@@ -1,4 +1,5 @@
 import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../../components/ConfirmStartQuizModal";
+import { CourseUnlockPanel, courseLockedInfo } from '../../components/CourseUnlockPanel';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../api/client';
@@ -34,6 +35,7 @@ export const CourseDetailPage: React.FC = () => {
 
   const [curriculum, setCurriculum] = useState<CourseCurriculum | null>(null);
   const [loading, setLoading] = useState(true);
+  const [locked, setLocked] = useState<{ subjectName?: string } | null>(null);
   const [expandedTopics, setExpandedTopics] = useState<Record<string, boolean>>({});
   const [quizModalOpen, setQuizModalOpen] = useState(false);
   const [selectedQuizForConfirm, setSelectedQuizForConfirm] = useState<ConfirmQuizInfo | null>(null);
@@ -64,6 +66,7 @@ export const CourseDetailPage: React.FC = () => {
 
   const fetchCurriculum = async () => {
     setLoading(true);
+    setLocked(null);
     try {
       const res = await apiClient.get(`/lessons/subject/${subjectId}`);
       setCurriculum(res.data);
@@ -75,7 +78,13 @@ export const CourseDetailPage: React.FC = () => {
       });
       setExpandedTopics(exp);
     } catch (err) {
-      console.error('Error fetching curriculum:', err);
+      const lockInfo = courseLockedInfo(err);
+      if (lockInfo) {
+        setCurriculum(null);
+        setLocked(lockInfo);
+      } else {
+        console.error('Error fetching curriculum:', err);
+      }
     } finally {
       setLoading(false);
     }
@@ -111,6 +120,12 @@ export const CourseDetailPage: React.FC = () => {
           <p className="text-sm font-medium text-slate-600">Đang tải giáo trình khóa học...</p>
         </div>
       </div>
+    );
+  }
+
+  if (locked && subjectId) {
+    return (
+      <CourseUnlockPanel subjectId={subjectId} subjectName={locked.subjectName} onUnlocked={fetchCurriculum} />
     );
   }
 

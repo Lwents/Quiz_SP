@@ -1,7 +1,7 @@
 import uuid
 from typing import Optional, List
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.models.quiz import QuizStatus, DifficultyLevel
 from app.schemas.question import QuestionStudentResponse, QuestionTeacherResponse
 
@@ -19,9 +19,21 @@ class SubjectCreate(SubjectBase):
 class SubjectResponse(SubjectBase):
     id: uuid.UUID
     created_at: datetime
+    # Course password state for the requesting user. The password/hash is never returned.
+    is_locked: bool = False
+    has_access: bool = True
 
     class Config:
         from_attributes = True
+
+
+class CourseUnlockRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=200)
+
+
+class CoursePasswordUpdate(BaseModel):
+    # null/omitted removes the password and makes the course open again.
+    password: Optional[str] = Field(default=None, max_length=200)
 
 
 class TopicBase(BaseModel):
