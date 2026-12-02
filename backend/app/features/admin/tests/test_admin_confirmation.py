@@ -64,11 +64,12 @@ async def test_correct_admin_password_permits_role_change_and_response_excludes_
     actor, password = administrator()
     target = SimpleNamespace(id=uuid.uuid4(), email='student@example.com', full_name='Student', role=UserRole.STUDENT,
                              is_active=True, avatar_url=None, created_at=None)
-    db = MagicMock(execute=AsyncMock(side_effect=[MagicMock(), db_result(target), db_result(None)]), commit=AsyncMock(), refresh=AsyncMock())
+    db = MagicMock(execute=AsyncMock(side_effect=[MagicMock(), db_result(target), db_result(None), db_result(SimpleNamespace(verified_at=None))]), commit=AsyncMock(), refresh=AsyncMock())
     response = await update_user_for_admin(target.id, AdminUserUpdate(role=UserRole.ADMIN, admin_password=password), db, actor)
     assert target.role == UserRole.ADMIN
     db.commit.assert_awaited_once()
     assert 'admin_password' not in response and password not in str(response)
+    assert response['email_verification_status'] == 'PENDING'
 
 
 @pytest.mark.anyio

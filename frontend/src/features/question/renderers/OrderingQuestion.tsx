@@ -135,6 +135,19 @@ export const OrderingQuestion: React.FC<QuestionRendererProps> = ({ question, va
           </div>
         </SortableContext>
       </DndContext>
+      {!disabled && currentList.length > 0 && (
+        <div className="mt-4 space-y-2">
+          <button type="button" onClick={() => onChange([...currentList])}
+            className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer">
+            Xác nhận thứ tự hiện tại
+          </button>
+          <p className="text-xs text-slate-500" role="status">
+            {Array.isArray(value) && value.length === initialItems.length
+              ? 'Đã ghi nhận câu trả lời. Bạn vẫn có thể thay đổi thứ tự.'
+              : 'Nếu muốn giữ nguyên thứ tự trên, hãy bấm xác nhận để ghi nhận câu trả lời.'}
+          </p>
+        </div>
+      )}
     </div>
   );
 };

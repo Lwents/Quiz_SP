@@ -1,6 +1,6 @@
 import uuid
+from typing import Literal, Optional
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, EmailStr, Field, field_validator, SecretStr, ConfigDict
 
@@ -64,3 +64,4 @@ class AdminUserUpdate(BaseModel):
 class AdminUserResponse(UserResponse):
     created_at: datetime
     last_login_at: Optional[datetime] = None
+    email_verification_status: Literal["PENDING", "VERIFIED", "LEGACY"]

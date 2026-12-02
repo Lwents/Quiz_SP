@@ -9,7 +9,11 @@ practice reports, notices, and the existing backup/restore screen.
 - Overview supports 7, 30 and 90 days. Charts and CSV exports use UTC dates.
 - Account charts count records currently present in `users`, including locked
   accounts. Growth reconstructs creation dates of those records, not deleted users.
-- Enabled accounts are labelled “Được phép truy cập”; this is not an online count.
+- The enabled/locked state is separate from email confirmation and online status.
+- Account cards distinguish the lock state from email verification. Unconfirmed
+  registrations are labelled in red “Chưa xác thực email · Không được phép truy cập”. Existing
+  accounts without a verification record are explicitly labelled as legacy,
+  rather than being described as email-verified. CSV exports include this status.
 - Online users are distinct users with a visible-tab presence heartbeat. Tabs
   send heartbeats every 15 seconds and signal hiding/closing independently.
   Admins receive snapshots over authenticated SSE every three seconds; abrupt
@@ -53,6 +57,15 @@ practice reports, notices, and the existing backup/restore screen.
   creation. `PUBLIC_APP_URL` is the trusted frontend address for these links
   (local default `http://localhost:5173`; production compose uses the website).
   Opening the link does not consume it: users explicitly confirm on the page.
+  Pending registration records appear in administration before confirmation;
+  they cannot log in, refresh a session, or access authenticated API routes.
+- A server task checks timed attempts every five seconds and grades overdue
+  attempts from saved answers, even when the student has closed the browser.
+  It runs immediately at startup to catch earlier overdue attempts, respects
+  extensions, and leaves untimed attempts open. Submission time and duration are
+  capped at the deadline. Grading and answer writes share a row lock to prevent
+  duplicate grading; a deadline is rechecked after obtaining that lock.
+  Administrator attempt history refreshes every five seconds while visible.
 - Both roles open profile and logout actions through the avatar dropdown.
 - Login trims and normalizes email case on both client and server, including
   legacy stored addresses with outer spaces; passwords remain case-sensitive.

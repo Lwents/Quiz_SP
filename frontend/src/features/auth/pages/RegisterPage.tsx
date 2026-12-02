@@ -2,10 +2,16 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { authErrorMessage } from '../../../shared/api/authErrors';
-import { Logo } from '../../../shared/components/Logo';
-import { Lock, Mail, User as UserIcon, AlertCircle, ArrowRight } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import LoginAvatar from '../../../shared/components/LoginAvatar';
+import './login.css';
+import { vietnameseValidity, clearVietnameseValidity } from './validation';
 
 export const RegisterPage: React.FC = () => {
+  const [activeField, setActiveField] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [gaze, setGaze] = useState(0);
+  const watchInput = (input: HTMLInputElement) => setGaze(Math.max(-1, Math.min(1, ((input.selectionStart ?? input.value.length) * 8 - input.scrollLeft) / Math.max(1, input.clientWidth - 32) * 2 - 1)));
   const [sent, setSent] = useState(false);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -15,6 +21,7 @@ export const RegisterPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
     setLoading(true);
 
@@ -36,89 +43,41 @@ export const RegisterPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center py-6 px-4 sm:px-6 lg:px-8 bg-slate-50">
-      <div className="max-w-md w-full min-w-0 space-y-5 bg-white p-5 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
-        <div className="text-center">
-          <div className="flex justify-center">
-            <Logo size="lg" showSubtitle={true} />
-          </div>
-        </div>
-
-        {error && (
-          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2.5">
-            <AlertCircle className="w-5 h-5 shrink-0" />
-            <span>{error}</span>
-          </div>
+    <main className="lwent-login">
+      <section className="lwent-login-card" aria-labelledby="register-title">
+        <LoginAvatar covering={activeField === 'password' || showPassword || loading} watching={!!activeField && activeField !== 'password' && !showPassword && !loading} gaze={gaze} />
+        <header className="login-heading">
+          <h1 id="register-title">Bắt đầu cùng Lwent!</h1>
+          <p>Tạo tài khoản để học và luyện tập mỗi ngày.</p>
+        </header>
+        {error && <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><AlertCircle className="h-5 w-5 shrink-0" /><span>{error}</span></div>}
+        {sent ? <div className="space-y-4 rounded-xl bg-blue-50 p-4 text-sm text-slate-600" role="status"><h2 className="text-lg font-bold text-slate-900">Kiểm tra email của bạn</h2><p>Đã gửi link xác minh đến <strong className="break-all">{email}</strong>. Hãy kiểm tra hộp thư và thư rác. Link có hiệu lực 24 giờ.</p><Link to="/verify-email" className="block font-semibold text-blue-600">Chưa nhận được thư? Gửi lại link</Link></div> : (
+          <form onSubmit={handleSubmit} onInvalidCapture={vietnameseValidity} onInputCapture={clearVietnameseValidity} aria-busy={loading}>
+            <div className="login-field">
+              <label htmlFor="register-name">Họ và tên</label>
+              <input id="register-name" name="full_name" type="text" autoComplete="name" required maxLength={255} disabled={loading} value={fullName} placeholder="Nhập họ và tên"
+                onFocus={(e) => { setActiveField('name'); watchInput(e.currentTarget); }} onBlur={() => setActiveField(null)} onSelect={(e) => watchInput(e.currentTarget)} onChange={(e) => { setFullName(e.target.value); watchInput(e.currentTarget); }} />
+            </div>
+            <div className="login-field">
+              <label htmlFor="register-email">Email</label>
+              <input id="register-email" name="email" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required maxLength={254} disabled={loading} value={email} placeholder="Nhập email của bạn"
+                onFocus={(e) => { setActiveField('email'); watchInput(e.currentTarget); }} onBlur={() => setActiveField(null)} onChange={(e) => { setEmail(e.target.value); watchInput(e.currentTarget); }} />
+            </div>
+            <div className="login-field">
+              <label htmlFor="register-password">Mật khẩu</label>
+              <div className="relative">
+                <input id="register-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required minLength={6} maxLength={72} disabled={loading} style={{ paddingRight: 52 }} value={password} placeholder="Tối thiểu 6 ký tự"
+                  onFocus={() => setActiveField('password')} onBlur={() => setActiveField(null)} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" disabled={loading} aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={showPassword} onClick={() => setShowPassword((shown) => !shown)} className="absolute inset-y-0 right-1 flex w-11 items-center justify-center rounded-lg text-slate-500 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-500">
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                </button>
+              </div>
+            </div>
+            <button type="submit" disabled={loading} className="login-submit">{loading ? <><span className="login-spinner" aria-hidden="true" />Đang tạo tài khoản…</> : <>Tạo tài khoản <ArrowRight size={18} /></>}</button>
+          </form>
         )}
-
-        {sent ? <div className="space-y-4 text-sm text-slate-600" role="status"><h3 className="text-lg font-bold text-slate-900">Kiểm tra email của bạn</h3><p>Đã gửi link xác minh đến <strong className="break-all">{email}</strong>. Hãy kiểm tra hộp thư và thư rác. Link có hiệu lực 24 giờ.</p><Link to="/verify-email" className="block text-blue-600 font-semibold">Chưa nhận được thư? Gửi lại link</Link></div> : <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Họ và tên</label>
-            <div className="relative">
-              <UserIcon className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                placeholder="Nhập họ và tên..."
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Email</label>
-            <div className="relative">
-              <Mail className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                placeholder="Nhập email..."
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Mật khẩu</label>
-            <div className="relative">
-              <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                placeholder="Nhập mật khẩu (tối thiểu 6 ký tự)..."
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-          >
-            {loading ? 'Đang tạo tài khoản...' : 'Tạo tài khoản'}
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>}
-
-        <p className="text-sm text-center text-slate-600">
-          Đã có tài khoản?{' '}
-          <Link to="/login" className="text-blue-600 hover:text-blue-700 font-semibold">
-            Đăng nhập ngay
-          </Link>
-        </p>
-      </div>
-    </div>
+        <p className="login-register">Đã có tài khoản? <Link to="/login">Đăng nhập ngay</Link></p>
+      </section>
+    </main>
   );
 };

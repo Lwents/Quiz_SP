@@ -23,108 +23,11 @@ from app.features.attempts.schemas import (
     QuestionReviewItem,
 )
 from app.features.quizzes.schemas import QuestionStudentResponse, QuestionTeacherResponse
-from app.features.quizzes.scoring import score_question
+from app.features.attempts.lifecycle import grade_and_finalize_attempt
 from app.features.auth.deps import get_current_user
 from app.features.quizzes.student_view import student_question_config
 
 router = APIRouter(prefix="/attempts", tags=["attempts"])
-
-async def grade_and_finalize_attempt(attempt: Attempt, db: AsyncSession, *, only_if_expired: bool = False) -> Attempt:
-    # Serialize grading and answer writes, then reload after acquiring the lock.
-    locked = await db.execute(
-        select(Attempt).where(Attempt.id == attempt.id).with_for_update()
-        .execution_options(populate_existing=True)
-        .options(
-            selectinload(Attempt.quiz).selectinload(Quiz.quiz_questions).selectinload(QuizQuestion.question),
-            selectinload(Attempt.answers),
-        )
-    )
-    attempt = locked.scalar_one()
-    if attempt.status in (AttemptStatus.SUBMITTED, AttemptStatus.GRADED):
-        return attempt
-
-    if only_if_expired:
-        duration = attempt.quiz.duration_minutes
-        deadline = attempt.started_at + timedelta(minutes=duration + attempt.extra_minutes)
-        if duration <= 0 or datetime.now(timezone.utc) < deadline:
-            return attempt
-
-    # Ensure relations are loaded
-    if not attempt.quiz or not hasattr(attempt.quiz, 'quiz_questions') or not attempt.answers:
-        res = await db.execute(
-            select(Attempt)
-            .where(Attempt.id == attempt.id)
-            .options(
-                selectinload(Attempt.quiz).selectinload(Quiz.quiz_questions).selectinload(QuizQuestion.question),
-                selectinload(Attempt.answers)
-            )
-        )
-        attempt = res.scalar_one()
-
-    quiz = attempt.quiz
-    now = datetime.now(timezone.utc)
-    if not attempt.submitted_at:
-        attempt.submitted_at = now
-    delta = now - attempt.started_at
-    attempt.duration_seconds = max(0, int(delta.total_seconds()))
-
-    user_answers_map = {a.question_id: a for a in attempt.answers}
-
-    total_score = 0.0
-    max_total_score = 0.0
-
-    for qq in quiz.quiz_questions:
-        q = qq.question
-        q_points = qq.points_override if qq.points_override is not None else q.points
-        max_total_score += q_points
-
-        att_ans = user_answers_map.get(q.id)
-        user_val = att_ans.answer if att_ans else None
-
-        if user_val is None or user_val == '' or user_val == [] or user_val == {}:
-            is_correct_str = 'false'
-            score_earned = 0.0
-        else:
-            score_result = score_question(
-                q_type=q.type.value,
-                config=q.config or {},
-                user_answer=user_val,
-                max_score=q_points
-            )
-            score_earned = score_result['score']
-            if score_result['correct']:
-                is_correct_str = 'true'
-            elif score_earned > 0:
-                is_correct_str = 'partial'
-            else:
-                is_correct_str = 'false'
-
-        total_score += score_earned
-
-        if not att_ans:
-            att_ans = AttemptAnswer(
-                attempt_id=attempt.id,
-                question_id=q.id,
-                answer=user_val,
-                score=score_earned,
-                max_score=q_points,
-                is_correct=is_correct_str
-            )
-            db.add(att_ans)
-        else:
-            att_ans.score = score_earned
-            att_ans.max_score = q_points
-            att_ans.is_correct = is_correct_str
-
-    attempt.score = round(total_score, 2)
-    attempt.max_score = round(max_total_score, 2)
-    attempt.status = AttemptStatus.GRADED
-
-    await db.commit()
-    await db.refresh(attempt)
-    return attempt
-
-
 
 @router.post("/quiz/{quiz_id}", response_model=AttemptStartResponse, status_code=status.HTTP_201_CREATED)
 async def start_quiz_attempt(
@@ -436,12 +339,12 @@ async def save_answer(
             detail={"error": {"code": "ATTEMPT_ALREADY_CLOSED", "message": "Attempt is already submitted"}}
         )
 
-    # Check if expired (grace period of 15 seconds for network latency)
+    # Enforce the same deadline as the server expiry worker.
     quiz = await db.get(Quiz, attempt.quiz_id)
     if quiz and quiz.duration_minutes > 0:
         elapsed = (datetime.now(timezone.utc) - attempt.started_at).total_seconds()
-        if elapsed > (quiz.duration_minutes + attempt.extra_minutes) * 60 + 15:
-            await grade_and_finalize_attempt(attempt, db)
+        if elapsed >= (quiz.duration_minutes + attempt.extra_minutes) * 60:
+            await grade_and_finalize_attempt(attempt, db, only_if_expired=True)
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={"error": {"code": "TIME_EXPIRED", "message": "Thời gian làm bài thi đã kết thúc"}}

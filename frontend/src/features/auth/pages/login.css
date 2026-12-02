@@ -1,0 +1,345 @@
+.lwent-login {
+  --login-ink: #243e68;
+  --login-accent: #2563eb;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 36px 20px;
+  background: #eff6ff;
+  color: var(--login-ink);
+}
+.lwent-login-card {
+  width: min(100%, 428px);
+  padding: 28px 36px 25px;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow:
+    0 8px 40px #1e40af0d,
+    0 1px 3px #1e40af08;
+}
+.login-avatar {
+  width: 198px;
+  max-width: 75%;
+  margin: 17px auto 10px;
+  aspect-ratio: 1;
+  user-select: none;
+}
+.login-avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.login-avatar-head {
+  transform-origin: 120px 145px;
+  transform: translate(calc(var(--avatar-look-x) * 2px), calc(var(--avatar-look-y) * 0.4px))
+    rotate(calc(var(--avatar-look-x) * 3deg));
+  transition: transform 220ms ease-out;
+}
+.login-avatar-tail {
+  transform-origin: 178px 224px;
+  animation: login-tail-sway 4s ease-in-out infinite;
+}
+.login-avatar-ear {
+  transition: transform 240ms ease-out;
+}
+.login-avatar-ear-left {
+  transform-origin: 77px 91px;
+  transform: rotate(calc(var(--avatar-look-x) * -4deg));
+}
+.login-avatar-ear-right {
+  transform-origin: 163px 91px;
+  transform: rotate(calc(var(--avatar-look-x) * 4deg));
+}
+.login-avatar[data-covering='true'] .login-avatar-ear-left {
+  transform: rotate(-8deg);
+}
+.login-avatar[data-covering='true'] .login-avatar-ear-right {
+  transform: rotate(8deg);
+}
+.login-avatar-pupils {
+  transform: translate(calc(var(--avatar-look-x) * 5px), calc(var(--avatar-look-y) * 1px));
+  transition: transform 180ms ease-out;
+}
+.login-avatar-eyes {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: login-blink 6s 1s infinite;
+}
+.login-avatar-arm {
+  transition: transform 460ms cubic-bezier(0.4, 0, 0.15, 1);
+}
+.login-avatar-arm-left {
+  transform-origin: 35px 168px;
+  transform: translate(-12px, 112px) rotate(-16deg);
+}
+.login-avatar-arm-right {
+  transform-origin: 205px 168px;
+  transform: translate(12px, 112px) rotate(16deg);
+  transition-delay: 45ms;
+}
+.login-avatar[data-covering='true'] .login-avatar-arm {
+  transform: translate(0, 0) rotate(0);
+}
+.login-avatar[data-covering='true'] .login-avatar-head {
+  transform: translate(0, 3px);
+}
+.login-avatar-finger {
+  transform-origin: 97px 108px;
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform 300ms ease-out,
+    opacity 120ms;
+}
+.login-avatar[data-watching='true'] .login-avatar-brows {
+  transform: translateY(-1px);
+}
+.login-avatar[data-angry='true'] .login-avatar-head {
+  animation: login-angry-shake 360ms ease-in-out;
+}
+.login-avatar[data-angry='true'] .login-avatar-ear-left {
+  transform: rotate(-20deg);
+}
+.login-avatar[data-angry='true'] .login-avatar-ear-right {
+  transform: rotate(20deg);
+}
+.login-avatar[data-angry='true'] .login-avatar-arm-right {
+  transform: translate(32px, 36px);
+}
+.login-avatar[data-angry='true'] .login-avatar-arm-right .login-avatar-finger {
+  transform: scaleY(1);
+  opacity: 1;
+}
+.login-avatar[data-angry='true'] .login-avatar-arm-right .login-avatar-middle-pad {
+  opacity: 0;
+}
+.login-avatar[data-angry='true'] .login-avatar-tail {
+  animation-duration: 800ms;
+}
+.login-heading {
+  text-align: center;
+  margin: 0 0 28px;
+}
+.login-heading h1 {
+  margin: 0 0 8px;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.65px;
+  color: #172f55;
+}
+.login-field {
+  margin-top: 23px;
+}
+.login-field label {
+  display: block;
+  color: var(--login-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.login-field input {
+  display: block;
+  width: 100%;
+  height: 56px;
+  margin-top: 10px;
+  padding: 0 16px;
+  border: 1.5px solid #c7d9f5;
+  border-radius: 6px;
+  background: #f8fbff;
+  color: #172f55;
+  font-size: 16px;
+  outline: none;
+  transition:
+    border-color 160ms,
+    box-shadow 160ms,
+    background 160ms;
+}
+.login-field input::placeholder {
+  color: #7285a3;
+  opacity: 1;
+  font-size: 14px;
+}
+.login-field input:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px #2563eb1c;
+  outline: none;
+}
+.login-field input::selection {
+  background: #bfdbfe;
+  color: #172f55;
+}
+.login-field input:-webkit-autofill {
+  -webkit-text-fill-color: #172f55;
+  caret-color: #172f55;
+  box-shadow: 0 0 0 1000px #eff6ff inset;
+}
+.login-field input:-webkit-autofill:focus {
+  box-shadow:
+    0 0 0 1000px #eff6ff inset,
+    0 0 0 3px #2563eb1c;
+}
+.login-field input[type='password'] {
+  letter-spacing: 2px;
+}
+.login-field input[type='password']::placeholder {
+  letter-spacing: 0;
+}
+.login-password-control {
+  position: relative;
+  margin-top: 10px;
+}
+.login-password-control input {
+  margin-top: 0;
+  padding-right: 56px;
+}
+.login-password-control input::-ms-reveal {
+  display: none;
+}
+.login-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #a5683d;
+  font-size: 12px;
+  font-weight: 600;
+}
+.login-password-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+.login-password-toggle:hover {
+  color: #b45120;
+  background: #fff0df;
+}
+.login-password-toggle:focus-visible,
+.login-submit:focus-visible {
+  outline: 2px solid #bd5b26;
+  outline-offset: 4px;
+}
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 29px;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--login-accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 650;
+  transition:
+    background 160ms,
+    box-shadow 160ms,
+    transform 160ms;
+}
+.login-submit:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 4px 12px #2563eb26;
+}
+.login-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.login-submit > span[aria-hidden='true']:not(.login-spinner) {
+  font-size: 20px;
+  font-weight: 400;
+}
+.login-submit:disabled {
+  opacity: 0.65;
+}
+.login-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff60;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: login-spin 700ms linear infinite;
+}
+@keyframes login-blink {
+  0%,
+  43%,
+  47%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes login-tail-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes login-angry-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25%,
+  75% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@media (max-width: 480px) {
+  .lwent-login {
+    padding: 20px 16px;
+  }
+  .lwent-login-card {
+    padding: 24px;
+    border-radius: 12px;
+  }
+  .login-avatar {
+    width: 180px;
+    margin-top: 12px;
+  }
+  .login-heading {
+    margin-bottom: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lwent-login *,
+  .lwent-login *::before,
+  .lwent-login *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.lwent-login { background: radial-gradient(ellipse at 18% 10%, #60a5fa55, transparent 52%), radial-gradient(ellipse at 85% 90%, #93c5fd44, transparent 48%), #eaf2ff; }
+.lwent-login-card { border-radius: 24px; box-shadow: 0 20px 70px #1e40af14; }
+.login-brand { display:flex; justify-content:center; margin-bottom: 4px; }
+.login-heading p { color:#64748b; font-size:14px; margin-top:8px; }
+.login-register { text-align:center; color:#64748b; font-size:14px; margin-top:24px; }
+.login-register a { color:#2563eb; font-weight:650; }
+.login-submit { border-radius:12px; cursor:pointer; }
+.login-field input { border-radius:12px; }
+.login-submit:focus-visible, .login-register a:focus-visible { outline:3px solid #93c5fd; outline-offset:4px; }

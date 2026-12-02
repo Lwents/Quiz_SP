@@ -94,3 +94,38 @@ def test_confirmation_url_requires_trusted_origin(monkeypatch, url):
     monkeypatch.setattr(service.settings, 'PUBLIC_APP_URL', url)
     with pytest.raises(HTTPException):
         service.confirmation_url(secrets.token_urlsafe(32))
+
+@pytest.mark.asyncio
+async def test_register_saves_student_and_requests_verification_without_real_email(monkeypatch):
+    from app.features.auth import router as auth
+    from app.features.accounts.schemas import UserCreate
+    from app.features.accounts.models import UserRole
+    from app.core.security import verify_password
+    monkeypatch.setattr(auth, 'load_policy', AsyncMock(return_value=SimpleNamespace(registration_enabled=True)))
+    send = AsyncMock()
+    monkeypatch.setattr(auth, 'send_verification', send)
+    db = database(None)
+    db.refresh = AsyncMock()
+    password = secrets.token_urlsafe(18)
+    user = await auth.register(UserCreate(email='New.Student@example.com', full_name='Sinh viên thử', password=password), db)
+    assert user.email == 'new.student@example.com'
+    assert user.role == UserRole.STUDENT
+    assert verify_password(password, user.hashed_password)
+    send.assert_awaited_once_with(db, user)
+    db.commit.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_register_existing_email_does_not_create_or_send(monkeypatch):
+    from app.features.auth import router as auth
+    from app.features.accounts.schemas import UserCreate
+    monkeypatch.setattr(auth, 'load_policy', AsyncMock(return_value=SimpleNamespace(registration_enabled=True)))
+    send = AsyncMock()
+    monkeypatch.setattr(auth, 'send_verification', send)
+    db = database(SimpleNamespace(id=uuid.uuid4()))
+    with pytest.raises(HTTPException) as error:
+        await auth.register(UserCreate(email='existing@example.com', full_name='Sinh viên thử', password=secrets.token_urlsafe(18)), db)
+    assert error.value.detail['error']['code'] == 'EMAIL_EXISTS'
+    db.add.assert_not_called()
+    db.commit.assert_not_awaited()
+    send.assert_not_awaited()

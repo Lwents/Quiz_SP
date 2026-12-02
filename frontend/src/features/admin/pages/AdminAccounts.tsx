@@ -18,6 +18,14 @@ const roleName = (role: string) =>
       ? "Sinh viên"
       : "Quyền cũ";
 const empty = { full_name: "", email: "", password: "", role: "STUDENT" };
+const verificationLabel = (account: Account) => {
+  switch (account.email_verification_status) {
+    case "PENDING": return "Chưa xác thực email · Không được phép truy cập";
+    case "VERIFIED": return "Email đã xác minh";
+    case "LEGACY": return "Tài khoản cũ · Không có bản ghi xác minh email";
+    default: return "Chưa có dữ liệu xác minh email";
+  }
+};
 export function AdminAccounts() {
   const actor = useAuthStore((state) => state.user);
   const [historyUser, setHistoryUser] = useState<Account | null>(null);
@@ -182,12 +190,13 @@ export function AdminAccounts() {
             className={`${button} shrink-0`}
             onClick={() =>
               exportCsv("tai-khoan.csv", [
-                ["Họ tên", "Email", "Vai trò", "Trạng thái"],
+                ["Họ tên", "Email", "Vai trò", "Trạng thái khóa", "Xác minh email"],
                 ...users.map((u) => [
                   u.full_name,
                   u.email,
                   roleName(u.role),
                   u.is_active ? "Mở" : "Khóa",
+                  verificationLabel(u),
                 ]),
               ])
             }
@@ -206,8 +215,10 @@ export function AdminAccounts() {
                 <h3 className="font-bold">{u.full_name}</h3>
                 <p className="break-all text-sm text-slate-500">{u.email}</p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {u.is_active ? "Được phép truy cập" : "Đã khóa"} ·{" "}
+                  {u.is_active ? "Không bị khóa" : "Đã khóa"} ·{" "}
                   {roleName(u.role)}
+                  <br />
+                  <span className={u.email_verification_status === 'PENDING' ? 'font-semibold text-red-600' : ''}>{verificationLabel(u)}</span>
                   <br />
                   Tạo: {dateTime(u.created_at)} · Đăng nhập:{" "}
                   {dateTime(u.last_login_at)}

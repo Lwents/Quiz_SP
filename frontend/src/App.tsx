@@ -145,7 +145,7 @@ const PageLoading: React.FC = () => (
 const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
   const isNetworkLab = pathname.startsWith('/network-lab');
-  const isLogin = pathname === '/login' || pathname === '/login/' || pathname.startsWith('/verify-email');
+  const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
   return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'min-h-screen bg-slate-50 flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     {!isNetworkLab && !isLogin && <Navbar />}

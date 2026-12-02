@@ -9,6 +9,7 @@ from app.core.database import get_db
 from app.core.security import decode_token, token_matches_user
 from app.features.auth.login_sessions import validate_session
 from app.features.accounts.models import User, UserRole
+from app.features.auth.email_verification import require_verified
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -43,6 +44,7 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Inactive or deleted user"
         )
+    await require_verified(db, user)
     await validate_session(db, payload, user.id, touch=not request.url.path.endswith(("/notifications", "/admin/sessions", "/presence", "/presence/stream")))
     return user
 
@@ -83,6 +85,7 @@ async def get_optional_current_user(
     if not token_matches_user(payload, user):
         return None
     try:
+        await require_verified(db, user)
         await validate_session(db, payload, user.id)
     except HTTPException:
         return None
