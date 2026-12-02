@@ -20,7 +20,6 @@ import { CourseListPage } from './features/courses/pages/CourseListPage';
 import { CourseDetailPage } from './features/courses/pages/CourseDetailPage';
 import { LessonPlayerPage } from './features/courses/pages/LessonPlayerPage';
 import { RouterSimPage } from './features/network-lab/pages/RouterSimPage';
-import { BackupSettingsPage } from './features/admin/pages/BackupSettingsPage';
 import { AdminCenterPage } from './features/admin/pages/AdminCenterPage';
 import { useAuthStore } from './shared/stores/authStore';
 import type { UserRole } from './shared/types';
@@ -54,8 +53,6 @@ const PageTitleHandler: React.FC = () => {
       document.title = 'Quản lý môn học | Lwent Pro';
     } else if (path.startsWith('/teacher')) {
       document.title = 'Quản trị đề thi | Lwent Pro';
-    } else if (path.startsWith('/settings/backup')) {
-      document.title = 'Sao lưu dữ liệu | Lwent Pro';
     } else if (path.startsWith('/admin/analytics')) {
       document.title = 'Quản trị hệ thống | Lwent Pro';
     } else if (path.startsWith('/dashboard') || path.startsWith('/profile')) {
@@ -200,7 +197,8 @@ export const App: React.FC = () => {
             </Route>
             <Route element={<RoleRoute allowedRoles={['ADMIN']} roleLabel="quản trị viên" />}>
               <Route path="/admin/analytics" element={<AdminCenterPage />} />
-              <Route path="/settings/backup" element={<BackupSettingsPage />} />
+              {/* Old link: backup now lives as a tab inside the admin center. */}
+              <Route path="/settings/backup" element={<Navigate to="/admin/analytics?tab=backup" replace />} />
             </Route>
             <Route path="*" element={<RootRedirect />} />
           </Routes>

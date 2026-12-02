@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import {
   Activity,
   Bell,
@@ -20,6 +20,7 @@ import { AdminAccounts } from "./AdminAccounts";
 import { AdminReports } from "./AdminReports";
 import { AdminOnlinePage } from "./AdminOnlinePage";
 import { AdminIntegrationsPage } from "./AdminIntegrationsPage";
+import { BackupSettingsPage } from "./BackupSettingsPage";
 import { dateTime, eventNames, exportCsv } from "../adminTypes";
 import type { Event, Session, Policy, Notice } from "../adminTypes";
 
@@ -33,6 +34,7 @@ const tabs = [
   { id: "health", name: "Sức khỏe hệ thống", icon: HeartPulse },
   { id: "reports", name: "Báo cáo luyện tập", icon: ChartNoAxesCombined },
   { id: "notices", name: "Thông báo", icon: Bell },
+  { id: "backup", name: "Sao lưu & khôi phục", icon: Database },
 ];
 export const adminButton =
   "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50";
@@ -90,13 +92,6 @@ export function AdminCenterPage() {
                 {t.name}
               </button>
             ))}
-            <Link
-              className="flex shrink-0 items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50"
-              to="/settings/backup"
-            >
-              <Database size={17} />
-              Sao lưu & khôi phục
-            </Link>
           </nav>
         </aside>
         <main className="min-w-0 flex-1">
@@ -108,6 +103,8 @@ export function AdminCenterPage() {
             <AdminReports />
           ) : tab === "active" ? (
             <AdminOnlinePage />
+          ) : tab === "backup" ? (
+            <BackupSettingsPage embedded />
           ) : tab === "security" ? (
             <div className="space-y-5">
               <div role="tablist" aria-label="Các phần cấu hình" className="relative grid grid-cols-3 rounded-xl border border-slate-200 bg-slate-100 p-1">

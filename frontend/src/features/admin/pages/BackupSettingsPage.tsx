@@ -36,7 +36,12 @@ const errorMessage = (error: any, fallback: string) => {
   return typeof detail === 'string' ? detail : detail?.error?.message || fallback;
 };
 
-export const BackupSettingsPage: React.FC = () => {
+interface Props {
+  /** Rendered as a tab inside the admin center: no page margins, tab-style heading. */
+  embedded?: boolean;
+}
+
+export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
   const navigate = useNavigate();
   const logout = useAuthStore((state) => state.logout);
   const [file, setFile] = useState<File | null>(null);
@@ -130,12 +135,16 @@ export const BackupSettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <div className={embedded ? 'space-y-5' : 'max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6'}>
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-          <Database className="w-6 h-6 text-blue-600" /> Cấu hình sao lưu dữ liệu
-        </h1>
-        <p className="text-slate-600 mt-2">Sao lưu toàn bộ dữ liệu Quiz_SP và chuyển sang bản cài đặt khác bằng một tệp JSON.</p>
+        {embedded ? (
+          <h2 className="text-xl font-bold">Sao lưu & khôi phục</h2>
+        ) : (
+          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
+            <Database className="w-6 h-6 text-blue-600" /> Cấu hình sao lưu dữ liệu
+          </h1>
+        )}
+        <p className={embedded ? 'mt-1 text-sm text-slate-500' : 'text-slate-600 mt-2'}>Sao lưu toàn bộ dữ liệu Quiz_SP và chuyển sang bản cài đặt khác bằng một tệp JSON.</p>
       </div>
 
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex gap-3">
