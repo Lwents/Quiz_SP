@@ -6,6 +6,7 @@ export type Account = {
   is_active: boolean;
   created_at: string;
   last_login_at: string | null;
+  email_verification_status?: "PENDING" | "VERIFIED" | "LEGACY";
 };
 export type Session = {
   id: string;

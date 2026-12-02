@@ -147,6 +147,7 @@ async def refresh_token_endpoint(refresh_in: RefreshRequest, db: AsyncSession = 
             detail={"error": {"code": "USER_NOT_FOUND", "message": "Tài khoản không tồn tại hoặc đã bị khóa."}}
         )
 
+    await require_verified(db, user)
     await validate_session(db, payload, user.id)
     policy = await load_policy(db)
     remaining = timedelta(seconds=max(1, min(payload["exp"] - datetime.now(timezone.utc).timestamp(), policy.session_hours * 3600)))

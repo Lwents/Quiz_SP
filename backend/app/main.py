@@ -1,5 +1,7 @@
 from pathlib import Path
+import asyncio
 import logging
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -42,8 +44,21 @@ FEATURE_ROUTERS = [
     presence_router,
     integrations_router,
 ]
+from app.features.attempts.lifecycle import expiry_worker
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    worker = asyncio.create_task(expiry_worker(), name="attempt-expiry")
+    try:
+        yield
+    finally:
+        worker.cancel()
+        with suppress(asyncio.CancelledError):
+            await worker
 
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.PROJECT_NAME,
     openapi_url=f"{settings.API_V1_STR}/openapi.json" if settings.API_DOCS_ENABLED else None,
     docs_url="/docs" if settings.API_DOCS_ENABLED else None,

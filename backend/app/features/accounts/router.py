@@ -12,7 +12,7 @@ from app.core.database import get_db
 from app.core.security import verify_password, get_password_hash
 from app.features.accounts.models import User, UserRole
 from app.features.admin.models import AuditLog
-from app.features.auth.models import LoginSession
+from app.features.auth.models import EmailVerification, LoginSession
 from app.features.attempts.models import Attempt, AttemptStatus
 from app.features.courses.models import UserLessonProgress
 from app.features.accounts.schemas import AdminUserResponse, AdminUserUpdate, UserResponse, UserUpdate
@@ -21,6 +21,12 @@ from app.features.auth.deps import get_current_user, require_role
 from app.features.admin.confirmation import confirm_admin_password
 
 router = APIRouter(prefix="/users", tags=["users"])
+
+
+def email_verification_status(row: EmailVerification | None) -> str:
+    if row is None:
+        return "LEGACY"
+    return "VERIFIED" if row.verified_at is not None else "PENDING"
 
 
 @router.get("/admin", response_model=list[AdminUserResponse])
@@ -50,7 +56,12 @@ async def list_users_for_admin(
 
     user_ids = [user.id for user in users]
     latest_logins: Dict[uuid.UUID, datetime] = {}
+    verifications = {}
     if user_ids:
+        verification_rows = (await db.execute(
+            select(EmailVerification).where(EmailVerification.user_id.in_(user_ids))
+        )).scalars().all()
+        verifications = {row.user_id: row for row in verification_rows}
         logins = (
             await db.execute(
                 select(AuditLog.user_id, AuditLog.occurred_at)
@@ -72,6 +83,7 @@ async def list_users_for_admin(
             "avatar_url": user.avatar_url,
             "created_at": user.created_at,
             "last_login_at": latest_logins.get(user.id),
+            "email_verification_status": email_verification_status(verifications.get(user.id)),
         }
         for user in users
     ]
@@ -186,7 +198,11 @@ async def update_user_for_admin(
             .limit(1)
         )
     ).scalar_one_or_none()
-    return {**{column: getattr(target, column) for column in ("id", "email", "full_name", "role", "is_active", "avatar_url", "created_at")}, "last_login_at": latest_login}
+    verification = (await db.execute(select(EmailVerification).where(
+        EmailVerification.user_id == target.id
+    ))).scalar_one_or_none()
+    return {**{column: getattr(target, column) for column in ("id", "email", "full_name", "role", "is_active", "avatar_url", "created_at")}, "last_login_at": latest_login,
+            "email_verification_status": email_verification_status(verification)}
 
 
 @router.get("/profile", response_model=UserResponse)

@@ -59,12 +59,19 @@ export function AccountAttempts({ account, onClose }: { account: Account; onClos
   }
   useEffect(() => {
     let active = true;
+    let fetching = false;
     setLoading(true); setError('');
-    apiClient.get(`/users/admin/${account.id}/attempts`, { params: { limit: 20, offset: page * 20 } })
-      .then((response) => { if (active) setData(response.data); })
+    const load = () => {
+      if (fetching) return;
+      fetching = true;
+      void apiClient.get(`/users/admin/${account.id}/attempts`, { params: { limit: 20, offset: page * 20 } })
+      .then((response) => { if (active) { setData(response.data); setError(''); } })
       .catch(() => { if (active) setError('Không tải được lịch sử bài làm.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .finally(() => { fetching = false; if (active) setLoading(false); });
+    };
+    load();
+    const timer = window.setInterval(() => { if (!document.hidden) load(); }, 5000);
+    return () => { active = false; window.clearInterval(timer); };
   }, [account.id, page, retry]);
   return <section ref={sectionRef} style={{ scrollMarginTop: 100 }} className="rounded-2xl border border-blue-200 bg-white p-5 space-y-4" aria-label="Lịch sử bài làm của tài khoản">
     <header className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-lg font-bold">Bài làm của {account.full_name}</h3><p className="break-all text-sm text-slate-500">{account.email}</p></div><button type="button" onClick={onClose} className="rounded-lg border px-3 py-2 text-sm">Đóng lịch sử</button></header>

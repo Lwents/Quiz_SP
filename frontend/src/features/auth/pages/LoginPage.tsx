@@ -4,13 +4,20 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { apiClient } from '../../../shared/api/client';
 import { authErrorMessage } from '../../../shared/api/authErrors';
-import { Logo } from '../../../shared/components/Logo';
-import { Lock, Mail, AlertCircle, ArrowRight } from 'lucide-react';
+import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import LoginAvatar from '../../../shared/components/LoginAvatar';
+import './login.css';
+import { vietnameseValidity, clearVietnameseValidity } from './validation';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { setAuth } = useAuthStore();
+  const [angry, setAngry] = useState(false);
+  const [activeField, setActiveField] = useState<'email' | 'password' | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [gaze, setGaze] = useState(0);
+  const watchEmail = (input: HTMLInputElement) => setGaze(Math.max(-1, Math.min(1, ((input.value.length * 8 - input.scrollLeft) / Math.max(1, input.clientWidth - 32)) * 2 - 1)));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -20,6 +27,7 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     if (loading) return;
     setError(null);
+    setAngry(false);
     setLoading(true);
 
     try {
@@ -38,6 +46,7 @@ export const LoginPage: React.FC = () => {
       }
     } catch (err: unknown) {
       const message = authErrorMessage(err, 'Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.');
+      setAngry((err as { response?: { status?: number } })?.response?.status === 401);
       setError(message);
       toast.error(message);
     } finally {
@@ -46,78 +55,40 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-dvh flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-slate-50">
-      <div className="max-w-md w-full min-w-0 space-y-7 bg-white p-5 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm">
-        <div className="text-center">
-          <div className="flex justify-center mb-4">
-            <Logo size="lg" showSubtitle={true} />
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Đăng nhập tài khoản</h2>
-          <p className="text-sm text-slate-500 mt-1">Hệ thống luyện tập & kiểm tra trực tuyến</p>
+    <main className="lwent-login">
+      <form onSubmit={handleSubmit} className="lwent-login-card" onInvalidCapture={(event) => { vietnameseValidity(event); setAngry(true); }} onInputCapture={(event) => { clearVietnameseValidity(event); setAngry(false); setError(null); }} aria-labelledby="login-title" aria-busy={loading}>
+        <LoginAvatar angry={angry} covering={activeField === 'password' || showPassword || loading} watching={activeField === 'email' && !showPassword && !loading} gaze={gaze} />
+        <header className="login-heading">
+          <h1 id="login-title">Chào mừng trở lại!</h1>
+          <p>Tiếp tục hành trình học tập cùng Lwent.</p>
+        </header>
+        {error && <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><AlertCircle className="h-5 w-5 shrink-0" /><span>{error}</span></div>}
+        {error?.includes('xác minh') && <Link to="/verify-email" className="text-sm font-semibold text-blue-600">Gửi lại link xác minh email</Link>}
+        <div className="login-field">
+          <label htmlFor="login-email">Email</label>
+          <input id="login-email" name="email" type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required maxLength={254} disabled={loading}
+            value={email} placeholder="Nhập email đã đăng ký"
+            onFocus={(e) => { setActiveField('email'); watchEmail(e.currentTarget); }}
+            onChange={(e) => { setEmail(e.target.value); watchEmail(e.currentTarget); }}
+            onBlur={() => setActiveField(null)} />
         </div>
-
-        {error && (
-          <div role="alert" className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-center gap-2.5">
-            <AlertCircle className="w-5 h-5 shrink-0" />
-            <span>{error}</span>
+        <div className="login-field">
+          <label htmlFor="login-password">Mật khẩu</label>
+          <div className="relative">
+            <input id="login-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required disabled={loading}
+              style={{ paddingRight: 52 }} value={password} placeholder="Nhập mật khẩu"
+              onFocus={() => setActiveField('password')} onBlur={() => setActiveField(null)} onChange={(e) => setPassword(e.target.value)} />
+            <button type="button" disabled={loading} aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={showPassword}
+              onClick={() => setShowPassword((shown) => !shown)} className="absolute inset-y-0 right-1 flex w-11 items-center justify-center rounded-lg text-slate-500 hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-500">
+              {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+            </button>
           </div>
-        )}
-
-        {error?.includes('xác minh') && <Link to="/verify-email" className="block text-sm font-semibold text-blue-600">Gửi lại link xác minh email</Link>}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider" htmlFor="login-email">Email</label>
-            <div className="relative">
-              <Mail className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="login-email"
-                type="email"
-                autoComplete="username"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                placeholder="Nhập email đã đăng ký..."
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">Mật khẩu</label>
-            <div className="relative">
-              <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="password"
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                placeholder="Nhập mật khẩu..."
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition shadow-xs flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-          >
-            {loading ? 'Đang xác thực...' : 'Đăng nhập'}
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </form>
-
-        <p className="text-sm text-center text-slate-600 pt-2 border-t border-slate-100">
-          Chưa có tài khoản?{' '}
-          <Link to="/register" className="text-blue-600 hover:text-blue-700 font-semibold">
-            Đăng ký ngay
-          </Link>
-        </p>
-      </div>
-    </div>
+        </div>
+        <button type="submit" disabled={loading} className="login-submit">
+          {loading ? <><span className="login-spinner" aria-hidden="true" />Đang đăng nhập…</> : <>Đăng nhập <ArrowRight size={18} /></>}
+        </button>
+        <p className="login-register">Chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link></p>
+      </form>
+    </main>
   );
 };

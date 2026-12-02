@@ -442,7 +442,7 @@ export const ResultPage: React.FC = () => {
   const aiStorageKey = `quiz-sp:ai-explanations:v1:${userId}:${attemptId}`;
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [loading, setLoading] = useState(true);
-  const [filterMode, setFilterMode] = useState<'all' | 'wrong' | 'correct'>('all');
+  const [filterMode, setFilterMode] = useState<'all' | 'wrong' | 'answered-wrong' | 'correct'>('all');
 
   // AI Tutor states
   const [aiExplanations, setAiExplanations] = useState<Record<string, string>>({});
@@ -538,7 +538,18 @@ export const ResultPage: React.FC = () => {
   };
 
   const reviews = result.questions_review || [];
+  const hasAnswer = (answer: unknown): boolean => {
+    if (answer === null || answer === undefined) return false;
+    if (typeof answer === 'string') return answer.trim().length > 0;
+    if (Array.isArray(answer)) return answer.some(hasAnswer);
+    if (typeof answer === 'object') return Object.values(answer).some(hasAnswer);
+    return true;
+  };
+  const answeredWrong = reviews.filter((item) =>
+    (item.is_correct === 'false' || item.is_correct === 'partial') && hasAnswer(item.user_answer));
+  const answeredWrongIds = new Set(answeredWrong.map((item) => item.question.id));
   const filteredReviews = reviews.filter((item) => {
+    if (filterMode === 'answered-wrong') return answeredWrongIds.has(item.question.id);
     if (filterMode === 'correct') return item.is_correct === 'true';
     if (filterMode === 'wrong') return item.is_correct !== 'true';
     return true;
@@ -638,7 +649,7 @@ export const ResultPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 text-xs font-semibold">
+            <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setFilterMode('all')}
@@ -655,7 +666,15 @@ export const ResultPage: React.FC = () => {
                   filterMode === 'wrong' ? 'bg-rose-600 text-white' : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                Câu sai ({result.incorrect_count + result.unanswered_count})
+                Chưa đúng ({result.incorrect_count + result.unanswered_count})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterMode('answered-wrong')}
+                aria-pressed={filterMode === 'answered-wrong'}
+                className={`px-3 py-1.5 rounded-lg transition cursor-pointer ${filterMode === 'answered-wrong' ? 'bg-rose-600 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+              >
+                Đã trả lời sai ({answeredWrong.length})
               </button>
               <button
                 type="button"
@@ -670,6 +689,7 @@ export const ResultPage: React.FC = () => {
           </div>
 
           <div className="space-y-5">
+            {filterMode === 'answered-wrong' && filteredReviews.length === 0 && <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">Không có câu đã trả lời sai trong lượt làm này.</p>}
             {filteredReviews.map((rev, idx) => {
               const isCorrect = rev.is_correct === 'true';
               const isPartial = rev.is_correct === 'partial';
