@@ -15,6 +15,7 @@ import {
   GraduationCap,
   Play,
   Plus,
+  Lock,
 } from 'lucide-react';
 
 export const QuizListPage: React.FC = () => {
@@ -239,11 +240,14 @@ export const QuizListPage: React.FC = () => {
               {subjects.map((sub, idx) => {
                 const theme = subjectColorThemes[idx % subjectColorThemes.length];
                 const count = quizCountBySubject[sub.id] || 0;
+                // Quizzes of a locked course stay hidden until it is unlocked on the course page.
+                const locked = sub.has_access === false;
+                const openSubject = () => (locked ? navigate(`/courses/${sub.id}`) : handleSelectSubject(sub.id));
 
                 return (
                   <div
                     key={sub.id}
-                    onClick={() => handleSelectSubject(sub.id)}
+                    onClick={openSubject}
                     className="bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400 hover:shadow-md transition-all duration-200 p-6 flex flex-col justify-between group relative overflow-hidden cursor-pointer"
                   >
                     <div className="space-y-3">
@@ -251,9 +255,15 @@ export const QuizListPage: React.FC = () => {
                         <span className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg ${theme.badge}`}>
                           {sub.code}
                         </span>
-                        <span className="text-xs font-semibold text-slate-400">
-                          {count} đề thi
-                        </span>
+                        {locked ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">
+                            <Lock className="w-3 h-3" /> Cần mật khẩu
+                          </span>
+                        ) : (
+                          <span className="text-xs font-semibold text-slate-400">
+                            {count} đề thi
+                          </span>
+                        )}
                       </div>
 
                       <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
@@ -270,12 +280,12 @@ export const QuizListPage: React.FC = () => {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleSelectSubject(sub.id);
+                          openSubject();
                         }}
                         className="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
                       >
-                        <GraduationCap className="w-4 h-4" />
-                        <span>Vào làm trắc nghiệm</span>
+                        {locked ? <Lock className="w-4 h-4" /> : <GraduationCap className="w-4 h-4" />}
+                        <span>{locked ? 'Nhập mật khẩu để vào học' : 'Vào làm trắc nghiệm'}</span>
                         <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
                       </button>
                     </div>
