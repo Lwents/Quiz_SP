@@ -6,6 +6,8 @@ Hệ thống Website Full-stack hoàn chỉnh phục vụ thi và luyện tập 
 - **Database**: PostgreSQL 16 Alpine (Asyncpg driver, UUID, JSONB).
 - **DevOps**: Docker, Docker Compose đa container, Nginx alpine reverse proxy.
 
+> 📁 Cấu trúc mã nguồn (chia theo chức năng) và quy ước: xem [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ---
 
 ## 🚀 Khởi chạy hệ thống bằng Docker Compose
