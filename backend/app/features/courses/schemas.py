@@ -1,8 +1,15 @@
 import uuid
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Annotated, Optional, List, Dict, Any
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import AfterValidator, BaseModel, Field, ConfigDict
+
+from app.core.media_signing import sign_media_url, strip_media_signature
+
+# Slide links returned to a user who passed the course access check carry a
+# short-lived signature; links sent back by the client are stored unsigned.
+SignedMediaUrl = Annotated[Optional[str], AfterValidator(sign_media_url)]
+StoredMediaUrl = Annotated[Optional[str], AfterValidator(strip_media_signature)]
 
 
 class SubjectBase(BaseModel):
@@ -72,7 +79,7 @@ class LessonCreate(BaseModel):
     description: Optional[str] = None
     content: str
     video_url: Optional[str] = None
-    slide_url: Optional[str] = None
+    slide_url: StoredMediaUrl = None
     duration_minutes: int = 15
     order: Optional[int] = None
     quiz_id: Optional[uuid.UUID] = None
@@ -83,7 +90,7 @@ class LessonUpdate(BaseModel):
     description: Optional[str] = None
     content: Optional[str] = None
     video_url: Optional[str] = None
-    slide_url: Optional[str] = None
+    slide_url: StoredMediaUrl = None
     duration_minutes: Optional[int] = None
     order: Optional[int] = None
     quiz_id: Optional[uuid.UUID] = None
@@ -97,7 +104,7 @@ class LessonSimpleResponse(BaseModel):
     duration_minutes: int = 15
     order: int = 0
     video_url: Optional[str] = None
-    slide_url: Optional[str] = None
+    slide_url: SignedMediaUrl = None
     quiz_id: Optional[uuid.UUID] = None
     is_completed: bool = False
 
@@ -120,7 +127,7 @@ class LessonDetailResponse(BaseModel):
     description: Optional[str] = None
     content: str
     video_url: Optional[str] = None
-    slide_url: Optional[str] = None
+    slide_url: SignedMediaUrl = None
     duration_minutes: int = 15
     order: int = 0
     quiz_id: Optional[uuid.UUID] = None
@@ -137,7 +144,7 @@ class CourseTopicResponse(BaseModel):
     subject_id: uuid.UUID
     name: str
     description: Optional[str] = None
-    slide_url: Optional[str] = None
+    slide_url: SignedMediaUrl = None
     order: int = 0
     lessons: List[LessonSimpleResponse] = []
     quizzes: List[Dict[str, Any]] = []

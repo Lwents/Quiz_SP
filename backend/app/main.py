@@ -4,9 +4,9 @@ import logging
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from app import db_models  # noqa: F401  (registers every model table)
 from app.core.config import settings
+from app.core.media_signing import MediaFiles
 from app.core.request_limits import RequestSizeLimitMiddleware
 from app.features.accounts.router import router as accounts_router
 from app.features.admin.router import inbox_router as admin_inbox_router, router as admin_router
@@ -45,9 +45,9 @@ FEATURE_ROUTERS = [
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    openapi_url=f"{settings.API_V1_STR}/openapi.json",
-    docs_url="/docs",
-    redoc_url="/redoc"
+    openapi_url=f"{settings.API_V1_STR}/openapi.json" if settings.API_DOCS_ENABLED else None,
+    docs_url="/docs" if settings.API_DOCS_ENABLED else None,
+    redoc_url="/redoc" if settings.API_DOCS_ENABLED else None,
 )
 
 # CORS
@@ -61,9 +61,11 @@ app.add_middleware(
 
 # Question screenshots and illustrations live outside the application image so
 # they remain available after a backend rebuild/restart.
+MEDIA_FRAME_ANCESTORS = [origin for origin in settings.CORS_ORIGINS if origin.startswith(("https://", "http://"))]
 MEDIA_DIR = Path(settings.MEDIA_DIR)
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
-app.mount("/media", StaticFiles(directory=MEDIA_DIR), name="media")
+# Course slides need a signed link (see core/media_signing.py); question images do not.
+app.mount("/media", MediaFiles(directory=MEDIA_DIR), name="media")
 
 # Standardized Error Handling
 @app.exception_handler(Exception)
@@ -77,11 +79,19 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
+    # Read the path before routing: mounts (like /media) rewrite scope["root_path"].
+    path = request.url.path.removeprefix(request.scope.get("root_path", ""))
+    is_api = request.url.path.startswith(settings.API_V1_STR)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
+    if path.startswith("/media/"):
+        # Lesson pages embed slide PDFs in an <iframe>; allow only our own frontends
+        # (X-Frame-Options cannot list origins, so use CSP frame-ancestors instead).
+        response.headers["Content-Security-Policy"] = "frame-ancestors " + " ".join(["'self'", *MEDIA_FRAME_ANCESTORS])
+    else:
+        response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if request.url.path.startswith(settings.API_V1_STR):
+    if is_api:
         response.headers["Cache-Control"] = "no-store"
     return response
 

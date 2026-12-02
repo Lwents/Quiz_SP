@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     ADMIN_BOOTSTRAP_EMAIL: str = "admin@example.com"
     CORS_ORIGINS: list[str] = ["http://localhost:5173"]
     MEDIA_DIR: str = "media"
+    # Interactive API docs (/docs, /redoc, /openapi.json). Disabled in production.
+    API_DOCS_ENABLED: bool = True
     PUBLIC_APP_URL: str = "http://localhost:5173"
 
     @field_validator("SECRET_KEY")
