@@ -26,7 +26,8 @@ const verificationLabel = (account: Account) => {
     default: return "Chưa có dữ liệu xác minh email";
   }
 };
-export function AdminAccounts() {
+export function AdminAccounts({ access = "with" }: { access?: "with" | "without" }) {
+  const withoutAccess = access === "without";
   const actor = useAuthStore((state) => state.user);
   const [historyUser, setHistoryUser] = useState<Account | null>(null);
   const [users, setUsers] = useState<Account[]>([]);
@@ -53,6 +54,7 @@ export function AdminAccounts() {
             params: {
               search,
               role: role || undefined,
+              access,
               limit: 50,
               offset: page * 50,
             },
@@ -64,16 +66,16 @@ export function AdminAccounts() {
     } finally {
       setLoading(false);
     }
-  }, [search, role, page]);
+  }, [search, role, page, access]);
   useEffect(() => {
     const timer = setTimeout(() => void load(), 250);
     return () => clearTimeout(timer);
   }, [load]);
-  async function mutate(fn: () => Promise<unknown>) {
+  async function mutate(fn: () => Promise<unknown>, success = "Đã cập nhật tài khoản") {
     setBusy(true);
     try {
       await fn();
-      toast.success("Đã cập nhật tài khoản");
+      toast.success(success);
       await load();
     } catch (e) {
       const detail = (e as { response?: { data?: { detail?: unknown } } })
@@ -94,10 +96,22 @@ export function AdminAccounts() {
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Quản lý tài khoản</h2>
-        <button className={button} onClick={() => setCreating(!creating)}>
-          {creating ? "Đóng form" : "+ Tạo tài khoản"}
-        </button>
+        <div>
+          <h2 className="text-xl font-bold">
+            {withoutAccess ? "Chưa có quyền truy cập" : "Quản lý tài khoản"}
+          </h2>
+          {withoutAccess && (
+            <p className="mt-1 text-sm text-slate-500">
+              Tài khoản đang bị khóa hoặc chưa xác minh email nên chưa đăng nhập được.
+              Mở khóa hoặc chờ người dùng xác minh email để đưa về Quản lý tài khoản.
+            </p>
+          )}
+        </div>
+        {!withoutAccess && (
+          <button className={button} onClick={() => setCreating(!creating)}>
+            {creating ? "Đóng form" : "+ Tạo tài khoản"}
+          </button>
+        )}
       </header>
       {historyUser && <AccountAttempts key={historyUser.id} account={historyUser} onClose={() => setHistoryUser(null)} />}
       {creating && (
@@ -110,7 +124,7 @@ export function AdminAccounts() {
               setForm(empty);
               setAdminPassword('');
               setCreating(false);
-            });
+            }, "Đã tạo tài khoản. Tài khoản nằm ở mục Chưa có quyền truy cập cho tới khi xác minh email.");
           }}
         >
           <p className="text-sm text-slate-500 sm:col-span-2">Tài khoản mới phải xác minh bằng link gửi về email trước khi đăng nhập. Hãy cấu hình SMTP trước khi tạo.</p>
@@ -189,7 +203,7 @@ export function AdminAccounts() {
           <button
             className={`${button} shrink-0`}
             onClick={() =>
-              exportCsv("tai-khoan.csv", [
+              exportCsv(withoutAccess ? "tai-khoan-chua-co-quyen.csv" : "tai-khoan.csv", [
                 ["Họ tên", "Email", "Vai trò", "Trạng thái khóa", "Xác minh email"],
                 ...users.map((u) => [
                   u.full_name,
@@ -281,7 +295,7 @@ export function AdminAccounts() {
         </div>
         {!loading && !users.length && (
           <p className="py-8 text-center text-sm text-slate-500">
-            Không tìm thấy tài khoản.
+            {withoutAccess ? "Không có tài khoản nào bị chặn truy cập." : "Không tìm thấy tài khoản."}
           </p>
         )}
         <div className="mt-4 flex items-center gap-3">

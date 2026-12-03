@@ -11,6 +11,7 @@ from app.features.quizzes.models import Question
 from app.features.attempts.models import Attempt, AttemptStatus
 from app.features.accounts.models import User, UserRole
 from app.features.admin.models import AuditLog
+from app.features.auth.models import EmailVerification
 from app.features.auth.deps import get_current_user, require_role
 
 router = APIRouter(prefix="/stats", tags=["stats"])
@@ -30,7 +31,17 @@ async def get_admin_overview(
     start_day = start.replace(hour=0, minute=0, second=0, microsecond=0)
 
     total_users = (await db.execute(select(func.count(User.id)))).scalar() or 0
-    active_users = (await db.execute(select(func.count(User.id)).where(User.is_active == True))).scalar() or 0
+    # An account can sign in only when an admin has not locked it AND its email
+    # is not still waiting for confirmation (require_verified blocks those).
+    pending_ids = select(EmailVerification.user_id).where(EmailVerification.verified_at.is_(None))
+    locked_users = (await db.execute(select(func.count(User.id)).where(User.is_active.is_(False)))).scalar() or 0
+    # Disjoint groups so "allowed + locked + pending" always adds up to the total:
+    # a locked account is counted as locked even if it also never confirmed its email.
+    pending_users = (await db.execute(
+        select(func.count(User.id)).where(User.is_active.is_(True), User.id.in_(pending_ids))
+    )).scalar() or 0
+    no_access_users = locked_users + pending_users
+    active_users = total_users - no_access_users
     students = (await db.execute(select(func.count(User.id)).where(User.role == UserRole.STUDENT))).scalar() or 0
     admins = (await db.execute(select(func.count(User.id)).where(User.role == UserRole.ADMIN))).scalar() or 0
     new_users = (await db.execute(select(func.count(User.id)).where(User.created_at >= start_day))).scalar() or 0
@@ -94,7 +105,9 @@ async def get_admin_overview(
         "users": {
             "total": total_users,
             "active": active_users,
-            "inactive": total_users - active_users,
+            "inactive": locked_users,
+            "pending_verification": pending_users,
+            "no_access": no_access_users,
             "new_in_period": new_users,
             "by_role": {
                 "students": students,
