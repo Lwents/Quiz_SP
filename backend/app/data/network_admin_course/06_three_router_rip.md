@@ -1,17 +1,30 @@
 # Kết nối ba router và học đường đi với RIP
 
-**Mục tiêu:** Cấu hình ba LAN, ba liên kết router và hiểu vì sao định tuyến hai chiều là cần thiết.
+**Mục tiêu:** Cấu hình ba LAN và ba liên kết router theo sơ đồ tam giác, và hiểu vì sao định tuyến phải có đường **cả hai chiều**.
 
-Sơ đồ gốc của học phần là tam giác R1–R2–R3, mỗi router có một PC. Tất cả địa chỉ nằm trong khối `192.168.1.0/24` và dùng mask `/27` (`255.255.255.224`), tạo tám mạng con bước nhảy 32.
+## Ôn lại kiến thức cần có
+
+- **Chia mạng con:** mượn $n$ bit từ phần host thì tạo được $2^n$ mạng con (xem bài *Địa chỉ IPv4 và chia mạng con*). Mỗi mạng có $2^h - 2$ địa chỉ gán được cho thiết bị, với $h$ là số bit host.
+- **Gateway** của PC là giao diện router cùng mạng với PC đó.
+- **Định tuyến:** router chỉ biết các mạng nối trực tiếp vào nó. Muốn biết mạng ở xa, cần **tuyến tĩnh** (gõ tay) hoặc **giao thức định tuyến** (router tự học).
+- **RIP** (Routing Information Protocol) là giao thức định tuyến đơn giản: các router định kỳ gửi cho nhau danh sách mạng mà mình biết, và chọn đường đi qua **ít router nhất**. RIP coi đích cách 16 router là không đến được, nên chỉ dùng cho mạng nhỏ.
+- **Cáp serial** nối hai router có hai đầu: **DCE** (cấp nhịp đồng bộ) và **DTE**. Đầu DCE phải đặt `clock rate`, nếu không liên kết không lên.
+
+## Sơ đồ bài này
+
+Sơ đồ gốc của học phần là tam giác R1–R2–R3, mỗi router có một PC. Tất cả địa chỉ nằm trong khối `192.168.1.0/24` và dùng mask `/27` (`255.255.255.224`), tạo tám mạng con với bước nhảy 32.
 
 ## Vì sao mượn 3 bit để thành `/27`?
 
-Đếm sơ đồ trước: có 3 LAN cho PC và 3 liên kết giữa router, vậy cần 6 mạng con. Một khối `/24` còn 8 bit host để chia. Mượn 2 bit chỉ tạo `2² = 4` mạng, thiếu; mượn 3 bit tạo `2³ = 8` mạng, nên prefix thành `/24 + 3 = /27`. Bài dùng 6 mạng, còn 2 mạng dự phòng.
+Đếm sơ đồ trước: có 3 LAN cho PC và 3 liên kết giữa router, vậy cần **6 mạng con**. Một khối `/24` còn 8 bit host để chia.
 
-Sau khi mượn 3 bit, còn 5 bit host: `2⁵ = 32` địa chỉ mỗi subnet, trong đó 30 địa chỉ thường gán được cho thiết bị. Mask `/27` kết thúc bằng `224`, nên mỗi mạng bắt đầu cách nhau `256 − 224 = 32` ở octet cuối. Ví dụ `.0/27` chạy từ `.0` đến `.31`, còn `.32/27` chạy từ `.32` đến `.63`.
+- Mượn 2 bit chỉ tạo $2^2 = 4$ mạng, thiếu.
+- Mượn 3 bit tạo $2^3 = 8$ mạng, đủ. Prefix thành $24 + 3 = 27$, tức `/27`. Bài dùng 6 mạng, còn 2 mạng dự phòng.
+
+Sau khi mượn 3 bit còn 5 bit host: $2^5 = 32$ địa chỉ mỗi mạng, trong đó 30 địa chỉ gán được cho thiết bị. Mask `/27` kết thúc bằng 224, nên các mạng cách nhau $256 - 224 = 32$ ở octet cuối. Ví dụ `.0/27` chạy từ `.0` đến `.31`, còn `.32/27` chạy từ `.32` đến `.63`.
 
 | Kết nối | Mạng con | Cặp địa chỉ ví dụ trong hướng dẫn |
-|---|---|---|
+| --- | --- | --- |
 | PC1 – R1 | 192.168.1.0/27 | PC1 .2, R1 .1 |
 | R1 – R2 | 192.168.1.32/27 | R1 .40, R2 .41 |
 | PC2 – R2 | 192.168.1.64/27 | R2 .65, PC2 .66 |
@@ -30,7 +43,7 @@ Trong RouterSim, bấm biểu tượng **Host** ba lần và **Router 2600** ba 
 Nhấp phải thiết bị đầu tiên, chọn cổng trên hình mặt sau; nhấp phải thiết bị bên kia rồi chọn cổng còn lại. Làm theo bảng:
 
 | Kết nối | Cổng đầu 1 | Cổng đầu 2 | Subnet | Đầu DCE |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | PC1 – R1 | PC1 Eth0 | R1 F0/1 | 192.168.1.0/27 | — |
 | R1 – R2 | R1 S0/1 | R2 S0/1 | 192.168.1.32/27 | R1 S0/1 |
 | PC2 – R2 | PC2 Eth0 | R2 F0/1 | 192.168.1.64/27 | — |
@@ -45,7 +58,7 @@ Khi nối cáp serial, bắt đầu chọn cổng ghi là DCE. Trong hộp **Ch�
 Với từng PC: nhấp phải → **Configs** → chọn **Use the following IP address**, nhập IP, subnet mask và default gateway, rồi bấm **OK**.
 
 | PC | IP address | Subnet mask | Default gateway |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | PC1 | 192.168.1.2 | 255.255.255.224 | 192.168.1.1 |
 | PC2 | 192.168.1.66 | 255.255.255.224 | 192.168.1.65 |
 | PC3 | 192.168.1.130 | 255.255.255.224 | 192.168.1.129 |
@@ -188,3 +201,31 @@ Ping lần lượt kiểm tra gateway R1, PC2 và PC3. Trên từng router, dùn
 Nhấn **Ctrl+S** để lưu sơ đồ thực hành thành tệp JSON.
 
 > Trong trình mô phỏng web của khóa học, lệnh RIP được mô phỏng ở mức mạng con và trạng thái liên kết để học nguyên lý đường đi. Nó không thay thế đầy đủ bộ định tuyến thật hoặc RouterSim5.
+
+## Vì sao phải có đường cả hai chiều?
+
+Khi PC1 ping PC2, gói đi PC1 → R1 → R2 → PC2. Phản hồi phải đi ngược lại PC2 → R2 → R1 → PC1. Nếu một router chỉ biết đường đi mà không biết đường về, gói tới được đích nhưng **phản hồi lạc mất** và ping vẫn báo lỗi. RIP giải quyết việc này vì mỗi router đều khai báo các mạng của mình và học mạng của các router khác, nên cả hai chiều cùng có tuyến.
+
+## Những lỗi hay gặp
+
+- **Quên `clock rate` ở đầu DCE:** liên kết serial không lên. Mỗi dây serial chỉ có **một** đầu DCE.
+- **Quên `no shutdown`:** cổng vẫn tắt.
+- **Gateway PC sai:** PC2 phải dùng `192.168.1.65`, không phải `.1`.
+- **Khai báo thiếu mạng trong RIP:** router không quảng bá mạng đó, nên các router khác không biết đường tới nó.
+- **Khai báo cả mạng ở xa:** chỉ khai báo các mạng **nối trực tiếp** vào chính router đó.
+
+## Tóm tắt
+
+- Sơ đồ tam giác cần 6 mạng con, nên mượn 3 bit và dùng `/27`.
+- Mỗi cáp serial có một đầu DCE cần `clock rate`.
+- Mỗi router khai báo trên RIP các mạng nối trực tiếp vào nó, và học phần còn lại từ các router khác.
+- Ping thành công khi có đường đi và đường về.
+
+## Tự kiểm tra
+
+1. Gateway của PC3 là gì và vì sao thuộc cùng mạng với PC3?
+2. Vì sao R1 không cần khai báo mạng `192.168.1.64` trong RIP?
+3. Nếu quên `clock rate 64000` trên R1 `S0/1`, liên kết nào bị ảnh hưởng và triệu chứng là gì?
+4. Vì sao sơ đồ này cần đúng 6 mạng con?
+
+**Đáp án.** (1) `192.168.1.129` (cổng F0/1 của R3). PC3 `192.168.1.130` và `.129` cùng nằm trong mạng `192.168.1.128/27` (`.128`–`.159`). (2) Mạng `.64` nối vào R2, không nối vào R1; R1 sẽ học nó từ R2 qua RIP. (3) Liên kết R1–R2 (mạng `.32/27`) không lên. Triệu chứng dễ thấy: ping từ R1 tới `192.168.1.41` (cổng của R2 trên liên kết đó) thất bại, và cổng `S0/1` của R1 không ở trạng thái `up`. Nhờ sơ đồ có hình tam giác, PC1 vẫn có thể tới PC2 bằng đường vòng R1 → R3 → R2 nếu RIP đã học đường đó; đây là lợi ích của việc nối vòng. (4) Có 3 LAN (mỗi LAN một mạng) và 3 liên kết giữa các router (mỗi liên kết một mạng), tổng 6.
