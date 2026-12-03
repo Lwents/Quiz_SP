@@ -13,6 +13,7 @@ from app import db_models  # noqa: F401  (registers every model table)
 from app.core.database import AsyncSessionLocal
 from app.features.courses.models import Lesson
 from app.features.courses.models import Subject, Topic
+from app.scripts.lesson_upgrade import is_shipped_draft
 
 
 SUBJECT_CODE = "AI-K74"
@@ -169,7 +170,9 @@ async def seed_ai_course() -> dict[str, int]:
                 objective = content.split("**Mục tiêu:**", 1)[1].splitlines()[0].strip()
                 if existing:
                     current_hash = hashlib.sha256(existing.content.encode("utf-8")).hexdigest()
-                    if current_hash == LEGACY_CONTENT_HASHES.get(filename):
+                    # Replace only an earlier shipped text; a teacher's edit matches neither list.
+                    shipped = current_hash == LEGACY_CONTENT_HASHES.get(filename) or is_shipped_draft("ai_course", filename, existing.content)
+                    if shipped and existing.content != content:
                         existing.content = content
                         existing.description = objective
                         existing.duration_minutes = duration

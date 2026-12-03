@@ -1,7 +1,8 @@
 """Create the K74 Advanced Computer Networks course from seven source PDFs.
 
-The lesson Markdown is authored from the extracted lecture slides. Existing
-lessons are left untouched on later starts so teacher edits remain intact.
+The lesson Markdown is authored from the extracted lecture slides. An existing
+lesson is replaced by a rewritten file only while its stored text is still an
+earlier shipped version; teacher edits remain intact.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ from app.core.database import AsyncSessionLocal
 from app.features.courses.models import Lesson
 from app.features.quizzes.models import Quiz
 from app.features.courses.models import Subject, Topic
+from app.scripts.lesson_upgrade import is_shipped_draft
 from app.scripts.seed_network_advanced import QUIZ_SLUG, SUBJECT_CODE
 
 
@@ -109,6 +111,7 @@ async def seed_network_course() -> dict:
         quiz = (await db.execute(select(Quiz).where(Quiz.slug == QUIZ_SLUG))).scalar_one_or_none()
         added_topics = 0
         added_lessons = 0
+        updated_lessons = 0
         for topic_name, topic_description, slide_number, lessons in CURRICULUM:
             topic = (await db.execute(
                 select(Topic).where(Topic.subject_id == subject.id, Topic.name == topic_name)
@@ -131,6 +134,13 @@ async def seed_network_course() -> dict:
                     select(Lesson).where(Lesson.topic_id == topic.id, Lesson.title == title)
                 )).scalar_one_or_none()
                 if existing is not None:
+                    # Follow a rewritten lesson file only while the stored text is still an
+                    # earlier shipped version; teacher edits match none of them and are kept.
+                    if existing.content != markdown and is_shipped_draft("network_course", filename, existing.content):
+                        existing.content = markdown
+                        existing.description = markdown.splitlines()[2].replace("**Mục tiêu:**", "").strip()[:500]
+                        existing.duration_minutes = duration
+                        updated_lessons += 1
                     continue
                 is_final = slide_number == 7 and order == len(lessons)
                 db.add(Lesson(
@@ -146,4 +156,5 @@ async def seed_network_course() -> dict:
                 added_lessons += 1
         await db.commit()
         return {"topics": len(CURRICULUM), "lessons": sum(len(t[3]) for t in CURRICULUM),
-                "added_topics": added_topics, "added_lessons": added_lessons}
+                "added_topics": added_topics, "added_lessons": added_lessons,
+                "updated_lessons": updated_lessons}

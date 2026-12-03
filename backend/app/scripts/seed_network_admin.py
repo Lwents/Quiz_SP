@@ -14,6 +14,7 @@ from app import db_models  # noqa: F401  (registers every model table)
 from app.core.database import AsyncSessionLocal
 from app.features.courses.models import Lesson
 from app.features.courses.models import Subject, Topic
+from app.scripts.lesson_upgrade import is_shipped_draft
 
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "data" / "network_admin_course"
@@ -97,6 +98,12 @@ async def seed_network_admin_course() -> dict:
                         # Add the classful-address and subnetting explanation from
                         # Dia_chi_IP.ppt only when this is still our original text.
                         existing.content = content
+                        updated += 1
+                    elif existing.content != content and is_shipped_draft("network_admin_course", filename, existing.content):
+                        # A rewritten lesson replaces only an earlier shipped text, never a teacher's edit.
+                        existing.content = content
+                        existing.description = content.splitlines()[2].replace("**Mục tiêu:**", "").strip()[:500]
+                        existing.duration_minutes = duration
                         updated += 1
                     continue
                 db.add(Lesson(
