@@ -1,9 +1,39 @@
 import { toast } from '../../../shared/stores/toastStore';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { Quiz } from '../../../shared/types';
 import { Plus, BookOpen, Edit, Trash2, Eye, Layers } from 'lucide-react';
+
+const NO_SUBJECT = 'Chưa phân môn';
+
+type QuizGroup = { name: string; quizzes: Quiz[] };
+
+const statusClass = (status: string) =>
+  status === 'PUBLISHED'
+    ? 'bg-emerald-50 text-emerald-700'
+    : status === 'DRAFT'
+    ? 'bg-amber-50 text-amber-700'
+    : 'bg-slate-100 text-slate-600';
+
+/** Group exams by subject (A→Z, "no subject" last); inside a subject order by topic, then title. */
+function groupBySubject(quizzes: Quiz[]): QuizGroup[] {
+  const collator = new Intl.Collator('vi');
+  const groups = new Map<string, QuizGroup>();
+  for (const quiz of quizzes) {
+    const name = quiz.subject?.name || NO_SUBJECT;
+    const group = groups.get(name) ?? { name, quizzes: [] };
+    group.quizzes.push(quiz);
+    groups.set(name, group);
+  }
+  const sorted = [...groups.values()].sort((a, b) =>
+    a.name === NO_SUBJECT ? 1 : b.name === NO_SUBJECT ? -1 : collator.compare(a.name, b.name));
+  for (const group of sorted) {
+    group.quizzes.sort((a, b) =>
+      collator.compare(a.topic?.name ?? '', b.topic?.name ?? '') || collator.compare(a.title, b.title));
+  }
+  return sorted;
+}
 
 export const TeacherDashboardPage: React.FC = () => {
   const [overview, setOverview] = useState<any>(null);
@@ -11,6 +41,11 @@ export const TeacherDashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [statsError, setStatsError] = useState(false);
   const [quizzesError, setQuizzesError] = useState(false);
+  const [subjectFilter, setSubjectFilter] = useState('all');
+  const groups = useMemo(() => groupBySubject(quizzes), [quizzes]);
+  // If the selected subject no longer has exams (e.g. after a delete), show everything again.
+  const activeFilter = groups.some((g) => g.name === subjectFilter) ? subjectFilter : 'all';
+  const visibleGroups = activeFilter === 'all' ? groups : groups.filter((g) => g.name === activeFilter);
 
   useEffect(() => {
     fetchTeacherData();
@@ -134,7 +169,7 @@ export const TeacherDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Quiz Management Table */}
+      {/* Exam list, one block per subject */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="p-6 border-b border-slate-100 flex items-center justify-between">
           <h2 className="text-base font-bold text-slate-900">Danh sách các bài thi</h2>
@@ -146,98 +181,126 @@ export const TeacherDashboardPage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50/70 text-slate-500 text-xs font-semibold uppercase tracking-wider">
-                <th className="py-3.5 px-6">Tiêu đề bài thi</th>
-                <th className="py-3.5 px-6">Môn học / Chủ đề</th>
-                <th className="py-3.5 px-6">Số câu</th>
-                <th className="py-3.5 px-6">Thời lượng</th>
-                <th className="py-3.5 px-6">Trạng thái</th>
-                <th className="py-3.5 px-6 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {quizzesError ? (
-                <tr>
-                  <td colSpan={6} className="text-center py-12 text-amber-800">
-                    Không tải được danh sách đề thi. Hãy thử lại sau khi kiểm tra kết nối backend.
-                  </td>
-                </tr>
-              ) : quizzes.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="text-center py-12 text-slate-400">
-                    Chưa có bài thi nào. Hãy nhấn{' '}
-                    <Link to="/teacher/quizzes/new" className="text-blue-600 font-semibold underline">
-                      Tạo bài kiểm tra mới
-                    </Link>{' '}
-                    hoặc vào{' '}
-                    <Link to="/teacher/subjects" className="text-blue-600 font-semibold underline">
-                      Quản lý môn học
-                    </Link>{' '}
-                    để bắt đầu.
-                  </td>
-                </tr>
-              ) : (
-                quizzes.map((q) => (
-                  <tr key={q.id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="py-4 px-6 font-bold text-slate-900">{q.title}</td>
-                    <td className="py-4 px-6 text-slate-600">
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-slate-800">{q.subject?.name || 'Chưa phân môn'}</span>
-                        {q.topic?.name && (
-                          <span className="text-xs text-slate-400 font-medium">Chủ đề: {q.topic.name}</span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="py-4 px-6 font-semibold text-slate-700">{q.question_count ?? 0} câu</td>
-                    <td className="py-4 px-6 text-slate-500 font-mono text-xs">{q.duration_minutes} phút</td>
-                    <td className="py-4 px-6">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          q.status === 'PUBLISHED'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : q.status === 'DRAFT'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {q.status}
-                      </span>
-                    </td>
-                    <td className="py-4 px-6 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        <Link
-                          to={`/teacher/quizzes/${q.id}/preview`}
-                          className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100"
-                          title="Xem trước đề thi"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                        <Link
-                          to={`/teacher/quizzes/${q.id}/edit`}
-                          className="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-slate-100"
-                          title="Chỉnh sửa bài thi & câu hỏi"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteQuiz(q.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 cursor-pointer"
-                          title="Xóa bài thi"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        {quizzesError ? (
+          <p className="text-center py-12 text-amber-800">
+            Không tải được danh sách đề thi. Hãy thử lại sau khi kiểm tra kết nối backend.
+          </p>
+        ) : quizzes.length === 0 ? (
+          <p className="text-center py-12 text-slate-400">
+            Chưa có bài thi nào. Hãy nhấn{' '}
+            <Link to="/teacher/quizzes/new" className="text-blue-600 font-semibold underline">
+              Tạo bài kiểm tra mới
+            </Link>{' '}
+            hoặc vào{' '}
+            <Link to="/teacher/subjects" className="text-blue-600 font-semibold underline">
+              Quản lý môn học
+            </Link>{' '}
+            để bắt đầu.
+          </p>
+        ) : (
+          <>
+            {groups.length > 1 && (
+              <div className="flex flex-wrap gap-2 px-6 py-4 border-b border-slate-100" role="tablist" aria-label="Lọc theo môn học">
+                {[{ name: 'all', label: 'Tất cả', count: quizzes.length },
+                  ...groups.map((g) => ({ name: g.name, label: g.name, count: g.quizzes.length }))].map((chip) => (
+                  <button
+                    key={chip.name}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeFilter === chip.name}
+                    onClick={() => setSubjectFilter(chip.name)}
+                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      activeFilter === chip.name
+                        ? 'border-blue-600 bg-blue-600 text-white'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {chip.label} <span className={activeFilter === chip.name ? 'text-blue-100' : 'text-slate-400'}>({chip.count})</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {visibleGroups.map((group) => {
+              const published = group.quizzes.filter((q) => q.status === 'PUBLISHED').length;
+              return (
+                <section key={group.name} aria-label={`Đề thi môn ${group.name}`}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-y border-slate-100 bg-slate-50/70 px-6 py-3">
+                    <h3 className="text-sm font-bold text-slate-900">{group.name}</h3>
+                    <span className="text-xs font-medium text-slate-500">
+                      {group.quizzes.length} đề · {published} đang mở
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[920px] table-fixed text-left border-collapse text-sm">
+                      <colgroup>
+                        <col className="w-[29%]" />
+                        <col className="w-[22%]" />
+                        <col className="w-[10%]" />
+                        <col className="w-[12%]" />
+                        <col className="w-[14%]" />
+                        <col className="w-[13%]" />
+                      </colgroup>
+                      <thead>
+                        <tr className="border-b border-slate-100 text-slate-400 text-xs font-semibold uppercase tracking-wider">
+                          <th className="py-3 px-6">Tiêu đề bài thi</th>
+                          <th className="py-3 px-6">Chủ đề</th>
+                          <th className="py-3 px-6">Số câu</th>
+                          <th className="py-3 px-6">Thời lượng</th>
+                          <th className="py-3 px-6">Trạng thái</th>
+                          <th className="py-3 px-6 text-right whitespace-nowrap">Thao tác</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {group.quizzes.map((q) => (
+                          <tr key={q.id} className="hover:bg-slate-50/50 transition-colors">
+                            <td className="py-4 px-6 font-bold text-slate-900">{q.title}</td>
+                            <td className="py-4 px-6 text-slate-500">{q.topic?.name || '—'}</td>
+                            <td className="py-4 px-6 font-semibold text-slate-700 whitespace-nowrap">{q.question_count ?? 0} câu</td>
+                            <td className="py-4 px-6 text-slate-500 text-xs whitespace-nowrap">
+                              {q.duration_minutes > 0 ? `${q.duration_minutes} phút` : 'Không giới hạn'}
+                            </td>
+                            <td className="py-4 px-6">
+                              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${statusClass(q.status)}`}>
+                                {q.status}
+                              </span>
+                            </td>
+                            <td className="py-4 px-6 text-right">
+                              <div className="inline-flex items-center gap-2">
+                                <Link
+                                  to={`/teacher/quizzes/${q.id}/preview`}
+                                  className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100"
+                                  title="Xem trước đề thi"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                </Link>
+                                <Link
+                                  to={`/teacher/quizzes/${q.id}/edit`}
+                                  className="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-slate-100"
+                                  title="Chỉnh sửa bài thi & câu hỏi"
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteQuiz(q.id)}
+                                  className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 cursor-pointer"
+                                  title="Xóa bài thi"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              );
+            })}
+          </>
+        )}
       </div>
     </div>
   );
