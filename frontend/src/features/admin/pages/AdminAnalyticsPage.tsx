@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import { apiClient } from "../../../shared/api/client";
 import { ChartCard, TimelineChart, BarChart } from "../components/AdminCharts";
@@ -9,6 +10,8 @@ type Overview = {
     total: number;
     active: number;
     inactive: number;
+    pending_verification: number;
+    no_access: number;
     new_in_period: number;
     by_role: { students: number; admins: number; legacy_roles: number };
   };
@@ -114,38 +117,59 @@ export function AdminAnalyticsPage() {
         <>
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {[
-              [
-                "Tổng tài khoản",
-                data.users.total,
-                "Thêm " + data.users.new_in_period + " trong kỳ",
-              ],
-              [
-                "Được phép truy cập",
-                data.users.active,
-                "Tài khoản chưa bị khóa",
-              ],
-              [
-                "Tài khoản bị khóa",
-                data.users.inactive,
-                "Do quản trị viên khóa",
-              ],
-              [
-                "Đăng nhập thất bại",
-                data.security.failed_logins_in_period,
-                "Trong " + days + " ngày",
-              ],
-            ].map(([label, value, note]) => (
-              <section
-                key={label}
-                className="rounded-2xl border border-slate-200 bg-white p-4"
-              >
-                <p className="text-xs font-bold text-slate-500">{label}</p>
-                <p className="mt-2 text-3xl font-black text-slate-900">
-                  {value}
-                </p>
-                <p className="mt-2 text-xs text-slate-500">{note}</p>
-              </section>
-            ))}
+              {
+                label: "Tổng tài khoản",
+                value: data.users.total,
+                note: "Thêm " + data.users.new_in_period + " trong kỳ",
+              },
+              {
+                label: "Được phép truy cập",
+                value: data.users.active,
+                note: "Đăng nhập được ngay bây giờ",
+              },
+              {
+                label: "Chưa có quyền truy cập",
+                value: data.users.no_access,
+                note:
+                  data.users.pending_verification +
+                  " chờ xác minh email · " +
+                  data.users.inactive +
+                  " bị khóa",
+                href: "/admin/analytics?tab=no-access",
+              },
+              {
+                label: "Đăng nhập thất bại",
+                value: data.security.failed_logins_in_period,
+                note: "Trong " + days + " ngày",
+              },
+            ].map(({ label, value, note, href }) => {
+              const body = (
+                <>
+                  <p className="text-xs font-bold text-slate-500">{label}</p>
+                  <p className="mt-2 text-3xl font-black text-slate-900">
+                    {value}
+                  </p>
+                  <p className="mt-2 text-xs text-slate-500">{note}</p>
+                </>
+              );
+              const box = "rounded-2xl border border-slate-200 bg-white p-4";
+              return href ? (
+                <Link
+                  key={label}
+                  to={href}
+                  className={`${box} block hover:border-blue-300 hover:bg-blue-50/40`}
+                >
+                  {body}
+                  <p className="mt-2 text-xs font-semibold text-blue-600">
+                    Xem danh sách →
+                  </p>
+                </Link>
+              ) : (
+                <section key={label} className={box}>
+                  {body}
+                </section>
+              );
+            })}
           </div>
           <ChartCard
             title="Tổng người dùng trên hệ thống"
@@ -190,6 +214,10 @@ export function AdminAnalyticsPage() {
                 color="bg-emerald-500"
                 values={[
                   { label: "Được phép truy cập", value: data.users.active },
+                  {
+                    label: "Chờ xác minh email",
+                    value: data.users.pending_verification,
+                  },
                   { label: "Bị khóa", value: data.users.inactive },
                 ]}
               />

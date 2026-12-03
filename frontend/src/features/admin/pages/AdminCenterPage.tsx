@@ -10,6 +10,7 @@ import {
   Settings2,
   ShieldCheck,
   Users,
+  UserX,
   Monitor,
   RefreshCw,
 } from "lucide-react";
@@ -27,6 +28,7 @@ import type { Event, Session, Policy, Notice } from "../adminTypes";
 const tabs = [
   { id: "overview", name: "Tổng quan & biểu đồ", icon: ChartNoAxesCombined },
   { id: "users", name: "Quản lý tài khoản", icon: Users },
+  { id: "no-access", name: "Chưa có quyền truy cập", icon: UserX },
   { id: "active", name: "Đang hoạt động", icon: Activity },
   { id: "sessions", name: "Phiên đăng nhập", icon: Monitor },
   { id: "activity", name: "Nhật ký hoạt động", icon: History },
@@ -98,7 +100,9 @@ export function AdminCenterPage() {
           {tab === "overview" ? (
             <AdminAnalyticsPage />
           ) : tab === "users" ? (
-            <AdminAccounts />
+            <AdminAccounts key="with" access="with" />
+          ) : tab === "no-access" ? (
+            <AdminAccounts key="without" access="without" />
           ) : tab === "reports" ? (
             <AdminReports />
           ) : tab === "active" ? (

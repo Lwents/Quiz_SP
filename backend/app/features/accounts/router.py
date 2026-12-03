@@ -1,7 +1,7 @@
 import uuid
 from math import ceil
 from pydantic import BaseModel, Field
-from typing import Optional, Dict
+from typing import Optional, Dict, Literal
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,6 +34,7 @@ async def list_users_for_admin(
     search: str = Query(default="", max_length=255),
     role: Optional[UserRole] = None,
     active: Optional[bool] = None,
+    access: Optional[Literal["with", "without"]] = None,
     limit: int = Query(default=100, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
     db: AsyncSession = Depends(get_db),
@@ -50,6 +51,11 @@ async def list_users_for_admin(
         filters.append(User.role == role)
     if active is not None:
         filters.append(User.is_active == active)
+    if access is not None:
+        # "without" = locked by an admin or still waiting for email confirmation.
+        pending_ids = select(EmailVerification.user_id).where(EmailVerification.verified_at.is_(None))
+        no_access = or_(User.is_active.is_(False), User.id.in_(pending_ids))
+        filters.append(no_access if access == "without" else ~no_access)
     if filters:
         statement = statement.where(and_(*filters))
     users = (await db.execute(statement)).scalars().all()
