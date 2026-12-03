@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiClient } from "../../../shared/api/client";
 import { toast } from "../../../shared/stores/toastStore";
 import { dateTime, exportCsv } from "../adminTypes";
@@ -107,11 +108,22 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
             </p>
           )}
         </div>
-        {!withoutAccess && (
-          <button className={button} onClick={() => setCreating(!creating)}>
-            {creating ? "Đóng form" : "+ Tạo tài khoản"}
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {withoutAccess ? (
+            <Link className={button} to="/admin/analytics?tab=users">
+              ← Quản lý tài khoản
+            </Link>
+          ) : (
+            <>
+              <Link className={button} to="/admin/analytics?tab=no-access">
+                Tài khoản chưa có quyền truy cập
+              </Link>
+              <button className={button} onClick={() => setCreating(!creating)}>
+                {creating ? "Đóng form" : "+ Tạo tài khoản"}
+              </button>
+            </>
+          )}
+        </div>
       </header>
       {historyUser && <AccountAttempts key={historyUser.id} account={historyUser} onClose={() => setHistoryUser(null)} />}
       {creating && (

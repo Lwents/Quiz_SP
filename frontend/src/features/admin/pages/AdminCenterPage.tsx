@@ -10,7 +10,6 @@ import {
   Settings2,
   ShieldCheck,
   Users,
-  UserX,
   Monitor,
   RefreshCw,
 } from "lucide-react";
@@ -28,7 +27,6 @@ import type { Event, Session, Policy, Notice } from "../adminTypes";
 const tabs = [
   { id: "overview", name: "Tổng quan & biểu đồ", icon: ChartNoAxesCombined },
   { id: "users", name: "Quản lý tài khoản", icon: Users },
-  { id: "no-access", name: "Chưa có quyền truy cập", icon: UserX },
   { id: "active", name: "Đang hoạt động", icon: Activity },
   { id: "sessions", name: "Phiên đăng nhập", icon: Monitor },
   { id: "activity", name: "Nhật ký hoạt động", icon: History },
@@ -59,9 +57,11 @@ export function AdminCenterPage() {
     { id: "policy", name: "Bảo mật" }, { id: "ai", name: "AI" }, { id: "email", name: "Email SMTP" },
   ];
   const configurationSection = legacyConfiguration ? requestedTab! : configurationSections.some((s) => s.id === params.get("section")) ? params.get("section")! : "policy";
-  const tab = legacyConfiguration ? "security" : tabs.some((t) => t.id === requestedTab)
+  // "no-access" is a sub-page of Quản lý tài khoản: reachable by link, not listed in the menu.
+  const tab = legacyConfiguration ? "security" : tabs.some((t) => t.id === requestedTab) || requestedTab === "no-access"
     ? requestedTab!
     : "overview";
+  const activeNav = tab === "no-access" ? "users" : tab;
   useEffect(() => {
     if (legacyConfiguration) setParams({ tab: "security", section: requestedTab! }, { replace: true });
   }, [legacyConfiguration, requestedTab, setParams]);
@@ -88,7 +88,7 @@ export function AdminCenterPage() {
               <button
                 key={t.id}
                 onClick={() => setParams({ tab: t.id })}
-                className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-semibold ${tab === t.id ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50"}`}
+                className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-semibold ${activeNav === t.id ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50"}`}
               >
                 <t.icon size={17} />
                 {t.name}
