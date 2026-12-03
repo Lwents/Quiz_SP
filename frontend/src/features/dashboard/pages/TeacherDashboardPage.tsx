@@ -1,9 +1,9 @@
 import { toast } from '../../../shared/stores/toastStore';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { Quiz } from '../../../shared/types';
-import { Plus, BookOpen, Edit, Trash2, Eye, Layers } from 'lucide-react';
+import { Plus, BookOpen, Edit, Trash2, Eye, Layers, Folder, ArrowLeft } from 'lucide-react';
 
 const NO_SUBJECT = 'Chưa phân môn';
 
@@ -41,11 +41,18 @@ export const TeacherDashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [statsError, setStatsError] = useState(false);
   const [quizzesError, setQuizzesError] = useState(false);
-  const [subjectFilter, setSubjectFilter] = useState('all');
+  const [searchParams, setSearchParams] = useSearchParams();
   const groups = useMemo(() => groupBySubject(quizzes), [quizzes]);
-  // If the selected subject no longer has exams (e.g. after a delete), show everything again.
-  const activeFilter = groups.some((g) => g.name === subjectFilter) ? subjectFilter : 'all';
-  const visibleGroups = activeFilter === 'all' ? groups : groups.filter((g) => g.name === activeFilter);
+  // The open "folder" lives in the URL so refresh and the back button keep it.
+  // If that subject no longer has exams (e.g. after a delete), fall back to the folder list.
+  const requestedSubject = searchParams.get('subject');
+  const openGroup = groups.find((g) => g.name === requestedSubject) ?? null;
+  const openSubject = (name: string | null) => {
+    const next = new URLSearchParams(searchParams);
+    if (name) next.set('subject', name);
+    else next.delete('subject');
+    setSearchParams(next);
+  };
 
   useEffect(() => {
     fetchTeacherData();
@@ -169,7 +176,7 @@ export const TeacherDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Exam list, one block per subject */}
+      {/* Exam list: subject folders first, the exams of one subject once it is opened */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div className="p-6 border-b border-slate-100 flex items-center justify-between">
           <h2 className="text-base font-bold text-slate-900">Danh sách các bài thi</h2>
@@ -199,29 +206,45 @@ export const TeacherDashboardPage: React.FC = () => {
           </p>
         ) : (
           <>
-            {groups.length > 1 && (
-              <div className="flex flex-wrap gap-2 px-6 py-4 border-b border-slate-100" role="tablist" aria-label="Lọc theo môn học">
-                {[{ name: 'all', label: 'Tất cả', count: quizzes.length },
-                  ...groups.map((g) => ({ name: g.name, label: g.name, count: g.quizzes.length }))].map((chip) => (
-                  <button
-                    key={chip.name}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFilter === chip.name}
-                    onClick={() => setSubjectFilter(chip.name)}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                      activeFilter === chip.name
-                        ? 'border-blue-600 bg-blue-600 text-white'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    {chip.label} <span className={activeFilter === chip.name ? 'text-blue-100' : 'text-slate-400'}>({chip.count})</span>
-                  </button>
-                ))}
+            {!openGroup && (
+              <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Các môn học">
+                {groups.map((g) => {
+                  const published = g.quizzes.filter((q) => q.status === 'PUBLISHED').length;
+                  return (
+                    <button
+                      key={g.name}
+                      type="button"
+                      onClick={() => openSubject(g.name)}
+                      className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/40 cursor-pointer"
+                    >
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-100">
+                        <Folder className="h-6 w-6" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-bold text-slate-900">{g.name}</span>
+                        <span className="mt-1 block text-xs font-medium text-slate-500">
+                          {g.quizzes.length} đề · {published} đang mở
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             )}
 
-            {visibleGroups.map((group) => {
+            {openGroup && (
+              <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-3">
+                <button
+                  type="button"
+                  onClick={() => openSubject(null)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" /> Tất cả môn
+                </button>
+              </div>
+            )}
+
+            {(openGroup ? [openGroup] : []).map((group) => {
               const published = group.quizzes.filter((q) => q.status === 'PUBLISHED').length;
               return (
                 <section key={group.name} aria-label={`Đề thi môn ${group.name}`}>
