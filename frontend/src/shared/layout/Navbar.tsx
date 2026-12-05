@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/authStore';
 import { Logo } from '../components/Logo';
 import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
+import { LEARNER_ANSWER_SUGGESTIONS_ENABLED } from '../../features/answer-suggestions/flags';
 import {
   BookOpen,
   LogOut,
@@ -175,7 +176,7 @@ export const Navbar: React.FC = () => {
                     Luyện tập
                   </Link>
 
-                  {user && (
+                  {user && LEARNER_ANSWER_SUGGESTIONS_ENABLED && (
                     <Link
                       to="/answers-needed"
                       onClick={(e) => handleGuardedNav(e, '/answers-needed')}
