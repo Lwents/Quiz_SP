@@ -139,6 +139,14 @@ export const QuizListPage: React.FC = () => {
     }
   });
 
+  // Learners only see subjects that already have quizzes. Admins and teachers still see every subject (to
+  // create quizzes), a locked course stays visible so it can be unlocked, and the subject opened via
+  // ?subject= is kept.
+  const canSeeEmptySubjects = isAdmin || user?.role === 'TEACHER';
+  const visibleSubjects = subjects.filter(
+    (s) => canSeeEmptySubjects || s.has_access === false || s.id === selectedSubject || (quizCountBySubject[s.id] || 0) > 0,
+  );
+
   const activeSubjectObj = subjects.find((s) => s.id === selectedSubject);
   const inProgressQuiz = allQuizzes.find((q) => activeQuizIds.includes(q.id));
 
@@ -225,18 +233,18 @@ export const QuizListPage: React.FC = () => {
           <div className="flex items-center gap-2 pb-3 border-b border-slate-200">
             <GraduationCap className="w-5 h-5 text-blue-600" />
             <h2 className="text-lg font-bold text-slate-800">Danh mục Môn học</h2>
-            <span className="text-xs text-slate-400 font-medium">({subjects.length} môn)</span>
+            <span className="text-xs text-slate-400 font-medium">({visibleSubjects.length} môn)</span>
           </div>
 
-          {subjects.length === 0 ? (
+          {visibleSubjects.length === 0 ? (
             <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
               <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-base font-semibold text-slate-800">Chưa có môn học nào</h3>
+              <h3 className="text-base font-semibold text-slate-800">Chưa có môn học nào có đề thi</h3>
               <p className="text-sm text-slate-500 mt-1">Hệ thống đang chuẩn bị nội dung môn học</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {subjects.map((sub, idx) => {
+              {visibleSubjects.map((sub, idx) => {
                 const theme = subjectColorThemes[idx % subjectColorThemes.length];
                 const count = quizCountBySubject[sub.id] || 0;
                 // Quizzes of a locked course stay hidden until it is unlocked on the course page.
@@ -322,7 +330,7 @@ export const QuizListPage: React.FC = () => {
 
             {/* Quick Switch Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-semibold">
-              {subjects.map((s) => (
+              {visibleSubjects.map((s) => (
                 <button
                   key={s.id}
                   type="button"
@@ -421,18 +429,21 @@ export const QuizListPage: React.FC = () => {
                         : 'border-slate-200/90 hover:border-slate-300 hover:shadow-md'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 mb-3">
+                      <span
+                        className="max-w-full truncate text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md"
+                        title={quiz.subject?.name || activeSubjectObj?.name || 'Môn học'}
+                      >
                         {quiz.subject?.name || activeSubjectObj?.name || 'Môn học'}
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-1.5">
                         {isInProgress && (
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-200 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                          <span className="whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full border bg-amber-50 text-amber-800 border-amber-200 flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-amber-500 animate-pulse"></span>
                             Đang làm dở
                           </span>
                         )}
-                        <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full border ${badge.bg} ${badge.color}`}>
+                        <span className={`whitespace-nowrap text-xs font-medium px-2.5 py-0.5 rounded-full border ${badge.bg} ${badge.color}`}>
                           {badge.text}
                         </span>
                       </div>
