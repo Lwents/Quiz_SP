@@ -14,3 +14,5 @@ pytest>=8.3.3
 pytest-asyncio>=0.24.0
 email-validator>=2.2.0
 cryptography>=44.0.0
+# opentelemetry-api 1.46.0 làm FastAPI 0.165.x lỗi (get_logger); khóa tới khi tương thích
+opentelemetry-api<1.46
