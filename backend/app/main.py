@@ -13,6 +13,7 @@ from app.core.request_limits import RequestSizeLimitMiddleware
 from app.features.accounts.router import router as accounts_router
 from app.features.admin.router import inbox_router as admin_inbox_router, router as admin_router
 from app.features.ai.router import router as ai_router
+from app.features.answer_suggestions.router import router as answer_suggestions_router
 from app.features.attempts.router import router as attempts_router
 from app.features.auth.router import router as auth_router
 from app.features.backups.router import router as backups_router
@@ -43,6 +44,7 @@ FEATURE_ROUTERS = [
     admin_inbox_router,
     presence_router,
     integrations_router,
+    answer_suggestions_router,
 ]
 from app.features.attempts.lifecycle import expiry_worker
 
