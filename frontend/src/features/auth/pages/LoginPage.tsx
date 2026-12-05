@@ -1,5 +1,5 @@
 import { toast } from '../../../shared/stores/toastStore';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { apiClient } from '../../../shared/api/client';
@@ -22,6 +22,16 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const [refocusPassword, setRefocusPassword] = useState(false);
+
+  // Sai mật khẩu: ô mật khẩu đã được xóa, đưa con trỏ về đó khi form mở khóa lại.
+  useEffect(() => {
+    if (!loading && refocusPassword) {
+      passwordRef.current?.focus();
+      setRefocusPassword(false);
+    }
+  }, [loading, refocusPassword]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +56,13 @@ export const LoginPage: React.FC = () => {
       }
     } catch (err: unknown) {
       const message = authErrorMessage(err, 'Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.');
-      setAngry((err as { response?: { status?: number } })?.response?.status === 401);
+      const wrongCredentials = (err as { response?: { status?: number } })?.response?.status === 401;
+      setAngry(wrongCredentials);
+      if (wrongCredentials) {
+        setPassword('');
+        setShowPassword(false);
+        setRefocusPassword(true);
+      }
       setError(message);
       toast.error(message);
     } finally {
@@ -75,7 +91,7 @@ export const LoginPage: React.FC = () => {
         <div className="login-field">
           <label htmlFor="login-password">Mật khẩu</label>
           <div className="relative">
-            <input id="login-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required disabled={loading}
+            <input ref={passwordRef} id="login-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required disabled={loading}
               style={{ paddingRight: 52 }} value={password} placeholder="Nhập mật khẩu"
               onFocus={() => setActiveField('password')} onBlur={() => setActiveField(null)} onChange={(e) => setPassword(e.target.value)} />
             <button type="button" disabled={loading} aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={showPassword}
