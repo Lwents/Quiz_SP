@@ -5,6 +5,7 @@ web app (scripts) must import this module once before using the database.
 """
 from app.features.accounts import models as accounts_models  # noqa: F401
 from app.features.admin import models as admin_models  # noqa: F401
+from app.features.answer_suggestions import models as answer_suggestions_models  # noqa: F401
 from app.features.attempts import models as attempts_models  # noqa: F401
 from app.features.auth import models as auth_models  # noqa: F401
 from app.features.courses import models as courses_models  # noqa: F401

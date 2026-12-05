@@ -24,6 +24,8 @@ const CourseListPage = lazy(() => import('./features/courses/pages/CourseListPag
 const CourseDetailPage = lazy(() => import('./features/courses/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage })));
 const LessonPlayerPage = lazy(() => import('./features/courses/pages/LessonPlayerPage').then((m) => ({ default: m.LessonPlayerPage })));
 const RouterSimPage = lazy(() => import('./features/network-lab/pages/RouterSimPage').then((m) => ({ default: m.RouterSimPage })));
+const OpenQuestionsPage = lazy(() => import('./features/answer-suggestions/pages/OpenQuestionsPage').then((m) => ({ default: m.OpenQuestionsPage })));
+const SuggestionReviewPage = lazy(() => import('./features/answer-suggestions/pages/SuggestionReviewPage').then((m) => ({ default: m.SuggestionReviewPage })));
 const AdminCenterPage = lazy(() => import('./features/admin/pages/AdminCenterPage').then((m) => ({ default: m.AdminCenterPage })));
 
 const PageTitleHandler: React.FC = () => {
@@ -195,6 +197,7 @@ export const App: React.FC = () => {
                 <Route path="/practice/:quizId" element={<QuizPlayerPage />} />
               </Route>
               <Route path="/results/:attemptId" element={<ResultPage />} />
+              <Route path="/answers-needed" element={<OpenQuestionsPage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
@@ -204,6 +207,7 @@ export const App: React.FC = () => {
               <Route path="/teacher/quizzes/new" element={<QuizEditorPage />} />
               <Route path="/teacher/quizzes/:id/edit" element={<QuizEditorPage />} />
               <Route path="/teacher/quizzes/:quizId/preview" element={<QuizPreviewPage />} />
+              <Route path="/teacher/answer-suggestions" element={<SuggestionReviewPage />} />
             </Route>
             <Route element={<RoleRoute allowedRoles={['ADMIN']} roleLabel="quản trị viên" />}>
               <Route path="/admin/analytics" element={<AdminCenterPage />} />
