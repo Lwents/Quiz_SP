@@ -1,0 +1,3176 @@
+[
+ {
+  "source_id": "1649",
+  "topic": "xldl",
+  "content": "Để biểu diễn 10 giá trị cần ít nhất bao nhiêu mức tín hiệu? (Nhập đáp án trả lời dạng số)",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 5,
+  "type": "fill_blank",
+  "accepted": [
+   "10"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1650",
+  "topic": "xldl",
+  "content": "Để biểu diễn 12 mức tín hiệu phải sử dụng ít nhất bao nhiêu bit để mã hóa cho một mức tín hiệu? (Nhập đán án trả lời dạng số)",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 5,
+  "type": "fill_blank",
+  "accepted": [
+   "4"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1651",
+  "topic": "xldl",
+  "content": "Sử dụng 8 bit để mã hóa 15 mức tín hiệu có được hay không?",
+  "images": [],
+  "times_seen": 1,
+  "times_correct": 1,
+  "type": "single_choice",
+  "options": [
+   "Được",
+   "Không được"
+  ],
+  "correct": [
+   "Được"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1652",
+  "topic": "xldl",
+  "content": "Sử dụng 8 bit để mã hóa cho một mức tín hiệu thì có thể biểu diễn tối đa bao nhiêu mức tín hiệu khác nhau? (Nhập đán án trả lời dạng số)",
+  "images": [],
+  "times_seen": 2,
+  "times_correct": 2,
+  "type": "fill_blank",
+  "accepted": [
+   "256"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1653",
+  "topic": "xldl",
+  "content": "Đâu là đặc điểm của các từ mã sau khi được mã hóa PCM từ một nguồn?",
+  "images": [],
+  "times_seen": 10,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Các từ mã có chiều dài từ mã khác nhau",
+   "Các từ mã có khoảng cách Haming khác 0",
+   "Các từ mã thu được chỉ chứa các ký tự 0 và 1",
+   "Các từ mã có chiều dài từ mã giống nhau",
+   "Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau",
+   "Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Các từ mã có khoảng cách Haming khác 0 | Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có chiều dài từ mã giống nhau | Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau | Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau",
+   "Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có chiều dài từ mã giống nhau | Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau",
+   "Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có chiều dài từ mã giống nhau | Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau | Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau",
+   "Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có chiều dài từ mã giống nhau",
+   "Các từ mã có chiều dài từ mã giống nhau",
+   "Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau | Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau",
+   "Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có chiều dài từ mã giống nhau | Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau",
+   "Các từ mã có khoảng cách Haming khác 0 | Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có chiều dài từ mã giống nhau",
+   "Các từ mã có khoảng cách Haming khác 0 | Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có chiều dài từ mã giống nhau | Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau"
+  ]
+ },
+ {
+  "source_id": "1654",
+  "topic": "xldl",
+  "content": "Thời gian truyền một mức tín hiệu gọi là gì?",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "baud period",
+   "baud interval",
+   "Realtime"
+  ]
+ },
+ {
+  "source_id": "1655",
+  "topic": "xldl",
+  "content": "Đâu là đặc điểm của các từ mã sau khi được mã hóa PCM từ một nguồn?",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Các từ mã có chiều dài từ mã khác nhau",
+   "Các từ mã có khoảng cách Haming khác 0",
+   "Các từ mã thu được chỉ chứa các ký tự 0 và 1",
+   "Các từ mã có chiều dài từ mã giống nhau",
+   "Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau",
+   "Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Các từ mã có khoảng cách Haming khác 0 | Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau",
+   "Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau | Các từ mã có khoảng cách Haming khác 0 được tạo thành từ các tín hiệu có mức biên độ khác nhau",
+   "Các từ mã có khoảng cách Haming khác 0 | Các từ mã thu được chỉ chứa các ký tự 0 và 1",
+   "Các từ mã có khoảng cách Haming khác 0 | Các từ mã thu được chỉ chứa các ký tự 0 và 1 | Các từ mã có chiều dài từ mã giống nhau | Các từ mã có khoảng cách Haming bằng 0 được tạo thành từ các tín hiệu có mức biên độ giống nhau"
+  ]
+ },
+ {
+  "source_id": "1656",
+  "topic": "xldl",
+  "content": "Quá trình truyền thông tin từ nơi gửi tới nơi phát có những loai thời gian nào luôn tồn tại?",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 3,
+  "type": "multiple_choice",
+  "options": [
+   "Trễ truyền dẫn",
+   "Trễ đóng gói",
+   "Trễ xử lý",
+   "Trễ thu phát"
+  ],
+  "correct": [
+   "Trễ thu phát",
+   "Trễ truyền dẫn"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1657",
+  "topic": "xldl",
+  "content": "Tần số của tín hiệu khi truyền dẫn có ảnh hưởng tới?",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "multiple_choice",
+  "options": [
+   "Độ to của tín hiệu",
+   "Băng thông",
+   "Cao độ của tín hiệu",
+   "Chu kì của tín hiệu"
+  ],
+  "correct": [
+   "Băng thông",
+   "Cao độ của tín hiệu",
+   "Chu kì của tín hiệu"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1658",
+  "topic": "xldl",
+  "content": "Thời gian để trao đổi giữa 2 thiết bị phụ thuộc vào những yếu tố nào?",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "multiple_choice",
+  "options": [
+   "Khoảng cách truyền dẫn",
+   "Dung lượng thông tin truyền",
+   "Chế độ truyền dẫn",
+   "Hình thức truyền dẫn",
+   "Môi trường truyền dẫn"
+  ],
+  "correct": [
+   "Chế độ truyền dẫn",
+   "Dung lượng thông tin truyền",
+   "Hình thức truyền dẫn",
+   "Khoảng cách truyền dẫn",
+   "Môi trường truyền dẫn"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1659",
+  "topic": "xldl",
+  "content": "Một từ mã có chiều dài là 5 phải đi qua bao nhiêu nhánh của cây mã? (Nhập đáp án trả lời dạng số)",
+  "images": [],
+  "times_seen": 8,
+  "times_correct": 8,
+  "type": "fill_blank",
+  "accepted": [
+   "5"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1660",
+  "topic": "xldl",
+  "content": "Từ mã 0000 1111 sẽ đi qua bao nhiêu nhánh của cây mã? (Nhập đáp án trả lời dạng số)",
+  "images": [],
+  "times_seen": 1,
+  "times_correct": 1,
+  "type": "fill_blank",
+  "accepted": [
+   "8"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1661",
+  "topic": "xldl",
+  "content": "Hai từ mã sau: 0000 1111 và 0101 1010 có khoảng cách Haming bằng bao nhiêu? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 4,
+  "type": "fill_blank",
+  "accepted": [
+   "4"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1662",
+  "topic": "xldl",
+  "content": "Tìm các từ mã có khoảng cách Haming là 3 với từ mã sau: 0000 1111",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 3,
+  "type": "multiple_choice",
+  "options": [
+   "0001 0011",
+   "1111 0000",
+   "1111 1111",
+   "0000 0000",
+   "1100 1100",
+   "0011 0011"
+  ],
+  "correct": [
+   "0001 0011"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1663",
+  "topic": "xldl",
+  "content": "Bộ mã có các từ mã cơ sở: 0001, 0010, 0100 và 1000 thì sẽ có tối đa bao nhiêu từ mã (Đáp dán trả lời dạng số)",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 5,
+  "type": "fill_blank",
+  "accepted": [
+   "16"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1664",
+  "topic": "xldl",
+  "content": "Khi thực hiện lấy mẫu tín hiệu, đâu là các giá trị cần lấy mẫu đúng nếu chu kì lấy mẫu là 2 và bắt đầu lấy mẫu từ 1",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 3,
+  "type": "multiple_choice",
+  "options": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "0.5",
+   "4"
+  ],
+  "correct": [
+   "1",
+   "3"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1665",
+  "topic": "xldl",
+  "content": "Sử dụng 5 bit để mã hóa cho một giá trị tự nhiên từ 5 thì giá trị lớn nhất sẽ mã hóa được có giá trị là bao nhiêu nếu mã hóa liên tiếp các giá trị tự nhiên? (Đáp án trả lời dạng số)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "36"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1666",
+  "topic": "xldl",
+  "content": "Sử dụng 5 bit để mã hóa cho một giá trị tự nhiên từ -5 thì giá trị lớn nhất sẽ mã hóa được có giá trị là bao nhiêu nếu mã hóa liên tiếp các giá trị tự nhiên?",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "26"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1667",
+  "topic": "xldl",
+  "content": "Đâu là các giá trị được lượng tử thành 2.5 nếu sử dụng bước lượng tử là 0.4",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 2,
+  "type": "multiple_choice",
+  "options": [
+   "2.5",
+   "2.24",
+   "2.69",
+   "2.99",
+   "2.19",
+   "2.299999"
+  ],
+  "correct": [
+   "2.299999",
+   "2.5",
+   "2.69"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1668",
+  "topic": "xldl",
+  "content": "Một tín hiệu y = 3.3*x - 5 trong khoảng (-5;5) sử dụng bước lượng tử bằng 0.5 thì giá trị lớn nhất nhận được của tín hiệu sau khi lượng tử là bao nhiêu? (Đáp án dạng số)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 5,
+  "type": "fill_blank",
+  "accepted": [
+   "8"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1669",
+  "topic": "xldl",
+  "content": "Một tín hiệu y = -3.3*x - 5 trong khoảng (-5;5) sử dụng bước lượng tử bằng 0.5 thì giá trị lớn nhất nhận được của tín hiệu sau khi lượng tử là bao nhiêu? (Đáp án dạng số)",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 3,
+  "type": "fill_blank",
+  "accepted": [
+   "8"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1670",
+  "topic": "xldl",
+  "content": "Một tín hiệu y = -3.3*x - 5 trong khoảng (-5;5) sử dụng bước lượng tử bằng 0.5 thì giá trị nhỏ nhất nhận được của tín hiệu sau khi lượng tử là bao nhiêu? (Đáp án dạng số)",
+  "images": [],
+  "times_seen": 9,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "-18"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1671",
+  "topic": "xldl",
+  "content": "Một tín hiệu y = 3.3*x - 5 trong khoảng (-5;5) sử dụng bước lượng tử bằng 0.5 thì giá trị nhỏ nhất nhận được của tín hiệu sau khi lượng tử là bao nhiêu? (Đáp án dạng số)",
+  "images": [],
+  "times_seen": 2,
+  "times_correct": 1,
+  "type": "fill_blank",
+  "accepted": [
+   "-18"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1672",
+  "topic": "xldl",
+  "content": "Một hệ thống truyền tin theo phương thức truyền bán song công giữa A và B. A có 22 gói tin. B có 13 gói tin. Hỏi cần ít nhất bao nhiêu gói tin được truyền khi A và B trao đổi xong dữ liệu? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 3,
+  "type": "fill_blank",
+  "accepted": [
+   "43"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1673",
+  "topic": "xldl",
+  "content": "Một hệ thống truyền tin theo phương thức truyền song công giữa A và B. A có 22 gói tin. B có 13 gói tin. Hỏi cần ít nhất bao nhiêu gói tin được truyền khi A và B trao đổi xong dữ liệu? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "35",
+   "22",
+   "13",
+   "9"
+  ]
+ },
+ {
+  "source_id": "1674",
+  "topic": "xldl",
+  "content": "Một hệ thống truyền tin theo phương thức truyền bán song công giữa A và B. A có 22 gói tin. B có 13 gói tin. Hỏi cần ít nhất bao nhiêu lần truyền khi A và B trao đổi xong dữ liệu? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 7,
+  "times_correct": 4,
+  "type": "fill_blank",
+  "accepted": [
+   "43"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1675",
+  "topic": "xldl",
+  "content": "Một hệ thống truyền tin theo phương thức truyền song công giữa A và B. A có 22 gói tin. B có 13 gói tin. Hỏi cần ít nhất bao nhiêu lần truyền khi A và B trao đổi xong dữ liệu? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "22"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1676",
+  "topic": "xldl",
+  "content": "Trong phương pháp truyền dị bộ, số bit Parity trong một lần truyền có thể là bao nhiêu?",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "0 | 1",
+   "1",
+   "0"
+  ]
+ },
+ {
+  "source_id": "1677",
+  "topic": "xldl",
+  "content": "Số bit tối thiểu là bao nhiêu trong mỗi lần truyền ở chế độ dị bộ? (Nhập đáp án trả lời dạng số)",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 4,
+  "type": "fill_blank",
+  "accepted": [
+   "7"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1678",
+  "topic": "xldl",
+  "content": "Số bit tối đa là bao nhiêu trong mỗi lần truyền ở chế độ dị bộ? (Nhập đáp án trả lời dạng số)",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 3,
+  "type": "fill_blank",
+  "accepted": [
+   "13"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1679",
+  "topic": "xldl",
+  "content": "Số bit tối thiểu là bao nhiêu trong mỗi lần truyền ở chế độ dị bộ khi cần truyền 10 ký tự? (Nhập đáp án trả lời dạng số)",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 2,
+  "type": "fill_blank",
+  "accepted": [
+   "70"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1680",
+  "topic": "xldl",
+  "content": "Số bit tối đa là bao nhiêu trong mỗi lần truyền ở chế độ dị bộ khi cần truyền 10 ký tự? (Nhập đáp án trả lời dạng số)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "130"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1681",
+  "topic": "xldl",
+  "content": "Có 100 ký tự cần truyền theo phương pháp dị bộ và có số bit parity, bit stop bằng với bit start. Hỏi cần bao nhiêu lần truyền? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 8,
+  "times_correct": 8,
+  "type": "fill_blank",
+  "accepted": [
+   "100"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1682",
+  "topic": "xldl",
+  "content": "Có 100 ký tự cần truyền theo phương pháp dị bộ và có số bit parity, bit stop bằng với bit start. Hỏi cần bao nhiêu bit truyền? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 3,
+  "type": "fill_blank",
+  "accepted": [
+   "1100"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1683",
+  "topic": "xldl",
+  "content": "Có 100 ký tự cần truyền theo phương pháp dị bộ và có số bit parity và bit stop bằng nhau và khác với bit start. Hỏi cần bao nhiêu lần truyền? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 1,
+  "times_correct": 1,
+  "type": "fill_blank",
+  "accepted": [
+   "100"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1684",
+  "topic": "xldl",
+  "content": "Có 100 ký tự cần truyền theo phương pháp dị bộ và có số bit parity và bit stop bằng nhau và khác với bit start. Hỏi cần truyền bao nhiêu bit? 1 ký tự là 8 bit(Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 10,
+  "times_correct": 9,
+  "type": "fill_blank",
+  "accepted": [
+   "1300"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1685",
+  "topic": "xldl",
+  "content": "Có 100 ký tự cần truyền theo phương pháp dị bộ và có số bit parity và bit stop bằng nhau và khác với bit start. Hỏi cần bao giây để phát xong dữ liệu biết vận tốc phát là 100 (b/s)? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "13"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1686",
+  "topic": "xldl",
+  "content": "Có 100 ký tự cần truyền theo phương pháp dị bộ và có số bit parity, bit stop bằng với bit start. Hỏi cần bao giây để phát xong dữ liệu biết vận tốc phát là 100 (b/s)? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 4,
+  "type": "fill_blank",
+  "accepted": [
+   "11"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1687",
+  "topic": "xldl",
+  "content": "Một hệ thống truyền tin theo phương thức truyền đơn công từ A tới B. A có 22 gói tin. B có 13 gói tin. Hỏi cần ít nhất bao nhiêu lần truyền khi A và B trao đổi xong dữ liệu? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 9,
+  "times_correct": 9,
+  "type": "fill_blank",
+  "accepted": [
+   "22"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1688",
+  "topic": "xldl",
+  "content": "Một hệ thống truyền tin theo phương thức truyền đơn công từ B tới A. A có 22 gói tin. B có 13 gói tin. Hỏi cần ít nhất bao nhiêu lần truyền khi A và B trao đổi xong dữ liệu? (Nhập đáp án dạng số)",
+  "images": [],
+  "times_seen": 8,
+  "times_correct": 7,
+  "type": "fill_blank",
+  "accepted": [
+   "13"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1689",
+  "topic": "xldl",
+  "content": "Đâu là đặc điểm cần có trong truyền thông email?",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Địa chỉ email người nhận",
+   "Mạng truyền dẫn",
+   "Giao thức truyền tải email",
+   "Địa chỉ người gửi",
+   "Số điện thoại người nhận",
+   "Địa chỉ người nhận",
+   "Địa chỉ emial người gửi",
+   "Kết nối Internet",
+   "Ứng dụng thư điện tử",
+   "Điện thoại di động",
+   "Thiết bị đầu cuối kết nối Internet"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Địa chỉ email người nhận | Mạng truyền dẫn | Giao thức truyền tải email | Địa chỉ người gửi | Địa chỉ người nhận | Địa chỉ emial người gửi | Kết nối Internet | Ứng dụng thư điện tử | Thiết bị đầu cuối kết nối Internet",
+   "Địa chỉ email người nhận | Mạng truyền dẫn | Giao thức truyền tải email | Địa chỉ emial người gửi | Kết nối Internet | Ứng dụng thư điện tử",
+   "Địa chỉ email người nhận | Giao thức truyền tải email | Địa chỉ emial người gửi | Kết nối Internet | Ứng dụng thư điện tử",
+   "Địa chỉ email người nhận | Địa chỉ emial người gửi | Kết nối Internet | Ứng dụng thư điện tử",
+   "Địa chỉ email người nhận | Địa chỉ emial người gửi | Kết nối Internet | Ứng dụng thư điện tử | Thiết bị đầu cuối kết nối Internet"
+  ]
+ },
+ {
+  "source_id": "1690",
+  "topic": "xldl",
+  "content": "Đâu là đặc điểm cần có trong truyền thông di động?",
+  "images": [],
+  "times_seen": 2,
+  "times_correct": 2,
+  "type": "multiple_choice",
+  "options": [
+   "Thiết bị đầu cuối kết nối Internet có loa và mic",
+   "Mạng vô tuyến",
+   "Mạng hữu tuyến",
+   "Địa chỉ người gửi",
+   "Số điện thoại người nhận",
+   "Địa chỉ người nhận",
+   "Địa chỉ emial người gửi",
+   "Kết nối Internet",
+   "Kết nối mạng di động",
+   "Điện thoại di động"
+  ],
+  "correct": [
+   "Kết nối mạng di động",
+   "Mạng vô tuyến",
+   "Số điện thoại người nhận",
+   "Điện thoại di động"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1691",
+  "topic": "xldl",
+  "content": "Điểm giống nhau giữ truyền thông email và truyền thông di động là gì?",
+  "images": [],
+  "times_seen": 7,
+  "times_correct": 4,
+  "type": "multiple_choice",
+  "options": [
+   "Thiết bị đầu cuối kết nối Internet có loa và mic",
+   "Mạng vô tuyến",
+   "Mạng hữu tuyến",
+   "Thiết bị phát tin",
+   "Thiết bị thu tin",
+   "Địa chỉ người nhận",
+   "Địa chỉ emial người gửi",
+   "Kết nối Internet",
+   "Kết nối mạng di động",
+   "Điện thoại di động",
+   "Mạng truyền dẫn"
+  ],
+  "correct": [
+   "Mạng truyền dẫn"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1692",
+  "topic": "xldl",
+  "content": "Đơn vị dữ liệu của tầng 3 mô hình truyền dẫn là gì? (Ghi thuật ngữ tiếng Anh)",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 5,
+  "type": "fill_blank",
+  "accepted": [
+   "Packet"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1693",
+  "topic": "xldl",
+  "content": "Đơn vị dữ liệu của tầng 2 mô hình truyền dẫn là gì? (Ghi thuật ngữ tiếng Anh)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "Frame"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1694",
+  "topic": "xldl",
+  "content": "Dữ liệu của người dùng được biểu diễn ở tầng mấy theo mô hình OSI? (Chỉ ghi số)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 5,
+  "type": "fill_blank",
+  "accepted": [
+   "7"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1695",
+  "topic": "xldl",
+  "content": "Quá trình \"Transmission\" thuộc tầng mấy của mô hình OSI (Chỉ ghi số)?",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 5,
+  "type": "fill_blank",
+  "accepted": [
+   "1"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1696",
+  "topic": "xldl",
+  "content": "Chọn các loại truyền thông vô hướng",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 5,
+  "type": "multiple_choice",
+  "options": [
+   "Vệ tinh",
+   "LAN",
+   "Voice IP",
+   "VPN",
+   "Viba",
+   "FAX"
+  ],
+  "correct": [
+   "Viba",
+   "Vệ tinh"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1697",
+  "topic": "xldl",
+  "content": "Phương tiện trong truyền thông email là loại phương tiện nào? (Ghi thuật ngữ TA)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 2,
+  "type": "fill_blank",
+  "accepted": [
+   "Text"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1698",
+  "topic": "xldl",
+  "content": "Phương tiện trong truyền thông di động là loại phương tiện nào? (Ghi thuật ngữ TA)",
+  "images": [],
+  "times_seen": 2,
+  "times_correct": 2,
+  "type": "fill_blank",
+  "accepted": [
+   "Voice"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1699",
+  "topic": "xldl",
+  "content": "Trong 2 quá trình Trao đổi thông tin và Truyền thông thì quá trình nào có ý nghĩa bao hàm quá trình còn lại?",
+  "images": [],
+  "times_seen": 7,
+  "times_correct": 7,
+  "type": "multiple_choice",
+  "options": [
+   "Trao đổi thông tin",
+   "Truyền thông"
+  ],
+  "correct": [
+   "Trao đổi thông tin"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1700",
+  "topic": "xldl",
+  "content": "Có mấy loại đa phương tiện? (Trả lời bằng số)",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 1,
+  "type": "fill_blank",
+  "accepted": [
+   "6"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1701",
+  "topic": "xldl",
+  "content": "Có mấy loại phương tiện truyền tải? (Trả lời bằng số)",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 4,
+  "type": "fill_blank",
+  "accepted": [
+   "2"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1702",
+  "topic": "xldl",
+  "content": "Ảnh được biểu diễn theo đa mức xám có mấy màu? (Trả lời bằng số)",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 3,
+  "type": "fill_blank",
+  "accepted": [
+   "2"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1703",
+  "topic": "xldl",
+  "content": "Đâu không phải đà đặc điểm của ảnh tĩnh?",
+  "images": [],
+  "times_seen": 8,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Được biểu diễn bằng điểm ảnh theo nhị phân",
+   "Ảnh có cấu trúc",
+   "Được biểu diễn bằng điểm ảnh theo đa mức xám",
+   "Được biểu diễn bằng điểm ảnh theo RGB",
+   "Ảnh có thể chỉnh sửa được",
+   "Nội dung được bảo toàn khi trình chiếu",
+   "Ảnh được biểu diễn theo đối tượng"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Ảnh có cấu trúc | Ảnh được biểu diễn theo đối tượng",
+   "Nội dung được bảo toàn khi trình chiếu | Ảnh được biểu diễn theo đối tượng",
+   "Nội dung được bảo toàn khi trình chiếu",
+   "Ảnh có thể chỉnh sửa được",
+   "Ảnh có cấu trúc",
+   "Được biểu diễn bằng điểm ảnh theo nhị phân | Ảnh có cấu trúc | Ảnh được biểu diễn theo đối tượng",
+   "Được biểu diễn bằng điểm ảnh theo nhị phân",
+   "Ảnh được biểu diễn theo đối tượng"
+  ]
+ },
+ {
+  "source_id": "1704",
+  "topic": "xldl",
+  "content": "Đâu không phải đà đặc điểm của ảnh đồ họa?",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 3,
+  "type": "multiple_choice",
+  "options": [
+   "Được biểu diễn bằng điểm ảnh theo nhị phân",
+   "Ảnh có cấu trúc",
+   "Được biểu diễn bằng điểm ảnh theo đa mức xám",
+   "Được biểu diễn bằng điểm ảnh theo RGB",
+   "Ảnh có thể chỉnh sửa được",
+   "Nội dung được bảo toàn khi trình chiếu",
+   "Ảnh được biểu diễn theo đối tượng"
+  ],
+  "correct": [
+   "Được biểu diễn bằng điểm ảnh theo RGB",
+   "Được biểu diễn bằng điểm ảnh theo nhị phân",
+   "Được biểu diễn bằng điểm ảnh theo đa mức xám"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1705",
+  "topic": "xldl",
+  "content": "Đâu là thuộc tính của đa phương tiện?",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Số hóa",
+   "Truyền tải",
+   "Tương tác",
+   "Tích hợp",
+   "Lưu trữ",
+   "Chuyển tiếp",
+   "Bảo toàn năng lượng",
+   "Kết nối Internet",
+   "Giải mã được"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Số hóa | Tương tác | Tích hợp",
+   "Số hóa | Truyền tải | Tương tác | Tích hợp | Lưu trữ",
+   "Số hóa | Truyền tải | Tương tác | Tích hợp | Lưu trữ | Kết nối Internet",
+   "Số hóa | Truyền tải | Tương tác | Tích hợp | Lưu trữ | Chuyển tiếp | Kết nối Internet | Giải mã được"
+  ]
+ },
+ {
+  "source_id": "1706",
+  "topic": "xldl",
+  "content": "Đồng hồ hiển thị theo số là dạng thông tin nào?",
+  "images": [],
+  "times_seen": 7,
+  "times_correct": 5,
+  "type": "multiple_choice",
+  "options": [
+   "Rời rạc",
+   "Số",
+   "Tương tự",
+   "Liên tục"
+  ],
+  "correct": [
+   "Rời rạc"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1707",
+  "topic": "xldl",
+  "content": "Theo em tín hiệu tương tự có truyền trực tiếp trong hệ thống số được không?",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "multiple_choice",
+  "options": [
+   "Không",
+   "Có"
+  ],
+  "correct": [
+   "Không"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1708",
+  "topic": "xldl",
+  "content": "Đâu không phải là đặc điểm của truyền dẫn tương tự?",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 4,
+  "type": "multiple_choice",
+  "options": [
+   "Sai tỉ lệ lỗi bit",
+   "Suy giảm năng lượng tín hiệu",
+   "Phân biệt theo mức chênh lệch điện áp",
+   "Liên tục về thời gian",
+   "Rời rạc về biên độ"
+  ],
+  "correct": [
+   "Rời rạc về biên độ",
+   "Sai tỉ lệ lỗi bit"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1709",
+  "topic": "xldl",
+  "content": "Khi biểu diễn tín hiệu số cần 130 mức giá trị thì phải sử dụng bao nhiêu bit để biểu diễn cho mức tín hiệu để tối ưu thông lượng truyền dẫn?",
+  "images": [],
+  "times_seen": 2,
+  "times_correct": 2,
+  "type": "fill_blank",
+  "accepted": [
+   "8"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1710",
+  "topic": "xldl",
+  "content": "Trong truyền dẫn số, khi sử dụng 5 bit để biểu diễn cho một mức tín hiệu thì tối đa có thể biểu diễn được bao nhiêu mức tín hiệu?",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 5,
+  "type": "fill_blank",
+  "accepted": [
+   "32"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1711",
+  "topic": "xldl",
+  "content": "Hệ thống truyền thông cần sự tham gia tối thiểu của những thành phần nào?",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 3,
+  "type": "multiple_choice",
+  "options": [
+   "Bộ khuếch đại",
+   "Nguồn tin",
+   "Không gian",
+   "Không gian truyền",
+   "Kênh truyền",
+   "Thu nhận tin",
+   "Bộ lọc"
+  ],
+  "correct": [
+   "Kênh truyền",
+   "Nguồn tin",
+   "Thu nhận tin"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1712",
+  "topic": "xldl",
+  "content": "Tốc độ bit thể hiện điều gì?",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Số lượng thông tin mà tín hiệu mang",
+   "Số mức tín hiệu truyền đi",
+   "Thời gian truyền/phát tin",
+   "Được biểu diễn bằng điểm ảnh theo RGB",
+   "Khối lượng thông tin cần truyền",
+   "Khả năng thu nhận thông tin",
+   "Dung lượng đường truyền"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Số lượng thông tin mà tín hiệu mang | Thời gian truyền/phát tin | Khối lượng thông tin cần truyền",
+   "Số lượng thông tin mà tín hiệu mang | Thời gian truyền/phát tin",
+   "Khối lượng thông tin cần truyền | Dung lượng đường truyền",
+   "Số lượng thông tin mà tín hiệu mang | Dung lượng đường truyền",
+   "Thời gian truyền/phát tin | Khối lượng thông tin cần truyền",
+   "Số lượng thông tin mà tín hiệu mang"
+  ]
+ },
+ {
+  "source_id": "1713",
+  "topic": "xldl",
+  "content": "Tín hiệu tương tự đặc trưng bởi những thông số nào?",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 4,
+  "type": "multiple_choice",
+  "options": [
+   "Biên độ của tín hiệu",
+   "Độ rộng băng tần",
+   "Số mức tín hiệu",
+   "Số đường truyền",
+   "Các điểm cực trị"
+  ],
+  "correct": [
+   "Biên độ của tín hiệu",
+   "Độ rộng băng tần"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1714",
+  "topic": "xldl",
+  "content": "Đâu là băng tần của tín hiệu tiếng nói?",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 2,
+  "type": "multiple_choice",
+  "options": [
+   "20Hz-20KHz",
+   "300Hz-400Hz",
+   "300Hz-400Khz",
+   "300KHz-400KHz",
+   "16KHz-20KHz",
+   "300Hz-3400Hz"
+  ],
+  "correct": [
+   "20Hz-20KHz"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1715",
+  "topic": "xldl",
+  "content": "Đâu là băng tần của tín hiệu thoại?",
+  "images": [],
+  "times_seen": 9,
+  "times_correct": 9,
+  "type": "multiple_choice",
+  "options": [
+   "20Hz-20KHz",
+   "300Hz-400Hz",
+   "300Hz-400Khz",
+   "300KHz-400KHz",
+   "16KHz-20KHz",
+   "300Hz-3400Hz"
+  ],
+  "correct": [
+   "300Hz-3400Hz"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1716",
+  "topic": "xldl",
+  "content": "Đâu là yếu tố ảnh hưởng tới sai khác tín hiệu?",
+  "images": [],
+  "times_seen": 8,
+  "times_correct": 8,
+  "type": "multiple_choice",
+  "options": [
+   "Méo",
+   "Trễ truyền dẫn",
+   "Trễ phát tin",
+   "Trễ điều chế",
+   "Nhiễu"
+  ],
+  "correct": [
+   "Méo",
+   "Nhiễu"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1717",
+  "topic": "xldl",
+  "content": "Một chương trình trên truyền hình thực hiện tương tác trực tiếp với khản giả qua sóng truyền hình. Em hãy cho biết chế độ truyền trong trường hợp này",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 1,
+  "type": "multiple_choice",
+  "options": [
+   "Đơn công",
+   "Bán song công",
+   "Song công toàn phần",
+   "Song công một phần"
+  ],
+  "correct": [
+   "Đơn công"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1718",
+  "topic": "xldl",
+  "content": "Có mấy chế độ khi truyền thông tin không cần truyền gói trả lời (trả lời bắng số)",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 1,
+  "type": "fill_blank",
+  "accepted": [
+   "0"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1719",
+  "topic": "xldl",
+  "content": "Lọc thông thấp là gì?",
+  "images": [],
+  "times_seen": 7,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Cho tín hiệu tần số cao đi qua",
+   "Cho tín hiệu tần số thấp đi qua",
+   "Giữ lại tín hiệu tần số cao",
+   "Giữ lại tín hiệu tần số thấp"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Giữ lại tín hiệu tần số thấp",
+   "Cho tín hiệu tần số thấp đi qua",
+   "Cho tín hiệu tần số cao đi qua",
+   "Cho tín hiệu tần số thấp đi qua | Giữ lại tín hiệu tần số thấp",
+   "Giữ lại tín hiệu tần số cao",
+   "Cho tín hiệu tần số cao đi qua | Giữ lại tín hiệu tần số cao"
+  ]
+ },
+ {
+  "source_id": "1720",
+  "topic": "xldl",
+  "content": "Lọc thông cao là gì?",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Cho tín hiệu tần số cao đi qua",
+   "Cho tín hiệu tần số thấp đi qua",
+   "Giữ lại tín hiệu tần số cao",
+   "Giữ lại tín hiệu tần số thấp"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Giữ lại tín hiệu tần số cao",
+   "Cho tín hiệu tần số cao đi qua",
+   "Cho tín hiệu tần số cao đi qua | Giữ lại tín hiệu tần số cao",
+   "Cho tín hiệu tần số thấp đi qua"
+  ]
+ },
+ {
+  "source_id": "1721",
+  "topic": "xldl",
+  "content": "Trong biểu diễn mã theo phương pháp cây, một nhánh cây có thể chia ra bao nhiêu nhanh đối với mã cơ số q?",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 4,
+  "type": "fill_blank",
+  "accepted": [
+   "q"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1722",
+  "topic": "xldl",
+  "content": "Khoảng cách Haming giữa 2 từ mã sau bằng bao nhiêu? (trả lời bàng số) 0100 1001 0100 1111 , 0111 0011 1001 0101",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "9"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1723",
+  "topic": "xldl",
+  "content": "Bộ mã gồm 20 từ mã thì cần bao nhiêu từ mã cơ sở? (trả lời bằng số)",
+  "images": [],
+  "times_seen": 10,
+  "times_correct": 10,
+  "type": "fill_blank",
+  "accepted": [
+   "5"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1724",
+  "topic": "xldl",
+  "content": "Từ mã có chiều dài là m thì bậc lớn nhất của đa thức biểu diễn mã là bao nhiêu?",
+  "images": [],
+  "times_seen": 2,
+  "times_correct": 2,
+  "type": "fill_blank",
+  "accepted": [
+   "m-1"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1725",
+  "topic": "xldl",
+  "content": "Từ mã có chiều dài là m thì bậc bé nhất của đa thức biểu diễn mã là bao nhiêu?",
+  "images": [],
+  "times_seen": 3,
+  "times_correct": 3,
+  "type": "fill_blank",
+  "accepted": [
+   "0"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1726",
+  "topic": "xldl",
+  "content": "Cho biết từ mã ở mức 5 là gì?",
+  "images": [
+   "xldl_34e35dbf303bd25c.png"
+  ],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "fill_blank",
+  "accepted": [
+   "11001"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1727",
+  "topic": "xldl",
+  "content": "Quá trình lấy mẫu thu được loại tín hiệu nào?",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 4,
+  "type": "multiple_choice",
+  "options": [
+   "TÍn hiệu thông thấp",
+   "Tín hiệu thông cao",
+   "Tín hiệu tương tự",
+   "Tín hiệu liên tục",
+   "Tín hiệu số",
+   "Tín hiệu rời rạc"
+  ],
+  "correct": [
+   "Tín hiệu rời rạc"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1728",
+  "topic": "xldl",
+  "content": "Theo định luật lấy mẫu của Shanon thì tần số lấy mẫu phải thỏa mãn điều gì?",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 4,
+  "type": "multiple_choice",
+  "options": [
+   "Không quá 2 lần tần số cao nhất",
+   "Không quá 2 lần tần số thấp nhất",
+   "Không thấp hơn 2 lần tần số thấp nhất",
+   "Không cao hơn 2 lần tần số thấp nhất",
+   "Tích với 2 lần tần số cao nhất không nhỏ",
+   "Tích với 2 lần tần số cao nhất không lớn"
+  ],
+  "correct": [
+   "Tích với 2 lần tần số cao nhất không lớn"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1729",
+  "topic": "xldl",
+  "content": "Trong mã hóa PCM, số bit để mã hóa cho một ký tự phụ thuộc vào?",
+  "images": [],
+  "times_seen": 7,
+  "times_correct": 3,
+  "type": "multiple_choice",
+  "options": [
+   "Gía trị biên độ nhỏ nhất",
+   "Giá trị biên độ lớn nhất",
+   "Bước lượng tử",
+   "Số giả trị rời rạc"
+  ],
+  "correct": [
+   "Bước lượng tử",
+   "Giá trị biên độ lớn nhất",
+   "Gía trị biên độ nhỏ nhất"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1730",
+  "topic": "xldl",
+  "content": "Trong mã hóa PCM, số các giá trị rời rạc thu được phụ thuộc vào?",
+  "images": [],
+  "times_seen": 5,
+  "times_correct": 0,
+  "type": "multiple_choice",
+  "options": [
+   "Chu kỳ lấy mẫu",
+   "Phạm vi lấy mẫu",
+   "Bước lượng tử",
+   "Số mức giá trị",
+   "Giải thang đo"
+  ],
+  "status": "unverified",
+  "wrong_tried": [
+   "Phạm vi lấy mẫu | Bước lượng tử",
+   "Số mức giá trị",
+   "Phạm vi lấy mẫu | Bước lượng tử | Giải thang đo",
+   "Bước lượng tử | Số mức giá trị",
+   "Phạm vi lấy mẫu | Giải thang đo"
+  ]
+ },
+ {
+  "source_id": "1731",
+  "topic": "xldl",
+  "content": "Trễ do đồng bộ thu phát phụ thuộc vào?",
+  "images": [],
+  "times_seen": 6,
+  "times_correct": 5,
+  "type": "multiple_choice",
+  "options": [
+   "Tốc độ phát",
+   "Tốc độ thu",
+   "Khoảng cách truyền",
+   "Vận tốc lan truyền",
+   "Dung lượng truyền"
+  ],
+  "correct": [
+   "Dung lượng truyền",
+   "Tốc độ phát",
+   "Tốc độ thu"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1732",
+  "topic": "xldl",
+  "content": "Trễ do truyền dẫn phụ thuộc vào?",
+  "images": [],
+  "times_seen": 1,
+  "times_correct": 1,
+  "type": "multiple_choice",
+  "options": [
+   "Tốc độ phát",
+   "Tốc độ thu",
+   "Khoảng cách truyền",
+   "Vận tốc lan truyền",
+   "Dung lượng truyền"
+  ],
+  "correct": [
+   "Khoảng cách truyền",
+   "Vận tốc lan truyền"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1733",
+  "topic": "xldl",
+  "content": "Cho bộ mã có 8 từ mã và có ma trận từ mã cơ sở cho A, B, C như hình, biết D = A XOR C. Tìm từ mã D",
+  "images": [
+   "xldl_9f3af106c9b2f193.png"
+  ],
+  "times_seen": 6,
+  "times_correct": 6,
+  "type": "multiple_choice",
+  "options": [
+   "101",
+   "0",
+   "1",
+   "10",
+   "11",
+   "100",
+   "110",
+   "111"
+  ],
+  "correct": [
+   "101"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1734",
+  "topic": "xldl",
+  "content": "Cho bộ mã có ma trận từ mã cơ sở cho A, B, C như hình. Tìm biểu thức từ mã tương ứng với từng kết quả đầu ra",
+  "images": [
+   "xldl_9f3af106c9b2f193.png"
+  ],
+  "times_seen": 7,
+  "times_correct": 2,
+  "type": "matching",
+  "left": [
+   "111",
+   "0",
+   "1",
+   "10",
+   "100"
+  ],
+  "right": [
+   "B XOR 000",
+   "NOT(A XOR B XOR C)",
+   "C XOR 000",
+   "A XOR 000",
+   "A XOR B XOR C"
+  ],
+  "pairs": [
+   [
+    "111",
+    "A XOR B XOR C"
+   ],
+   [
+    "0",
+    "NOT(A XOR B XOR C)"
+   ],
+   [
+    "1",
+    "A XOR 000"
+   ],
+   [
+    "10",
+    "B XOR 000"
+   ],
+   [
+    "100",
+    "C XOR 000"
+   ]
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "1735",
+  "topic": "xldl",
+  "content": "Tìm phát biểu đúng với từng loại nhiễu",
+  "images": [],
+  "times_seen": 4,
+  "times_correct": 3,
+  "type": "matching",
+  "left": [
+   "Nhiễu nhiệt",
+   "Nhiễu xung",
+   "Nhiễu xuyên kênh",
+   "Nhiễu điều chế"
+  ],
+  "right": [
+   "Đột biến điện được tạo ra trên đường truyền tín hiệu",
+   "Dòng điện không mong muốn gây ra trong mạch điện dưới tác động của chuyển động nhiệt của các hạt mang điện trong mạch điện (các điện tử)",
+   "Là do sự kết hợp giữa hai hoặc nhiều tín hiệu có tần số khác nhau tạo thành tín hiệu không mong muốn",
+   "Tín hiệu từ đường truyền này ảnh hưởng sang đường truyền khác"
+  ],
+  "pairs": [
+   [
+    "Nhiễu nhiệt",
+    "Dòng điện không mong muốn gây ra trong mạch điện dưới tác động của chuyển động nhiệt của các hạt mang điện trong mạch điện (các điện tử)"
+   ],
+   [
+    "Nhiễu xung",
+    "Đột biến điện được tạo ra trên đường truyền tín hiệu"
+   ],
+   [
+    "Nhiễu xuyên kênh",
+    "Tín hiệu từ đường truyền này ảnh hưởng sang đường truyền khác"
+   ],
+   [
+    "Nhiễu điều chế",
+    "Là do sự kết hợp giữa hai hoặc nhiều tín hiệu có tần số khác nhau tạo thành tín hiệu không mong muốn"
+   ]
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2120",
+  "topic": "xldl_bt",
+  "content": "Trạm A và B đều có 10 gói tin truyền theo chế độ bán song công. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 30,
+  "times_correct": 19,
+  "type": "fill_blank",
+  "accepted": [
+   "20"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2121",
+  "topic": "xldl_bt",
+  "content": "Trạm A và B đều có 10 gói tin truyền theo chế độ song công. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 33,
+  "times_correct": 22,
+  "type": "fill_blank",
+  "accepted": [
+   "10"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2122",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 8 gói, tin trạm B có 12 gói tin truyền theo chế độ bán song công, khởi phát từ A. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 42,
+  "times_correct": 21,
+  "type": "fill_blank",
+  "accepted": [
+   "24"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2123",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 8 gói, tin trạm B có 12 gói tin truyền theo chế độ bán song công, khởi phát từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 28,
+  "times_correct": 13,
+  "type": "fill_blank",
+  "accepted": [
+   "23"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2124",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 8 gói tin trạm B có 12 gói tin truyền theo chế độ song công. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 26,
+  "times_correct": 20,
+  "type": "fill_blank",
+  "accepted": [
+   "12"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2125",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 8 gói tin trạm B có 12 gói tin truyền theo chế độ đơn công từ A. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 35,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "8"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2126",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 8 gói tin trạm B có 12 gói tin truyền theo chế độ đơn công từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 31,
+  "times_correct": 18,
+  "type": "fill_blank",
+  "accepted": [
+   "12"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2127",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 13 gói tin trạm B có 9 gói tin truyền theo chế độ bán song công từ khởi phát từ A. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 29,
+  "times_correct": 16,
+  "type": "fill_blank",
+  "accepted": [
+   "25"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2128",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 13 gói tin trạm B có 9 gói tin truyền theo chế độ bán song công từ khởi phát từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 29,
+  "times_correct": 18,
+  "type": "fill_blank",
+  "accepted": [
+   "26"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2129",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 13 gói tin trạm B có 9 gói tin truyền theo chế độ đơn công từ khởi phát từ A. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 36,
+  "times_correct": 25,
+  "type": "fill_blank",
+  "accepted": [
+   "13"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2130",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 13 gói tin trạm B có 9 gói tin truyền theo chế độ đơn công từ khởi phát từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 27,
+  "times_correct": 19,
+  "type": "fill_blank",
+  "accepted": [
+   "9"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2131",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 23 gói tin trạm B có 9 gói tin truyền theo chế độ đơn công từ khởi phát từ A. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 32,
+  "times_correct": 27,
+  "type": "fill_blank",
+  "accepted": [
+   "23"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2132",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 13 gói tin trạm B có 25 gói tin truyền theo chế độ đơn công từ khởi phát từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 35,
+  "times_correct": 20,
+  "type": "fill_blank",
+  "accepted": [
+   "25"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2133",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 15 gói tin trạm B có 10 gói tin truyền theo chế độ bán song công, khởi phát từ A. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 31,
+  "times_correct": 20,
+  "type": "fill_blank",
+  "accepted": [
+   "30"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2134",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 11 gói tin trạm B có 15 gói tin truyền theo chế độ bán song công, khởi phát từ A. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 34,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "30"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2135",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 15 gói tin trạm B có 11 gói tin truyền theo chế độ bán song công, khởi phát từ A. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 34,
+  "times_correct": 24,
+  "type": "fill_blank",
+  "accepted": [
+   "29"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2136",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 15 gói tin trạm B có 11 gói tin truyền theo chế độ bán song công, khởi phát từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 26,
+  "times_correct": 18,
+  "type": "fill_blank",
+  "accepted": [
+   "30"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2137",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 25 gói tin trạm B có 15 gói tin truyền theo chế độ bán song công, khởi phát từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 31,
+  "times_correct": 18,
+  "type": "fill_blank",
+  "accepted": [
+   "50"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2138",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 22 gói tin trạm B có 18 gói tin truyền theo chế độ bán song công, khởi phát từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 33,
+  "times_correct": 24,
+  "type": "fill_blank",
+  "accepted": [
+   "44"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2139",
+  "topic": "xldl_bt",
+  "content": "Trạm A có 12 gói tin trạm B có 28 gói tin truyền theo chế độ bán song công, khởi phát từ B. Vậy cần bao nhiêu lần phát tin để thực hiện trao đổi hết thông tin? (Điền số)",
+  "images": [],
+  "times_seen": 33,
+  "times_correct": 24,
+  "type": "fill_blank",
+  "accepted": [
+   "55"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2140",
+  "topic": "xldl_bt",
+  "content": "1 gói có dung lượng là 250B. Tốc độ phát của thiết bị nguồn là 16000bps. Hỏi để phát hết gói dữ liệu cần thời gian là bao nhiêu ms?",
+  "images": [],
+  "times_seen": 35,
+  "times_correct": 21,
+  "type": "fill_blank",
+  "accepted": [
+   "125"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2141",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 250B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 10 gói tin)",
+  "images": [
+   "xldl_70b4973329a169c0.png"
+  ],
+  "times_seen": 26,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1400.22",
+   "1398.32",
+   "1405.02",
+   "1378.0",
+   "1375.1",
+   "1375.48",
+   "2817.68",
+   "2815.016",
+   "2815.23",
+   "2815.02",
+   "2815.24",
+   "2815.22",
+   "2815.21",
+   "2815.12",
+   "2815.16",
+   "2815.28",
+   "2815.32",
+   "2815.44",
+   "2815.56",
+   "1375.02",
+   "1375.2",
+   "1400.2",
+   "1400.1",
+   "1375.32",
+   "1375.04"
+  ]
+ },
+ {
+  "source_id": "2142",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 250B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 9 gói tin)",
+  "images": [
+   "xldl_70b4973329a169c0.png"
+  ],
+  "times_seen": 36,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1260.18",
+   "1257.7",
+   "1257.72",
+   "1250.2",
+   "1262.7",
+   "1258.04",
+   "1251.28",
+   "1240.2",
+   "1251.2",
+   "1237.62",
+   "1237.4",
+   "1237.68",
+   "1260.24",
+   "2560.168",
+   "2562.668",
+   "2562.516",
+   "2562.7",
+   "2687.71",
+   "2562.71",
+   "2562.72",
+   "2562.74",
+   "1237.5",
+   "2562.88",
+   "2562.96",
+   "2563.12",
+   "2563.24",
+   "1237.52",
+   "1282.52",
+   "1260.22",
+   "1260.20",
+   "1274.78",
+   "1239.66",
+   "1260.08",
+   "1239.5",
+   "1260.04",
+   "1240.24"
+  ]
+ },
+ {
+  "source_id": "2143",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 15000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 9 gói tin)",
+  "images": [
+   "xldl_70b4973329a169c0.png"
+  ],
+  "times_seen": 43,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1473.347",
+   "1473.35",
+   "1580.06",
+   "1576.42",
+   "1581",
+   "1555.2",
+   "1548.0",
+   "1583.33",
+   "1548.07",
+   "1584.0",
+   "1581.6",
+   "1572.0",
+   "1570.0",
+   "1577.74",
+   "1583.16",
+   "3263.19",
+   "3262.668",
+   "3260.69",
+   "3260.87",
+   "3263.38",
+   "3260.24",
+   "3263.52",
+   "3263.64",
+   "3260.86",
+   "3263.76",
+   "3263.88",
+   "3264.0",
+   "3264.12",
+   "1582.08",
+   "3264.24",
+   "1462.41",
+   "1581.18",
+   "1558.68",
+   "1559.07",
+   "1580.88",
+   "1559.58",
+   "1567.4",
+   "1558.5",
+   "1593.02",
+   "1590.24",
+   "1560.66"
+  ]
+ },
+ {
+  "source_id": "2144",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 10 gói tin)",
+  "images": [
+   "xldl_70b4973329a169c0.png"
+  ],
+  "times_seen": 31,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1625.1",
+   "1525.11",
+   "1648.15",
+   "1610.24",
+   "1650.0",
+   "1628.0",
+   "1650.24",
+   "1677.74",
+   "1675.24",
+   "1675.48",
+   "3365.184",
+   "3365.016",
+   "3365.23",
+   "1650.48",
+   "3365.22",
+   "3365.24",
+   "3365.36",
+   "3365.48",
+   "3365.6",
+   "3365.72",
+   "1625.2",
+   "1627",
+   "1625.24",
+   "1650.2",
+   "1625.48",
+   "1647.64",
+   "1627.4",
+   "1630.24",
+   "1651.24"
+  ]
+ },
+ {
+  "source_id": "2145",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 250B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 10 gói tin)",
+  "images": [
+   "xldl_f178d1c0d48ae26d.png"
+  ],
+  "times_seen": 34,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1375.1",
+   "1275.11",
+   "1400.2",
+   "1395.22",
+   "1285.11",
+   "1360.2",
+   "1401.6",
+   "1399.18",
+   "1367.4",
+   "1376.2",
+   "1400.24",
+   "2820.26",
+   "2817.64",
+   "2817.76",
+   "2820.14",
+   "2817.88",
+   "2817.92",
+   "2818.04",
+   "1375.02",
+   "1400.02",
+   "1375",
+   "1375.24",
+   "1377.4",
+   "1402.4",
+   "1400.48",
+   "1400.52",
+   "1375.48",
+   "1364.66",
+   "1415.02",
+   "1375.2",
+   "1390.24",
+   "1402.52",
+   "1400.88"
+  ]
+ },
+ {
+  "source_id": "2146",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 250B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 9 gói tin)",
+  "images": [
+   "xldl_f178d1c0d48ae26d.png"
+  ],
+  "times_seen": 22,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1252.4",
+   "1249.66",
+   "1260.14",
+   "1260.0",
+   "1260.2",
+   "1260.22",
+   "1272.74",
+   "1272.24",
+   "2565.02",
+   "2562.52",
+   "2562.4",
+   "2562.71",
+   "2562.72",
+   "2562.74",
+   "2562.76",
+   "1237.68",
+   "1237.54",
+   "1260.24",
+   "1239.66",
+   "1260.18",
+   "1237.52"
+  ]
+ },
+ {
+  "source_id": "2147",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 15000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 9 gói tin)",
+  "images": [
+   "xldl_f178d1c0d48ae26d.png"
+  ],
+  "times_seen": 38,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1583.16",
+   "1475.327",
+   "1582.47",
+   "1510.2",
+   "1581",
+   "1555.2",
+   "1584.0",
+   "1560.24",
+   "1560.0",
+   "1581.24",
+   "1559.64",
+   "1575.24",
+   "1578.24",
+   "3263.19",
+   "3265.69",
+   "3260.91",
+   "3235.69",
+   "3263.18",
+   "3263.38",
+   "3263.4",
+   "3263.64",
+   "3263.76",
+   "3263.88",
+   "1462.41",
+   "1559.07",
+   "1559.58",
+   "1581.18",
+   "1560.66",
+   "1547.28",
+   "1580.24",
+   "1554.67",
+   "1593.02",
+   "1570.24",
+   "1571.64",
+   "1600.24"
+  ]
+ },
+ {
+  "source_id": "2148",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 10 gói tin)",
+  "images": [
+   "xldl_f178d1c0d48ae26d.png"
+  ],
+  "times_seen": 30,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1626.2",
+   "1628.12",
+   "1635.24",
+   "1653.6",
+   "1650.0",
+   "1670.12",
+   "1675.24",
+   "1655.24",
+   "3062.52",
+   "3367.76",
+   "3365.24",
+   "3365.36",
+   "3367.64",
+   "3370.14",
+   "3367.52",
+   "3367.88",
+   "1627.4",
+   "3368.0",
+   "3368.12",
+   "1625.24",
+   "1650.24",
+   "4068.5",
+   "1614.66",
+   "1600.24",
+   "1651.2",
+   "1647.64",
+   "1677.64",
+   "1627.64",
+   "1652.4"
+  ]
+ },
+ {
+  "source_id": "2149",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 250B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 12 gói tin)",
+  "images": [
+   "xldl_3577bcfea6130c5d.png"
+  ],
+  "times_seen": 37,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1673.12",
+   "1541.56",
+   "1680.82",
+   "1655.2",
+   "1683.6",
+   "1643.6",
+   "1682.2",
+   "1677.6",
+   "1640.24",
+   "1654.0",
+   "1653.6",
+   "3073",
+   "3328.24",
+   "1652.88",
+   "3325.24",
+   "3330.74",
+   "1650.24",
+   "3328.12",
+   "3328.36",
+   "1650",
+   "1680.24",
+   "1652.64",
+   "1680.48",
+   "1680.5",
+   "1630.24",
+   "1642.76",
+   "1677.36",
+   "1665.24",
+   "1680.72",
+   "1679.88",
+   "1681.2",
+   "1660.24",
+   "1540.13"
+  ]
+ },
+ {
+  "source_id": "2150",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 250B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 10 gói tin)",
+  "images": [
+   "xldl_3577bcfea6130c5d.png"
+  ],
+  "times_seen": 40,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1288.82",
+   "1397.88",
+   "1390.14",
+   "1286.32",
+   "1378.0",
+   "1260.24",
+   "1400.48",
+   "2817.76",
+   "2815.24",
+   "2820.26",
+   "2817.64",
+   "1375.2",
+   "2820.14",
+   "1375",
+   "2817.92",
+   "2818.04",
+   "1400.24",
+   "2818.16",
+   "2818.28",
+   "2818.4",
+   "1400.02",
+   "1400.2",
+   "1376.2",
+   "1377.4",
+   "1375.48",
+   "3443.5",
+   "1277.4",
+   "1375.24",
+   "1400.72",
+   "1402.88",
+   "1427.4",
+   "1390.24",
+   "1397.64",
+   "1400.56",
+   "1402.4",
+   "1404.72",
+   "1285.11"
+  ]
+ },
+ {
+  "source_id": "2151",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 15000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 10 gói tin)",
+  "images": [
+   "xldl_3577bcfea6130c5d.png"
+  ],
+  "times_seen": 33,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1759.07",
+   "1638.067",
+   "1638.07",
+   "1744.73",
+   "1760.88",
+   "1731.67",
+   "1728.0",
+   "1750.0",
+   "1752.0",
+   "2",
+   "1756.67",
+   "3588.43",
+   "3585.24",
+   "3585.36",
+   "1734.07",
+   "3585.12",
+   "3585.48",
+   "3585.6",
+   "3585.72",
+   "1732.87",
+   "3585.84",
+   "3585.96",
+   "3586.08",
+   "1756.91",
+   "1757.4",
+   "1734.24",
+   "1732.24",
+   "1747.64",
+   "1755.64",
+   "1777.4",
+   "1740.24",
+   "1760.24",
+   "1731.57"
+  ]
+ },
+ {
+  "source_id": "2152",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và A có 12 gói tin)",
+  "images": [
+   "xldl_3577bcfea6130c5d.png"
+  ],
+  "times_seen": 25,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1830.26",
+   "1965.62",
+   "1973.12",
+   "1972.5",
+   "1982.4",
+   "1953.6",
+   "1955.76",
+   "1980.24",
+   "1982.88",
+   "1985.24",
+   "3980.74",
+   "3978.24",
+   "3975.24",
+   "3975.12",
+   "3978.12",
+   "3978.36",
+   "3978.48",
+   "3978.6",
+   "1980.48",
+   "1952.88",
+   "4393.98",
+   "1940.14",
+   "1981.44",
+   "1950.12"
+  ]
+ },
+ {
+  "source_id": "2153",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 250B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và B có 10 gói tin)",
+  "images": [
+   "xldl_2c4d2eb5bf6ac505.png"
+  ],
+  "times_seen": 35,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1397.64",
+   "1376.2",
+   "1402.64",
+   "1286.32",
+   "1398.48",
+   "1425.2",
+   "1403.0",
+   "1401.2",
+   "1378.0",
+   "1402.2",
+   "1400.24",
+   "2307.28",
+   "2309.78",
+   "2305.24",
+   "2307.74",
+   "2307.16",
+   "2307.4",
+   "2307.52",
+   "2307.64",
+   "2307.88",
+   "2308.0",
+   "1377.4",
+   "1375.24",
+   "3443.5",
+   "1375.48",
+   "1397.28",
+   "1377.28",
+   "1367.28",
+   "1367.64",
+   "1377.52",
+   "1402.4",
+   "1375.02"
+  ]
+ },
+ {
+  "source_id": "2154",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 15000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và B có 10 gói tin)",
+  "images": [
+   "xldl_2c4d2eb5bf6ac505.png"
+  ],
+  "times_seen": 43,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1732.87",
+   "1639.49",
+   "1747.48",
+   "1755.64",
+   "1760.88",
+   "1753.12",
+   "1720.02",
+   "1758.18",
+   "1728.0",
+   "1724.0",
+   "1750.0",
+   "1745.0",
+   "1752.0",
+   "2917.95",
+   "2918.07",
+   "2918.24",
+   "1750.36",
+   "1750.12",
+   "2918.36",
+   "2918.48",
+   "2918.6",
+   "1756.67",
+   "2918.72",
+   "2918.84",
+   "1731.67",
+   "2918.96",
+   "1757.87",
+   "1731.91",
+   "1727.4",
+   "1734.07",
+   "1734.24",
+   "4335.17",
+   "1719.4",
+   "1751.73",
+   "1759.5",
+   "1747.64",
+   "1744.82",
+   "1750.24",
+   "1751.72",
+   "1759.07",
+   "1637.0"
+  ]
+ },
+ {
+  "source_id": "2155",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 16000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và B có 12 gói tin)",
+  "images": [
+   "xldl_2c4d2eb5bf6ac505.png"
+  ],
+  "times_seen": 44,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1978.12",
+   "1950.24",
+   "1990.48",
+   "1953.6",
+   "1950.0",
+   "1980.24",
+   "1982.88",
+   "1980.48",
+   "1953.12",
+   "3673",
+   "3370.26",
+   "3367.64",
+   "3367.76",
+   "3370.14",
+   "3370.02",
+   "1980",
+   "3367.88",
+   "3367.92",
+   "3368.04",
+   "3368.16",
+   "3368.28",
+   "1840.24",
+   "1983.12",
+   "1952.88",
+   "1940.24",
+   "2010.24",
+   "1965.24",
+   "1950.48",
+   "1920.24",
+   "1985.24",
+   "4393.98",
+   "1940.14",
+   "1981.44",
+   "1954.76",
+   "1951.44",
+   "2010.48",
+   "1975.24",
+   "1942.76",
+   "1993.12",
+   "1965.72",
+   "1992.64",
+   "1963",
+   "1974.24"
+  ]
+ },
+ {
+  "source_id": "2156",
+  "topic": "xldl_bt",
+  "content": "1 gói tin có dung lượng là 300B. Tốc độ phát của thiết bị nguồn là 15000bps, thời gian xử lý một gói tin là 2.5 ms. Hỏi để phát thời gian để A và B trao đổi xong dữ liệu là bao nhiêu ms? (A và B trao đổi dữ liệu theo hình mô tả và B có 11 gói tin)",
+  "images": [
+   "xldl_2c4d2eb5bf6ac505.png"
+  ],
+  "times_seen": 39,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "1934.97",
+   "1790.14",
+   "1934.29",
+   "1799.61",
+   "1931.81",
+   "1932.8",
+   "1936.4",
+   "1928.3",
+   "1900.8",
+   "1933.67",
+   "1935.07",
+   "1947.74",
+   "3588.43",
+   "3263.19",
+   "1932.33",
+   "1932.12",
+   "1932.24",
+   "1932.36",
+   "1932.48",
+   "1932.6",
+   "1904.83",
+   "1932.72",
+   "1932.84",
+   "1932.96",
+   "1933.08",
+   "1933.2",
+   "1933.32",
+   "1932.57",
+   "1907.47",
+   "1904.95",
+   "4508.57",
+   "1906.15",
+   "1896.72",
+   "1890.24",
+   "1929.05",
+   "1940.24",
+   "1912.24",
+   "1900.24",
+   "1930.24"
+  ]
+ },
+ {
+  "source_id": "2157",
+  "topic": "xldl_bt",
+  "content": "Nếu không có trễ, tổng thời gian trao đổi giữa bên phát và bên thu bằng bao nhiêu? (Điền số)",
+  "images": [],
+  "times_seen": 25,
+  "times_correct": 19,
+  "type": "fill_blank",
+  "accepted": [
+   "0"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2158",
+  "topic": "xldl_bt",
+  "content": "Mã đường Unipolar dùng mức điện áp +V để biểu diễn cho dữ liệu nào?",
+  "images": [],
+  "times_seen": 39,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "1"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2159",
+  "topic": "xldl_bt",
+  "content": "Mã đường nào đã học có xu hướng trở về 0 sau mỗi nửa chu kỳ?",
+  "images": [],
+  "times_seen": 34,
+  "times_correct": 25,
+  "type": "fill_blank",
+  "accepted": [
+   "Manchester"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2160",
+  "topic": "xldl_bt",
+  "content": "Đọc từ mã tại vị trí khoanh tròn",
+  "images": [
+   "xldl_2833cd4e09eb9e9e.png"
+  ],
+  "times_seen": 29,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "11001"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2161",
+  "topic": "xldl_bt",
+  "content": "Đọc từ mã tại vị trí khoanh tròn",
+  "images": [
+   "xldl_2bd384ea6c7e2405.png"
+  ],
+  "times_seen": 35,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "10110"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2162",
+  "topic": "xldl_bt",
+  "content": "Loại mã đường nào sau đây chỉ sử dụng space để biểu diễn dữ liệu 0",
+  "images": [],
+  "times_seen": 24,
+  "times_correct": 13,
+  "type": "multiple_choice",
+  "options": [
+   "Unipolar",
+   "Polar",
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "correct": [
+   "Biopolar",
+   "Unipolar"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2163",
+  "topic": "xldl_bt",
+  "content": "Loại mã đường nào sau đây không sử dụng space để biểu diễn dữ liệu 0",
+  "images": [],
+  "times_seen": 39,
+  "times_correct": 25,
+  "type": "multiple_choice",
+  "options": [
+   "Unipolar",
+   "Polar",
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "correct": [
+   "Manchester",
+   "Polar"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2164",
+  "topic": "xldl_bt",
+  "content": "Loại mã đường nào sau đây sử dụng cả +V và -V để biểu diễn dữ liệu 1",
+  "images": [],
+  "times_seen": 30,
+  "times_correct": 10,
+  "type": "multiple_choice",
+  "options": [
+   "Unipolar",
+   "Polar",
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "correct": [
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2165",
+  "topic": "xldl_bt",
+  "content": "Loại mã đường nào sau đây sử dụng cả +V và -V để biểu diễn cho cùng một dữ liệu",
+  "images": [],
+  "times_seen": 32,
+  "times_correct": 5,
+  "type": "multiple_choice",
+  "options": [
+   "Unipolar",
+   "Polar",
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "correct": [
+   "Manchester"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2166",
+  "topic": "xldl_bt",
+  "content": "Đọc từ mã tại vị trí khoanh tròn",
+  "images": [
+   "xldl_138e23ebb764ea9e.png"
+  ],
+  "times_seen": 35,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "00101"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2167",
+  "topic": "xldl_bt",
+  "content": "Đọc từ mã tại vị trí khoanh tròn",
+  "images": [
+   "xldl_5b855446260a3e46.png"
+  ],
+  "times_seen": 35,
+  "times_correct": 22,
+  "type": "fill_blank",
+  "accepted": [
+   "11011"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2168",
+  "topic": "xldl_bt",
+  "content": "Đọc từ mã tại vị trí khoanh tròn",
+  "images": [
+   "xldl_b3e3eeafef7cb091.png"
+  ],
+  "times_seen": 32,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "11000"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2169",
+  "topic": "xldl_bt",
+  "content": "Đọc từ mã tại vị trí khoanh tròn",
+  "images": [
+   "xldl_bb7d0c8d5625ede4.png"
+  ],
+  "times_seen": 28,
+  "times_correct": 21,
+  "type": "fill_blank",
+  "accepted": [
+   "00101"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2170",
+  "topic": "xldl_bt",
+  "content": "Đây là biểu diễn của loại mã đường nào?",
+  "images": [
+   "xldl_3cccd688dba0567b.png"
+  ],
+  "times_seen": 35,
+  "times_correct": 19,
+  "type": "multiple_choice",
+  "options": [
+   "Unipolar",
+   "Polar",
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "correct": [
+   "Biopolar",
+   "HDB3",
+   "Unipolar"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2171",
+  "topic": "xldl_bt",
+  "content": "Đây là biểu diễn của loại mã đường nào?",
+  "images": [
+   "xldl_3090efb16161640c.png"
+  ],
+  "times_seen": 31,
+  "times_correct": 20,
+  "type": "multiple_choice",
+  "options": [
+   "Unipolar",
+   "Polar",
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "correct": [
+   "Polar"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2172",
+  "topic": "xldl_bt",
+  "content": "Đây là biểu diễn của loại mã đường nào?",
+  "images": [
+   "xldl_74fe33a49dd5a01c.png"
+  ],
+  "times_seen": 33,
+  "times_correct": 20,
+  "type": "multiple_choice",
+  "options": [
+   "Unipolar",
+   "Polar",
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "correct": [
+   "Manchester"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2173",
+  "topic": "xldl_bt",
+  "content": "Đây là biểu diễn của loại mã đường nào?",
+  "images": [
+   "xldl_9afe1dbc9008e463.png"
+  ],
+  "times_seen": 31,
+  "times_correct": 19,
+  "type": "multiple_choice",
+  "options": [
+   "Unipolar",
+   "Polar",
+   "Biopolar",
+   "HDB3",
+   "Manchester"
+  ],
+  "correct": [
+   "Manchester"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2174",
+  "topic": "xldl_bt",
+  "content": "Từ mã nhị phân được biểu diễn theo mã đường như trong hình là gì?",
+  "images": [
+   "xldl_bfe2c5c4d1d85bc6.png"
+  ],
+  "times_seen": 29,
+  "times_correct": 21,
+  "type": "fill_blank",
+  "accepted": [
+   "11110110010"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2175",
+  "topic": "xldl_bt",
+  "content": "Từ mã nhị phân được biểu diễn theo mã đường như trong hình là gì?",
+  "images": [
+   "xldl_5bdd379cb1a10e6d.png"
+  ],
+  "times_seen": 26,
+  "times_correct": 15,
+  "type": "fill_blank",
+  "accepted": [
+   "01010010101"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2176",
+  "topic": "xldl_bt",
+  "content": "Từ mã nhị phân được biểu diễn theo mã đường như trong hình là gì?",
+  "images": [
+   "xldl_3948dc15a5a86004.png"
+  ],
+  "times_seen": 25,
+  "times_correct": 16,
+  "type": "fill_blank",
+  "accepted": [
+   "01011010101"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2177",
+  "topic": "xldl_bt",
+  "content": "Từ mã nhị phân được biểu diễn theo mã đường như trong hình là gì?",
+  "images": [
+   "xldl_863f2956c4d244bd.png"
+  ],
+  "times_seen": 27,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "11001010101",
+   "10000101010",
+   "01001010010",
+   "01100110010",
+   "10000000100",
+   "110000001001",
+   "110010101101",
+   "110010101001",
+   "010010100001",
+   "100000001001",
+   "100000000001",
+   "01001010101",
+   "00110101010",
+   "10101010101",
+   "10001010101",
+   "01001010100",
+   "11001010100",
+   "10001010100",
+   "11001010011",
+   "01001010001",
+   "11001010111",
+   "11101010011",
+   "00110101000",
+   "00101101000",
+   "10110101000",
+   "01001010111"
+  ]
+ },
+ {
+  "source_id": "2178",
+  "topic": "xldl_bt",
+  "content": "Từ mã nhị phân được biểu diễn theo mã đường như trong hình là gì?",
+  "images": [
+   "xldl_0e5569d7163d8a5b.png"
+  ],
+  "times_seen": 31,
+  "times_correct": 1,
+  "type": "fill_blank",
+  "accepted": [
+   "10000000001"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2179",
+  "topic": "xldl_bt",
+  "content": "Từ mã nhị phân được biểu diễn theo mã đường như trong hình là gì?",
+  "images": [
+   "xldl_b3ee0c0e5740d63a.png"
+  ],
+  "times_seen": 24,
+  "times_correct": 0,
+  "type": "fill_blank",
+  "status": "unverified",
+  "wrong_tried": [
+   "11001100101",
+   "10110011010",
+   "00110001010",
+   "110011001001",
+   "110000001001",
+   "100000001001",
+   "10011011010",
+   "001100110110",
+   "10001100101",
+   "01100110001",
+   "01001100001",
+   "10010011010",
+   "10000000100",
+   "00110011010",
+   "11101010111",
+   "00010101000",
+   "10100110011",
+   "01001100101",
+   "01100100001",
+   "10011001010",
+   "11100100010"
+  ]
+ },
+ {
+  "source_id": "2180",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-3,3] với giá trị lấy mẫu là 0.5 thì có bao nhiêu giá trị mẫu?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 23,
+  "times_correct": 13,
+  "type": "fill_blank",
+  "accepted": [
+   "13"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2181",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-3,3] với giá trị lấy mẫu là 0.4 thì có bao nhiêu giá trị mẫu?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 35,
+  "times_correct": 24,
+  "type": "fill_blank",
+  "accepted": [
+   "16"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2182",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-3,3] với giá trị lấy mẫu là 0.3 thì có bao nhiêu giá trị mẫu?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 40,
+  "times_correct": 28,
+  "type": "fill_blank",
+  "accepted": [
+   "21"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2183",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-3,3] với giá trị lấy mẫu là 0.2 thì có bao nhiêu giá trị mẫu?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 40,
+  "times_correct": 26,
+  "type": "fill_blank",
+  "accepted": [
+   "31"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2184",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-3,3] với giá trị lấy mẫu là 1 thì có bao nhiêu giá trị biên độ?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 29,
+  "times_correct": 22,
+  "type": "fill_blank",
+  "accepted": [
+   "4"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2185",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-3,3] với giá trị lấy mẫu là 0.5 thì có bao nhiêu giá trị biên độ?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 39,
+  "times_correct": 25,
+  "type": "fill_blank",
+  "accepted": [
+   "8"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2186",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-2,2] với giá trị lấy mẫu là 0.5 thì có bao nhiêu giá trị biên độ?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 35,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "6"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2187",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-3,3] với giá trị lấy mẫu là 0.5 và bước lượng tử là 1 thì cần tối thiểu bao nhiêu bit để mã hóa cho một mức giá trị?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 28,
+  "times_correct": 17,
+  "type": "fill_blank",
+  "accepted": [
+   "2"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2188",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-3,3] với giá trị lấy mẫu là 0.5 và bước lượng tử là 0.5 thì cần tối thiểu bao nhiêu bit để mã hóa cho một mức giá trị?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 32,
+  "times_correct": 23,
+  "type": "fill_blank",
+  "accepted": [
+   "3"
+  ],
+  "status": "correct"
+ },
+ {
+  "source_id": "2189",
+  "topic": "xldl_bt",
+  "content": "Để biến đổi PCM của tín hiệu f(t) trong khoảng thời gian [-2,2] với giá trị lấy mẫu là 0.5 và bước lượng tử là 0.5 thì cần tối thiểu bao nhiêu bit để mã hóa cho một mức giá trị?",
+  "images": [
+   "xldl_877326eb6d2fdd83.png"
+  ],
+  "times_seen": 24,
+  "times_correct": 14,
+  "type": "fill_blank",
+  "accepted": [
+   "2"
+  ],
+  "status": "correct"
+ }
+]
