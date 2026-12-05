@@ -1,0 +1,2518 @@
+[
+ {
+  "key": "c1-80211",
+  "chapter": 1,
+  "type": "multiple_choice",
+  "content": "Về các chuẩn trong họ IEEE 802.11 (Wi-Fi). Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "802.11g hoạt động ở băng tần 2,4 GHz và tương thích với 802.11b."
+   },
+   {
+    "id": "B",
+    "text": "802.11a hoạt động ở 5 GHz, không tương thích với 802.11b; tần số cao nên tín hiệu khó xuyên tường và vật cản hơn."
+   },
+   {
+    "id": "C",
+    "text": "802.11ac (Wi-Fi 5) hoạt động được ở cả 2,4 GHz lẫn 5 GHz."
+   },
+   {
+    "id": "D",
+    "text": "Ở 802.11ac, MU-MIMO cho phép tối đa 4 luồng ở cả chiều upload lẫn download."
+   },
+   {
+    "id": "E",
+    "text": "802.11ax (Wi-Fi 6) nâng MU-MIMO lên 8 luồng cho cả upload và download, kênh rộng 160 MHz, có BSS Color để giảm xung đột."
+   },
+   {
+    "id": "F",
+    "text": "802.11b có tốc độ lý thuyết 54 Mbps ở băng tần 2,4 GHz."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Đúng: A (g = a+b, 2,4 GHz, tương thích b), B (a: 5 GHz, không tương thích b, suy hao nhiều khi qua vật cản), E (ax: 8 luồng hai chiều, 160 MHz, BSS Color). Sai: C vì 802.11ac chỉ dùng 5 GHz; D vì 802.11ac chỉ có 4 luồng và chỉ ở chiều download (ax mới hỗ trợ cả upload); F vì 802.11b chỉ 11 Mbps (54 Mbps là của a và g).",
+  "ref": "Chương 1, slide 55–59, 64, 74",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c1-mimo",
+  "chapter": 1,
+  "type": "multiple_choice",
+  "content": "Về công nghệ MIMO trong Wi-Fi. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "SISO chỉ dùng một ăng-ten ở thiết bị phát nối với một ăng-ten ở thiết bị thu."
+   },
+   {
+    "id": "B",
+    "text": "MIMO dựa trên ba phương pháp cơ bản: Beamforming, Spatial Multiplexing và Space-time coding (dùng riêng lẻ hoặc kết hợp)."
+   },
+   {
+    "id": "C",
+    "text": "Beamforming là phát năng lượng đều ra mọi hướng để phủ sóng rộng nhất có thể."
+   },
+   {
+    "id": "D",
+    "text": "SU-MIMO chỉ phục vụ một thiết bị tại một thời điểm, còn MU-MIMO phục vụ nhiều thiết bị cùng lúc nên các thiết bị đỡ phải chờ đến lượt."
+   },
+   {
+    "id": "E",
+    "text": "Dùng nhiều ăng-ten chỉ để tăng tốc độ, không giúp giảm tỷ lệ lỗi bit hay vượt qua vật cản."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Sai C: Beamforming là truyền định hướng, dồn năng lượng về phía thiết bị nhận (và bám theo khi nó di chuyển) chứ không phát đều. Sai E: nhiều đường truyền khác nhau giúp tin cậy hơn, giảm lỗi bit và vượt vật cản.",
+  "ref": "Chương 1, slide 60–62, 68, 71",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c1-phanloai",
+  "chapter": 1,
+  "type": "multiple_choice",
+  "content": "Về phân loại mạng vô tuyến và kiến trúc 802.11. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Mạng cục bộ mở rộng nối các mạng LAN với nhau bằng cầu nối vô tuyến (wireless bridge), chỉ cần máy thu/phát."
+   },
+   {
+    "id": "B",
+    "text": "Mạng di động vô tuyến, ngoài máy thu/phát, còn cần dịch vụ truyền thông của các hãng viễn thông công cộng."
+   },
+   {
+    "id": "C",
+    "text": "Với trạm vệ tinh, trạm thu và trạm phát dùng ăng-ten vô hướng để thu sóng từ mọi phía."
+   },
+   {
+    "id": "D",
+    "text": "Họ chuẩn 802.11 tập trung vào hai tầng thấp nhất của mô hình OSI: tầng Vật lý (PHY) và tầng Liên kết dữ liệu (MAC)."
+   },
+   {
+    "id": "E",
+    "text": "Họ chuẩn 802.11 chủ yếu quy định tầng Mạng và tầng Giao vận."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Sai C: hai trạm dùng ăng-ten định hướng về phía nhau, đặt càng cao càng tốt. Sai E: 802.11 chỉ nằm ở tầng PHY và MAC (liên kết dữ liệu).",
+  "ref": "Chương 1, slide 43–47, 52",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c2-radio",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "So sánh sóng radio tần số thấp và tần số cao. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Sóng tần số thấp không bị giới hạn bởi đường chân trời và vượt vật cản (tường, núi) tốt hơn sóng tần số cao."
+   },
+   {
+    "id": "B",
+    "text": "Sóng tần số cao cho tốc độ truyền cao hơn nhưng bị suy hao trong không khí nhiều hơn."
+   },
+   {
+    "id": "C",
+    "text": "Sóng tần số cao xuyên tường và núi non tốt hơn nên thích hợp để phủ sóng trong nhà."
+   },
+   {
+    "id": "D",
+    "text": "Sóng tần số thấp cho tốc độ truyền dữ liệu cao hơn sóng tần số cao."
+   },
+   {
+    "id": "E",
+    "text": "Sóng tần số cao chịu ảnh hưởng của độ ẩm và núi non nhiều hơn."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Slide: tần số thấp có tốc độ thấp nhưng không bị giới hạn bởi đường chân trời và vượt vật cản tốt; tần số cao tốc độ cao hơn nhưng suy hao lớn, chịu ảnh hưởng của độ ẩm và núi non. C và D đảo ngược quan hệ này.",
+  "ref": "Chương 2, slide 16",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c2-ap-mode",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "Về các chế độ hoạt động của Access Point. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Root mode (mặc định): AP đưa các máy trạm vô tuyến vào mạng hữu tuyến."
+   },
+   {
+    "id": "B",
+    "text": "Bridge mode: hai đoạn mạng hữu tuyến nối với nhau qua AP, khi đó máy trạm không thể kết nối vô tuyến vào AP."
+   },
+   {
+    "id": "C",
+    "text": "Repeater mode: AP nối các client vào một AP khác đang ở Root mode (thay vì dùng cổng Ethernet), nên throughput giảm đáng kể (khoảng một nửa)."
+   },
+   {
+    "id": "D",
+    "text": "Repeater mode giúp throughput tăng gấp đôi vì có thêm một AP tham gia truyền."
+   },
+   {
+    "id": "E",
+    "text": "Ở Bridge mode, máy trạm vô tuyến vẫn kết nối vào AP bình thường như ở Root mode."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C"
+  ],
+  "explanation": "Sai D: AP repeater vừa thu vừa phát lại trên cùng kênh vô tuyến nên throughput giảm ≈ 50%. Sai E: ở Bridge mode AP hoạt động như cầu nối, không phục vụ máy trạm.",
+  "ref": "Chương 2, slide 49–53",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c2-vetinh",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "Về vệ tinh và Internet vệ tinh. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Vệ tinh địa tĩnh nằm trên mặt phẳng xích đạo, cao khoảng 35.800 km, có vận tốc góc bằng vận tốc tự quay của Trái Đất nên nhìn từ mặt đất luôn đứng yên."
+   },
+   {
+    "id": "B",
+    "text": "Ăng-ten chảo mặt đất phải liên tục xoay để bám theo vệ tinh địa tĩnh."
+   },
+   {
+    "id": "C",
+    "text": "Vệ tinh quỹ đạo thấp (LEO, ví dụ Starlink ở khoảng 550 km) có độ trễ thấp hơn vệ tinh địa tĩnh."
+   },
+   {
+    "id": "D",
+    "text": "Một vệ tinh LEO bay hết một vòng quanh Trái Đất trong khoảng 90–128 phút."
+   },
+   {
+    "id": "E",
+    "text": "Vì ở gần mặt đất hơn nên vệ tinh LEO có độ trễ lan truyền cao hơn vệ tinh địa tĩnh."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Sai B: vì vệ tinh địa tĩnh 'đứng yên' nên chảo thu phát không cần xoay đuổi theo. Sai E: càng gần mặt đất thì quãng đường truyền càng ngắn, độ trễ càng thấp.",
+  "ref": "Chương 2, slide 8, 9, 76",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c3-exposed",
+  "chapter": 3,
+  "type": "multiple_choice",
+  "content": "Hình vẽ bốn trạm A, B, C, D xếp theo đường thẳng; mỗi vòng tròn là vùng phủ sóng của một trạm (xanh: A, đỏ: D, hai vòng nét đứt: B và C). Hiện B đang truyền cho A, còn C muốn truyền cho D. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Vì C nghe thấy sóng mang của B nên C coi đường truyền là bận và không dám truyền cho D, dù việc đó không gây nhiễu tại A."
+   },
+   {
+    "id": "B",
+    "text": "Nếu C truyền cho D thì tín hiệu của C làm hỏng việc thu của A, vì A nằm trong vùng phủ sóng của B."
+   },
+   {
+    "id": "C",
+    "text": "D nghe được B nên D cũng phải chờ cho tới khi B truyền xong."
+   },
+   {
+    "id": "D",
+    "text": "Nếu A và C cùng muốn truyền cho B, A và C không nghe thấy nhau nên có thể phát cùng lúc và gây xung đột tại B (trạm ẩn)."
+   },
+   {
+    "id": "E",
+    "text": "Vấn đề mà C gặp trong tình huống của hình được gọi là trạm ẩn (hidden station)."
+   }
+  ],
+  "correct": [
+   "A",
+   "D"
+  ],
+  "explanation": "Hình là bài toán trạm lộ (exposed): C nằm trong vùng của B nên thấy kênh bận, trong khi sóng của C không tới A và sóng của B không tới D. Sai B: A nằm ngoài vùng phủ của C. Sai C: D nằm ngoài vùng phủ của B. Sai E: C gặp trạm lộ; trạm ẩn là khi A và C cùng gửi cho B mà không nghe nhau (D).",
+  "ref": "Chương 3, slide 5–6",
+  "images": [
+   "netfinal_slide_exposed.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c3-cd-ca",
+  "chapter": 3,
+  "type": "multiple_choice",
+  "content": "So sánh CSMA/CD và CSMA/CA. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Mạng không dây không thể phát hiện xung đột bằng cường độ sóng mang như CSMA/CD, vì năng lượng sóng vô tuyến thay đổi rất nhiều theo khoảng cách."
+   },
+   {
+    "id": "B",
+    "text": "Trạm đang phát cũng không nhận ra xung đột vì bộ thu của nó phải tắt khi phát (half-duplex)."
+   },
+   {
+    "id": "C",
+    "text": "ACK chỉ được dùng trong mạng vô tuyến; mạng hữu tuyến không cần ACK."
+   },
+   {
+    "id": "D",
+    "text": "CSMA/CA phát hiện xung đột ngay khi đang truyền rồi phát tín hiệu cảnh báo để các trạm dừng lại."
+   },
+   {
+    "id": "E",
+    "text": "Nếu quá thời gian chờ mà không nhận được ACK, trạm phát coi khung đã lỗi và chờ (2^c − 1) khe thời gian (c: số lần đụng độ trước đó) rồi mới phát lại."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Sai C: ACK–NAK dùng cho cả mạng hữu tuyến lẫn vô tuyến. Sai D: 'nghe trong khi nói' và báo xung đột là đặc trưng của CSMA/CD; CSMA/CA cố gắng TRÁNH xung đột (RTS/CTS, back-off).",
+  "ref": "Chương 3, slide 9–20",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c3-pifs",
+  "chapter": 3,
+  "type": "single_choice",
+  "content": "Chuẩn 802.11n (5 GHz) có slot time = 9 µs và DIFS = 34 µs. Biết DIFS = SIFS + 2 × slot time và PIFS = SIFS + 1 × slot time. PIFS bằng bao nhiêu?",
+  "options": [
+   {
+    "id": "A",
+    "text": "16 µs"
+   },
+   {
+    "id": "B",
+    "text": "18 µs"
+   },
+   {
+    "id": "C",
+    "text": "25 µs"
+   },
+   {
+    "id": "D",
+    "text": "43 µs"
+   }
+  ],
+  "correct": [
+   "C"
+  ],
+  "explanation": "Từ DIFS = SIFS + 2 × slot: SIFS = 34 − 18 = 16 µs. Khi đó PIFS = 16 + 9 = 25 µs. 16 µs là SIFS, 18 µs là 2 × slot, 43 µs là DIFS + slot.",
+  "ref": "Chương 3, slide 34–36",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c3-ifs",
+  "chapter": 3,
+  "type": "multiple_choice",
+  "content": "Về các khoảng cách liên khung (IFS) của 802.11. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Thứ tự từ ngắn đến dài: SIFS < PIFS < DIFS < EIFS."
+   },
+   {
+    "id": "B",
+    "text": "SIFS được dùng trước các khung điều khiển RTS, CTS, ACK và giữa các đoạn liên tiếp của một khung dữ liệu đã phân mảnh."
+   },
+   {
+    "id": "C",
+    "text": "PIFS = SIFS + 2 × slot time, còn DIFS = SIFS + 1 × slot time."
+   },
+   {
+    "id": "D",
+    "text": "Khoảng chờ càng dài thì mức ưu tiên càng cao vì trạm 'kiên nhẫn' hơn."
+   },
+   {
+    "id": "E",
+    "text": "EIFS có ưu tiên thấp nhất: trạm chờ EIFS sau khi nhận một khung hỏng, nhờ đó không ảnh hưởng tới các cuộc truyền đang diễn ra."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Sai C: hệ số 1 và 2 bị đảo (PIFS = SIFS + 1 slot; DIFS = SIFS + 2 slot). Sai D: chờ càng ngắn thì ưu tiên càng cao.",
+  "ref": "Chương 3, slide 30–37",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c3-roaming",
+  "chapter": 3,
+  "type": "multiple_choice",
+  "content": "Về vùng phủ sóng và chuyển vùng (roaming) của WLAN. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Mỗi máy trạm chỉ kết nối với một AP tại mỗi thời điểm."
+   },
+   {
+    "id": "B",
+    "text": "Các AP có vùng phủ chồng nhau nên dùng cùng một tần số để máy trạm chuyển vùng liền mạch."
+   },
+   {
+    "id": "C",
+    "text": "Để roaming mà không phải xin lại địa chỉ IP, các máy trạm phải ở cùng một subnet IP; đồng thời cần thống nhất SSID, mã hóa và cơ chế xác thực."
+   },
+   {
+    "id": "D",
+    "text": "Giảm công suất phát của AP làm thu hẹp vùng phủ sóng nhưng giúp quản lý số máy trạm và dành băng thông cao hơn cho từng trạm."
+   },
+   {
+    "id": "E",
+    "text": "Cố gắng dùng càng ít AP càng tốt (vùng phủ rất rộng) luôn là tối ưu, vì băng thông của mỗi trạm không bị ảnh hưởng."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Sai B: AP láng giềng dùng cùng tần số sẽ nhiễu lẫn nhau. Sai E: vùng phủ lớn thì nhiều trạm cùng một AP, băng thông mỗi trạm giảm.",
+  "ref": "Chương 3, slide 2–4",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c3-pcf",
+  "chapter": 3,
+  "type": "multiple_choice",
+  "content": "Về hai chế độ truyền DCF và PCF. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "PCF: AP lần lượt hỏi từng trạm có muốn truyền không; không có xung đột nhưng sinh overhead lớn."
+   },
+   {
+    "id": "B",
+    "text": "DCF: trước khi phát, trạm phải nghe đường truyền và chỉ được truyền nếu không có tín hiệu trong suốt khoảng DIFS."
+   },
+   {
+    "id": "C",
+    "text": "PCF và DCF loại trừ nhau, không thể cùng tồn tại trong một mạng WLAN."
+   },
+   {
+    "id": "D",
+    "text": "PCF chạy mặc định, AP không cần cấu hình gì thêm."
+   },
+   {
+    "id": "E",
+    "text": "Trong PCF, danh sách các trạm được hỏi và thứ tự hỏi do AP thiết lập và quản lý."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Sai C: DCF và PCF là hai chế độ khác nhau nhưng có thể cùng tồn tại. Sai D: AP phải được cấu hình khi muốn chạy PCF.",
+  "ref": "Chương 3, slide 35, 39",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c4-wsn",
+  "chapter": 4,
+  "type": "multiple_choice",
+  "content": "Hình minh họa một mạng cảm biến không dây (WSN). Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Các nút cảm biến thường nhỏ gọn, giá thành thấp, số lượng lớn (hàng trăm đến hàng ngàn) và phân bố trên diện tích rộng."
+   },
+   {
+    "id": "B",
+    "text": "Vì hoạt động 24/7 nên các nút thường dùng điện lưới ổn định, năng lượng không phải vấn đề chính."
+   },
+   {
+    "id": "C",
+    "text": "Dữ liệu được truyền theo kiểu đa chặng về trạm cơ sở (base station, sink, gateway); trạm cơ sở liên lạc với người dùng qua Internet, Wi-Fi, 4G/5G..."
+   },
+   {
+    "id": "D",
+    "text": "Mỗi nút vừa thu thập thông tin vừa đóng vai trò trạm trung gian chuyển tiếp (định tuyến không dây)."
+   },
+   {
+    "id": "E",
+    "text": "Cấu hình nút khá mạnh (RAM cỡ GB) nên chạy được hệ điều hành và giao thức định tuyến của máy tính thông thường."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Sai B: nút dùng pin, năng lượng hạn chế là khó khăn hàng đầu. Sai E: RAM chỉ vài KB nên cần hệ điều hành và giao thức đặc thù (ví dụ RPL).",
+  "ref": "Chương 4, slide 4, 10, 11, 16",
+  "images": [
+   "netfinal_slide_wsn.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c4-802154",
+  "chapter": 4,
+  "type": "multiple_choice",
+  "content": "Về IEEE 802.15.4 và ZigBee. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "IEEE 802.15.4: tốc độ tối đa 250 Kbps, công suất khoảng 1 mW, phạm vi phủ sóng hẹp (vài chục mét)."
+   },
+   {
+    "id": "B",
+    "text": "Kích thước gói tin tối đa là 127 byte vì tốc độ chậm."
+   },
+   {
+    "id": "C",
+    "text": "Có hai dạng địa chỉ nút: dạng ngắn (16 bit) và dạng dài (64 bit)."
+   },
+   {
+    "id": "D",
+    "text": "ZigBee có phạm vi mỗi nút cỡ hàng trăm mét và tín hiệu xuyên tường rất tốt."
+   },
+   {
+    "id": "E",
+    "text": "ZigBee dùng bộ mã AES-128 nên bảo mật cao."
+   },
+   {
+    "id": "F",
+    "text": "IEEE 802.15.4 gồm ba tầng: Vật lý, MAC và Mạng."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C",
+   "E"
+  ],
+  "explanation": "Sai D: phạm vi mỗi nút 10–20 m khi không vật cản và tín hiệu không xuyên tường. Sai F: 802.15.4 chỉ gồm hai tầng là Vật lý và MAC.",
+  "ref": "Chương 4, slide 12, 14, 15",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c4-wpt",
+  "chapter": 4,
+  "type": "multiple_choice",
+  "content": "Về kỹ thuật truyền năng lượng không dây (WPT). Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "WPT phát xạ hoạt động ở khoảng cách xa, truyền năng lượng bằng sóng điện từ tần số cao như sóng radio."
+   },
+   {
+    "id": "B",
+    "text": "WPT không phát xạ hoạt động ở khoảng cách gần, dựa trên cộng hưởng từ giữa hai cuộn dây."
+   },
+   {
+    "id": "C",
+    "text": "WPT phát xạ có hiệu suất cao hơn và an toàn hơn cho sức khỏe so với WPT không phát xạ."
+   },
+   {
+    "id": "D",
+    "text": "Ở WPT phát xạ, cường độ tín hiệu giảm tỷ lệ nghịch với bình phương khoảng cách."
+   },
+   {
+    "id": "E",
+    "text": "WPT không phát xạ có tổn thất năng lượng khoảng 26%, cao hơn hẳn WPT phát xạ."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Sai C: phát xạ hiệu suất thấp và ảnh hưởng sức khỏe; không phát xạ hiệu suất cao hơn và an toàn hơn. Sai E: 26% là mức tổn thất THẤP hơn so với phát xạ.",
+  "ref": "Chương 4, slide 17–18",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c4-nangluong",
+  "chapter": 4,
+  "type": "multiple_choice",
+  "content": "Các khó khăn kỹ thuật của WSN và giải pháp. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Đặt tạm thời một số nút dư thừa vào chế độ ngủ đông để tiết kiệm năng lượng."
+   },
+   {
+    "id": "B",
+    "text": "Dùng xe sạc tự động hoặc drone lần lượt đến sạc cho từng nút."
+   },
+   {
+    "id": "C",
+    "text": "Do RAM của nút rất nhỏ (vài KB) nên phải dùng hệ điều hành và phần mềm đặc thù, kèm giao thức định tuyến đặc thù như RPL."
+   },
+   {
+    "id": "D",
+    "text": "Kênh truyền của WSN đáng tin cậy nên không cần quan tâm tới mất gói hay nhiễu từ thiết bị Wi-Fi và đồ gia dụng."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C"
+  ],
+  "explanation": "Sai D: kênh truyền không đáng tin cậy do tổn hao và nhiễu từ thiết bị Wi-Fi, đồ điện gia dụng.",
+  "ref": "Chương 4, slide 16",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c5-dactinh",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Về đặc tính của mạng MANET. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Mỗi nút vừa là máy trạm (host) vừa đóng vai trò router chuyển tiếp gói tin."
+   },
+   {
+    "id": "B",
+    "text": "MANET cần cột BTS hoặc Access Point cố định để các nút kết nối với nhau."
+   },
+   {
+    "id": "C",
+    "text": "Các nút di chuyển tự do nên vai trò nút chuyển tiếp luôn thay đổi, topo mạng biến đổi và không thể xác định trước."
+   },
+   {
+    "id": "D",
+    "text": "MANET dùng CSMA/CA để truy cập đường truyền."
+   },
+   {
+    "id": "E",
+    "text": "Hoạt động trên dải ISM miễn phí nên MANET gần như không bao giờ bị nhiễu."
+   },
+   {
+    "id": "F",
+    "text": "Việc quyết định nút nào chuyển tiếp căn cứ vào tình trạng mạng tại thời điểm đó."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D",
+   "F"
+  ],
+  "explanation": "Sai B: MANET không cần hạ tầng cố định. Sai E: ISM là dải dùng chung nên dễ bị nhiễu (muốn an toàn hơn phải đăng ký và trả phí).",
+  "ref": "Chương 5, slide 9, 13, 14, 15",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-nangluong",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Về vấn đề năng lượng của MANET. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Các nút nằm trên đường truyền ngắn nhất được dùng nhiều nên hết pin sớm, có thể làm mạng bị chia cắt."
+   },
+   {
+    "id": "B",
+    "text": "Một nút chỉ tiêu thụ năng lượng khi đang truyền; nút im lặng thì không hao pin."
+   },
+   {
+    "id": "C",
+    "text": "Giải pháp 'tin học' gồm nhận biết mức pin hiện có và thuật toán kiểm tra rồi tắt những nút dư thừa."
+   },
+   {
+    "id": "D",
+    "text": "Thu năng lượng từ sóng vô tuyến hoặc quang năng thuộc nhóm giải pháp vật lý."
+   },
+   {
+    "id": "E",
+    "text": "Tắt nút nào cũng không ảnh hưởng tới kết nối vì mọi nút đều có vai trò như nhau."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Sai B: nút tiêu thụ năng lượng ngay cả khi không truyền. Sai E: chỉ nên tắt những nút dư thừa (sau khi kiểm tra), tắt nút then chốt sẽ chia cắt mạng.",
+  "ref": "Chương 5, slide 16–17",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-phancap",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Về MANET đẳng cấp (flat) và MANET phân cấp (hierarchical). Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "MANET đẳng cấp: mọi nút ngang hàng và đều làm router, thích hợp khi các nút có tính di động cao."
+   },
+   {
+    "id": "B",
+    "text": "MANET phân cấp thích hợp với topo mà các nút ít di động và được dùng phổ biến hơn."
+   },
+   {
+    "id": "C",
+    "text": "Trong MANET phân cấp, hai nút thường thuộc hai cluster khác nhau có thể nối trực tiếp với nhau."
+   },
+   {
+    "id": "D",
+    "text": "Nút chủ (master) quản trị một cluster và truyền thông với các cluster khác."
+   },
+   {
+    "id": "E",
+    "text": "Trong MANET đẳng cấp luôn có một nút chủ chịu trách nhiệm định tuyến cho cả mạng."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Sai C: nút thường chỉ kết nối bên trong cluster, muốn sang cluster khác phải qua nút chủ. Sai E: đẳng cấp là peer-to-peer, không có nút chủ.",
+  "ref": "Chương 5, slide 22–24",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-cluster",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Hình là một MANET phân cấp có 3 cluster. Mỗi nút thường (N) chỉ nối với nút chủ (M) của cluster mình; các nút chủ nối với nhau theo đường xanh. N3 muốn gửi một gói tin cho N7. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Gói tin phải đi qua cả ba nút chủ M1, M2 và M3."
+   },
+   {
+    "id": "B",
+    "text": "Đường đi ngắn nhất từ N3 tới N7 có 4 hop (N3 → M1 → M2 → M3 → N7)."
+   },
+   {
+    "id": "C",
+    "text": "N5 phải tham gia chuyển tiếp vì thuộc cluster nằm giữa."
+   },
+   {
+    "id": "D",
+    "text": "Nếu M2 hỏng và không có đường nào khác thì N3 không gửi được tới N7."
+   },
+   {
+    "id": "E",
+    "text": "N3 có thể kết nối thẳng tới M3 để rút ngắn đường đi."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "N3 chỉ nối với M1; M1 chỉ nối M2; M2 nối M3; M3 nối N7 nên đường đi duy nhất là 4 hop và M2 là điểm nghẽn. Sai C: N5 là nút thường, không làm trung gian giữa các cluster. Sai E: nút thường chỉ kết nối trong cluster của mình.",
+  "ref": "Chương 5, slide 23–24",
+  "images": [
+   "netfinal_cluster.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-ls-dv",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "So sánh các thuật toán Dijkstra và Bellman-Ford, link state và distance vector. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Dijkstra thuộc nhóm link state: cần thông tin toàn mạng để tìm đỉnh có nhãn nhỏ nhất."
+   },
+   {
+    "id": "B",
+    "text": "Bellman-Ford thuộc nhóm distance vector: mỗi nút chỉ biết các hàng xóm và trao đổi bảng định tuyến với láng giềng."
+   },
+   {
+    "id": "C",
+    "text": "Dijkstra vẫn đúng khi có cạnh trọng số âm, miễn là đồ thị không có chu trình."
+   },
+   {
+    "id": "D",
+    "text": "Bellman-Ford chấp nhận trọng số âm và có bước kiểm tra để phát hiện chu trình âm."
+   },
+   {
+    "id": "E",
+    "text": "Distance vector trao đổi thông tin tuyến theo chu kỳ (vài chục giây), còn link state chỉ làm điều đó khi mạng có thay đổi."
+   },
+   {
+    "id": "F",
+    "text": "RIP, IGRP và EIGRP là các giao thức link state vì dùng thuật toán Dijkstra."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ],
+  "explanation": "Sai C: Dijkstra giả thiết trọng số không âm. Sai F: RIP, IGRP, EIGRP thuộc nhóm distance vector (OSPF, IS-IS mới là link state).",
+  "ref": "Chương 5, slide 29–45",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-dijkstra",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Chạy thuật toán Dijkstra trên đồ thị trong hình với đỉnh xuất phát là A. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Đường đi ngắn nhất từ A tới E là A–C–B–D–E với độ dài 10."
+   },
+   {
+    "id": "B",
+    "text": "Đỉnh B được cố định nhãn trước đỉnh D."
+   },
+   {
+    "id": "C",
+    "text": "Đường đi ngắn nhất từ A tới B là cạnh trực tiếp A–B (độ dài 4)."
+   },
+   {
+    "id": "D",
+    "text": "Nhãn cuối cùng của E là 12 (đi theo A–C–E)."
+   },
+   {
+    "id": "E",
+    "text": "Nếu trọng số cạnh B–D giảm từ 5 xuống 2 thì độ dài đường đi ngắn nhất từ A tới E là 7."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Nhãn lần lượt: C = 2, B = 3 (qua C: 2 + 1 < 4), D = 8 (qua B: 3 + 5), E = 10 (qua D: 8 + 2 < 2 + 10). Thứ tự cố định nhãn A, C, B, D, E. Nếu B–D = 2 thì A–C–B–D–E = 2 + 1 + 2 + 2 = 7.",
+  "ref": "Chương 5, slide 33–36",
+  "images": [
+   "netfinal_dijkstra.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-dv-tinh",
+  "chapter": 5,
+  "type": "single_choice",
+  "content": "Nút X có hai láng giềng: Y (chi phí liên kết 2) và Z (chi phí liên kết 5). Y thông báo cho X rằng nó tới đích W với chi phí 6; Z thông báo tới W với chi phí 2. Theo nguyên tắc distance vector (Bellman-Ford), X chọn tuyến nào tới W?",
+  "options": [
+   {
+    "id": "A",
+    "text": "Qua Y, tổng chi phí 8."
+   },
+   {
+    "id": "B",
+    "text": "Qua Z, tổng chi phí 7."
+   },
+   {
+    "id": "C",
+    "text": "Qua Z, tổng chi phí 2."
+   },
+   {
+    "id": "D",
+    "text": "Qua Y, tổng chi phí 6."
+   }
+  ],
+  "correct": [
+   "B"
+  ],
+  "explanation": "X cộng chi phí tới từng láng giềng với chi phí láng giềng báo: qua Y = 2 + 6 = 8; qua Z = 5 + 2 = 7. Chọn Z với tổng 7. Chi phí 2 hoặc 6 chỉ là phần do láng giềng báo, chưa tính liên kết tới láng giềng.",
+  "ref": "Chương 5, slide 39–40, 45",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-bgp",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Về giao thức BGP và hệ thống tự quản (AS). Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "BGP định tuyến giữa các AS; bên trong mỗi AS dùng các giao thức nội vùng như OSPF, RIP, EIGRP."
+   },
+   {
+    "id": "B",
+    "text": "BGP là giao thức link state thuần túy, dùng Dijkstra để tìm đường ngắn nhất giữa các AS."
+   },
+   {
+    "id": "C",
+    "text": "BGP chạy trên TCP; theo mô hình TCP/IP, BGP thuộc tầng Ứng dụng."
+   },
+   {
+    "id": "D",
+    "text": "BGP luôn chọn tuyến có hop-count nhỏ nhất, giống OSPF và RIP."
+   },
+   {
+    "id": "E",
+    "text": "Mỗi AS có một AS number (ASN) do IANA và các cấp dưới cấp phát (ở Việt Nam là VNNIC)."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "E"
+  ],
+  "explanation": "Sai B: BGP thuộc loại path vector, không phải link state hay distance vector đơn thuần. Sai D: BGP định tuyến dựa trên chính sách và quy luật chứ không chỉ khoảng cách ngắn nhất.",
+  "ref": "Chương 5, slide 46–48",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-giaothuc-noi",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Về các giao thức định tuyến RIP, IGRP, EIGRP, OSPF. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "RIP tính cost bằng số router phải đi qua (hop count) và cập nhật bảng định tuyến mỗi 30 giây."
+   },
+   {
+    "id": "B",
+    "text": "IGRP là giao thức chuẩn mở, chạy được trên router của mọi hãng."
+   },
+   {
+    "id": "C",
+    "text": "IGRP tính cost từ tổ hợp băng thông, độ trễ, tải và độ tin cậy, chu kỳ cập nhật 90 giây."
+   },
+   {
+    "id": "D",
+    "text": "EIGRP (độc quyền Cisco) dùng thuật toán DUAL thay cho Bellman-Ford."
+   },
+   {
+    "id": "E",
+    "text": "OSPF là giao thức độc quyền của Cisco."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Sai B: IGRP là độc quyền của Cisco. Sai E: OSPF là chuẩn mở, chạy trên router của nhiều hãng.",
+  "ref": "Chương 5, slide 27–28",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c5-tinh-dong",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Về định tuyến tĩnh và định tuyến động. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Định tuyến tĩnh giả thiết mạng ổn định: tuyến đường được xác định từ đầu và giữ nguyên."
+   },
+   {
+    "id": "B",
+    "text": "Mạng thực tế thường đáp ứng được giả thiết của định tuyến tĩnh nên định tuyến tĩnh luôn đủ dùng."
+   },
+   {
+    "id": "C",
+    "text": "Con người (cấu hình lại router, reset thiết bị) và môi trường (đứt dây, mưa bão) đều làm tuyến tĩnh không còn đúng."
+   },
+   {
+    "id": "D",
+    "text": "Định tuyến động thích nghi bằng cách định kỳ rà soát trạng thái mạng và tính lại tuyến tối ưu, hoặc thông báo ngay tới toàn mạng khi có thay đổi."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Sai B: chính vì mạng thực tế không giữ được giả thiết ổn định nên cần định tuyến động.",
+  "ref": "Chương 5, slide 30–31",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c5-khokhan",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Các vấn đề của mạng MANET. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Quản lý các nút gia nhập và rời khỏi mạng là một khó khăn."
+   },
+   {
+    "id": "B",
+    "text": "Định tuyến khó khăn vì các nút di động."
+   },
+   {
+    "id": "C",
+    "text": "Hoạt động trên dải ISM nên dễ bị nhiễu; muốn đảm bảo an toàn phải đăng ký và trả phí."
+   },
+   {
+    "id": "D",
+    "text": "Do dùng sóng RF nên các nút khó bị xâm nhập, bảo mật không phải là vấn đề."
+   },
+   {
+    "id": "E",
+    "text": "Khi số nút rất lớn (hàng chục ngàn), khó đảm bảo chất lượng dịch vụ (vấn đề scalability)."
+   },
+   {
+    "id": "F",
+    "text": "Sự không đồng nhất của các thiết bị (palmtop, laptop, điện thoại...) không ảnh hưởng tới thiết kế giao thức."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C",
+   "E"
+  ],
+  "explanation": "Sai D: sóng RF làm cho việc xâm nhập dễ dàng hơn. Sai F: tính không đồng nhất ảnh hưởng tới chất lượng truyền thông và thiết kế giao thức.",
+  "ref": "Chương 5, slide 10, 15",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c6-rreq-flood",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Hình là một mạng MANET dùng AODV. Nút S muốn gửi dữ liệu tới D nhưng chưa có tuyến, chưa nút nào có thông tin về D. S bắt đầu dò đường bằng RREQ. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Tổng số lần quảng bá RREQ trong lần dò đầu tiên là 5 (do S, A, B, C và E thực hiện)."
+   },
+   {
+    "id": "B",
+    "text": "C chuyển tiếp RREQ hai lần vì nhận được RREQ từ cả A lẫn B."
+   },
+   {
+    "id": "C",
+    "text": "D không phát tiếp RREQ mà gửi RREP unicast ngược theo tuyến nghịch đảo về S."
+   },
+   {
+    "id": "D",
+    "text": "RREP được quảng bá tới mọi nút trong mạng để tất cả cùng cập nhật bảng định tuyến."
+   },
+   {
+    "id": "E",
+    "text": "Tuyến cuối cùng từ S tới D có 3 hop."
+   },
+   {
+    "id": "F",
+    "text": "E nằm ở nhánh cụt nên sẽ gửi RERR về cho S."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "E"
+  ],
+  "explanation": "S, A, B, C, E mỗi nút phát RREQ đúng một lần (nhận bản trùng từ nguồn khác thì hủy nhờ ID của RREQ); D là nút đích nên trả lời bằng RREP. Sai B: nút nhận lại RREQ đã xử lý sẽ hủy nó. Sai D: RREP đi unicast theo đường ngược. Sai F: RERR chỉ phát khi tuyến bị đứt hoặc không có tuyến, E chỉ phát tiếp RREQ.",
+  "ref": "Chương 6, slide 4, 8–11, 22",
+  "images": [
+   "netfinal_aodv_topology.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-seq-update",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Node 1 có bảng định tuyến như hình và vừa nhận RREP về Node 3 như trong khung. Theo AODV, Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Node 1 cập nhật thông tin về đích Node 3 theo RREP này vì Seq# 136 lớn hơn 128 (thông tin mới hơn)."
+   },
+   {
+    "id": "B",
+    "text": "Giả sử RREP chỉ có Seq# 128 nhưng Hop Count 1 thì Node 1 vẫn thay thế dòng đích 3 vì cùng độ mới mà ít hop hơn."
+   },
+   {
+    "id": "C",
+    "text": "Giả sử RREP có Seq# 100 và Hop Count 1 thì Node 1 vẫn thay thế dòng đích 3 vì tuyến ngắn hơn rất nhiều."
+   },
+   {
+    "id": "D",
+    "text": "Hop Count luôn là tiêu chí số một; Seq# chỉ dùng để phân xử khi hai tuyến có cùng Hop Count."
+   },
+   {
+    "id": "E",
+    "text": "Giả sử RREP có Seq# 128 và Hop Count 4 thì Node 1 giữ nguyên dòng hiện tại."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Số thứ tự đích càng lớn càng mới và được ưu tiên; chỉ khi cùng Seq# thì mới so Hop Count (ít hop hơn thắng). Sai C: Seq# 100 < 128 là thông tin cũ, không thay thế dù ngắn hơn. Sai D: đảo ngược thứ tự ưu tiên.",
+  "ref": "Chương 6, slide 12, 13, 20, 21",
+  "images": [
+   "netfinal_aodv_table_rrep.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-rerr-mat-lienlac",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Hình: Node 4 bị mất liên lạc với láng giềng Node 1. Bảng định tuyến của Node 4 như trong hình. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Node 4 hủy cả hai tuyến tới đích 3 và đích 2, vì Next của cả hai đều là Node 1."
+   },
+   {
+    "id": "B",
+    "text": "Thông điệp RERR của Node 4 chỉ liệt kê đích 3, vì tuyến tới 3 có Hop Count lớn hơn."
+   },
+   {
+    "id": "C",
+    "text": "RERR của Node 4 liệt kê cả hai đích bị đứt (DestCount = 2)."
+   },
+   {
+    "id": "D",
+    "text": "Node 4 phải chờ HELLO của Node 1 xuất hiện lại trước khi hủy các tuyến này."
+   },
+   {
+    "id": "E",
+    "text": "Đây là tình huống 'mất liên lạc với một láng giềng đang là Next node của một số tuyến'."
+   },
+   {
+    "id": "F",
+    "text": "Dòng đích 5 cũng bị xóa vì Node 4 vừa gặp sự cố."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "E"
+  ],
+  "explanation": "Nút mất liên lạc với láng giềng sẽ hủy mọi tuyến có láng giềng đó làm Next và phát RERR liệt kê các đích bị đứt (ở đây 3 và 2). Dòng đích 5 có Next là Node 5 nên giữ nguyên. Không cần chờ HELLO.",
+  "ref": "Chương 6, slide 14, 17, 27",
+  "images": [
+   "netfinal_aodv_broken_link.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-hello",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Về thông điệp HELLO của AODV. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "HELLO là một thông điệp RREP đặc biệt với Time to Live = 1."
+   },
+   {
+    "id": "B",
+    "text": "Trong HELLO, Destination IP Address là địa chỉ của chính nút phát và Hop Count = 0."
+   },
+   {
+    "id": "C",
+    "text": "Mọi nút đều phải phát HELLO định kỳ, kể cả khi không nằm trên tuyến nào đang hoạt động."
+   },
+   {
+    "id": "D",
+    "text": "Nút chỉ cần phát HELLO nếu trong HELLO_INTERVAL vừa qua nó chưa phát ra thông điệp nào khác."
+   },
+   {
+    "id": "E",
+    "text": "Nếu sau ALLOWED_HELLO_LOSS × HELLO_INTERVAL không nhận được gì từ láng giềng B, nút A coi liên kết tới B đã đứt, phát RERR và xóa các tuyến chứa B."
+   },
+   {
+    "id": "F",
+    "text": "HELLO được lan truyền (flood) tới toàn mạng để mọi nút biết nhau."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ],
+  "explanation": "Sai C: chỉ các nút nằm trên một tuyến đang hoạt động mới dùng HELLO. Sai F: TTL = 1 nên HELLO chỉ tới các láng giềng một chặng.",
+  "ref": "Chương 6, slide 29–30",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-rreq-retry",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Nút nguồn phát RREQ nhưng sau thời gian chờ không nhận được RREP. Theo AODV, lần dò đường tiếp theo: Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "RREQ mới mang một số định danh (ID) khác với RREQ trước."
+   },
+   {
+    "id": "B",
+    "text": "RREQ mới có thời gian sống (lifespan) dài hơn RREQ trước."
+   },
+   {
+    "id": "C",
+    "text": "Thời gian chờ lần thứ hai gấp 2 lần lần đầu, lần thứ ba lại gấp đôi lần thứ hai (tức 4 lần lần đầu)."
+   },
+   {
+    "id": "D",
+    "text": "RREQ mới dùng lại đúng ID cũ để các nút trung gian nhận ra và ưu tiên xử lý."
+   },
+   {
+    "id": "E",
+    "text": "Thời gian chờ giữ cố định bằng NET_TRAVERSAL_TIME ở mọi lần."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C"
+  ],
+  "explanation": "Sai D: nếu dùng lại ID cũ, các nút từng thấy RREQ đó sẽ hủy nó (chống loop) nên không bao giờ tìm được đường. Sai E: thời gian chờ tăng theo lũy thừa của 2 để tránh làm nghẽn mạng.",
+  "ref": "Chương 6, slide 10, 22, 23",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-rreq-fields",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Về các trường trong thông điệp RREQ. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Cặp (RREQ ID, Originator IP Address) cho phép xác định duy nhất một RREQ."
+   },
+   {
+    "id": "B",
+    "text": "Cờ D = 1 quy định chỉ nút đích mới được trả lời RREQ này; nút trung gian dù biết đường cũng không được trả lời."
+   },
+   {
+    "id": "C",
+    "text": "Hop Count là số hop từ nút đích tới nút nguồn."
+   },
+   {
+    "id": "D",
+    "text": "Cờ U cho biết destination sequence number là không rõ."
+   },
+   {
+    "id": "E",
+    "text": "Hop Count luôn giữ nguyên giá trị ban đầu khi RREQ được chuyển tiếp."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Sai C và E: Hop Count là số hop từ nút nguồn tới nút đang xử lý RREQ, nên tăng lên khi RREQ đi qua mỗi chặng.",
+  "ref": "Chương 6, slide 18–19",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-khampha",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Hình (a) yêu cầu tuyến và (b) đáp ứng tuyến minh họa quá trình khám phá tuyến của AODV từ nút nguồn N1 tới nút đích N9. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Ở (a), RREQ được quảng bá lan ra nhiều nhánh (flooding), không đi theo một đường duy nhất."
+   },
+   {
+    "id": "B",
+    "text": "Ở (b), RREP chỉ đi theo đúng một đường ngược từ N9 về N1 (unicast), theo tuyến đã ghi lại khi RREQ đi qua."
+   },
+   {
+    "id": "C",
+    "text": "Các nút N4, N5, N6, N7, N8 cũng gửi RREP về N1 vì chúng cũng nhận được RREQ."
+   },
+   {
+    "id": "D",
+    "text": "Sau khi tìm được tuyến, dữ liệu được quảng bá tới mọi nút để chắc chắn tới đích."
+   },
+   {
+    "id": "E",
+    "text": "Mỗi nút trung gian ghi lại láng giềng đã gửi RREQ cho nó, để làm tuyến ngược về nguồn."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Chỉ nút đích (hoặc nút biết đường) mới trả lời RREQ bằng RREP, các nút khác chỉ phát tiếp RREQ. Dữ liệu đi theo tuyến đã chọn, không quảng bá.",
+  "ref": "Chương 6, slide 3–5, 10",
+  "images": [
+   "netfinal_slide_aodv_flow.png"
+  ],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c6-rerr-tinhhuong",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Trong AODV, nút sẽ phát thông điệp RERR trong những trường hợp nào? Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Nhận được gói dữ liệu cần chuyển tới một đích mà nó không có tuyến trong bảng định tuyến."
+   },
+   {
+    "id": "B",
+    "text": "Nhận được RERR báo về một nút lỗi mà nút đó có mặt trong bảng định tuyến của mình, khiến ít nhất một tuyến bị hỏng."
+   },
+   {
+    "id": "C",
+    "text": "Mất liên lạc với một láng giềng đang là Next node của một số tuyến."
+   },
+   {
+    "id": "D",
+    "text": "Nhận được một RREQ trùng với RREQ đã xử lý trước đó."
+   },
+   {
+    "id": "E",
+    "text": "Nhận được RREP có số thứ tự cũ hơn số thứ tự đang lưu."
+   },
+   {
+    "id": "F",
+    "text": "RREQ đã phát hết thời gian sống (lifespan) mà chưa tới đích."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C"
+  ],
+  "explanation": "Ba tình huống trong slide: (1) có gói dữ liệu nhưng không biết tuyến, (2) nhận RERR làm hỏng ít nhất một tuyến, (3) mất liên lạc với láng giềng là Next node. D, E, F chỉ dẫn tới việc hủy thông điệp hoặc không cập nhật, không sinh RERR.",
+  "ref": "Chương 6, slide 14–17",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c6-rerr-bangB",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Node B có bảng định tuyến như hình và vừa nhận RERR từ C. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "B loại bỏ các dòng đích D và F khỏi bảng định tuyến."
+   },
+   {
+    "id": "B",
+    "text": "B cũng xóa dòng đích E vì mạng đang có sự cố."
+   },
+   {
+    "id": "C",
+    "text": "Dòng đích A được giữ nguyên vì không liên quan tới nút C."
+   },
+   {
+    "id": "D",
+    "text": "Vì ít nhất một tuyến của B bị hỏng, B phát RERR để cảnh báo rằng không còn tới được D và F."
+   },
+   {
+    "id": "E",
+    "text": "B phải chờ HELLO của C rồi mới cập nhật được bảng."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "RERR báo D và F không tới được; B xóa các tuyến chứa hai đích đó và phát RERR tiếp (tình huống 2). Dòng E và A có Next là chính E và A, không đi qua C nên giữ nguyên.",
+  "ref": "Chương 6, slide 14, 16, 26–27",
+  "images": [
+   "netfinal_aodv_table_B.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-flags",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Về các cờ và trường của RREP, RERR và RREP-ACK. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "RREP có cờ A = 1 yêu cầu nút nhận phải trả lời bằng thông điệp RREP-ACK."
+   },
+   {
+    "id": "B",
+    "text": "Trong RERR, cờ N = 1 nghĩa là nút đã xóa vĩnh viễn tuyến khỏi bảng."
+   },
+   {
+    "id": "C",
+    "text": "Trường Lifetime của RREP cho biết tuyến chỉ được coi là hoạt động tốt trong khoảng thời gian đó."
+   },
+   {
+    "id": "D",
+    "text": "Trường Hop Count của RREP là số hop từ nút gốc tới nút đích."
+   },
+   {
+    "id": "E",
+    "text": "Trường DestCount của RERR là số nút đích bị đứt liên lạc không thể đi tới."
+   },
+   {
+    "id": "F",
+    "text": "RREP-ACK được gửi để trả lời một thông điệp RREQ."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D",
+   "E"
+  ],
+  "explanation": "Sai B: N = 1 nghĩa là tuyến đang được sửa chữa, tạm thời không dùng được nhưng các nút không nên xóa. Sai F: RREP-ACK trả lời RREP (khi cờ A được đặt).",
+  "ref": "Chương 6, slide 24–28",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-chong-loop",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Các cơ chế tránh vòng lặp (loop) của AODV. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Mỗi RREQ có số định danh riêng; nút nhận lại một RREQ đã đi qua sẽ hủy nó thay vì phát tiếp."
+   },
+   {
+    "id": "B",
+    "text": "Destination sequence number do nút đích tạo ra, lớn hơn nghĩa là mới hơn; nhờ đó chọn được tuyến mới và chống loop."
+   },
+   {
+    "id": "C",
+    "text": "Chỉ cần chọn tuyến có hop count nhỏ nhất là đủ để tránh vòng lặp; sequence number chỉ để ghi nhật ký."
+   },
+   {
+    "id": "D",
+    "text": "Mỗi khi một trạm phát ra một thông báo mới, nó tăng sequence number của mình lên."
+   },
+   {
+    "id": "E",
+    "text": "Nút nguồn nhận hai RREP cùng tới một đích sẽ chọn RREP có destination sequence number nhỏ hơn vì nó 'đã ổn định'."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Sai C: sequence number là cơ chế chống loop và xác định độ mới chứ không chỉ để ghi nhật ký. Sai E: chọn số thứ tự LỚN hơn (mới hơn).",
+  "ref": "Chương 6, slide 12, 20–22",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-thutu-aodv",
+  "chapter": 6,
+  "type": "ordering",
+  "content": "Sắp xếp các bước dưới đây theo đúng thứ tự diễn ra của AODV, từ lúc nguồn cần gửi dữ liệu cho đến khi tuyến bị đứt.",
+  "items_correct": [
+   "Nút nguồn không có tuyến tới đích nên quảng bá thông điệp RREQ tới các láng giềng.",
+   "Các nút trung gian không biết đường ghi nhớ láng giềng đã gửi RREQ (làm tuyến ngược) rồi phát tiếp RREQ.",
+   "Nút đích (hoặc nút biết đường tới đích) gửi RREP unicast ngược theo tuyến đã ghi.",
+   "Nút nguồn nhận RREP, cập nhật bảng định tuyến (ưu tiên số thứ tự mới hơn) rồi bắt đầu gửi dữ liệu.",
+   "Khi một liên kết trên tuyến bị đứt, nút phát hiện gửi RERR về phía nguồn; nguồn bắt đầu dò đường lại."
+  ],
+  "explanation": "Quy trình: RREQ lan tỏa → nút trung gian ghi tuyến ngược → RREP quay ngược về nguồn → nguồn cập nhật bảng và gửi dữ liệu → khi tuyến đứt thì RERR báo về nguồn để dò đường lại.",
+  "ref": "Chương 6, slide 4, 8–17",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c6-mpr",
+  "chapter": 6,
+  "type": "single_choice",
+  "content": "Trong giao thức OLSR, nút X có bốn hàng xóm cấp 1 (A, B, C, D) và bốn hàng xóm cấp 2 (P, Q, R, S) như hình. Tập MPR NHỎ NHẤT mà X cần chọn để phủ được tất cả hàng xóm cấp 2 là:",
+  "options": [
+   {
+    "id": "A",
+    "text": "{A, C}"
+   },
+   {
+    "id": "B",
+    "text": "{B, D}"
+   },
+   {
+    "id": "C",
+    "text": "{A, B, C}"
+   },
+   {
+    "id": "D",
+    "text": "{A, D}"
+   }
+  ],
+  "correct": [
+   "A"
+  ],
+  "explanation": "P chỉ liên lạc được qua A nên A bắt buộc phải là MPR. A phủ P và Q; còn lại R và S, C phủ được cả hai. Vậy {A, C} (2 nút). {B, D} không phủ P; {A, D} không phủ R; {A, B, C} có phủ đủ nhưng không phải tập nhỏ nhất.",
+  "ref": "Chương 6, slide 32–36",
+  "images": [
+   "netfinal_olsr_mpr.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-olsr-khainiem",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Về giao thức OLSR. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "OLSR thuộc họ proactive (table-driven) và dùng thuật toán link state."
+   },
+   {
+    "id": "B",
+    "text": "OLSR chỉ khởi động thủ tục tìm đường khi có gói tin cần gửi."
+   },
+   {
+    "id": "C",
+    "text": "Mỗi nút chọn các MPR trong số các hàng xóm có kết nối đối xứng (hai chiều) với mình."
+   },
+   {
+    "id": "D",
+    "text": "Tất cả hàng xóm của một nút đều phải làm MPR của nút đó để không mất thông tin."
+   },
+   {
+    "id": "E",
+    "text": "Việc dùng MPR giúp giảm lưu lượng quảng bá so với flooding thông thường."
+   },
+   {
+    "id": "F",
+    "text": "Kết nối không đối xứng là kết nối đã được xác nhận hoạt động tốt theo cả hai chiều."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "E"
+  ],
+  "explanation": "Sai B: tìm đường theo yêu cầu là đặc trưng của reactive (AODV). Sai D: chỉ một nhóm hàng xóm được chọn làm MPR. Sai F: kết nối không đối xứng chỉ truyền được một chiều, chiều còn lại chưa được kiểm tra.",
+  "ref": "Chương 6, slide 32–36",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-olsr-goi",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Một nút OLSR trung gian nhận được một gói tin. Trong các trường hợp sau, trường hợp nào dẫn tới việc nút HỦY gói tin? Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Originator address trùng với main address của chính nút nhận (gói tin quay vòng)."
+   },
+   {
+    "id": "B",
+    "text": "Packet Length nhỏ hơn hoặc bằng kích thước Packet header (gói không có nội dung)."
+   },
+   {
+    "id": "C",
+    "text": "Danh sách lặp (Duplicate set) đã có mục với D_addr = Originator, D_seq_num = Message Sequence Number và cổng giao diện nhận nằm trong D_iface_list."
+   },
+   {
+    "id": "D",
+    "text": "Địa chỉ IP nguồn trong IP header khác với Originator address."
+   },
+   {
+    "id": "E",
+    "text": "Gói có Time to live còn lớn và chưa từng xuất hiện trong danh sách lặp của nút."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C"
+  ],
+  "explanation": "Sai D: IP nguồn trong IP header đổi sau mỗi chặng (thành địa chỉ giao diện của nút phát lại) còn Originator address giữ nguyên trong cả quá trình truyền, nên chúng khác nhau là bình thường. Sai E: gói mới, còn Time to live lớn và chưa có trong danh sách lặp thì được xử lý và phát tiếp, không bị hủy.",
+  "ref": "Chương 6, slide 38–42",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-pro-re",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "So sánh các giao thức định tuyến proactive và reactive trong MANET. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "OLSR duy trì sẵn bảng định tuyến nên đưa ra được tuyến ngay khi được yêu cầu, đổi lại tốn băng thông cho việc trao đổi thông tin tuyến."
+   },
+   {
+    "id": "B",
+    "text": "AODV chỉ tìm đường khi cần nên tốn ít băng thông điều khiển hơn và dễ mở rộng hơn, nhưng thời gian chờ tìm đường trước khi gửi lớn hơn."
+   },
+   {
+    "id": "C",
+    "text": "AODV thuộc nhóm proactive vì các nút luôn phát HELLO định kỳ."
+   },
+   {
+    "id": "D",
+    "text": "OLSR và DSDV cùng thuộc nhóm table-driven (proactive)."
+   },
+   {
+    "id": "E",
+    "text": "DSR, AODV và TORA thuộc nhóm proactive."
+   },
+   {
+    "id": "F",
+    "text": "ZRP là giao thức lai (hybrid) kết hợp hai cách tiếp cận."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D",
+   "F"
+  ],
+  "explanation": "Sai C: HELLO của AODV chỉ để phát hiện láng giềng/tuyến đang dùng; AODV vẫn là reactive (on-demand). Sai E: DSR, AODV, TORA là reactive.",
+  "ref": "Chương 5, slide 49–51",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-chon-giaothuc",
+  "chapter": 6,
+  "type": "multiple_choice",
+  "content": "Một mạng MANET gồm 200 nút di động; mỗi nút rất ít khi có dữ liệu cần gửi; pin và băng thông đều hạn chế; chấp nhận chờ vài giây để dò đường khi cần. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Giao thức reactive như AODV phù hợp vì chỉ tốn tài nguyên điều khiển khi thực sự có nhu cầu gửi."
+   },
+   {
+    "id": "B",
+    "text": "Giao thức proactive như OLSR phù hợp hơn vì luôn có sẵn tuyến nên không cần quan tâm tới băng thông."
+   },
+   {
+    "id": "C",
+    "text": "Giao thức proactive vẫn phải trao đổi thông tin tuyến liên tục, kể cả khi mạng không có lưu lượng dữ liệu nào."
+   },
+   {
+    "id": "D",
+    "text": "Nhược điểm của reactive là độ trễ trước khi gửi gói đầu tiên (do phải dò đường), nhưng ở kịch bản này có thể chấp nhận."
+   },
+   {
+    "id": "E",
+    "text": "Nên dùng định tuyến tĩnh vì lưu lượng thưa."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Sai B: proactive tốn băng thông và năng lượng để duy trì tuyến dù không dùng. Sai E: các nút di động nên topo luôn đổi, tuyến tĩnh không dùng được.",
+  "ref": "Chương 5, slide 50–51; Chương 6",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c7-gialap",
+  "chapter": 7,
+  "type": "multiple_choice",
+  "content": "Về lý do dùng phần mềm giả lập mạng và giới hạn của nó. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Giả lập cho phép thay đổi số nút, băng thông, độ trễ, tốc độ CPU chỉ bằng cách sửa số liệu trong file cấu hình hoặc lập trình kịch bản."
+   },
+   {
+    "id": "B",
+    "text": "Giả lập tái hiện chính xác 100% mọi yếu tố của thực tế (nhiệt độ phòng, virus đang chạy, số chương trình đang mở...)."
+   },
+   {
+    "id": "C",
+    "text": "Giả lập cho phép khảo sát hệ thống hàng trăm ngàn nút trong nhiều giờ liền mà không tốn công sức và tiền bạc như mạng thật."
+   },
+   {
+    "id": "D",
+    "text": "Mô hình giả lập có nhiều tham số cấu hình hơn thực tế nên kết quả luôn trùng khớp với thực tế."
+   },
+   {
+    "id": "E",
+    "text": "Trong giả lập, tốc độ của nút thứ i chỉ là một con số S(i), còn thực tế phụ thuộc vào CPU, RAM, ổ cứng, chương trình đang chạy..."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "E"
+  ],
+  "explanation": "Sai B và D: giả lập không có tính chân thực tuyệt đối vì không kịch bản nào lường hết và mô hình có ÍT tham số hơn thực tế.",
+  "ref": "Chương 7, slide 4–9",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c7-ns2",
+  "chapter": 7,
+  "type": "multiple_choice",
+  "content": "Về phần mềm mô phỏng NS-2. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "NS-2 mô phỏng được cả mạng có dây lẫn mạng không dây (802.11, Mobile Adhoc)."
+   },
+   {
+    "id": "B",
+    "text": "Với mạng không dây, NS-2 hỗ trợ các thuật toán định tuyến DSDV, DSR, AODV, TORA."
+   },
+   {
+    "id": "C",
+    "text": "NS-2 chỉ mô phỏng được mạng có dây, không hỗ trợ mạng không dây."
+   },
+   {
+    "id": "D",
+    "text": "Bộ lập lịch sự kiện được tạo bằng lệnh set ns [new Simulator]."
+   },
+   {
+    "id": "E",
+    "text": "Chạy mô phỏng bằng lệnh ns <tên_file>.tcl."
+   },
+   {
+    "id": "F",
+    "text": "NS-2 không mô phỏng được liên mạng sử dụng vệ tinh."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ],
+  "explanation": "Sai C và F: NS-2 có phần mô phỏng mạng không dây (nút di chuyển, LAN 802.11, Mobile Adhoc) và liên mạng sử dụng vệ tinh.",
+  "ref": "Chương 7, slide 11–14, 18",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c7-kichban",
+  "chapter": 7,
+  "type": "multiple_choice",
+  "content": "Cho đoạn kịch bản NS-2 như hình. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Ứng dụng CBR hoạt động trong khoảng thời gian từ 0,1 đến 124,0."
+   },
+   {
+    "id": "B",
+    "text": "Ứng dụng FTP hoạt động trong khoảng thời gian từ 1,0 đến 124,5."
+   },
+   {
+    "id": "C",
+    "text": "Từ thời điểm 1,0 đến 124,0 cả CBR và FTP cùng hoạt động."
+   },
+   {
+    "id": "D",
+    "text": "FTP bắt đầu trước CBR vì nó dừng muộn hơn."
+   },
+   {
+    "id": "E",
+    "text": "Mô phỏng tự chạy ngay khi khai báo biến ns, không cần lệnh $ns run."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C"
+  ],
+  "explanation": "Mỗi lệnh 'ns at <thời điểm> <sự kiện>' lập lịch một sự kiện; mô phỏng chỉ chạy khi gọi lệnh 'ns run' ở cuối. CBR: 0,1 → 124,0; FTP: 1,0 → 124,5; hai ứng dụng cùng chạy từ 1,0 đến 124,0. Sai D: CBR bắt đầu trước (0,1 < 1,0).",
+  "ref": "Chương 7, slide 13–14",
+  "images": [
+   "netfinal_ns2_code.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c7-phanmem",
+  "chapter": 7,
+  "type": "matching",
+  "content": "Ghép mỗi phần mềm giả lập mạng (Cột A) với mô tả đúng của nó (Cột B).",
+  "pairs": [
+   [
+    "SimGrid",
+    "Simulation GRID, nhóm Pháp (Ecole Normale), ra đời năm 2001"
+   ],
+   [
+    "GridSim",
+    "Phòng thí nghiệm của Rajkumar Buyya, Đại học Melbourne (Úc), năm 2002"
+   ],
+   [
+    "GloMoSim",
+    "Global Mobile Information System Simulator, Mobile Systems Laboratory (University of California, Mỹ)"
+   ],
+   [
+    "NS-2",
+    "Network Simulator, từ 1995, DARPA tài trợ, cộng đồng hơn 1000 trường và viện nghiên cứu"
+   ]
+  ],
+  "explanation": "SimGrid (Pháp, 2001), GridSim (Melbourne, 2002), GloMoSim (Mobile Systems Laboratory, University of California), NS-2 (1995, DARPA tài trợ, UC Berkeley, AT&T, Xerox, LBL hợp tác).",
+  "ref": "Chương 7, slide 2–3",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c2-sl-duongdi",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "Hình mô tả đường đi dữ liệu khi người dùng Internet vệ tinh (kiểu Starlink) gửi dữ liệu đi. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Chảo của người dùng kết nối lên vệ tinh; vệ tinh gửi tín hiệu tới trạm gateway gần nhất, rồi dữ liệu đi vào hạ tầng mạng mặt đất."
+   },
+   {
+    "id": "B",
+    "text": "Gateway là thiết bị đặt tại nhà người dùng để phát Wi-Fi cho các máy trong nhà."
+   },
+   {
+    "id": "C",
+    "text": "Trạm gateway đóng vai trò cầu nối giữa vệ tinh và hạ tầng mạng mặt đất."
+   },
+   {
+    "id": "D",
+    "text": "Một bộ Starlink tiêu chuẩn gồm ăng-ten thu phát với vệ tinh và router phát tín hiệu Internet qua Wi-Fi."
+   },
+   {
+    "id": "E",
+    "text": "Tại Việt Nam, dữ liệu phải truyền thẳng giữa các vệ tinh xuống nước ngoài vì không có trạm gateway nào trong nước."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Slide: ăng-ten của người dùng kết nối lên vệ tinh, vệ tinh gửi tín hiệu tới trạm gateway gần nhất; gateway nối vệ tinh với hạ tầng mạng mặt đất. Router Wi-Fi mới là thiết bị phát Wi-Fi tại nhà (sai B). Việt Nam có 4 trạm gateway (sai E).",
+  "ref": "Chương 2, slide 76–77, 80",
+  "images": [
+   "netfinal_starlink_path.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c2-sl-leo-quydao",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "So sánh các quỹ đạo vệ tinh dùng cho Internet toàn cầu. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Vệ tinh LEO ở khoảng 550 km (Starlink), gần mặt đất hơn rất nhiều so với 35.800 km của vệ tinh địa tĩnh nên đường truyền ngắn hơn và độ trễ thấp hơn."
+   },
+   {
+    "id": "B",
+    "text": "Vệ tinh LEO bay hết một vòng quanh Trái Đất trong 90–128 phút nên đứng yên tương đối với mặt đất, chảo thu không cần bám theo."
+   },
+   {
+    "id": "C",
+    "text": "Để phủ sóng toàn cầu liên tục bằng LEO phải dùng một chùm hàng ngàn vệ tinh."
+   },
+   {
+    "id": "D",
+    "text": "OneWeb ở khoảng 1200 km, cao hơn 550 km của Starlink nên mỗi vệ tinh quét rộng hơn, chỉ cần khoảng 648 vệ tinh để phủ toàn Trái Đất."
+   },
+   {
+    "id": "E",
+    "text": "Vệ tinh MEO của O3b ở khoảng 8.000 km nên có độ trễ thấp hơn vệ tinh LEO của Starlink."
+   }
+  ],
+  "correct": [
+   "A",
+   "C",
+   "D"
+  ],
+  "explanation": "Sai B: chính vệ tinh địa tĩnh mới 'đứng yên' so với mặt đất; LEO bay nhanh nên mặt đất phải nối liên tục với các vệ tinh khác nhau. Sai E: quỹ đạo càng cao thì quãng đường truyền càng dài, độ trễ càng lớn (8.000 km cao hơn 550 km).",
+  "ref": "Chương 2, slide 9, 76, 85–86",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c2-sl-uunhuoc",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "Ưu và nhược điểm của Internet vệ tinh so với Internet mặt đất. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Dễ lắp đặt ở mọi nơi như vùng sâu vùng xa, hải đảo và trên tàu thuyền."
+   },
+   {
+    "id": "B",
+    "text": "Tốc độ (khoảng 12–200 Mbps) thường thấp hơn Internet cáp quang kéo đến nhà."
+   },
+   {
+    "id": "C",
+    "text": "Chi phí thiết bị và thuê bao hiện còn cao so với cước Internet mặt đất trong nước."
+   },
+   {
+    "id": "D",
+    "text": "Giá sẽ luôn cao vì chỉ có một nhà cung cấp duy nhất nên không có cạnh tranh."
+   },
+   {
+    "id": "E",
+    "text": "Internet vệ tinh đã thay thế hoàn toàn cáp quang vì nhanh hơn ở mọi khu vực."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C"
+  ],
+  "explanation": "Sai D: nhiều công ty cùng cạnh tranh sẽ giúp giá rẻ đi, chất lượng và băng thông cải thiện. Sai E: tốc độ vẫn thấp hơn cáp quang.",
+  "ref": "Chương 2, slide 78",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c2-sl-vietnam",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "Về Starlink tại Việt Nam. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Chính phủ cho phép SpaceX thí điểm từ 23/3/2025 với 4 trạm gateway đặt tại Phú Thọ, Đà Nẵng và TP. Hồ Chí Minh (2 trạm)."
+   },
+   {
+    "id": "B",
+    "text": "Các trạm gateway hoạt động song song trên hai băng tần Ka và E (81–86 GHz)."
+   },
+   {
+    "id": "C",
+    "text": "Starlink được Bộ Khoa học và Công nghệ cấp phép cung cấp dịch vụ viễn thông vệ tinh vào tháng 2/2026."
+   },
+   {
+    "id": "D",
+    "text": "Hai loại thiết bị Mini và Standard đều nặng khoảng 3 kg và tiêu thụ điện 75–100 W."
+   },
+   {
+    "id": "E",
+    "text": "Thiết bị được thiết kế chịu được gió mạnh trên 96 km/h và chống nước."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C",
+   "E"
+  ],
+  "explanation": "Sai D: Mini nặng khoảng 1,1 kg, tiêu thụ 25–40 W; Standard nặng khoảng 2,9 kg, tiêu thụ 75–100 W.",
+  "ref": "Chương 2, slide 77, 81–82",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c2-sl-doithu",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "So sánh các dự án chùm vệ tinh Internet. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "OneWeb chỉ phục vụ doanh nghiệp và chính phủ, không bán cho người dùng cá nhân."
+   },
+   {
+    "id": "B",
+    "text": "SpaceX tự tích hợp từ tên lửa, vệ tinh đến trạm mặt đất; OneWeb dùng đối tác (Qualcomm thiết kế chip, Airbus sản xuất vệ tinh)."
+   },
+   {
+    "id": "C",
+    "text": "O3b (thuộc SES) dùng vệ tinh quỹ đạo tầm trung MEO ở khoảng 8.000 km."
+   },
+   {
+    "id": "D",
+    "text": "Dự án chùm vệ tinh của Facebook đã triển khai thành công và đang cạnh tranh trực tiếp với Starlink."
+   },
+   {
+    "id": "E",
+    "text": "Amazon Leo dự kiến xây dựng chùm khoảng 3236 vệ tinh để cạnh tranh với Starlink."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C",
+   "E"
+  ],
+  "explanation": "Sai D: dự án chùm vệ tinh của Facebook đã bị hủy bỏ (trước đó Facebook cũng bỏ dự án Internet bằng máy bay không người lái Aquila).",
+  "ref": "Chương 2, slide 84–86",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c2-sl-dotre",
+  "chapter": 2,
+  "type": "single_choice",
+  "content": "Xét riêng thời gian sóng vô tuyến (tốc độ ánh sáng ≈ 3 × 10⁸ m/s) đi thẳng từ mặt đất lên một vệ tinh nằm ngay trên đầu. Ước lượng thời gian một chiều tương ứng với độ cao 550 km (LEO) và 35.800 km (địa tĩnh) lần lượt là:",
+  "options": [
+   {
+    "id": "A",
+    "text": "≈ 1,8 ms và ≈ 119 ms"
+   },
+   {
+    "id": "B",
+    "text": "≈ 18 ms và ≈ 1,2 s"
+   },
+   {
+    "id": "C",
+    "text": "≈ 0,18 ms và ≈ 12 ms"
+   },
+   {
+    "id": "D",
+    "text": "≈ 5,5 ms và ≈ 358 ms"
+   }
+  ],
+  "correct": [
+   "A"
+  ],
+  "explanation": "Thời gian = quãng đường / tốc độ: 550 km / 300.000 km/s ≈ 1,8 ms; 35.800 km / 300.000 km/s ≈ 119 ms. Tỉ lệ khoảng 65 lần cho thấy vì sao LEO có độ trễ thấp hơn nhiều. (Độ trễ thực tế còn cộng thêm đường xuống, xử lý và chặng mặt đất.)",
+  "ref": "Chương 2, slide 8, 76",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c2-sl-thuctien",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "Về ứng dụng và đánh giá của Starlink tại Việt Nam. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Đại diện Cục Viễn thông nhận định Starlink là kênh dự phòng hiệu quả khi mạng mặt đất gặp sự cố do thiên tai, thảm họa."
+   },
+   {
+    "id": "B",
+    "text": "Khảo sát của VnExpress cho thấy 74% trong 8.500 người tham gia không dự định sử dụng Starlink vì dịch vụ viễn thông mặt đất đã đáp ứng nhu cầu."
+   },
+   {
+    "id": "C",
+    "text": "Vietjet đã ký hợp đồng cung cấp Internet trên tàu bay với Starlink Services Việt Nam."
+   },
+   {
+    "id": "D",
+    "text": "Starlink chỉ dùng được trên đất liền, không dùng được trên tàu thuyền hay máy bay."
+   },
+   {
+    "id": "E",
+    "text": "Theo cùng khảo sát, 74% người tham gia có nhu cầu dùng Starlink ngay."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C"
+  ],
+  "explanation": "Sai D: Internet vệ tinh còn dùng trên tàu thuyền và tàu bay. Sai E: 74% là tỷ lệ người KHÔNG dự định dùng (15% có nhu cầu, 11% đang cân nhắc).",
+  "ref": "Chương 2, slide 78, 82",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c2-sl-matrai",
+  "chapter": 2,
+  "type": "multiple_choice",
+  "content": "Những lo ngại liên quan tới việc phóng số lượng rất lớn vệ tinh Internet. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Các vệ tinh dày đặc có thể làm suy giảm tầm nhìn bầu trời đêm và cản trở hoạt động của kính viễn vọng."
+   },
+   {
+    "id": "B",
+    "text": "Từ tháng 7 đến tháng 9/2023, Starlink mất 212 vệ tinh do lạc khỏi quỹ đạo hoặc hỏng hóc vì bão từ Mặt trời."
+   },
+   {
+    "id": "C",
+    "text": "Vệ tinh Starlink không bao giờ chịu ảnh hưởng của thời tiết vũ trụ."
+   },
+   {
+    "id": "D",
+    "text": "Tăng số lượng vệ tinh không làm tăng nguy cơ va chạm giữa các vệ tinh."
+   }
+  ],
+  "correct": [
+   "A",
+   "B"
+  ],
+  "explanation": "Slide nêu lo ngại về tầm nhìn ban đêm, kính viễn vọng và va chạm giữa các vệ tinh; bão từ Mặt trời đã làm Starlink mất vệ tinh nên C và D sai.",
+  "ref": "Chương 2, slide 83",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c2-sl-ghep",
+  "chapter": 2,
+  "type": "matching",
+  "content": "Ghép mỗi dự án/nhà cung cấp Internet vệ tinh (Cột A) với mô tả đúng (Cột B).",
+  "pairs": [
+   [
+    "Starlink (SpaceX)",
+    "Quỹ đạo thấp LEO ở khoảng 550 km"
+   ],
+   [
+    "OneWeb",
+    "LEO ở khoảng 1200 km; khách hàng là doanh nghiệp và chính phủ"
+   ],
+   [
+    "O3b (SES)",
+    "Vệ tinh quỹ đạo tầm trung MEO ở khoảng 8.000 km"
+   ],
+   [
+    "Amazon Leo",
+    "Dự kiến chùm khoảng 3236 vệ tinh để cạnh tranh với Starlink"
+   ]
+  ],
+  "explanation": "Starlink: LEO ≈ 550 km. OneWeb: LEO ≈ 1200 km, chỉ bán cho doanh nghiệp và chính phủ. O3b của SES: MEO ≈ 8.000 km. Amazon Leo: chùm khoảng 3236 vệ tinh.",
+  "ref": "Chương 2, slide 76, 84–86",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c5-dij-slide",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Hình là đồ thị CÓ HƯỚNG (mũi tên chỉ chiều đi) dùng làm ví dụ Dijkstra trong slide. Chạy Dijkstra với đỉnh xuất phát A. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Đỉnh đầu tiên được cố định nhãn là B (nhãn 1)."
+   },
+   {
+    "id": "B",
+    "text": "Sau khi C được cố định, nhãn của D giảm từ 16 (qua B) xuống 11 (qua C)."
+   },
+   {
+    "id": "C",
+    "text": "Nhãn cuối cùng của F là 25 vì đường tốt nhất tới F đi qua C."
+   },
+   {
+    "id": "D",
+    "text": "Đường ngắn nhất tới F là A → E → F, độ dài 15."
+   },
+   {
+    "id": "E",
+    "text": "Cạnh F → A (trọng số 9) làm nhãn của A giảm nên thuật toán phải xét lại A."
+   },
+   {
+    "id": "F",
+    "text": "Đường ngắn nhất từ A tới D là A → E → D với độ dài 13."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Nhãn ban đầu: B = 1, E = 7. Cố định B (1): C = 5, D = 16. Cố định C (5): D = 11, F = 25. Cố định E (7): F = min(25, 7 + 8) = 15, D giữ 11 (7 + 6 = 13 > 11). Sai C: F = 15 qua E. Sai E: A là đỉnh xuất phát (nhãn 0, đã cố định), cạnh đi vào A không ảnh hưởng. Sai F: A → B → C → D = 1 + 4 + 6 = 11 < 13.",
+  "ref": "Chương 5, slide 36",
+  "images": [
+   "netfinal_slide_dijkstra.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-dij-thutu",
+  "chapter": 5,
+  "type": "ordering",
+  "content": "Cũng với đồ thị Dijkstra ở hình (đỉnh xuất phát A), sắp xếp các đỉnh theo ĐÚNG thứ tự chúng được cố định nhãn.\n\n![Đồ thị Dijkstra](/media/question-images/netfinal_slide_dijkstra.png)",
+  "items_correct": [
+   "Đỉnh B",
+   "Đỉnh C",
+   "Đỉnh E",
+   "Đỉnh D",
+   "Đỉnh F"
+  ],
+  "explanation": "Mỗi bước Dijkstra cố định đỉnh có nhãn tạm nhỏ nhất: B (1), C (5), E (7), D (11), F (15). Lưu ý E (7) được cố định trước D (11) dù E chỉ nối trực tiếp từ A.",
+  "ref": "Chương 5, slide 33–36",
+  "images": [],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-bf-slide1",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Hình là đồ thị có hướng trong ví dụ Bellman-Ford của slide, đỉnh xuất phát S = 1 (có cạnh trọng số âm 3 → 5 = −5). Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Sau vòng lặp 1, d(5) giảm từ 3 xuống −1 nhờ đường 1 → 2 → 3 → 5 (1 + 3 − 5)."
+   },
+   {
+    "id": "B",
+    "text": "d(4) cuối cùng bằng 3, theo đường 1 → 2 → 3 → 5 → 4."
+   },
+   {
+    "id": "C",
+    "text": "Đồ thị có chu trình âm (3 → 5 → 4 → 3) nên Bellman-Ford sẽ báo lỗi."
+   },
+   {
+    "id": "D",
+    "text": "Dijkstra chạy từ đỉnh 1 vẫn cho đúng d(5) = −1."
+   },
+   {
+    "id": "E",
+    "text": "Cạnh trực tiếp 1 → 5 (trọng số 3) là đường ngắn nhất tới đỉnh 5."
+   },
+   {
+    "id": "F",
+    "text": "Sau các vòng lặp, thuật toán có thêm bước kiểm tra chu trình âm."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "F"
+  ],
+  "explanation": "1 → 2 → 3 → 5 = 1 + 3 − 5 = −1 < 3; rồi 5 → 4 = −1 + 4 = 3 < 4. Chu trình 3 → 5 → 4 → 3 có tổng −5 + 4 + 2 = 1 > 0 nên không phải chu trình âm. Dijkstra không đúng với cạnh âm (D sai); đường 1 → 5 trực tiếp dài 3 > −1 (E sai).",
+  "ref": "Chương 5, slide 40–42",
+  "images": [
+   "netfinal_slide_bf1.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-dij-canh-am",
+  "chapter": 5,
+  "type": "single_choice",
+  "content": "Chạy Dijkstra (cố định nhãn nhỏ nhất rồi không xét lại) từ đỉnh 1 trên đúng đồ thị có cạnh âm 3 → 5 = −5 ở hình. Kết quả của Dijkstra với đỉnh 5 là gì?",
+  "options": [
+   {
+    "id": "A",
+    "text": "d(5) = 3, SAI: nhãn của 5 đã bị cố định trước khi cạnh −5 được xét; giá trị đúng là −1."
+   },
+   {
+    "id": "B",
+    "text": "d(5) = −1, ĐÚNG, vì Dijkstra tính đúng với mọi trọng số."
+   },
+   {
+    "id": "C",
+    "text": "d(5) = 3, ĐÚNG, vì cạnh trực tiếp 1 → 5 luôn là đường ngắn nhất."
+   },
+   {
+    "id": "D",
+    "text": "Không có kết quả vì Dijkstra không chạy được khi có cạnh âm."
+   }
+  ],
+  "correct": [
+   "A"
+  ],
+  "explanation": "Nhãn ban đầu: d(2) = 1, d(5) = 3. Dijkstra cố định 2 (nhãn 1) rồi cố định 5 (nhãn 3) TRƯỚC khi tới được đỉnh 3 (nhãn 4), nên cạnh 3 → 5 = −5 không bao giờ được dùng để cập nhật 5. Vì vậy Dijkstra cho d(5) = 3 (và d(4) = 4), trong khi đường ngắn nhất thật là −1 (và 3). Đây là lý do Bellman-Ford cần thiết khi có trọng số âm.",
+  "ref": "Chương 5, slide 33, 40–42",
+  "images": [
+   "netfinal_slide_bf1.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-bf-slide2",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Hình là đồ thị vô hướng trong ví dụ Bellman-Ford thứ hai của slide, đỉnh xuất phát là 1. Chọn TẤT CẢ các phát biểu đúng:",
+  "options": [
+   {
+    "id": "A",
+    "text": "Khoảng cách ngắn nhất từ 1 tới 3 là 3, theo đường 1 – 4 – 5 – 3."
+   },
+   {
+    "id": "B",
+    "text": "Khoảng cách ngắn nhất từ 1 tới 6 là 4, theo đường 1 – 4 – 5 – 6."
+   },
+   {
+    "id": "C",
+    "text": "Cạnh trực tiếp 1 – 3 (trọng số 5) là đường ngắn nhất tới đỉnh 3."
+   },
+   {
+    "id": "D",
+    "text": "Khoảng cách ngắn nhất từ 1 tới 2 là 3 vì phải đi qua đỉnh 4."
+   },
+   {
+    "id": "E",
+    "text": "Thuật toán dừng khi một vòng lặp không còn làm thay đổi nhãn nào."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "1 – 4 – 5 – 3 = 1 + 1 + 1 = 3 (còn 1 – 3 trực tiếp = 5, 1 – 4 – 3 = 4); 1 – 4 – 5 – 6 = 1 + 1 + 2 = 4 (qua 3 thì 3 + 5 = 8). Tới đỉnh 2 đi thẳng cạnh 1 – 2 chỉ tốn 2 (đi qua 4 thì 1 + 2 = 3), nên D sai.",
+  "ref": "Chương 5, slide 43",
+  "images": [
+   "netfinal_slide_bf2.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-manet-pin-slide",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Hình (từ slide MANET): A muốn gửi dữ liệu tới B. Đường chính là A → C → B (nét liền); các nút D, E tạo thành đường dự phòng A → D → E → B (nét đứt). Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Vì A → C → B là đường ngắn nhất nên C bị dùng nhiều nhất và sẽ hết pin sớm nhất."
+   },
+   {
+    "id": "B",
+    "text": "Tắt D và E giúp tiết kiệm pin, nhưng đổi lại mạng mất đường dự phòng: nếu C hỏng thì A và B mất liên lạc."
+   },
+   {
+    "id": "C",
+    "text": "Tắt D và E luôn an toàn vì chúng không bao giờ được dùng đến."
+   },
+   {
+    "id": "D",
+    "text": "Nếu C hết pin trong lúc D và E vẫn bật thì A và B vẫn liên lạc được qua A → D → E → B."
+   },
+   {
+    "id": "E",
+    "text": "C, D và E được dùng ngang nhau vì mạng tự cân bằng tải giữa hai đường."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Đây là bài toán đánh đổi: nút trên đường ngắn nhất tiêu hao pin nhiều (có thể gây chia cắt mạng), còn việc tắt nút dư thừa chỉ nên làm sau khi kiểm tra vì nó cũng loại bỏ tính dự phòng.",
+  "ref": "Chương 5, slide 16–17",
+  "images": [
+   "netfinal_slide_manet_pin.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c5-hop-slide",
+  "chapter": 5,
+  "type": "multiple_choice",
+  "content": "Về single-hop, multi-hop và khái niệm hop. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Single-hop: mọi nút nằm trong cùng một vùng phủ sóng, kết nối trực tiếp với nhau hoặc chỉ qua tối đa một nút trung gian."
+   },
+   {
+    "id": "B",
+    "text": "Multi-hop mở rộng single-hop: việc kết nối thực hiện qua nhiều nút trung gian; có thể có base station cấp đường Internet cho các thiết bị còn lại."
+   },
+   {
+    "id": "C",
+    "text": "Trong multi-hop, mọi nút đều phải nằm trong tầm sóng của nhau."
+   },
+   {
+    "id": "D",
+    "text": "Một hop là một chặng của tuyến đường: mỗi lần gói tin được một router chuyển qua là đã thực hiện một hop."
+   },
+   {
+    "id": "E",
+    "text": "Hop count là khoảng cách địa lý (km) giữa nguồn và đích."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "D"
+  ],
+  "explanation": "Sai C: chính vì có nút ở xa nên mới cần chuyển tiếp qua nhiều nút trung gian. Sai E: hop count là số chặng (số thiết bị trung gian đi qua), không phải khoảng cách.",
+  "ref": "Chương 5, slide 19–21",
+  "images": [],
+  "difficulty": "MEDIUM"
+ },
+ {
+  "key": "c7-simgrid-xml",
+  "chapter": 7,
+  "type": "multiple_choice",
+  "content": "Đoạn cấu hình XML của SimGrid như hình (trích từ slide). Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "Tiến trình master chạy trên máy 'Tremblay' và có 20 tác vụ (task) cần xử lý."
+   },
+   {
+    "id": "B",
+    "text": "Mỗi tác vụ có kích thước tính toán 50.000.000 và kích thước truyền thông 1.000.000."
+   },
+   {
+    "id": "C",
+    "text": "Các tham số 'Jupiter', 'Fafard', 'Ginette' là tên các máy đóng vai trò slave."
+   },
+   {
+    "id": "D",
+    "text": "Thuộc tính power của thẻ host mô tả dung lượng pin của máy."
+   },
+   {
+    "id": "E",
+    "text": "Thuộc tính bandwidth và latency của thẻ link mô tả băng thông và độ trễ của đường truyền."
+   },
+   {
+    "id": "F",
+    "text": "Muốn đổi số lượng nút hoặc băng thông thì phải thay đổi thiết bị thật trong hệ thống."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "C",
+   "E"
+  ],
+  "explanation": "Các giá trị này nằm trong file cấu hình: số nút, băng thông, độ trễ, tốc độ CPU chỉ là những con số, nên đổi bằng cách sửa file hoặc lập trình kịch bản. Sai D: power là tốc độ tính toán (xử lý) của máy. Sai F: giả lập tránh phải thay đổi thiết bị thật.",
+  "ref": "Chương 7, slide 5–8",
+  "images": [
+   "netfinal_simgrid_xml.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c3-csma-timing",
+  "chapter": 3,
+  "type": "multiple_choice",
+  "content": "Giản đồ thời gian CSMA/CA (từ slide). A đang phát Data và nhận ACK; B và C cũng muốn truyền nên phải nghe kênh. Sau khi kênh rỗi, B bốc khoảng chờ ngẫu nhiên b, C bốc c với b > c. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "C truyền trước B vì khoảng chờ ngẫu nhiên c của C nhỏ hơn b của B."
+   },
+   {
+    "id": "B",
+    "text": "Khi nghe thấy C bắt đầu truyền, B ngừng đếm, đợi C truyền xong rồi chỉ chờ nốt phần còn lại (b − c) trước khi phát."
+   },
+   {
+    "id": "C",
+    "text": "Sau khi C truyền xong, B phải bốc lại một khoảng chờ ngẫu nhiên mới hoàn toàn."
+   },
+   {
+    "id": "D",
+    "text": "Vì B và C cùng chờ khoảng ngẫu nhiên nên chắc chắn hai trạm sẽ phát cùng lúc và va chạm."
+   },
+   {
+    "id": "E",
+    "text": "B và C chỉ bắt đầu chờ khoảng ngẫu nhiên sau khi kênh đã rỗi (A đã nhận ACK và hết DIFS)."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Trạm có khoảng chờ nhỏ nhất thắng (C). Trạm thua (B) giữ lại phần chờ còn dư là b − c thay vì bốc lại, nên về lâu dài các trạm được đối xử công bằng. Va chạm chỉ xảy ra khi hai trạm bốc trùng khoảng chờ; b ≠ c nên không va chạm (sai D).",
+  "ref": "Chương 3, slide 26–29",
+  "images": [
+   "netfinal_slide_csma_timing.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c3-nav-doan",
+  "chapter": 3,
+  "type": "multiple_choice",
+  "content": "Hình (từ slide): A gửi RTS tới B, rồi gửi ba đoạn của một khung (Đoạn 1–3). C nằm trong tầm sóng của A; D chỉ nằm trong tầm sóng của B. Chọn TẤT CẢ các phát biểu đúng.",
+  "options": [
+   {
+    "id": "A",
+    "text": "C nghe được RTS của A nên đặt NAV từ lúc đó; D không nghe RTS mà chỉ nghe CTS của B nên NAV của D bắt đầu muộn hơn."
+   },
+   {
+    "id": "B",
+    "text": "Giữa các khung liên tiếp (RTS–CTS–Đoạn–ACK–Đoạn…) luôn có khoảng SIFS nên không trạm nào khác chen vào được."
+   },
+   {
+    "id": "C",
+    "text": "Mỗi đoạn của khung phải tranh chấp lại kênh bằng backoff ngẫu nhiên mới được gửi."
+   },
+   {
+    "id": "D",
+    "text": "Chia khung thành nhiều đoạn làm tăng xác suất phải truyền lại cả khung khi có lỗi."
+   },
+   {
+    "id": "E",
+    "text": "Nhờ chia đoạn, khi có lỗi chỉ cần truyền lại một đoạn thay vì cả khung."
+   }
+  ],
+  "correct": [
+   "A",
+   "B",
+   "E"
+  ],
+  "explanation": "Cả quá trình RTS/CTS/đoạn/ACK được 'giữ chỗ' nhờ NAV và SIFS (ngắn hơn DIFS nên có ưu tiên cao nhất), nên các đoạn gửi liên tiếp không phải backoff lại (sai C). Đoạn nhỏ thì xác suất xung đột nhỏ hơn và chỉ phải gửi lại đoạn lỗi (sai D, đúng E).",
+  "ref": "Chương 3, slide 22–25, 32–33",
+  "images": [
+   "netfinal_slide_nav_fragment.png"
+  ],
+  "difficulty": "HARD"
+ },
+ {
+  "key": "c6-rerr-ghep-hinh",
+  "chapter": 6,
+  "type": "matching",
+  "content": "Ba hình (a), (b), (c) trong slide AODV minh họa ba tình huống khiến một nút phát thông điệp RERR. Ghép mỗi hình (Cột A) với tình huống đúng (Cột B).\n\n![Ba tình huống RERR](/media/question-images/netfinal_slide_rerr_situations.png)",
+  "pairs": [
+   [
+    "Hình (a)",
+    "Nút nhận được gói dữ liệu cần chuyển tới một đích mà nó không biết tuyến đường tới đó"
+   ],
+   [
+    "Hình (b)",
+    "Nút nhận được RERR báo về một nút lỗi đang có mặt trong bảng định tuyến của mình"
+   ],
+   [
+    "Hình (c)",
+    "Nút mất liên lạc với một láng giềng đang là Next node của một số tuyến"
+   ]
+  ],
+  "explanation": "(a) gói dữ liệu tới Node 3 nhưng Node 4 không còn tuyến (đã xóa vì hỏng); (b) Node 4 nhận Route Error về Node 3 và tuyến tới 3 trong bảng bị hỏng; (c) Node 4 mất liên lạc với Node 1 (Next của cả hai tuyến) nên hủy các tuyến đó.",
+  "ref": "Chương 6, slide 14–17",
+  "images": [],
+  "difficulty": "MEDIUM"
+ }
+]
