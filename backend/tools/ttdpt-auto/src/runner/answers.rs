@@ -720,58 +720,70 @@ pub fn with_verified_history(questions: &[Value], bank: &Value, previous: &Value
     combined
 }
 
-pub fn target<'a>(questions: &'a [Value], query: &str, bank: &Value) -> Result<Option<&'a Value>> {
-    if let Some(question) = questions.iter().find(|q| q["id"] == query) {
-        return Ok(Some(question));
+fn prompt_key(input: &str) -> String {
+    spaced(input).to_lowercase()
+}
+
+fn image_name(input: &str) -> &str {
+    let without_query = input.split(['?', '#']).next().unwrap_or(input);
+    without_query.rsplit('/').next().unwrap_or(without_query)
+}
+
+pub fn same_prompt(left: &str, right: &str) -> bool {
+    prompt_key(left) == prompt_key(right)
+}
+
+pub fn matching_image_url(question: &Value, expected_image_url: &str) -> Option<String> {
+    let expected = image_name(expected_image_url);
+    if expected.is_empty() {
+        return None;
     }
-    if query.chars().all(|c| c.is_ascii_digit()) {
+    list(&question["images"])
+        .iter()
+        .filter_map(|image| image["url"].as_str())
+        .find(|url| image_name(url) == expected)
+        .map(str::to_owned)
+}
+
+/// Find a question within the current practice sheet by its text.
+///
+/// Attempt question IDs are never used to find a new verification target.
+/// Repeated prompts are disambiguated by the reference image so a same-text
+/// question with a different diagram is not submitted accidentally.
+pub fn target<'a>(
+    questions: &'a [Value],
+    query: &str,
+    expected_image_url: &str,
+) -> Result<Option<&'a Value>> {
+    // Compatibility for a verification already running when the worker is updated.
+    if query.bytes().all(|byte| byte.is_ascii_digit()) {
+        if let Some(question) = questions.iter().find(|question| question["id"] == query) {
+            return Ok(Some(question));
+        }
         return Ok(None);
     }
-    let needle = spaced(query)
-        .to_lowercase()
-        .trim_matches(['.', '?', '!', ':'])
-        .to_owned();
+
+    let needle = prompt_key(query);
     if needle.is_empty() {
         return Ok(None);
     }
-    let clean = |s: &str| {
-        spaced(s)
-            .to_lowercase()
-            .trim_matches(['.', '?', '!', ':'])
-            .to_owned()
-    };
-    let mut candidates: HashMap<String, String> = bank["cau_hoi"]
-        .as_object()
-        .into_iter()
-        .flatten()
-        .map(|(id, q)| (id.clone(), clean(text(&q["cau_hoi"]))))
-        .collect();
-    for q in questions {
-        candidates.insert(text(&q["id"]).into(), clean(text(&q["prompt"])));
-    }
-    let exact: Vec<_> = candidates
+    let candidates: Vec<_> = questions
         .iter()
-        .filter(|(_, name)| *name == &needle)
+        .filter(|question| prompt_key(text(&question["prompt"])) == needle)
         .collect();
-    let matches: Vec<_> = if exact.is_empty() {
-        candidates
-            .iter()
-            .filter(|(_, name)| name.contains(&needle))
-            .collect()
-    } else {
-        exact
-    };
-    if matches.len() > 1 {
-        let mut ids: Vec<_> = matches.into_iter().map(|(id, _)| id.as_str()).collect();
-        ids.sort_unstable();
-        bail!(
-            "Nội dung khớp nhiều câu. Nhập một ID cụ thể: {}",
-            ids.join(", ")
-        );
+    if candidates.is_empty() {
+        return Ok(None);
     }
-    Ok(matches
-        .first()
-        .and_then(|(id, _)| questions.iter().find(|q| q["id"] == id.as_str())))
+
+    if !expected_image_url.is_empty() {
+        return Ok(candidates
+            .into_iter()
+            .find(|question| matching_image_url(question, expected_image_url).is_some()));
+    }
+    if candidates.len() == 1 {
+        return Ok(candidates.first().copied());
+    }
+    bail!("Nhiều câu trùng nội dung trong đề; không thể xác định câu cần kiểm chứng an toàn.")
 }
 
 #[cfg(test)]
@@ -826,16 +838,48 @@ mod tests {
     }
 
     #[test]
-    fn target_text_requires_unambiguous_match() {
+    fn target_finds_text_across_attempt_ids_and_uses_image_to_disambiguate() {
         let questions = [
-            json!({"id":"111","prompt":"Định nghĩa thông tin số?"}),
-            json!({"id":"222","prompt":"Định nghĩa thông tin tương tự?"}),
+            json!({"id":"attempt_41","prompt":"  Câu hỏi   giống nhau? ",
+                "images":[{"url":"https://www.learning2ne1.com/images/wrong.png"}]}),
+            json!({"id":"attempt_42","prompt":"Câu hỏi giống nhau?",
+                "images":[{"url":"https://cdn.learning2ne1.com/images/target.png?size=large"}]}),
         ];
-        assert!(target(&questions, "định nghĩa thông tin", &json!({})).is_err());
         assert_eq!(
-            target(&questions, "111", &json!({})).unwrap().unwrap()["id"],
-            "111"
+            target(
+                &questions,
+                "Câu hỏi giống nhau?",
+                "https://www.learning2ne1.com/images/target.png"
+            )
+            .unwrap()
+            .unwrap()["id"],
+            "attempt_42"
         );
-        assert!(target(&questions, "999", &json!({})).unwrap().is_none());
+        assert!(
+            target(
+                &questions,
+                "Câu hỏi giống nhau?",
+                "https://www.learning2ne1.com/images/missing.png"
+            )
+            .unwrap()
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn target_matches_unique_prompt_when_the_attempt_id_changes() {
+        let questions =
+            [json!({"id":"attempt_77","prompt":"  Kích thước   gói tin là bao nhiêu? "})];
+        assert_eq!(
+            target(&questions, "Kích thước gói tin là bao nhiêu?", "")
+                .unwrap()
+                .unwrap()["id"],
+            "attempt_77"
+        );
+        assert!(
+            target(&questions, "Kích thước gói tin", "")
+                .unwrap()
+                .is_none()
+        );
     }
 }

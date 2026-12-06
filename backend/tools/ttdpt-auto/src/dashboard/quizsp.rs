@@ -31,6 +31,19 @@ fn verification_workspace(mut app: App, id: Uuid) -> App {
     app
 }
 
+fn source_image(topic: &str, question_id: &str) -> Option<String> {
+    let catalog: Value =
+        serde_json::from_str(include_str!("../../assets/references/comp228.json")).ok()?;
+    catalog["topics"][topic]
+        .as_array()?
+        .iter()
+        .find(|question| question["id"] == question_id)?["images"]
+        .as_array()?
+        .first()?
+        .as_str()
+        .map(str::to_owned)
+}
+
 fn verify(web: &Web, app: App, owner: Uuid, request: &mut Request) -> ResponseBox {
     let Ok(input) = read_body(request) else {
         return error(400, "Yêu cầu kiểm chứng không hợp lệ.");
@@ -39,17 +52,31 @@ fn verify(web: &Web, app: App, owner: Uuid, request: &mut Request) -> ResponseBo
         return error(400, "Mã kiểm chứng không hợp lệ.");
     };
     let topic = text(&input["topicId"]);
-    let question = text(&input["questionId"]);
+    let source_question_id = text(&input["sourceQuestionId"]);
     let prompt = text(&input["prompt"]);
     let answer = text(&input["answer"]);
+    let requires_image = input["requiresImage"].as_bool().unwrap_or(false);
     if !matches!(topic, "34" | "45")
-        || question.is_empty()
-        || !question.bytes().all(|b| b.is_ascii_digit())
+        || source_question_id.is_empty()
+        || !source_question_id.bytes().all(|b| b.is_ascii_digit())
         || prompt.trim().is_empty()
         || answer.trim().is_empty()
     {
         return error(400, "Thiếu thông tin câu hỏi Learning2ne1.");
     }
+    let expected_image = if requires_image {
+        match source_image(topic, source_question_id) {
+            Some(image) => image,
+            None => {
+                return error(
+                    422,
+                    "Không xác định được ảnh gốc để đối chiếu câu hỏi an toàn.",
+                );
+            }
+        }
+    } else {
+        String::new()
+    };
     let credentials = match pass::Request::parse(&input) {
         Ok(value) => value,
         Err(err) => return error(400, err),
@@ -63,7 +90,8 @@ fn verify(web: &Web, app: App, owner: Uuid, request: &mut Request) -> ResponseBo
     if control.stop.is_some() {
         return error(409, "Công cụ đang xử lý một phiên. Hãy thử lại sau.");
     }
-    let job = json!({"id":id.to_string(),"query":question,"expectedPrompt":prompt,"answer":answer,
+    let job = json!({"id":id.to_string(),"query":prompt,"sourceQuestionId":source_question_id,
+        "expectedPrompt":prompt,"expectedImageUrl":expected_image,"requiresImage":requires_image,"answer":answer,
         "maxRounds":20,"scanned":0,"status":"searching"});
     if fs::create_dir_all(&app.results).is_err()
         || fs::create_dir_all(&app.tools).is_err()

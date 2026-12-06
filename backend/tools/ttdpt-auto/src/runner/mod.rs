@@ -263,7 +263,9 @@ fn submit_round(
     let mut pending = json!({"created_at":now(),"questionSnapshots":questions,"solutions":answers,"deHtml":de_html,"questionCheck":question_check,"practiceId":practice_id});
     write_json(&app.pending(), &pending)?;
     if let Some(id) = pending["questionCheck"]["questionId"].as_str() {
-        app.log(format!("Đã điền câu cần kiểm tra (ID {id}). Đang nộp đề."));
+        app.log(format!(
+            "Đã nhận diện câu theo nội dung (mã trong lượt này: {id}). Đang nộp đề."
+        ));
     } else {
         app.log(format!("Đã điền {} câu. Đang nộp đề.", rows.len()));
     }
@@ -362,11 +364,24 @@ fn run_session(
         scanned += 1;
         let mut supplied = None;
         let mut target_id = None;
+        let mut target_image_url = None;
         if let Some(job) = job {
             job["scanned"] = json!(scanned);
             write_json(&app.check_path(), job)?;
-            let Some(target) = answers::target(&questions, text(&job["query"]), &bank)? else {
-                app.log(format!("Đề {scanned} chưa có câu cần tìm."));
+            let query = text(&job["query"]);
+            let expected_image = text(&job["expectedImageUrl"]);
+            let Some(target) = answers::target(&questions, query, expected_image)? else {
+                if questions
+                    .iter()
+                    .any(|question| answers::same_prompt(text(&question["prompt"]), query))
+                    && !expected_image.is_empty()
+                {
+                    app.log(format!(
+                        "Đề {scanned} có câu cùng nội dung nhưng ảnh khác; bỏ qua để tránh chấm nhầm."
+                    ));
+                } else {
+                    app.log(format!("Đề {scanned} chưa có câu cần tìm."));
+                }
                 if max_search.is_some_and(|max| scanned >= max) || stop.load(Ordering::Relaxed) {
                     break;
                 }
@@ -375,11 +390,9 @@ fn run_session(
             };
             let id = text(&target["id"]);
             target_id = Some(id);
+            target_image_url = answers::matching_image_url(target, expected_image);
             if let Some(expected) = job["expectedPrompt"].as_str()
-                && expected.split_whitespace().collect::<Vec<_>>()
-                    != text(&target["prompt"])
-                        .split_whitespace()
-                        .collect::<Vec<_>>()
+                && !answers::same_prompt(expected, text(&target["prompt"]))
             {
                 bail!("Nội dung câu trên Learning2ne1 khác với câu trên QuizSP.");
             }
@@ -436,7 +449,11 @@ fn run_session(
 
         let question_check = target_id.map(|id| {
             let job = job.as_ref().unwrap();
-            json!({"jobId":job["id"],"questionId":id,"verify":job["expectedPrompt"].is_string()})
+            json!({"jobId":job["id"],"questionId":id,
+                "sourceQuestionId":job["sourceQuestionId"],
+                "expectedImageUrl":job["expectedImageUrl"],
+                "matchedImageUrl":target_image_url,
+                "verify":job["expectedPrompt"].is_string()})
         });
         let round = PreparedRound {
             questions: &questions,

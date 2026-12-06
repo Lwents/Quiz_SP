@@ -389,6 +389,9 @@ pub(super) fn commit(
                 .context("Không thấy câu cần chấm trong trang chi tiết.")?;
             job["status"] = json!("graded");
             job["questionId"] = target.clone();
+            job["sourceQuestionId"] = pending["questionCheck"]["sourceQuestionId"].clone();
+            job["expectedImageUrl"] = pending["questionCheck"]["expectedImageUrl"].clone();
+            job["matchedImageUrl"] = pending["questionCheck"]["matchedImageUrl"].clone();
             job["question"] = q["cau_hoi"].clone();
             job["submittedAnswer"] = answers::recorded(&q["solution"]);
             job["verdict"] = q["ket_qua"].clone();

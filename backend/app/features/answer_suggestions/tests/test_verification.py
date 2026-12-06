@@ -34,7 +34,9 @@ async def test_verification_uses_only_server_account(monkeypatch, extra):
     monkeypatch.setattr(verification, "enabled", lambda: True)
     monkeypatch.setattr(suggestions_router, "_question_for_suggestion", AsyncMock(return_value=(question, None)))
     monkeypatch.setattr(suggestions_router, "_save_suggestion", AsyncMock(return_value=SimpleNamespace(id=uuid4(), answer="14")))
-    monkeypatch.setattr(verification, "source_for", lambda *args: {"topicId": "34", "questionId": "1673", "prompt": "Câu thử"})
+    monkeypatch.setattr(verification, "source_for", lambda *args: {
+        "topicId": "34", "sourceQuestionId": "1673", "prompt": "Câu thử", "requiresImage": False,
+    })
     call = AsyncMock()
     monkeypatch.setattr(verification.worker, "call", call)
 
@@ -43,6 +45,8 @@ async def test_verification_uses_only_server_account(monkeypatch, extra):
     assert call.await_args.args[1:] == ("POST", "/api/verify")
     payload = call.await_args.kwargs["json"]
     assert (payload["username"], payload["password"], payload["answer"]) == ("server-fixture", "server-password", "14")
+    assert payload["sourceQuestionId"] == "1673"
+    assert payload["prompt"] == "Câu thử"
 
 
 @pytest.mark.asyncio
@@ -55,13 +59,18 @@ async def test_automatic_verification_requires_a_configured_server_account(monke
     assert error.value.status_code == 503
 
 
-def test_receipt_checks_exact_question_answer_and_grading_attempt():
-    job = SimpleNamespace(id=uuid4(), source={"questionId": "1673", "prompt": "Câu hỏi", "values": ["14"]})
-    proof = {"id": str(job.id), "status": "graded", "questionId": "1673", "expectedPrompt": "Câu hỏi",
+def test_receipt_checks_text_and_image_while_allowing_attempt_question_id_to_change():
+    job = SimpleNamespace(id=uuid4(), source={"sourceQuestionId": "1673", "requiresImage": True,
+        "prompt": "Câu hỏi", "values": ["14"]})
+    proof = {"id": str(job.id), "status": "graded", "sourceQuestionId": "1673", "questionId": "attempt_41",
+             "question": "  Câu   hỏi ", "expectedPrompt": "Câu hỏi",
+             "expectedImageUrl": "https://learning2ne1.test/images/target.png",
+             "matchedImageUrl": "https://learning2ne1.test/images/target.png?size=large",
              "gradedAttemptId": "round_1", "submittedAnswer": ["14"], "verdict": "ĐÚNG"}
     assert verification.matched_receipt(job, proof)
-    for field, value in {"questionId": "1674", "submittedAnswer": ["15"], "gradedAttemptId": None,
-                         "status": "not_found", "expectedPrompt": "Câu khác"}.items():
+    for field, value in {"sourceQuestionId": "1674", "submittedAnswer": ["15"], "gradedAttemptId": None,
+                         "status": "not_found", "expectedPrompt": "Câu khác", "question": "Câu khác",
+                         "matchedImageUrl": "https://learning2ne1.test/images/wrong.png"}.items():
         assert not verification.matched_receipt(job, {**proof, field: value})
 
 
@@ -102,7 +111,8 @@ async def test_verified_contribution_updates_published_quiz_and_notifies_its_aut
                     db.add(job)
                     await db.flush()
                     await verification.apply_receipt(db, job, {"id": str(job.id), "status": "graded",
-                        "questionId": "1673", "expectedPrompt": "Câu hỏi số", "submittedAnswer": [value],
+                        "sourceQuestionId": "1673", "questionId": "attempt_1", "question": "Câu hỏi số",
+                        "expectedPrompt": "Câu hỏi số", "submittedAnswer": [value],
                         "gradedAttemptId": "round_1", "verdict": verdict})
                     await db.flush()
                     return job

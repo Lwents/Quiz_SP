@@ -4,6 +4,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 import logging
 import re
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from fastapi import HTTPException
@@ -24,6 +25,16 @@ TARGETS = {
 }
 SUPPORTED = (*logic.CHOICE_TYPES, *logic.TEXT_TYPES)
 SUCCESS = "Đáp án của bạn đã được Learning2ne1 chấm đúng và thêm vào đề luyện tập. Cảm ơn bạn đã đóng góp!"
+
+
+def prompt_key(value) -> str:
+    return " ".join(str(value or "").split()).casefold()
+
+
+def image_name(value) -> str:
+    if not isinstance(value, str) or not value:
+        return ""
+    return urlsplit(value).path.rstrip("/").rsplit("/", 1)[-1].casefold()
 
 
 def enabled() -> bool:
@@ -51,7 +62,8 @@ def source_for(question, quiz):
     topic, slug = target
     if quiz.slug != f"{slug}-chua-co-dap-an" or not quiz.subject or quiz.subject.code != "COMP228":
         return None
-    return {"topicId": topic, "questionId": source_id, "prompt": " ".join(question.content.split()),
+    return {"topicId": topic, "sourceQuestionId": source_id, "prompt": " ".join(question.content.split()),
+            "requiresImage": bool((question.config or {}).get("image_url")),
             "sourceKey": key, "targetSlug": slug, "subjectId": str(quiz.subject_id),
             "type": logic.kind_of(question.type)}
 
@@ -72,8 +84,9 @@ async def start(db, job: AnswerVerification, username: str, password: str):
     source = job.source
     try:
         await worker.call(UpstreamIdentity(id=job.user_id), "POST", "/api/verify", json={
-            "jobId": str(job.id), "topicId": source["topicId"], "questionId": source["questionId"],
-            "prompt": source["prompt"], "answer": "\n".join(source["values"]),
+            "jobId": str(job.id), "topicId": source["topicId"], "sourceQuestionId": source["sourceQuestionId"],
+            "prompt": source["prompt"], "requiresImage": source.get("requiresImage", False),
+            "answer": "\n".join(source["values"]),
             "username": username, "password": password,
         })
     except HTTPException as err:
@@ -91,12 +104,23 @@ def finish(job, status: str, message: str):
 
 
 def matched_receipt(job, result: dict) -> bool:
+    source = job.source
+    actual_question_id = result.get("questionId")
+    image_matches = (
+        not source.get("requiresImage")
+        or (image_name(result.get("expectedImageUrl"))
+            and image_name(result.get("expectedImageUrl")) == image_name(result.get("matchedImageUrl")))
+    )
     return (
         result.get("id") == str(job.id)
         and result.get("status") == "graded"
-        and result.get("questionId") == job.source["questionId"]
-        and result.get("expectedPrompt") == job.source["prompt"]
-        and result.get("submittedAnswer") == job.source["values"]
+        and result.get("sourceQuestionId", source.get("sourceQuestionId")) == source.get("sourceQuestionId")
+        and isinstance(actual_question_id, str)
+        and bool(re.fullmatch(r"[A-Za-z0-9_-]{1,64}", actual_question_id))
+        and prompt_key(result.get("expectedPrompt")) == prompt_key(source["prompt"])
+        and prompt_key(result.get("question")) == prompt_key(source["prompt"])
+        and image_matches
+        and result.get("submittedAnswer") == source["values"]
         and bool(re.fullmatch(r"[A-Za-z0-9_-]+", str(result.get("gradedAttemptId") or "")))
     )
 
@@ -112,7 +136,7 @@ async def apply_receipt(db, job, result: dict):
         finish(job, "closed", "Câu hỏi hoặc đề xuất đã được cập nhật trong lúc kiểm chứng.")
         return
     source = job.source
-    if (" ".join(question.content.split()) != source["prompt"]
+    if (prompt_key(question.content) != prompt_key(source["prompt"])
             or question.config.get("source_l2_key") != source["sourceKey"]
             or logic.kind_of(question.type) != source["type"]):
         finish(job, "closed", "Nội dung câu hỏi đã thay đổi trong lúc kiểm chứng.")
