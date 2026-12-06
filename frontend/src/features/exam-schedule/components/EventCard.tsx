@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Circle, Clock, MapPin, Mail, Pencil, Trash2 } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, Circle, Mail, Pencil, Trash2 } from 'lucide-react';
 import { toast } from '../../../shared/stores/toastStore';
-import { errorMessage, examApi, formatDay, parseDay, whenLabel, type ExamEvent, type SubjectOption, type Urgency } from '../api';
+import { errorMessage, examApi, formatDay, whenLabel, type ExamEvent, type SubjectOption, type Urgency } from '../api';
 import { Countdown } from './Countdown';
 import { ExamRows, ReminderPicker, newRow, type DraftRow } from './ExamRows';
 
-const TONE: Record<Urgency, { badge: string; block: string }> = {
-  done: { badge: 'bg-emerald-100 text-emerald-800', block: 'bg-emerald-600' },
-  past: { badge: 'bg-slate-100 text-slate-600', block: 'bg-slate-400' },
-  today: { badge: 'bg-red-100 text-red-800', block: 'bg-red-600' },
-  urgent: { badge: 'bg-red-100 text-red-800', block: 'bg-red-500' },
-  soon: { badge: 'bg-amber-100 text-amber-800', block: 'bg-amber-500' },
-  later: { badge: 'bg-blue-100 text-blue-800', block: 'bg-blue-600' },
+// One accent per state: a thin stripe and a small chip, never a filled block.
+const TONE: Record<Urgency, { stripe: string; chip: string }> = {
+  done: { stripe: 'border-l-emerald-500', chip: 'bg-emerald-50 text-emerald-700' },
+  past: { stripe: 'border-l-slate-300', chip: 'bg-slate-100 text-slate-500' },
+  today: { stripe: 'border-l-red-500', chip: 'bg-red-50 text-red-700' },
+  urgent: { stripe: 'border-l-red-500', chip: 'bg-red-50 text-red-700' },
+  soon: { stripe: 'border-l-amber-500', chip: 'bg-amber-50 text-amber-700' },
+  later: { stripe: 'border-l-slate-300', chip: 'bg-slate-100 text-slate-600' },
 };
 
+/** One exam as a quiet row. Details (study tip, email reminders, edit, delete) open on demand. */
 export const EventCard: React.FC<{
   event: ExamEvent;
   subjects: SubjectOption[];
@@ -23,9 +25,11 @@ export const EventCard: React.FC<{
   onDelete: (id: string) => void;
 }> = ({ event, subjects, emailAvailable, onChange, onDelete }) => {
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DraftRow[] | null>(null);
   const tone = TONE[event.urgency];
-  const date = parseDay(event.exam_date);
+  const live = !event.studied && event.days_left >= 0;
+  const meta = [formatDay(event.exam_date), event.start_time, event.room, event.exam_form].filter(Boolean).join('  ·  ');
 
   const patch = async (change: Partial<ExamEvent>, success?: string) => {
     setBusy(true);
@@ -60,71 +64,79 @@ export const EventCard: React.FC<{
   };
 
   return (
-    <article className={`rounded-2xl border bg-white p-4 shadow-xs sm:p-5 ${event.studied ? 'border-emerald-200' : 'border-slate-200'}`}>
-      <div className="flex gap-4">
-        <div className={`flex size-16 shrink-0 flex-col items-center justify-center rounded-xl text-white ${tone.block}`} aria-hidden>
-          <span className="text-2xl font-bold leading-none">{date.getDate()}</span>
-          <span className="mt-0.5 text-xs font-semibold uppercase">Th {date.getMonth() + 1}</span>
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className={`text-base font-bold sm:text-lg ${event.studied ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{event.subject_name}</h3>
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${tone.badge}`}>{event.studied ? 'Đã ôn xong' : whenLabel(event.days_left)}</span>
+    <li className={`overflow-hidden rounded-xl border border-l-4 border-slate-200 bg-white ${tone.stripe}`}>
+      <div className="flex items-center gap-3 p-3 sm:px-4 sm:py-3.5">
+        <button type="button" disabled={busy} aria-pressed={event.studied}
+          aria-label={event.studied ? `Bỏ đánh dấu đã ôn xong môn ${event.subject_name}` : `Đánh dấu đã ôn xong môn ${event.subject_name}`}
+          onClick={() => void patch({ studied: !event.studied }, event.studied ? undefined : 'Đã ôn xong. Hệ thống sẽ ngừng nhắc môn này.')}
+          className={`shrink-0 rounded-full transition ${event.studied ? 'text-emerald-600' : 'text-slate-300 hover:text-emerald-500'}`}>
+          {event.studied ? <CheckCircle2 className="size-7" /> : <Circle className="size-7" />}
+        </button>
+
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+          <span className="min-w-0 flex-1">
+            <span className={`block truncate text-base font-semibold ${event.studied ? 'text-slate-400 line-through' : 'text-slate-900'}`}>{event.subject_name}</span>
+            <span className="mt-0.5 block truncate text-sm text-slate-500">{meta}</span>
+          </span>
+          <span className="hidden shrink-0 text-right sm:block">
+            {live ? <Countdown date={event.exam_date} time={event.start_time} variant="inline" /> : (
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone.chip}`}>{event.studied ? 'Đã ôn xong' : whenLabel(event.days_left)}</span>
+            )}
+          </span>
+          <ChevronDown className={`size-4 shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} aria-hidden />
+        </button>
+      </div>
+
+      {open && (
+        <div className="space-y-4 border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:pl-[3.75rem]">
+          <div className="flex flex-wrap items-center gap-3 sm:hidden">
+            {live ? <Countdown date={event.exam_date} time={event.start_time} variant="inline" /> : (
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone.chip}`}>{event.studied ? 'Đã ôn xong' : whenLabel(event.days_left)}</span>
+            )}
           </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
-            <span>{formatDay(event.exam_date)}</span>
-            {event.start_time && <span className="inline-flex items-center gap-1"><Clock className="size-3.5" />{event.start_time}</span>}
-            {event.room && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{event.room}</span>}
-            {event.exam_form && <span>{event.exam_form}</span>}
-          </p>
-          {!event.studied && event.days_left >= 0 && <Countdown date={event.exam_date} time={event.start_time} />}
+
           {event.per_day > 0 && (
-            <p className="mt-2 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
-              Gợi ý: ôn khoảng <strong>{event.per_day} câu mỗi ngày</strong> để làm hết {event.question_total} câu của môn.
+            <p className="text-sm text-slate-600">
+              Gợi ý: ôn khoảng <strong className="text-slate-900">{event.per_day} câu mỗi ngày</strong> để làm hết {event.question_total} câu của môn.
             </p>
           )}
-        </div>
-      </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" disabled={busy} onClick={() => void patch({ studied: !event.studied }, event.studied ? undefined : 'Đã đánh dấu ôn xong. Hệ thống sẽ ngừng nhắc môn này.')}
-          aria-pressed={event.studied}
-          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-semibold transition ${event.studied ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
-          {event.studied ? <CheckCircle2 className="size-4" /> : <Circle className="size-4" />} {event.studied ? 'Đã ôn xong' : 'Đánh dấu đã ôn xong'}
-        </button>
-        {event.subject_id && !event.studied && event.days_left >= 0 && (
-          <Link to={`/practice?subject=${event.subject_id}`} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-blue-700">
-            Ôn ngay <ArrowRight className="size-4" />
-          </Link>
-        )}
-        <span className="flex-1" />
-        <button type="button" onClick={() => setEditing(editing ? null : [newRow({ subject_name: event.subject_name, subject_id: event.subject_id, exam_date: event.exam_date, start_time: event.start_time, room: event.room, exam_form: event.exam_form })])}
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label={`Sửa lịch thi ${event.subject_name}`}><Pencil className="size-4" /></button>
-        <button type="button" onClick={() => void remove()} className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600" aria-label={`Xóa lịch thi ${event.subject_name}`}><Trash2 className="size-4" /></button>
-      </div>
+          {live && (
+            <div>
+              <ReminderPicker enabled={event.email_reminder} days={event.remind_days} disabled={!emailAvailable || busy}
+                onEnabled={(value) => void patch({ email_reminder: value }, value ? 'Đã bật nhắc qua email.' : undefined)}
+                onDays={(value) => void patch({ remind_days: value })} />
+              {event.email_reminder && emailAvailable && (
+                <button type="button" disabled={busy} onClick={() => void sendTest()} className="mt-2 inline-flex items-center gap-1.5 pl-6 text-xs font-semibold text-blue-700 hover:underline disabled:opacity-60">
+                  <Mail className="size-3.5" /> Gửi thử một email cho tôi
+                </button>
+              )}
+            </div>
+          )}
 
-      {editing && (
-        <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
-          <ExamRows rows={editing} subjects={subjects} onChange={setEditing} selectable={false} />
-          <div className="flex gap-2">
-            <button type="button" disabled={busy} onClick={() => void saveEdit()} className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">Lưu thay đổi</button>
-            <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Hủy</button>
+          <div className="flex flex-wrap items-center gap-2">
+            {event.subject_id && live && (
+              <Link to={`/practice?subject=${event.subject_id}`} className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate-700">
+                Ôn ngay <ArrowRight className="size-4" />
+              </Link>
+            )}
+            <button type="button"
+              onClick={() => setEditing(editing ? null : [newRow({ subject_name: event.subject_name, subject_id: event.subject_id, exam_date: event.exam_date, start_time: event.start_time, room: event.room, exam_form: event.exam_form })])}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-200/60"><Pencil className="size-4" /> Sửa</button>
+            <button type="button" onClick={() => void remove()} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-600"><Trash2 className="size-4" /> Xóa</button>
           </div>
-        </div>
-      )}
 
-      {!event.studied && event.days_left >= 0 && (
-        <div className="mt-4 border-t border-slate-100 pt-4">
-          <ReminderPicker enabled={event.email_reminder} days={event.remind_days} disabled={!emailAvailable || busy}
-            onEnabled={(value) => void patch({ email_reminder: value }, value ? 'Đã bật nhắc qua email.' : undefined)}
-            onDays={(value) => void patch({ remind_days: value })} />
-          {event.email_reminder && emailAvailable && (
-            <button type="button" disabled={busy} onClick={() => void sendTest()} className="mt-2 inline-flex items-center gap-2 pl-6 text-xs font-semibold text-blue-700 hover:underline disabled:opacity-60">
-              <Mail className="size-3.5" /> Gửi thử một email nhắc cho tôi
-            </button>
+          {editing && (
+            <div className="space-y-3 pt-1">
+              <ExamRows rows={editing} subjects={subjects} onChange={setEditing} selectable={false} />
+              <div className="flex gap-2">
+                <button type="button" disabled={busy} onClick={() => void saveEdit()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">Lưu thay đổi</button>
+                <button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-white">Hủy</button>
+              </div>
+            </div>
           )}
         </div>
       )}
-    </article>
+    </li>
   );
 };

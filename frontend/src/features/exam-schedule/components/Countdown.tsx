@@ -15,17 +15,20 @@ function useNow(): number {
   return now;
 }
 
-/** Live countdown to the exam: days, hours, minutes and seconds, ticking every second. */
+/**
+ * Live countdown to the exam, ticking every second.
+ * `hero` shows four big tiles (days, hours, minutes, seconds); `inline` is a one-line clock for list rows.
+ */
 export const Countdown: React.FC<{
   date: string;
   time: string | null;
-  variant?: 'hero' | 'compact';
-}> = ({ date, time, variant = 'compact' }) => {
+  variant?: 'hero' | 'inline';
+}> = ({ date, time, variant = 'inline' }) => {
   const now = useNow();
   const diff = examInstant(date, time) - now;
 
   if (diff <= 0) {
-    return <p className={variant === 'hero' ? 'text-xl font-bold' : 'text-sm font-semibold text-red-600'} role="timer">{time ? 'Đã đến giờ thi' : 'Hôm nay là ngày thi'}</p>;
+    return <span className={variant === 'hero' ? 'text-xl font-bold text-red-600' : 'text-sm font-semibold text-red-600'} role="timer">{time ? 'Đã đến giờ thi' : 'Hôm nay là ngày thi'}</span>;
   }
 
   const total = Math.floor(diff / 1000);
@@ -36,28 +39,31 @@ export const Countdown: React.FC<{
     { label: 'Giây', value: total % 60 },
   ];
   const caption = time ? `đến giờ thi ${time}` : 'đến ngày thi';
+  const spoken = `Còn ${units[0].value} ngày ${units[1].value} giờ ${units[2].value} phút ${caption}`;
 
-  if (variant === 'compact') {
+  if (variant === 'inline') {
     return (
-      <p className="mt-2 inline-flex items-center gap-2 text-sm text-slate-700" role="timer" aria-label={`Còn ${units[0].value} ngày ${units[1].value} giờ ${units[2].value} phút ${caption}`}>
-        <span aria-hidden>⏱</span>
-        <span className="font-mono font-bold tabular-nums">{units[0].value} ngày {pad(units[1].value)}:{pad(units[2].value)}:{pad(units[3].value)}</span>
-        <span className="text-slate-500">{caption}</span>
-      </p>
+      <span className="inline-flex flex-col items-end leading-tight" role="timer" aria-label={spoken}>
+        <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">{units[0].value}n {pad(units[1].value)}:{pad(units[2].value)}:{pad(units[3].value)}</span>
+        <span className="text-xs text-slate-400">{caption}</span>
+      </span>
     );
   }
 
   return (
-    <div role="timer" aria-label={`Còn ${units[0].value} ngày ${units[1].value} giờ ${units[2].value} phút ${caption}`}>
-      <div className="flex gap-2 sm:gap-3">
-        {units.map((u) => (
-          <div key={u.label} className="min-w-16 rounded-xl bg-white/20 px-3 py-2 text-center sm:min-w-20 sm:px-4 sm:py-3">
-            <div className="font-mono text-3xl font-bold tabular-nums sm:text-4xl">{pad(u.value)}</div>
-            <div className="text-xs font-semibold uppercase opacity-90">{u.label}</div>
-          </div>
+    <div role="timer" aria-label={spoken}>
+      <div className="flex items-start gap-1.5 sm:gap-2">
+        {units.map((u, index) => (
+          <React.Fragment key={u.label}>
+            {index > 0 && <span className="pt-2 font-mono text-2xl font-semibold text-slate-300 sm:text-3xl" aria-hidden>:</span>}
+            <div className="text-center">
+              <div className="min-w-14 rounded-lg bg-slate-100 px-2 py-2 font-mono text-3xl font-bold tabular-nums text-slate-900 sm:min-w-[4.5rem] sm:text-4xl">{pad(u.value)}</div>
+              <div className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{u.label}</div>
+            </div>
+          </React.Fragment>
         ))}
       </div>
-      <p className="mt-2 text-sm opacity-95">{caption}</p>
+      <p className="mt-2 text-sm text-slate-500">{caption}</p>
     </div>
   );
 };
