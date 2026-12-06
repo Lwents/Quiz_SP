@@ -52,18 +52,15 @@ export const Countdown: React.FC<{
 
   return (
     <div role="timer" aria-label={spoken}>
-      <div className="flex items-start gap-1.5 sm:gap-2">
-        {units.map((u, index) => (
-          <React.Fragment key={u.label}>
-            {index > 0 && <span className="pt-2 font-mono text-2xl font-semibold text-slate-300 sm:text-3xl" aria-hidden>:</span>}
-            <div className="text-center">
-              <div className="min-w-14 rounded-lg bg-slate-100 px-2 py-2 font-mono text-3xl font-bold tabular-nums text-slate-900 sm:min-w-[4.5rem] sm:text-4xl">{pad(u.value)}</div>
-              <div className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{u.label}</div>
-            </div>
-          </React.Fragment>
+      <div className="grid grid-cols-4 gap-2">
+        {units.map((u) => (
+          <div key={u.label} className="rounded-xl bg-slate-100 py-2.5 text-center">
+            <div className="font-mono text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl">{pad(u.value)}</div>
+            <div className="mt-0.5 text-[11px] font-medium text-slate-500">{u.label}</div>
+          </div>
         ))}
       </div>
-      <p className="mt-2 text-sm text-slate-500">{caption}</p>
+      <p className="mt-2 text-xs text-slate-500">{caption}</p>
     </div>
   );
 };
