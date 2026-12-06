@@ -28,6 +28,7 @@ from app.core.rate_limit import limit_auth_requests
 from pydantic import BaseModel, EmailStr, Field
 from app.features.auth.email_verification import send_verification, require_verified, token_digest
 from app.features.auth.models import EmailVerification
+from app.features.auth.email_policy import is_disposable_email
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -38,6 +39,13 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
     if not policy.registration_enabled:
         raise HTTPException(403, "Hệ thống đang tạm đóng đăng ký")
     email = user_in.email.lower()
+    if is_disposable_email(email, settings.EXTRA_BLOCKED_EMAIL_DOMAINS):
+        db.add(AuditLog(action="register_blocked_disposable", email=email[:255]))
+        await db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={"error": {"code": "EMAIL_DISPOSABLE", "message": "Không dùng được email tạm thời (email ảo) để đăng ký. Hãy dùng email thật của bạn, ví dụ Gmail hoặc email của trường."}}
+        )
     result = await db.execute(select(User).where(func.lower(User.email) == email))
     if result.scalar_one_or_none():
         raise HTTPException(

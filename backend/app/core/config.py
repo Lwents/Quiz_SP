@@ -41,6 +41,9 @@ class Settings(BaseSettings):
             raise ValueError("Set SECRET_KEY to a random secret of at least 32 characters via environment")
         return value
 
+    # Registration: extra disposable-mail domains to refuse, comma separated (the built-in list always applies)
+    EXTRA_BLOCKED_EMAIL_DOMAINS: str = ""
+
     # AI Integration
     AI_BASE_URL: str = "http://localhost:8000/v1"
     AI_API_KEY: str = ""
