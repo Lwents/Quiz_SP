@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       host: true,
       proxy: {
+        '/api/v1/tools/ttdpt/': { target: 'http://127.0.0.1:8000', changeOrigin: true },
         '/api': backendProxy,
         '/media': backendProxy,
       },

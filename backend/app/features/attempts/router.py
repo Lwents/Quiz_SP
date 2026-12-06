@@ -9,7 +9,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
 from app.features.courses.access import ensure_quiz_access
-from app.features.quizzes.models import Quiz, QuizStatus
+from app.features.quizzes.models import Question, Quiz, QuizStatus
 from app.features.quizzes.models import QuizQuestion
 from app.features.attempts.models import Attempt, AttemptAnswer, AttemptStatus
 from app.features.accounts.models import User, UserRole
@@ -23,7 +23,7 @@ from app.features.attempts.schemas import (
     QuestionReviewItem,
 )
 from app.features.quizzes.schemas import QuestionStudentResponse, QuestionTeacherResponse
-from app.features.attempts.lifecycle import grade_and_finalize_attempt
+from app.features.attempts.lifecycle import grade_and_finalize_attempt, question_in_attempt
 from app.features.auth.deps import get_current_user
 from app.features.quizzes.student_view import student_question_config
 
@@ -147,7 +147,7 @@ async def start_quiz_attempt(
         attempt = existing_attempt
 
     # Build sanitized questions for student with deterministic PRNG based on attempt.id
-    qq_list = list(quiz.quiz_questions)
+    qq_list = [qq for qq in quiz.quiz_questions if question_in_attempt(qq.question, attempt)]
     rng = random.Random(str(attempt.id))
     if quiz.shuffle_questions:
         rng.shuffle(qq_list)
@@ -350,11 +350,11 @@ async def save_answer(
                 detail={"error": {"code": "TIME_EXPIRED", "message": "Thời gian làm bài thi đã kết thúc"}}
             )
 
-    membership = await db.execute(select(QuizQuestion.id).where(
+    membership = (await db.execute(select(Question).join(QuizQuestion).where(
         QuizQuestion.quiz_id == attempt.quiz_id,
         QuizQuestion.question_id == question_id,
-    ))
-    if membership.scalar_one_or_none() is None:
+    ))).scalar_one_or_none()
+    if membership is None or not question_in_attempt(membership, attempt):
         raise HTTPException(status_code=404, detail="Question does not belong to this quiz")
 
     # Upsert attempt answer
@@ -458,6 +458,7 @@ async def get_attempt_result(
 
     quiz = attempt.quiz
     ans_map = {a.question_id: a for a in attempt.answers}
+    attempt_questions = [qq for qq in quiz.quiz_questions if question_in_attempt(qq.question, attempt)]
 
     correct_count = 0
     incorrect_count = 0
@@ -469,7 +470,7 @@ async def get_attempt_result(
 
     if can_view_answers:
         questions_review = []
-        for qq in sorted(quiz.quiz_questions, key=lambda x: x.order):
+        for qq in sorted(attempt_questions, key=lambda x: x.order):
             q = qq.question
             points = qq.points_override if qq.points_override is not None else q.points
             att_ans = ans_map.get(q.id)
@@ -504,7 +505,7 @@ async def get_attempt_result(
                 max_score=points
             ))
     else:
-        for qq in quiz.quiz_questions:
+        for qq in attempt_questions:
             att_ans = ans_map.get(qq.question_id)
             if not att_ans or att_ans.answer in (None, "", [], {}):
                 unanswered_count += 1
@@ -529,7 +530,7 @@ async def get_attempt_result(
         max_score=attempt.max_score,
         percentage=pct,
         passed=passed,
-        total_questions=len(quiz.quiz_questions),
+        total_questions=len(attempt_questions),
         correct_count=correct_count,
         incorrect_count=incorrect_count,
         unanswered_count=unanswered_count,

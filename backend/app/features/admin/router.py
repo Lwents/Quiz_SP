@@ -24,6 +24,7 @@ from app.features.admin.models import AuditLog
 from app.features.accounts.models import User, UserRole
 from app.features.attempts.models import Attempt, AttemptStatus
 from app.features.accounts.schemas import UserCreate, UserResponse
+from app.features.answer_suggestions.models import AnswerVerification
 
 router = APIRouter(prefix="/admin", tags=["administration"])
 admin_only = require_role(UserRole.ADMIN)
@@ -249,14 +250,29 @@ async def inbox(db: AsyncSession = Depends(get_db), user: User = Depends(get_cur
     rows = (await db.execute(select(Announcement, AnnouncementRead.id).outerjoin(AnnouncementRead, and_(
         AnnouncementRead.announcement_id == Announcement.id, AnnouncementRead.user_id == user.id)).where(
         Announcement.audience.in_(["ALL", user.role.value])).order_by(Announcement.created_at.desc()).limit(50))).all()
-    return [{"id": n.id, "title": n.title, "message": n.message, "created_at": n.created_at, "read": read_id is not None} for n, read_id in rows]
+    personal = (await db.scalars(select(AnswerVerification).where(
+        AnswerVerification.user_id == user.id, AnswerVerification.status == "accepted",
+    ).order_by(AnswerVerification.finished_at.desc()).limit(50))).all()
+    messages = [{"id": n.id, "title": n.title, "message": n.message, "created_at": n.created_at, "read": read_id is not None} for n, read_id in rows]
+    messages.extend({"id": job.id, "title": "Đáp án đóng góp đã được xác nhận", "message": job.message,
+                     "created_at": job.finished_at, "read": job.notice_read_at is not None} for job in personal)
+    return sorted(messages, key=lambda item: item["created_at"], reverse=True)[:50]
 
 
 @inbox_router.post("/{notice_id}/read")
 async def read_notice(notice_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     notice = (await db.execute(select(Announcement).where(Announcement.id == notice_id, Announcement.audience.in_(["ALL", user.role.value])))).scalar_one_or_none()
     if notice is None:
-        raise HTTPException(404, "Không tìm thấy thông báo")
+        personal = await db.scalar(select(AnswerVerification).where(
+            AnswerVerification.id == notice_id, AnswerVerification.user_id == user.id,
+            AnswerVerification.status == "accepted",
+        ))
+        if personal is None:
+            raise HTTPException(404, "Không tìm thấy thông báo")
+        if personal.notice_read_at is None:
+            personal.notice_read_at = datetime.now(timezone.utc)
+            await db.commit()
+        return {"message": "Đã đọc"}
     from sqlalchemy.dialects.postgresql import insert
     await db.execute(insert(AnnouncementRead).values(id=uuid.uuid4(), announcement_id=notice_id, user_id=user.id).on_conflict_do_nothing())
     await db.commit()

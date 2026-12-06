@@ -9,7 +9,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,8 +18,8 @@ from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.core.rate_limit import limiter
 from app.features.accounts.models import User, UserRole
-from app.features.answer_suggestions import logic
-from app.features.answer_suggestions.models import AnswerSuggestion, SuggestionStatus
+from app.features.answer_suggestions import logic, verification
+from app.features.answer_suggestions.models import AnswerSuggestion, AnswerVerification, SuggestionStatus
 from app.features.auth.deps import get_current_user, require_role
 from app.features.courses.access import blocked_subject_ids
 from app.features.quizzes.models import Question, Quiz, QuizQuestion, QuizStatus
@@ -73,9 +73,12 @@ def _learner_config(question: Question) -> dict:
 @router.get("/open")
 async def list_open_questions(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
     rows = await _open_rows(db, user)
+    worker_enabled = verification.enabled()
+    auto_verify = worker_enabled and verification.service_account() is not None
     ids = [q.id for q, _ in rows]
     mine = {}
     counts = {}
+    latest_checks = {}
     if ids:
         mine = {s.question_id: s for s in (await db.execute(
             select(AnswerSuggestion).where(AnswerSuggestion.user_id == user.id, AnswerSuggestion.question_id.in_(ids))
@@ -84,6 +87,13 @@ async def list_open_questions(db: AsyncSession = Depends(get_db), user: User = D
             select(AnswerSuggestion.question_id, func.count()).where(AnswerSuggestion.question_id.in_(ids))
             .group_by(AnswerSuggestion.question_id)
         )).all())
+        if worker_enabled:
+            for job, question_id in (await db.execute(
+                select(AnswerVerification, AnswerSuggestion.question_id).join(AnswerSuggestion)
+                .where(AnswerVerification.user_id == user.id, AnswerSuggestion.question_id.in_(ids))
+                .order_by(AnswerVerification.created_at.desc())
+            )).all():
+                latest_checks.setdefault(question_id, verification.view(job))
     groups: dict = {}
     for question, quiz in rows:
         group = groups.setdefault(quiz.id, {
@@ -98,6 +108,8 @@ async def list_open_questions(db: AsyncSession = Depends(get_db), user: User = D
             "config": _learner_config(question),
             # For unverified questions the explanation only lists answers already graded wrong.
             "explanation": question.explanation,
+            "auto_verify": auto_verify and verification.source_for(question, quiz) is not None,
+            "my_verification": latest_checks.get(question.id),
             "suggestion_count": counts.get(question.id, 0),
             "my_suggestion": None if own is None else {
                 "answer": own.answer, "note": own.note, "status": own.status.value,
@@ -107,14 +119,18 @@ async def list_open_questions(db: AsyncSession = Depends(get_db), user: User = D
     return {"total": len(rows), "groups": list(groups.values())}
 
 
-@router.post("/questions/{question_id}")
-async def suggest_answer(question_id: uuid.UUID, data: SuggestionIn,
-                         db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
-    limiter.check(("answer-suggestion", str(user.id)), 30, 60)
+async def _question_for_suggestion(db, user, question_id):
     row = next(((q, z) for q, z in await _open_rows(db, user) if q.id == question_id), None)
-    if row is None:
+    if row is not None:
+        question = await db.get(Question, question_id, with_for_update=True, populate_existing=True)
+        if question is not None and logic.is_open(question.config):
+            return question, row[1]
+    raise _error(status.HTTP_404_NOT_FOUND, "QUESTION_NOT_OPEN", "Câu hỏi không còn nhận đề xuất đáp án.")
+
+
+async def _save_suggestion(db, user, question, data):
+    if not logic.is_open(question.config):
         raise _error(status.HTTP_404_NOT_FOUND, "QUESTION_NOT_OPEN", "Câu hỏi không còn nhận đề xuất đáp án.")
-    question = row[0]
     try:
         answer = logic.normalize_answer(question.type, question.config, data.answer)
     except ValueError as exc:
@@ -130,9 +146,60 @@ async def suggest_answer(question_id: uuid.UUID, data: SuggestionIn,
     suggestion.status = SuggestionStatus.PENDING
     suggestion.reviewed_by = None
     suggestion.reviewed_at = None
+    return suggestion
+
+
+@router.post("/questions/{question_id}")
+async def suggest_answer(question_id: uuid.UUID, data: SuggestionIn,
+                         db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    limiter.check(("answer-suggestion", str(user.id)), 30, 60)
+    question, _ = await _question_for_suggestion(db, user, question_id)
+    suggestion = await _save_suggestion(db, user, question, data)
     await db.commit()
-    return {"status": suggestion.status.value, "answer": answer,
-            "answer_text": logic.describe_answer(question.type, question.config, answer)}
+    return {"status": suggestion.status.value, "answer": suggestion.answer,
+            "answer_text": logic.describe_answer(question.type, question.config, suggestion.answer)}
+
+
+@router.post("/questions/{question_id}/verify", status_code=202)
+async def verify_answer(question_id: uuid.UUID, request: Request,
+                        db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    account = verification.service_account()
+    if not verification.enabled() or account is None:
+        raise HTTPException(503, "Công cụ kiểm chứng trên Learning2ne1 chưa được bật.")
+    limiter.check(("answer-verification", str(user.id)), 6, 60)
+    try:
+        data = SuggestionIn.model_validate(await request.json())
+    except ValueError:
+        raise HTTPException(400, "Thông tin kiểm chứng không hợp lệ.") from None
+    question, quiz = await _question_for_suggestion(db, user, question_id)
+    source = verification.source_for(question, quiz)
+    if source is None:
+        raise HTTPException(422, "Câu hỏi này chưa hỗ trợ kiểm chứng tự động.")
+    active = await db.scalar(select(AnswerVerification.id).join(AnswerSuggestion).where(
+        AnswerVerification.user_id == user.id, AnswerSuggestion.question_id == question.id,
+        AnswerVerification.status == "searching",
+    ).limit(1))
+    if active is not None:
+        raise HTTPException(409, "Đáp án trước đang được kiểm chứng.")
+    suggestion = await _save_suggestion(db, user, question, data)
+    await db.flush()
+    source["values"] = verification.submitted_values(question, suggestion.answer)
+    job = AnswerVerification(suggestion_id=suggestion.id, user_id=user.id, answer=suggestion.answer, source=source)
+    db.add(job)
+    await db.commit()
+    await verification.start(db, job, *account)
+    return verification.view(job)
+
+
+@router.get("/verification/{job_id}")
+async def verification_status(job_id: uuid.UUID, db: AsyncSession = Depends(get_db),
+                              user: User = Depends(get_current_user)):
+    job = await db.scalar(select(AnswerVerification).where(
+        AnswerVerification.id == job_id, AnswerVerification.user_id == user.id,
+    ))
+    if job is None:
+        raise HTTPException(404, "Không tìm thấy phiên kiểm chứng.")
+    return verification.view(job)
 
 
 @router.get("")
@@ -179,7 +246,9 @@ async def _review(db: AsyncSession, suggestion_id: uuid.UUID, staff: User):
 async def accept_suggestion(suggestion_id: uuid.UUID, db: AsyncSession = Depends(get_db),
                             staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))):
     suggestion = await _review(db, suggestion_id, staff)
-    question = await db.get(Question, suggestion.question_id)
+    question = await db.get(Question, suggestion.question_id, with_for_update=True, populate_existing=True)
+    if question is None or not logic.is_open(question.config):
+        raise HTTPException(409, "Câu hỏi đã có đáp án được xác nhận.")
     try:
         answer = logic.normalize_answer(question.type, question.config, suggestion.answer)
         question.config = logic.apply_answer(question.type, question.config, answer)

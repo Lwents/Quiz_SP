@@ -18,6 +18,18 @@ logger = logging.getLogger(__name__)
 EXPIRY_POLL_SECONDS = 5
 
 
+def question_in_attempt(question, attempt: Attempt) -> bool:
+    config = question.config or {}
+    published_quiz = config.get("learning_published_quiz")
+    if not published_quiz or published_quiz != str(attempt.quiz_id):
+        return True
+    try:
+        published = datetime.fromisoformat(config["learning_published_at"])
+        return published <= attempt.started_at
+    except (KeyError, TypeError, ValueError):
+        return True
+
+
 async def grade_and_finalize_attempt(attempt: Attempt, db: AsyncSession, *, only_if_expired: bool = False) -> Attempt:
     return await finalize_attempt_by_id(attempt.id, db, only_if_expired=only_if_expired)
 
@@ -60,6 +72,8 @@ async def finalize_attempt_by_id(attempt_id: uuid.UUID, db: AsyncSession, *, onl
 
     for qq in quiz.quiz_questions:
         q = qq.question
+        if not question_in_attempt(q, attempt):
+            continue
         q_points = qq.points_override if qq.points_override is not None else q.points
         max_total_score += q_points
 

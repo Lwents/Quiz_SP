@@ -75,6 +75,20 @@ Khởi động lại và triển khai bản mới không nạp lại dữ liệu
 
 Xem [DEPLOYMENT.md](DEPLOYMENT.md) để cấu hình GitHub Actions, Cloudflare Pages và Docker trên VPS.
 
+## Công cụ TTDPT cho học viên
+
+Học viên đăng nhập QuizSP rồi chọn **Công cụ → Truyền thông đa phương tiện (COMP228)**. Trang riêng nhận tài khoản Learning2ne1, tự xử lý bài chưa đạt và cho phép dừng an toàn. Chỉ quản trị viên thấy mục kết quả đã lưu và có quyền mở hoặc tải các tệp trong kho của tài khoản mình. Dịch vụ lưu kết quả riêng cho mỗi tài khoản QuizSP và xử lý một phiên tại một thời điểm. Giới hạn mỗi bài có thể chọn từ 1 đến 20 đề.
+
+Mã Rust và hướng dẫn chạy riêng nằm tại [backend/tools/ttdpt-auto](backend/tools/ttdpt-auto/README.md). Để bật trong QuizSP, đặt `TTDPT_SERVICE_TOKEN` ngẫu nhiên tối thiểu 32 ký tự và các biến `TTDPT_AI_BASE_URL`, `TTDPT_AI_API_KEY`, `TTDPT_AI_MODEL` trong `.env` của máy chạy backend. Thêm `COMPOSE_PROFILES=ttdpt` để dịch vụ khởi động cùng QuizSP. Cổng của dịch vụ Rust chỉ dùng trong mạng Compose.
+
+```bash
+docker compose --profile ttdpt up -d --build
+```
+
+Khi `BACKEND_UPSTREAM` trỏ tới VPS, frontend local ở cổng `5173` chuyển các API QuizSP thông thường tới VPS. Công cụ TTDPT kiểm tra phiên đăng nhập qua API xác thực của VPS và chạy trong Docker local. Để bật công cụ trên website, cấu hình các biến trên tại VPS và dùng `compose.production.yaml`. Mật khẩu Learning2ne1 được dùng cho phiên Chrome tạm. Thư mục ảnh và dữ liệu của phiên nằm trong volume `ttdpt_results` của máy chạy công cụ.
+
+Trong **Bổ sung đáp án** của COMP228, học viên chỉ cần gửi đáp án. Công cụ dùng tài khoản Learning2ne1 đã cấu hình để tìm câu trong tối đa 20 đề. Khi Learning2ne1 chấm đúng, QuizSP thêm câu vào đề tương ứng và gửi thông báo riêng cho học viên. Khi deploy qua GitHub Actions, cấu hình các GitHub secrets `TTDPT_SERVICE_TOKEN`, `TTDPT_AI_BASE_URL`, `TTDPT_AI_API_KEY`, `TTDPT_AI_MODEL`, `TTDPT_VERIFICATION_USERNAME` và `TTDPT_VERIFICATION_PASSWORD`. Workflow chuyển chúng thành tệp môi trường riêng trên VPS.
+
 ---
 
 ## 🧪 Chạy Kiểm Thử (Unit Tests)

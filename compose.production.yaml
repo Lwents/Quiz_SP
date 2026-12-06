@@ -25,16 +25,20 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
-    env_file: .env
+    env_file:
+      - .env
+      - ./backend/ttdpt-runtime.env
     environment:
       INTEGRATIONS_ENV_FILE: /app/private/integrations.env
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-https://www.lwent.cloud}
       API_DOCS_ENABLED: "false"
+      TTDPT_SERVICE_URL: http://ttdpt:8766
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - media_data:/app/media
       - integration_secrets:/app/private
+    networks: [default, ttdpt_network]
     depends_on:
       db:
         condition: service_healthy
@@ -53,7 +57,28 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  ttdpt:
+    build: ./backend/tools/ttdpt-auto
+    restart: unless-stopped
+    init: true
+    env_file: ./backend/ttdpt-runtime.env
+    volumes:
+      - ttdpt_results:/data
+    networks: [ttdpt_network]
+    mem_limit: 768m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   postgres_data:
   media_data:
   integration_secrets:
+  ttdpt_results:
+
+networks:
+  ttdpt_network:

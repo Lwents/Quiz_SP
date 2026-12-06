@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>TTDPT Auto · Bảng điều khiển</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f3f6fb;
+      --surface: #fff;
+      --ink: #182743;
+      --muted: #596a83;
+      --line: #dfe7f1;
+      --brand: #2855cf;
+      --soft: #ecf2ff;
+      --mint: #a7f2dc;
+      --green: #17846c;
+      --navy: #132b55;
+      --radius: 18px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); line-height: 1.5; }
+    a { color: var(--brand); }
+    button, input, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    :focus-visible { outline: 3px solid #5483f3; outline-offset: 3px; }
+    .hidden, [hidden] { display: none !important; }
+    .wrap { width: min(1180px, calc(100% - 52px)); margin-inline: auto; }
+    section[id] { scroll-margin-top: 91px; }
+    .top { position: sticky; top: 0; z-index: 3; background: #ffffffef; backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    .top-inner { min-height: 73px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); font-size: 1.1rem; font-weight: 800; white-space: nowrap; }
+    .mark { width: 36px; height: 36px; display: grid; place-items: center; background: var(--brand); color: white; border-radius: 11px; font-size: 1.16rem; }
+    .nav { display: flex; gap: 6px; }
+    .nav a { padding: 8px 12px; border-radius: 8px; color: var(--muted); font-weight: 650; text-decoration: none; white-space: nowrap; }
+    .nav a:hover { background: var(--soft); color: var(--brand); }
+    .status { display: flex; gap: 7px; align-items: center; border: 1px solid var(--line); border-radius: 32px; background: var(--surface); padding: 6px 11px; color: var(--muted); font-size: .84rem; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #8290a7; }
+    .dot.run { background: var(--green); box-shadow: 0 0 0 3px #17846c26; }
+    .dot.stop { background: #d08615; }
+    main { padding-block: 27px 50px; }
+    .hero { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 300px); gap: 25px; align-items: center; background: linear-gradient(117deg, #132b55 15%, #1c4188 100%); color: white; padding: 35px 37px; border-radius: 22px; }
+    .hero::before { content: ""; position: absolute; inset: 0 0 0 42%; background: radial-gradient(circle, #a7cfef38 1px, transparent 1.5px) 0 0 / 14px 14px; mask-image: linear-gradient(to right, transparent, #000); pointer-events: none; }
+    .hero > * { position: relative; }
+    .hero-topic { margin: 0 0 7px; color: var(--mint); font-weight: 700; font-size: .87rem; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.8rem, 3.6vw, 3.05rem); line-height: 1.14; letter-spacing: -.045em; }
+    .hero-copy { color: #d5e5fa; margin: 0; }
+    .hero-kpi { padding: 15px 19px 17px; border-radius: 15px; border: 1px solid #9eaff142; background: #132954ab; }
+    .hero-kpi h2 { font-size: .83rem; margin: 0; color: #cee0ff; font-weight: 650; }
+    .hero-kpi strong { display: block; margin-block: 1px 6px; font-size: 2.15rem; line-height: 1.2; letter-spacing: -.055em; }
+    .hero-kpi small { color: #c0d4f5; font-size: .84rem; font-weight: 600; letter-spacing: 0; }
+    #kpiSummary { white-space: normal; }
+    .bar, .streak { height: 7px; overflow: hidden; border-radius: 99px; background: #e7edf7; }
+    .bar span, .streak span { display: block; height: 100%; background: var(--brand); border-radius: inherit; transition: width .2s; width: 0; }
+    .streak { background: #b0c8ff35; margin-bottom: 5px; }
+    .streak span { background: var(--mint); }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 17px 0 20px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 3px 10px #25467908; min-width: 0; }
+    .metric { display: flex; align-items: flex-start; gap: 13px; padding: 17px 19px; }
+    .metric-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 9px; background: var(--soft); color: var(--brand); font-weight: 800; }
+    .metric:nth-child(2) .metric-icon { background: #e3f6ef; color: #146a56; }
+    .metric:nth-child(3) .metric-icon { background: #f0ebff; color: #594398; }
+    .metric h2 { color: var(--muted); margin: 0; font-weight: 650; font-size: .87rem; }
+    .metric strong { display: block; font-size: 1.7rem; line-height: 1.2; letter-spacing: -.04em; }
+    .metric small { color: var(--muted); font-size: .83rem; letter-spacing: 0; }
+    .metric > div { flex: 1; min-width: 0; }
+    .metric .bar { margin-top: 6px; }
+    .main { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 17px; align-items: start; }
+    .panel { padding: 21px; }
+    .section-title { margin: 0 0 14px; font-size: 1.16rem; line-height: 1.3; letter-spacing: -.02em; font-weight: 780; }
+    .hint { font-size: .84rem; color: var(--muted); margin-block: 7px 10px; }
+    .kpi-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border: 0; margin: 0; padding: 0; min-width: 0; }
+    .kpi-fields label, .question-check label { display: grid; gap: 5px; color: var(--muted); font-size: .85rem; font-weight: 650; }
+    .kpi-fields legend { margin-bottom: 11px; padding: 0; }
+    input[type="number"], textarea { padding: 9px 10px; border: 1px solid #cbd7e8; border-radius: 9px; background: #f9fbfe; color: var(--ink); width: 82px; }
+    input:disabled { color: var(--muted); background: #f0f4f9; }
+    .kpi-fields input, textarea { width: 100%; }
+    .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .controls + .controls { margin-top: 12px; }
+    .button, .small-btn { border: 1px solid transparent; border-radius: 9px; padding: 8px 12px; background: var(--brand); color: white; font-weight: 700; text-decoration: none; }
+    .button:not(:disabled):hover { filter: brightness(.91); }
+    .button.secondary, .small-btn { color: var(--brand); background: var(--soft); border-color: #dce6fc; }
+    .button.stop { color: #a03c40; background: #fff0ef; border-color: #f6d7d7; }
+    .option, .question-check .option { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .83rem; }
+    .option input[type="checkbox"] { accent-color: var(--brand); }
+    .feedback { font-size: .87rem; color: var(--green); margin: 8px 0 0; }
+    .feedback:empty { display: none; }
+    .feedback.error { color: #ae383a; }
+    .alert { padding: 12px 14px; border: 1px solid #f1d49f; border-radius: 11px; background: #fff6e7; color: #725119; margin: 0 0 14px; }
+    .log { height: 192px; overflow: auto; padding: 12px; border-radius: 10px; background: #122542; color: #d8e6fc; font: .76rem/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .table-scroll { overflow: auto; max-height: 266px; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    th, td { text-align: left; padding: 10px 7px; border-bottom: 1px solid var(--line); }
+    th { position: sticky; top: 0; color: var(--muted); background: var(--surface); font-weight: 650; white-space: nowrap; }
+    td.score { font-weight: 750; color: var(--brand); }
+    .question-check, .pass-panel, .files, .log-panel { margin-top: 17px; }
+    .pass-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 10px; }
+    .pass-fields label { display: grid; gap: 5px; color: var(--muted); font-size: .85rem; font-weight: 650; }
+    .pass-fields label:not(:last-child) { flex: 1 1 230px; min-width: 0; }
+    .pass-fields input:is([type="text"], [type="password"]) { width: 100%; padding: 9px 10px; border: 1px solid #cbd7e8; border-radius: 9px; background: #f9fbfe; color: var(--ink); }
+    .pass-detail { display: block; color: var(--muted); font-size: .8rem; margin-top: 3px; }
+    textarea { resize: vertical; margin-bottom: 10px; }
+    #questionResult { margin-top: 14px; padding: 12px 14px; background: var(--soft); border-radius: 11px; }
+    #questionResult[data-verdict="correct"] { background: #e3f6ef; }
+    #questionResult[data-verdict="correct"] strong { color: #146a56; }
+    #questionResult[data-verdict="incorrect"] { background: #fff0ef; }
+    #questionResult[data-verdict="incorrect"] strong { color: #a03c40; }
+    #questionResultText { overflow-wrap: anywhere; }
+    .file-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; color: var(--muted); font-size: .85rem; }
+    .crumb, .file-name { border: 0; background: transparent; color: var(--brand); text-align: left; padding: 2px; overflow-wrap: anywhere; }
+    .crumb:hover, .file-name:hover { text-decoration: underline; }
+    .file-list { margin-top: 14px; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; }
+    .file-row { display: grid; grid-template-columns: minmax(150px, 1fr) 118px 170px 120px; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+    .file-row:last-child { border-bottom: 0; }
+    .file-row.head { background: #f4f7fc; color: var(--muted); font-size: .83rem; font-weight: 650; }
+    .file-row:hover:not(.head) { background: #f8faff; }
+    .file-row .hint { margin: 0; }
+    .file-actions { display: flex; justify-content: flex-end; gap: 6px; }
+    .small-btn { padding: 4px 7px; font-size: .79rem; white-space: nowrap; }
+    .empty { padding: 13px; color: var(--muted); }
+    .viewer { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: #10213dba; }
+    .viewer-box { width: min(1050px, 100%); height: min(85vh, 850px); display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border-radius: 15px; }
+    .viewer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 15px; border-bottom: 1px solid var(--line); }
+    .viewer-body { min-height: 0; flex: 1; display: grid; place-items: center; overflow: auto; background: #f0f4fa; }
+    .viewer-body img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .viewer-body iframe { width: 100%; height: 100%; border: 0; background: white; }
+    .viewer-body pre { width: 100%; height: 100%; margin: 0; padding: 15px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 790px) {
+      .wrap { width: calc(100% - 28px); }
+      .top-inner { gap: 7px 12px; flex-wrap: wrap; padding-block: 9px; }
+      .nav { order: 3; width: 100%; overflow: auto; }
+      .nav a { padding: 5px 8px; font-size: .88rem; }
+      section[id] { scroll-margin-top: 114px; }
+      .main { grid-template-columns: 1fr; }
+      .hero { padding: 23px; }
+      .metrics { gap: 8px; }
+      .metric { padding: 12px; gap: 7px; }
+      .metric-icon { display: none; }
+      .file-row { grid-template-columns: minmax(120px, 1fr) 85px 105px; }
+      .file-row > :nth-child(3) { display: none; }
+    }
+    @media (max-width: 505px) {
+      main { padding-top: 14px; }
+      .hero { grid-template-columns: 1fr; gap: 16px; }
+      .metric { padding: 10px; }
+      .metric h2, .metric small { font-size: .73rem; }
+      .metric strong { font-size: 1.32rem; }
+      .panel { padding: 15px; }
+      .file-row { grid-template-columns: minmax(100px, 1fr) auto; }
+      .file-row > :nth-child(2) { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .bar span, .streak span { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#overview"><span class="mark" aria-hidden="true">T</span> TTDPT Auto</a>
+      <nav class="nav" aria-label="Điều hướng">
+        <a href="#overview">Tổng quan</a>
+        <a href="#pass-80">Tự vượt 80%</a>
+        <a href="#question-check">Tìm câu</a>
+        <a href="#results">Kết quả</a>
+        <a href="#activity">Nhật ký</a>
+      </nav>
+      <div class="status"><span id="dot" class="dot"></span><span id="runState">Đang kết nối…</span></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="pending" class="alert hidden">Có lượt nộp đang chờ lưu. Bấm Chạy đến KPI để khôi phục.</div>
+    <section class="hero" id="overview">
+      <div>
+        <p class="hero-topic" id="topic">—</p>
+        <h1>Bảng điều khiển luyện tập</h1>
+        <p class="hero-copy">Theo dõi tiến độ và kiểm tra đáp án đã nộp.</p>
+      </div>
+      <div class="hero-kpi">
+        <h2>Chuỗi KPI hiện tại</h2>
+        <strong><span id="streak">—</span><small id="streakTarget"></small></strong>
+        <div class="streak"><span id="streakBar"></span></div>
+        <small id="kpiSummary">Đang tải KPI…</small>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Số liệu luyện tập">
+      <div class="card metric">
+        <span class="metric-icon" aria-hidden="true">▤</span>
+        <div><h2>Ngân hàng câu hỏi</h2><strong><span id="unique">—</span><small id="expected"></small></strong><div class="bar" id="bankProgress"><span id="bankBar"></span></div></div>
+      </div>
+      <div class="card metric">
+        <span class="metric-icon" aria-hidden="true">✓</span>
+        <div><h2>Lượt đã lưu</h2><strong id="totalRounds">—</strong></div>
+      </div>
+      <div class="card metric">
+        <span class="metric-icon" aria-hidden="true">%</span>
+        <div><h2>Điểm gần nhất</h2><strong id="lastScore">—</strong><small id="lastMeta">Chưa có dữ liệu</small></div>
+      </div>
+    </section>
+
+    <div class="main">
+      <section class="card panel">
+        <form id="kpiForm">
+          <fieldset class="kpi-fields" id="kpiFields" disabled>
+            <legend class="section-title">Điều kiện tự dừng</legend>
+            <label>Số lượt liên tiếp <input name="consecutiveRounds" type="number" min="1" step="1" required></label>
+            <label>Điểm tối thiểu mỗi lượt (%) <input name="minScore" type="number" min="0" max="100" step="any" required></label>
+            <label>Số câu mới tối đa mỗi lượt <input name="maxNewQuestions" type="number" min="0" step="1" required></label>
+            <label>Số câu cần gặp trong ngân hàng <input name="minUniqueQuestions" type="number" min="0" step="1" required></label>
+          </fieldset>
+          <p class="hint">Đặt số câu cần gặp là 0 để bỏ điều kiện đó. Đổi KPI sẽ tính lại chuỗi.</p>
+          <div class="controls">
+            <button class="button" id="start" type="submit" disabled>Chạy đến KPI</button>
+            <button class="button secondary" id="saveKpi" type="submit" disabled>Lưu KPI</button>
+            <button class="button stop" id="stop" type="button" disabled>Dừng an toàn</button>
+          </div>
+          <div class="controls">
+            <label class="option"><input id="headed" type="checkbox"> Mở cửa sổ luyện tập</label>
+            <label class="option">Giới hạn lượt <input id="maxRounds" type="number" min="0" value="0" title="0 = chạy đến KPI"></label>
+          </div>
+          <p class="feedback" id="kpiFeedback" role="status"></p>
+        </form>
+      </section>
+
+      <section class="card panel">
+        <h2 class="section-title">Các lượt gần nhất</h2>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Lượt</th><th>Điểm</th><th>Câu mới</th><th>Thư mục</th></tr></thead>
+            <tbody id="rounds"></tbody>
+          </table>
+        </div>
+        <p id="emptyRounds" class="hint hidden">Chưa có lượt nào.</p>
+      </section>
+    </div>
+
+    <section class="card panel pass-panel" id="pass-80">
+      <h2 class="section-title">Tự vượt 80%</h2>
+      <form id="passForm" autocomplete="off">
+        <div class="pass-fields">
+          <label for="passUsername">Tài khoản
+            <input id="passUsername" type="text" placeholder="Nhập tài khoản trang học" autocapitalize="none" spellcheck="false" maxlength="250" required>
+          </label>
+          <label for="passPassword">Mật khẩu
+            <input id="passPassword" type="password" placeholder="Nhập mật khẩu" maxlength="1024" required>
+          </label>
+          <label for="passMaxRounds">Số đề tối đa mỗi bài
+            <input id="passMaxRounds" type="number" min="0" max="9007199254740991" step="1" value="20" required>
+          </label>
+        </div>
+        <div class="controls">
+          <button class="button" type="submit" id="passStart" disabled>Quét và làm bài chưa đạt</button>
+          <button class="button stop" type="button" id="passStop" disabled>Dừng an toàn</button>
+        </div>
+        <p class="hint">Tool đọc trạng thái từng bài trong khóa đã cấu hình. Bài chưa đạt được làm tới khi vượt 80% và website xác nhận đã đạt. Nhập 0 để bỏ giới hạn số đề.</p>
+        <p class="feedback" id="passFeedback" role="status"></p>
+      </form>
+      <div id="passResult" class="hidden">
+        <p id="passSummary" class="hint" role="status"></p>
+        <div id="passTable" class="table-scroll hidden">
+          <table>
+            <thead><tr><th>Bài luyện tập</th><th>Trạng thái</th><th>Đã thử mở</th><th>Đã nộp</th><th>Điểm cao nhất</th></tr></thead>
+            <tbody id="passRows"></tbody>
+          </table>
+        </div>
+        <a id="passFiles" class="hidden" href="#results">Xem thư mục lượt đã lưu</a>
+      </div>
+    </section>
+    <section class="card panel question-check" id="question-check">
+      <h2 class="section-title">Tìm và kiểm tra một câu</h2>
+      <form id="questionCheckForm">
+        <label for="questionQuery">ID hoặc nội dung câu hỏi</label>
+        <textarea id="questionQuery" required minlength="3" maxlength="2000" rows="2"></textarea>
+        <label for="questionAnswer">Đáp án muốn thử (tùy chọn)</label>
+        <textarea id="questionAnswer" maxlength="2000" rows="2" placeholder="Để trống để tool tự chọn đáp án"></textarea>
+        <details class="hint">
+          <summary>Cách nhập đáp án thử</summary>
+          <p>Điền khuyết: nhập nguyên đáp án. Trắc nghiệm và sắp xếp: nhập nguyên văn mỗi lựa chọn hoặc mục trên một dòng. Ghép cặp: mỗi dòng ghi nội dung bên trái =&gt; nội dung bên phải.</p>
+        </details>
+        <div class="controls">
+          <label class="option" for="questionMaxRounds">Số đề quét tối đa <input id="questionMaxRounds" type="number" min="0" max="9007199254740991" step="1" value="20" aria-describedby="questionLimitHelp" required></label>
+          <button class="button" type="submit" id="checkQuestion" disabled>Tìm và nộp để chấm</button>
+          <button class="button stop" type="button" id="stopQuestionCheck" disabled>Dừng tìm</button>
+        </div>
+        <p class="hint" id="questionLimitHelp">Mặc định 20 đề. Nhập 0 để quét tới khi gặp câu. Nếu hết giới hạn, tool tự dừng.</p>
+        <p class="feedback" id="questionError" role="status"></p>
+      </form>
+      <div id="questionResult" class="hidden">
+        <strong id="questionVerdict" role="status"></strong>
+        <p id="questionResultText" class="hint"></p>
+        <a id="questionEvidence" class="hidden" target="_blank" rel="noopener">Xem ảnh website chấm</a>
+      </div>
+    </section>
+
+    <section class="card panel files" id="results">
+      <div class="file-toolbar">
+        <div><h2 class="section-title">Thư mục kết quả</h2><div class="crumbs" id="crumbs"></div></div>
+        <button id="downloadFolder" class="button secondary" disabled>Tải thư mục .tar.gz</button>
+      </div>
+      <div id="fileList" class="file-list"><div class="empty">Đang tải danh sách…</div></div>
+    </section>
+
+    <section class="card panel log-panel" id="activity">
+      <div class="file-toolbar"><h2 class="section-title">Nhật ký</h2><span class="hint">PID <span id="pid">—</span></span></div>
+      <div id="logs" class="log" tabindex="0">Đang tải…</div>
+    </section>
+  </main>
+
+  <div id="viewer" class="viewer hidden" role="dialog" aria-modal="true" aria-labelledby="viewerTitle">
+    <div class="viewer-box">
+      <div class="viewer-head"><strong id="viewerTitle"></strong><button id="viewerClose" class="small-btn">Đóng</button></div>
+      <div id="viewerBody" class="viewer-body"></div>
+    </div>
+  </div>
+  <script src="/client.js" defer></script>
+</body>
+</html>

@@ -15,6 +15,7 @@ import {
   Play,
   Plus,
   Lock,
+  Wrench,
 } from 'lucide-react';
 import { AnswerSuggestionsBanner } from '../../answer-suggestions/components/AnswerSuggestionsBanner';
 import { ExamBanner } from '../../exam-schedule/components/ExamBanner';
@@ -179,7 +180,11 @@ export const QuizListPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Admin Action: Tạo bài tập mới (Ẩn 2 tab Khóa học lý thuyết / Luyện đề trắc nghiệm) */}
+        {user?.role === 'STUDENT' && (
+          <Link to="/tools" className="inline-flex items-center gap-2 self-start rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow-xs transition hover:bg-blue-50 md:self-auto">
+            <Wrench className="size-4" /> Công cụ theo môn
+          </Link>
+        )}
         {isAdmin && (
           <div className="flex items-center gap-3 shrink-0 self-start md:self-auto">
             <Link

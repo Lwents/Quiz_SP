@@ -1,0 +1,8 @@
+{
+  "out_dir": "/data/accounts",
+  "browser_executable": "/usr/bin/chromium",
+  "site": "https://www.learning2ne1.com",
+  "course_id": "8",
+  "topic_name": "Kết quả TTDPT",
+  "topic_id": "31"
+}

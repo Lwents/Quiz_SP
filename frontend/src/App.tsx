@@ -25,6 +25,8 @@ const CourseListPage = lazy(() => import('./features/courses/pages/CourseListPag
 const CourseDetailPage = lazy(() => import('./features/courses/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage })));
 const LessonPlayerPage = lazy(() => import('./features/courses/pages/LessonPlayerPage').then((m) => ({ default: m.LessonPlayerPage })));
 const RouterSimPage = lazy(() => import('./features/network-lab/pages/RouterSimPage').then((m) => ({ default: m.RouterSimPage })));
+const TtdptToolsPage = lazy(() => import('./features/ttdpt-tools/pages/TtdptToolsPage').then((m) => ({ default: m.TtdptToolsPage })));
+const ToolsPage = lazy(() => import('./features/ttdpt-tools/pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
 const OpenQuestionsPage = lazy(() => import('./features/answer-suggestions/pages/OpenQuestionsPage').then((m) => ({ default: m.OpenQuestionsPage })));
 const SuggestionReviewPage = lazy(() => import('./features/answer-suggestions/pages/SuggestionReviewPage').then((m) => ({ default: m.SuggestionReviewPage })));
 const AdminCenterPage = lazy(() => import('./features/admin/pages/AdminCenterPage').then((m) => ({ default: m.AdminCenterPage })));
@@ -48,6 +50,10 @@ const PageTitleHandler: React.FC = () => {
       document.title = 'Chi tiết khóa học | Lwent Pro';
     } else if (path.startsWith('/network-lab')) {
       document.title = 'RouterSim | Lwent Pro';
+    } else if (path === '/tools/ttdpt') {
+      document.title = 'Công cụ TTDPT | Lwent Pro';
+    } else if (path === '/tools') {
+      document.title = 'Công cụ theo môn | Lwent Pro';
     } else if (path.startsWith('/courses')) {
       document.title = 'Khóa học môn học | Lwent Pro';
     } else if (path.includes('/preview')) {
@@ -195,6 +201,8 @@ export const App: React.FC = () => {
               <Route path="/courses/:subjectId" element={<CourseDetailPage />} />
               <Route path="/courses/:subjectId/lessons/:lessonId" element={<LessonPlayerPage />} />
               <Route path="/network-lab" element={<RouterSimPage />} />
+              <Route path="/tools" element={<ToolsPage />} />
+              <Route path="/tools/ttdpt" element={<TtdptToolsPage />} />
               <Route element={<StudentPracticeGuard />}>
                 <Route path="/practice" element={<QuizListPage />} />
                 <Route path="/practice/:quizId" element={<QuizPlayerPage />} />

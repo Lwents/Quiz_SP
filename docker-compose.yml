@@ -36,6 +36,11 @@ services:
       AI_BASE_URL: ${AI_BASE_URL:-http://localhost:8000/v1}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-ag/gemini-3.8-flash-high}
+      TTDPT_SERVICE_URL: http://ttdpt:8766
+      TTDPT_SERVICE_TOKEN: ${TTDPT_SERVICE_TOKEN:-}
+      TTDPT_AUTH_UPSTREAM: ${BACKEND_UPSTREAM:-}
+      TTDPT_VERIFICATION_USERNAME: ${TTDPT_VERIFICATION_USERNAME:-}
+      TTDPT_VERIFICATION_PASSWORD: ${TTDPT_VERIFICATION_PASSWORD:-}
       ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@gmail.com}
       ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
     ports:
@@ -46,8 +51,26 @@ services:
     volumes:
       - media_data:/app/media
       - integration_secrets:/app/private
+    networks: [default, ttdpt_network]
     command: >
       sh -c "python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+  ttdpt:
+    profiles: [ttdpt]
+    build: ./backend/tools/ttdpt-auto
+    restart: unless-stopped
+    init: true
+    environment:
+      TTDPT_DASHBOARD_PASSWORD: ${TTDPT_SERVICE_TOKEN:-}
+      TTDPT_AI_BASE_URL: ${TTDPT_AI_BASE_URL:-}
+      TTDPT_AI_API_KEY: ${TTDPT_AI_API_KEY:-}
+      TTDPT_AI_MODEL: ${TTDPT_AI_MODEL:-deepseek-v4.1-flash}
+    volumes:
+      - ttdpt_results:/data
+    networks: [ttdpt_network]
+    mem_limit: 768m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
 
   frontend:
     build:
@@ -66,3 +89,7 @@ volumes:
   postgres_data:
   media_data:
   integration_secrets:
+  ttdpt_results:
+
+networks:
+  ttdpt_network:

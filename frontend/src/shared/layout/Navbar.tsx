@@ -5,6 +5,7 @@ import { Logo } from '../components/Logo';
 import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
 import { LEARNER_ANSWER_SUGGESTIONS_ENABLED } from '../../features/answer-suggestions/flags';
+import { LEARNER_TOOLS_LINK_ENABLED } from './menuFlags';
 import {
   BookOpen,
   LogOut,
@@ -15,6 +16,7 @@ import {
   HelpCircle,
   Inbox,
   Menu,
+  Wrench,
   X,
   CalendarClock,
 } from 'lucide-react';
@@ -177,6 +179,21 @@ export const Navbar: React.FC = () => {
                     Luyện tập
                   </Link>
 
+                  {user?.role === 'STUDENT' && LEARNER_TOOLS_LINK_ENABLED && (
+                    <Link
+                      to="/tools"
+                      onClick={(event) => handleGuardedNav(event, '/tools')}
+                      className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                        location.pathname.startsWith('/tools')
+                          ? 'text-blue-600 bg-blue-50 font-semibold'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Wrench className="w-4 h-4" />
+                      Công cụ
+                    </Link>
+                  )}
+
                   {user && (
                     <Link
                       to="/exam-schedule"
@@ -244,6 +261,7 @@ export const Navbar: React.FC = () => {
                   <div className="border-b border-slate-100 px-3 py-2 text-sm"><p className="font-semibold truncate">{user.full_name}</p><p className="truncate text-xs text-slate-500">{user.email}</p></div>
                   <Link to="/profile" onClick={(event) => { setAccountOpen(false); handleGuardedNav(event, '/profile'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4" />Hồ sơ & cài đặt</Link>
                   {user.role === 'STUDENT' && <Link to="/dashboard" onClick={(event) => { setAccountOpen(false); handleGuardedNav(event, '/dashboard'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><BarChart3 className="h-4 w-4" />Lịch sử làm bài</Link>}
+                  {isAdmin && <Link to="/tools/ttdpt" onClick={(event) => { setAccountOpen(false); handleGuardedNav(event, '/tools/ttdpt'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><Wrench className="h-4 w-4" />Công cụ TTDPT</Link>}
                   <button type="button" onClick={() => { setAccountOpen(false); setShowLogoutConfirm(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-sm text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Đăng xuất</button>
                 </div>}
                 </div>

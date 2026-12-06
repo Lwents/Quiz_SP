@@ -35,3 +35,4 @@ backend/media/
 *.log
 .DS_Store
 Thumbs.db
+backend/tools/ttdpt-auto/target/

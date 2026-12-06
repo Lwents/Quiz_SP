@@ -14,6 +14,7 @@ from app.features.accounts.router import router as accounts_router
 from app.features.admin.router import inbox_router as admin_inbox_router, router as admin_router
 from app.features.ai.router import router as ai_router
 from app.features.answer_suggestions.router import router as answer_suggestions_router
+from app.features.answer_suggestions import verification as learning_verification
 from app.features.attempts.router import router as attempts_router
 from app.features.auth.router import router as auth_router
 from app.features.backups.router import router as backups_router
@@ -27,6 +28,7 @@ from app.features.presence.router import router as presence_router
 from app.features.quizzes.questions_router import router as questions_router
 from app.features.quizzes.router import router as quizzes_router
 from app.features.stats.router import router as stats_router
+from app.features.ttdpt_tools.router import router as ttdpt_tools_router
 
 # Every feature exposes its HTTP routes here; order is kept from the original
 # registration so overlapping paths resolve exactly as before.
@@ -48,6 +50,7 @@ FEATURE_ROUTERS = [
     integrations_router,
     answer_suggestions_router,
     exam_schedule_router,
+    ttdpt_tools_router,
 ]
 from app.features.attempts.lifecycle import expiry_worker
 
@@ -56,6 +59,8 @@ from app.features.attempts.lifecycle import expiry_worker
 async def lifespan(app: FastAPI):
     workers = [asyncio.create_task(expiry_worker(), name="attempt-expiry"),
                asyncio.create_task(reminder_worker(), name="exam-reminders")]
+    if learning_verification.enabled():
+        workers.append(asyncio.create_task(learning_verification.poll(), name="learning-answer-verification"))
     try:
         yield
     finally:

@@ -82,12 +82,12 @@ UNVERIFIED_NOTE = "Chưa có đáp án đã xác nhận."
 ACCEPTED_NOTE = "Đáp án do học viên đề xuất và đã được giáo viên kiểm tra."
 
 
-def accepted_explanation(explanation: Optional[str]) -> str:
+def accepted_explanation(explanation: Optional[str], note: str = ACCEPTED_NOTE) -> str:
     """Replace the 'no verified answer' note; keep any other explanation text."""
     text = (explanation or "").strip()
     if not text or text.startswith(UNVERIFIED_NOTE):
-        return ACCEPTED_NOTE
-    return f"{text}\n\n{ACCEPTED_NOTE}"
+        return note
+    return f"{text}\n\n{note}"
 
 
 def apply_answer(question_type, config: dict, answer: Any) -> dict:

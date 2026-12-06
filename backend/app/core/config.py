@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from typing import Optional
 
 
@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     AI_BASE_URL: str = "http://localhost:8000/v1"
     AI_API_KEY: str = ""
     AI_MODEL: str = "ag/gemini-3.8-flash-high"
+    TTDPT_SERVICE_URL: str = ""
+    TTDPT_SERVICE_TOKEN: str = ""
+    TTDPT_AUTH_UPSTREAM: str = ""
+    TTDPT_VERIFICATION_USERNAME: str = ""
+    TTDPT_VERIFICATION_PASSWORD: SecretStr = SecretStr("")
     SMTP_HOST: str = ""
     SMTP_PORT: int = 465
     SMTP_TLS_MODE: str = "ssl"

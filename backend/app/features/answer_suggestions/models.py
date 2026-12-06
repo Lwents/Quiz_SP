@@ -2,7 +2,7 @@
 
 import enum
 
-from sqlalchemy import Column, DateTime, Enum, ForeignKey, Text, UniqueConstraint
+from sqlalchemy import Column, DateTime, Enum, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.core.database import Base
@@ -27,3 +27,17 @@ class AnswerSuggestion(Base, UUIDMixin, TimestampMixin):
     status = Column(Enum(SuggestionStatus), default=SuggestionStatus.PENDING, nullable=False, index=True)
     reviewed_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     reviewed_at = Column(DateTime(timezone=True), nullable=True)
+
+
+class AnswerVerification(Base, UUIDMixin, TimestampMixin):
+    __tablename__ = "answer_verifications"
+
+    suggestion_id = Column(UUID(as_uuid=True), ForeignKey("answer_suggestions.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    answer = Column(JSONB, nullable=False)
+    source = Column(JSONB, nullable=False)
+    status = Column(String(20), nullable=False, default="searching", index=True)
+    scanned = Column(Integer, nullable=False, default=0)
+    message = Column(Text, nullable=True)
+    finished_at = Column(DateTime(timezone=True), nullable=True)
+    notice_read_at = Column(DateTime(timezone=True), nullable=True)

@@ -1,0 +1,28 @@
+[package]
+name = "ttdpt-auto"
+version = "1.0.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = "0.4"
+flate2 = "1"
+mime_guess = "2"
+percent-encoding = "2"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+signal-hook = "0.4"
+subtle = "2"
+tar = "0.4"
+tiny_http = "0.12"
+tungstenite = "0.29"
+unicode-normalization = "0.1"
+url = "2"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+strip = true
+lto = "thin"

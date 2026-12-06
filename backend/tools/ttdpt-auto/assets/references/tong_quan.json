@@ -1,0 +1,29 @@
+[
+  {
+    "config": {"source_qid": "1545", "accepted_answers": ["2D", "2D animation"]}
+  },
+  {
+    "config": {
+      "source_qid": "1566",
+      "options": [{"id": "audio", "text": "Audio"}, {"id": "sound", "text": "Sound"}],
+      "correct": ["audio", "sound"]
+    }
+  },
+  {
+    "config": {
+      "source_qid": "1573",
+      "options": [{"id": "png", "text": "PNG"}],
+      "correct": "png"
+    }
+  },
+  {
+    "config": {
+      "source_qid": "1596",
+      "options": [{"id": "tiff", "text": "TIFF"}, {"id": "jif", "text": "JIF"}, {"id": "png", "text": "PNG"}],
+      "correct": ["tiff", "jif", "png"]
+    }
+  },
+  {
+    "config": {"source_qid": "8938", "accepted_answers": ["phản hồi"]}
+  }
+]
