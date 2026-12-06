@@ -18,6 +18,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { AnswerSuggestionsBanner } from '../../answer-suggestions/components/AnswerSuggestionsBanner';
+import { LEARNER_ANSWER_SUGGESTIONS_ENABLED } from '../../answer-suggestions/flags';
 import { ExamBanner } from '../../exam-schedule/components/ExamBanner';
 
 export const QuizListPage: React.FC = () => {
@@ -200,7 +201,7 @@ export const QuizListPage: React.FC = () => {
 
       {user && <ExamBanner />}
 
-      {user && <AnswerSuggestionsBanner subjectName={selectedSubject ? activeSubjectObj?.name : undefined} />}
+      {user && LEARNER_ANSWER_SUGGESTIONS_ENABLED && <AnswerSuggestionsBanner subjectName={selectedSubject ? activeSubjectObj?.name : undefined} />}
 
       {/* Resume In-Progress Banner (nếu có bài đang làm dở) */}
       {inProgressQuiz && (

@@ -4,7 +4,6 @@ import { useAuthStore } from '../stores/authStore';
 import { Logo } from '../components/Logo';
 import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
-import { LEARNER_ANSWER_SUGGESTIONS_ENABLED } from '../../features/answer-suggestions/flags';
 import { LEARNER_TOOLS_LINK_ENABLED } from './menuFlags';
 import {
   BookOpen,
@@ -13,7 +12,6 @@ import {
   GraduationCap,
   UserRound,
   BarChart3,
-  HelpCircle,
   Inbox,
   Menu,
   Wrench,
@@ -209,20 +207,6 @@ export const Navbar: React.FC = () => {
                     </Link>
                   )}
 
-                  {user && LEARNER_ANSWER_SUGGESTIONS_ENABLED && (
-                    <Link
-                      to="/answers-needed"
-                      onClick={(e) => handleGuardedNav(e, '/answers-needed')}
-                      className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
-                      location.pathname.startsWith('/answers-needed')
-                        ? 'text-blue-600 bg-blue-50 font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                    >
-                      <HelpCircle className="w-4 h-4" />
-                      Bổ sung đáp án
-                    </Link>
-                  )}
                 </>
               )}
               {!user && <Link to="/register" className="rounded-lg px-3.5 py-3 text-blue-700 md:hidden">Đăng ký tài khoản</Link>}

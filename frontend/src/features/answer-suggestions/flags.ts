@@ -1,2 +1,2 @@
-// Tạm ẩn nút menu "Bổ sung đáp án" của học viên (chỉ ẩn giao diện). Đổi thành true để hiện lại.
+// Bật khối bổ sung đáp án bên trong trang Luyện tập.
 export const LEARNER_ANSWER_SUGGESTIONS_ENABLED = true;
