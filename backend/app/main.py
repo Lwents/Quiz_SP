@@ -18,6 +18,8 @@ from app.features.attempts.router import router as attempts_router
 from app.features.auth.router import router as auth_router
 from app.features.backups.router import router as backups_router
 from app.features.courses.lessons_router import router as lessons_router
+from app.features.exam_schedule.router import router as exam_schedule_router
+from app.features.exam_schedule.reminders import reminder_worker
 from app.features.courses.subjects_router import router as subjects_router
 from app.features.integrations.router import router as integrations_router
 from app.features.media.router import router as media_router
@@ -45,19 +47,23 @@ FEATURE_ROUTERS = [
     presence_router,
     integrations_router,
     answer_suggestions_router,
+    exam_schedule_router,
 ]
 from app.features.attempts.lifecycle import expiry_worker
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    worker = asyncio.create_task(expiry_worker(), name="attempt-expiry")
+    workers = [asyncio.create_task(expiry_worker(), name="attempt-expiry"),
+               asyncio.create_task(reminder_worker(), name="exam-reminders")]
     try:
         yield
     finally:
-        worker.cancel()
-        with suppress(asyncio.CancelledError):
-            await worker
+        for worker in workers:
+            worker.cancel()
+        for worker in workers:
+            with suppress(asyncio.CancelledError):
+                await worker
 
 app = FastAPI(
     lifespan=lifespan,

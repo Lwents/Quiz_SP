@@ -15,7 +15,8 @@ import {
   HelpCircle,
   Inbox,
   Menu,
-  X
+  X,
+  CalendarClock,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -175,6 +176,21 @@ export const Navbar: React.FC = () => {
                     <BookOpen className="w-4 h-4" />
                     Luyện tập
                   </Link>
+
+                  {user && (
+                    <Link
+                      to="/exam-schedule"
+                      onClick={(e) => handleGuardedNav(e, '/exam-schedule')}
+                      className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                        location.pathname.startsWith('/exam-schedule')
+                          ? 'text-blue-600 bg-blue-50 font-semibold'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                      }`}
+                    >
+                      <CalendarClock className="w-4 h-4" />
+                      Lịch thi
+                    </Link>
+                  )}
 
                   {user && LEARNER_ANSWER_SUGGESTIONS_ENABLED && (
                     <Link

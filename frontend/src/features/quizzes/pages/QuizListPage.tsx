@@ -17,6 +17,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { AnswerSuggestionsBanner } from '../../answer-suggestions/components/AnswerSuggestionsBanner';
+import { ExamBanner } from '../../exam-schedule/components/ExamBanner';
 
 export const QuizListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -191,6 +192,8 @@ export const QuizListPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {user && <ExamBanner />}
 
       {user && <AnswerSuggestionsBanner subjectName={selectedSubject ? activeSubjectObj?.name : undefined} />}
 

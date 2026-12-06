@@ -11,6 +11,7 @@ import type { UserRole } from './shared/types';
 // Each page is its own chunk, downloaded the first time it is opened.
 const RegisterPage = lazy(() => import('./features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const VerifyEmailPage = lazy(() => import('./features/auth/pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
+const ExamSchedulePage = lazy(() => import('./features/exam-schedule/pages/ExamSchedulePage').then((m) => ({ default: m.ExamSchedulePage })));
 const QuizListPage = lazy(() => import('./features/quizzes/pages/QuizListPage').then((m) => ({ default: m.QuizListPage })));
 const QuizPlayerPage = lazy(() => import('./features/quizzes/pages/QuizPlayerPage').then((m) => ({ default: m.QuizPlayerPage })));
 const ResultPage = lazy(() => import('./features/quizzes/pages/ResultPage').then((m) => ({ default: m.ResultPage })));
@@ -35,6 +36,8 @@ const PageTitleHandler: React.FC = () => {
     const path = location.pathname;
     if (path.startsWith('/verify-email')) {
       document.title = 'Xác minh email | Lwent Pro';
+    } else if (path.startsWith('/exam-schedule')) {
+      document.title = 'Lịch thi | Lwent Pro';
     } else if (path.startsWith('/login')) {
       document.title = 'Đăng nhập | Lwent Pro';
     } else if (path.startsWith('/register')) {
@@ -198,6 +201,7 @@ export const App: React.FC = () => {
               </Route>
               <Route path="/results/:attemptId" element={<ResultPage />} />
               <Route path="/answers-needed" element={<OpenQuestionsPage />} />
+              <Route path="/exam-schedule" element={<ExamSchedulePage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
