@@ -16,6 +16,7 @@ import {
   Plus,
   Lock,
 } from 'lucide-react';
+import { AnswerSuggestionsBanner } from '../../answer-suggestions/components/AnswerSuggestionsBanner';
 
 export const QuizListPage: React.FC = () => {
   const navigate = useNavigate();
@@ -190,6 +191,8 @@ export const QuizListPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {user && <AnswerSuggestionsBanner subjectName={selectedSubject ? activeSubjectObj?.name : undefined} />}
 
       {/* Resume In-Progress Banner (nếu có bài đang làm dở) */}
       {inProgressQuiz && (
