@@ -5,6 +5,7 @@ import { toast } from '../../../shared/stores/toastStore';
 import { errorMessage, examApi, formatDay, whenLabel, type ExamEvent, type ExamOverview, type SubjectOption } from '../api';
 import { downloadIcs } from '../ics';
 import { AddExams } from '../components/AddExams';
+import { Countdown } from '../components/Countdown';
 import { EventCard } from '../components/EventCard';
 
 const HERO_TONE: Record<string, string> = {
@@ -86,6 +87,7 @@ export const ExamSchedulePage: React.FC = () => {
           <p className="text-sm font-semibold opacity-90">Môn thi tiếp theo</p>
           <h2 className="mt-1 text-2xl font-bold sm:text-3xl">{next.subject_name}</h2>
           <p className="mt-1 text-sm opacity-95">{formatDay(next.exam_date)}{next.start_time ? ` · ${next.start_time}` : ''}{next.room ? ` · ${next.room}` : ''}</p>
+          <div className="mt-4"><Countdown date={next.exam_date} time={next.start_time} variant="hero" /></div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <span className="rounded-full bg-white/20 px-4 py-1.5 text-lg font-bold">{whenLabel(next.days_left)}</span>
             {next.per_day > 0 && <span className="text-sm opacity-95">Ôn khoảng {next.per_day} câu mỗi ngày</span>}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Trash2 } from 'lucide-react';
-import { REMIND_CHOICES, type ExamDraft, type SubjectOption } from '../api';
+import { DAILY, REMIND_CHOICES, type ExamDraft, type SubjectOption } from '../api';
 
 export interface DraftRow extends ExamDraft { key: string; include: boolean }
 
@@ -96,10 +96,10 @@ export const ReminderPicker: React.FC<{
       {enabled && !disabled && (
         <div className="flex flex-wrap items-center gap-2 pl-6">
           <span className="text-xs text-slate-500">Gửi trước ngày thi:</span>
-          {REMIND_CHOICES.map((day) => (
+          {[...REMIND_CHOICES, DAILY].map((day) => (
             <button key={day} type="button" onClick={() => toggle(day)} aria-pressed={days.includes(day)}
               className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${days.includes(day) ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-slate-600 hover:border-blue-400'}`}>
-              {day === 0 ? 'Ngày thi' : `${day} ngày`}
+              {day === DAILY ? 'Mỗi ngày (14 ngày cuối)' : day === 0 ? 'Ngày thi' : `${day} ngày`}
             </button>
           ))}
         </div>

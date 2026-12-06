@@ -44,6 +44,8 @@ export interface SubjectOption { id: string; name: string }
 
 export const DEFAULT_REMIND_DAYS = [7, 3, 1];
 export const REMIND_CHOICES = [14, 7, 3, 2, 1, 0];
+/** Offset meaning "every day" during the last 14 days before the exam. */
+export const DAILY = -1;
 
 export const errorMessage = (err: any, fallback = 'Có lỗi xảy ra. Vui lòng thử lại.'): string => {
   const detail = err?.response?.data?.detail;

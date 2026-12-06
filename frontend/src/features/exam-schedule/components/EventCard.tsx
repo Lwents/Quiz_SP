@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Circle, Clock, MapPin, Mail, Pencil, Trash2 } from 'lucide-react';
 import { toast } from '../../../shared/stores/toastStore';
 import { errorMessage, examApi, formatDay, parseDay, whenLabel, type ExamEvent, type SubjectOption, type Urgency } from '../api';
+import { Countdown } from './Countdown';
 import { ExamRows, ReminderPicker, newRow, type DraftRow } from './ExamRows';
 
 const TONE: Record<Urgency, { badge: string; block: string }> = {
@@ -76,6 +77,7 @@ export const EventCard: React.FC<{
             {event.room && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{event.room}</span>}
             {event.exam_form && <span>{event.exam_form}</span>}
           </p>
+          {!event.studied && event.days_left >= 0 && <Countdown date={event.exam_date} time={event.start_time} />}
           {event.per_day > 0 && (
             <p className="mt-2 rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-900">
               Gợi ý: ôn khoảng <strong>{event.per_day} câu mỗi ngày</strong> để làm hết {event.question_total} câu của môn.

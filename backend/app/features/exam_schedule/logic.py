@@ -13,6 +13,9 @@ VN = timezone(timedelta(hours=7))
 DEFAULT_REMIND_DAYS = [7, 3, 1]
 MAX_REMIND_DAYS = 5
 MAX_OFFSET = 60
+# A reminder offset of -1 means "every day" during the last DAILY_WINDOW days before the exam.
+DAILY = -1
+DAILY_WINDOW = 14
 
 
 def today_vn(now: Optional[datetime] = None) -> date:
@@ -38,25 +41,33 @@ def urgency(days: int, studied: bool) -> str:
 
 
 def clean_remind_days(values: Any) -> list[int]:
-    """Unique offsets 0..60, largest first, at most five; falls back to the default."""
+    """Unique offsets 0..60 (or DAILY), largest first, at most five; falls back to the default."""
     out: list[int] = []
     for value in values if isinstance(values, (list, tuple)) else []:
         try:
             number = int(value)
         except (TypeError, ValueError):
             continue
-        if 0 <= number <= MAX_OFFSET and number not in out:
+        if (0 <= number <= MAX_OFFSET or number == DAILY) and number not in out:
             out.append(number)
     out = sorted(out, reverse=True)[:MAX_REMIND_DAYS]
     return out or list(DEFAULT_REMIND_DAYS)
 
 
 def due_offsets(remind_days: Iterable[int], sent: Iterable[int], days: int) -> list[int]:
-    """Offsets that have been reached (days <= offset) and not emailed yet. Past exams never remind."""
+    """Offsets that have been reached (days <= offset) and not emailed yet. Past exams never remind.
+
+    With DAILY selected, every day of the last DAILY_WINDOW days is one more offset, so each
+    morning produces exactly one email.
+    """
     if days < 0:
         return []
     already = set(sent or [])
-    return [o for o in remind_days or [] if days <= o and o not in already]
+    chosen = list(remind_days or [])
+    due = [o for o in chosen if o >= 0 and days <= o and o not in already]
+    if DAILY in chosen and days <= DAILY_WINDOW and days not in already and days not in due:
+        due.append(days)
+    return sorted(due, reverse=True)
 
 
 def per_day(total: int, days: int) -> int:

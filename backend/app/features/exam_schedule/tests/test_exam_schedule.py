@@ -26,7 +26,7 @@ def test_urgency_levels():
 
 def test_clean_remind_days_dedupes_limits_and_defaults():
     assert logic.clean_remind_days([1, 7, 3, 3]) == [7, 3, 1]
-    assert logic.clean_remind_days([99, -1, "x", None]) == [7, 3, 1]
+    assert logic.clean_remind_days([99, -5, "x", None]) == [7, 3, 1]
     assert logic.clean_remind_days([]) == [7, 3, 1]
     assert logic.clean_remind_days(list(range(1, 20))) == [19, 18, 17, 16, 15]
     assert logic.clean_remind_days([0]) == [0]
@@ -41,6 +41,20 @@ def test_due_offsets_send_each_milestone_once():
     assert logic.due_offsets([7, 3, 1], [], 2) == [7, 3]
     assert logic.due_offsets([7, 3, 1], [7, 3, 1], 0) == []
     assert logic.due_offsets([7, 3, 1], [], -1) == []
+
+
+def test_daily_reminder_sends_one_email_each_day_in_the_last_two_weeks():
+    daily = [logic.DAILY]
+    assert logic.clean_remind_days([logic.DAILY, 3]) == [3, logic.DAILY]
+    assert logic.due_offsets(daily, [], 20) == []  # outside the window
+    assert logic.due_offsets(daily, [], 14) == [14]
+    assert logic.due_offsets(daily, [14], 13) == [13]
+    assert logic.due_offsets(daily, [14, 13], 13) == []  # not twice on the same day
+    assert logic.due_offsets(daily, [], 0) == [0]
+    assert logic.due_offsets(daily, [], -1) == []
+    # Mixed with milestones: one email per day, covering every offset reached.
+    assert logic.due_offsets([20, logic.DAILY], [], 20) == [20]
+    assert logic.due_offsets([20, logic.DAILY], [20], 14) == [14]
 
 
 def test_per_day_covers_the_whole_bank():
