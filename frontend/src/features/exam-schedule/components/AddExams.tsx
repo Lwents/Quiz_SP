@@ -1,15 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, ClipboardPaste, Loader2, PenLine, Plus, Sparkles, X } from 'lucide-react';
+import { Camera, Loader2, PenLine, Plus, Sparkles, X } from 'lucide-react';
 import { toast } from '../../../shared/stores/toastStore';
 import { DEFAULT_REMIND_DAYS, errorMessage, examApi, type SubjectOption } from '../api';
 import { imageToDataUrl } from '../image';
 import { ExamRows, ReminderPicker, newRow, type DraftRow } from './ExamRows';
 
-type Mode = 'image' | 'text' | 'manual';
+type Mode = 'image' | 'manual';
 
 const TABS: Array<{ id: Mode; label: string; Icon: React.FC<{ className?: string }> }> = [
   { id: 'image', label: 'Ảnh lịch thi (AI)', Icon: Camera },
-  { id: 'text', label: 'Dán nội dung', Icon: ClipboardPaste },
   { id: 'manual', label: 'Nhập tay', Icon: PenLine },
 ];
 
@@ -25,7 +24,6 @@ export const AddExams: React.FC<{
   const [source, setSource] = useState<'ai' | 'manual'>(aiAvailable ? 'ai' : 'manual');
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [text, setText] = useState('');
   const [preview, setPreview] = useState<string | null>(null);
   const [emailOn, setEmailOn] = useState(emailAvailable);
   const [days, setDays] = useState<number[]>(DEFAULT_REMIND_DAYS);
@@ -68,21 +66,6 @@ export const AddExams: React.FC<{
     return () => document.removeEventListener('paste', onPaste);
   }, [mode, readImage]);
 
-  const readText = async () => {
-    if (!text.trim()) { toast.error('Hãy dán nội dung lịch thi trước.'); return; }
-    setReading(true);
-    try {
-      const exams = await examApi.extract({ text });
-      if (exams.length === 0) toast.error('AI không thấy môn thi nào trong nội dung này.');
-      else toast.success(`AI đọc được ${exams.length} môn. Hãy kiểm tra lại trước khi lưu.`);
-      setRows(withMatches(exams));
-    } catch (err) {
-      toast.error(errorMessage(err));
-    } finally {
-      setReading(false);
-    }
-  };
-
   const chosen = rows.filter((r) => r.include);
 
   const save = async () => {
@@ -99,7 +82,6 @@ export const AddExams: React.FC<{
       toast.success(`Đã lưu ${chosen.length} lịch thi.`);
       setRows(mode === 'manual' ? [newRow()] : []);
       setPreview(null);
-      setText('');
       onSaved();
     } catch (err) {
       toast.error(errorMessage(err, 'Không lưu được lịch thi.'));
@@ -113,7 +95,7 @@ export const AddExams: React.FC<{
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="add-exam-title" className="text-lg font-bold text-slate-900">Thêm lịch thi</h2>
-          <p className="mt-0.5 text-sm text-slate-500">Chụp hoặc dán lịch thi, AI sẽ đọc giúp bạn. Bạn luôn được xem và sửa lại trước khi lưu.</p>
+          <p className="mt-0.5 text-sm text-slate-500">Chụp ảnh lịch thi, AI sẽ đọc giúp bạn. Bạn luôn được xem và sửa lại trước khi lưu.</p>
         </div>
         {onClose && <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100" aria-label="Đóng"><X className="size-5" /></button>}
       </div>
@@ -148,19 +130,6 @@ export const AddExams: React.FC<{
               onChange={(e) => { const f = e.target.files?.[0]; if (f) void readImage(f); e.target.value = ''; }} />
           </div>
           <p className="mt-2 text-xs text-slate-500">Ảnh chỉ được gửi tới AI để đọc chữ, hệ thống không lưu lại ảnh.</p>
-        </div>
-      )}
-
-      {mode === 'text' && aiAvailable && (
-        <div className="mt-4 space-y-3">
-          <label className="block text-sm font-semibold text-slate-700" htmlFor="exam-text">Dán lịch thi (chép từ cổng sinh viên, tin nhắn, email…)</label>
-          <textarea id="exam-text" value={text} onChange={(e) => setText(e.target.value)} rows={6} maxLength={6000}
-            placeholder={'Ví dụ:\nTruyền thông đa phương tiện - 22/12/2026 - 7h30 - P.301 - Trắc nghiệm\nToán rời rạc - 25/12/2026 - 13h30'}
-            className="w-full rounded-xl border border-slate-300 p-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" />
-          <button type="button" disabled={reading} onClick={() => void readText()}
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
-            {reading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} Đọc bằng AI
-          </button>
         </div>
       )}
 
