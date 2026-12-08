@@ -44,3 +44,44 @@ async def test_publish_adds_a_popup_row_only_when_asked(popup):
     assert len(popups) == (1 if popup else 0)
     if popup:
         assert popups[0].announcement_id == added[0].id and popups[0].link_url == "/exam-schedule"
+
+
+def rows(*values):
+    out = []
+    for value in values:
+        result = MagicMock()
+        result.scalar_one_or_none.return_value = value
+        out.append(result)
+    return out
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("show_again", [False, True])
+async def test_edit_changes_text_and_popup_and_can_show_it_again(show_again):
+    nid = uuid.uuid4()
+    old = Announcement(id=nid, title="Cũ", message="Nội dung cũ", audience="ALL")
+    popup = AnnouncementPopup(announcement_id=nid, image_url=None, link_url="/practice", link_label=None)
+    calls = rows(old, popup) + [MagicMock(), MagicMock()]
+    db = MagicMock(execute=AsyncMock(side_effect=calls), add=MagicMock(), delete=AsyncMock(), commit=AsyncMock())
+    data = admin.NoticeUpdate(title="Mới", message="Nội dung mới", audience="STUDENT", popup=True,
+                              link_url="/exam-schedule", show_again=show_again)
+    await admin.update_notice(nid, data, db, User(id=uuid.uuid4(), email="admin@example.com", role=UserRole.ADMIN))
+    assert (old.title, old.message, old.audience) == ("Mới", "Nội dung mới", "STUDENT")
+    assert popup.link_url == "/exam-schedule"
+    assert db.execute.await_count == (4 if show_again else 2)  # hidden marks are cleared only when asked
+    db.delete.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_edit_can_turn_the_popup_off_and_reports_missing_notice():
+    nid = uuid.uuid4()
+    popup = AnnouncementPopup(announcement_id=nid)
+    db = MagicMock(execute=AsyncMock(side_effect=rows(Announcement(id=nid, title="a", message="b"), popup)),
+                   add=MagicMock(), delete=AsyncMock(), commit=AsyncMock())
+    actor = User(id=uuid.uuid4(), email="admin@example.com", role=UserRole.ADMIN)
+    await admin.update_notice(nid, admin.NoticeUpdate(title="a", message="b", popup=False), db, actor)
+    db.delete.assert_awaited_once_with(popup)
+    missing = MagicMock(execute=AsyncMock(side_effect=rows(None)))
+    with pytest.raises(admin.HTTPException) as error:
+        await admin.update_notice(nid, admin.NoticeUpdate(title="a", message="b"), missing, actor)
+    assert error.value.status_code == 404

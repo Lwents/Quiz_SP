@@ -158,6 +158,27 @@ function Operations({ tab }: { tab: string }) {
     audience: "ALL",
     ...EMPTY_POPUP,
   });
+  const [editing, setEditing] = useState<string | null>(null);
+  const [showAgain, setShowAgain] = useState(false);
+  const resetNotice = () => {
+    setNotice({ title: "", message: "", audience: "ALL", ...EMPTY_POPUP });
+    setEditing(null);
+    setShowAgain(false);
+  };
+  const startEdit = (n: Notice) => {
+    setEditing(n.id);
+    setShowAgain(false);
+    setNotice({
+      title: n.title,
+      message: n.message,
+      audience: n.audience,
+      popup: Boolean(n.popup),
+      image_url: n.image_url ?? "",
+      link_url: n.link_url ?? "",
+      link_label: n.link_label ?? "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -440,10 +461,15 @@ function Operations({ tab }: { tab: string }) {
             className={`${panel} space-y-3`}
             onSubmit={(e) => {
               e.preventDefault();
-              void mutate(async () => {
-                await apiClient.post("/admin/announcements", notice);
-                setNotice({ title: "", message: "", audience: "ALL", ...EMPTY_POPUP });
-              }, "Đã đăng thông báo");
+              void mutate(
+                async () => {
+                  if (editing)
+                    await apiClient.put(`/admin/announcements/${editing}`, { ...notice, show_again: showAgain });
+                  else await apiClient.post("/admin/announcements", notice);
+                  resetNotice();
+                },
+                editing ? "Đã lưu thay đổi" : "Đã đăng thông báo",
+              );
             }}
           >
             <p className="text-sm text-slate-500">
@@ -488,15 +514,38 @@ function Operations({ tab }: { tab: string }) {
               message={notice.message}
               onChange={(popup) => setNotice({ ...notice, ...popup })}
             />
-            <button className={adminButton} disabled={busy}>
-              Đăng thông báo
-            </button>
+            {editing && notice.popup && (
+              <label className="flex items-center gap-2 text-sm text-slate-700">
+                <input type="checkbox" className="size-4 rounded border-slate-300" checked={showAgain} onChange={(e) => setShowAgain(e.target.checked)} />
+                Hiện lại cho cả những người đã tắt thông báo này
+              </label>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <button className={adminButton} disabled={busy}>
+                {editing ? "Lưu thay đổi" : "Đăng thông báo"}
+              </button>
+              {editing && (
+                <button type="button" className="text-sm font-semibold text-slate-600 hover:underline" onClick={resetNotice}>
+                  Hủy sửa
+                </button>
+              )}
+              {editing && <span className="text-sm text-amber-700">Đang sửa một thông báo đã đăng</span>}
+            </div>
           </form>
           <section className={`${panel} space-y-4`}>
             {notices.map((n) => (
               <article key={n.id} className="rounded-xl border p-4">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="font-bold">{n.title}</h3>
+                  <div className="flex shrink-0 items-center gap-4">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className="text-xs font-semibold text-blue-600"
+                    onClick={() => startEdit(n)}
+                  >
+                    Sửa
+                  </button>
                   <button
                     disabled={busy}
                     className="text-xs font-semibold text-rose-600"
@@ -507,10 +556,12 @@ function Operations({ tab }: { tab: string }) {
                             apiClient.delete(`/admin/announcements/${n.id}`),
                           "Đã gỡ thông báo",
                         );
+                      if (editing === n.id) resetNotice();
                     }}
                   >
                     Gỡ
                   </button>
+                  </div>
                 </div>
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm">
                   {n.message}

@@ -262,6 +262,33 @@ async def publish(data: NoticeInput, db: AsyncSession = Depends(get_db), actor: 
     return {"message": "Đã đăng thông báo trong ứng dụng"}
 
 
+class NoticeUpdate(NoticeInput):
+    # Show the popup again even to people who ticked "Không hiển thị lại".
+    show_again: bool = False
+
+
+@router.put("/announcements/{notice_id}")
+async def update_notice(notice_id: uuid.UUID, data: NoticeUpdate, db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
+    notice = (await db.execute(select(Announcement).where(Announcement.id == notice_id))).scalar_one_or_none()
+    if notice is None:
+        raise HTTPException(404, "Không tìm thấy thông báo")
+    notice.title, notice.message, notice.audience = data.title, data.message, data.audience
+    popup = (await db.execute(select(AnnouncementPopup).where(AnnouncementPopup.announcement_id == notice_id))).scalar_one_or_none()
+    if data.popup:
+        if popup is None:
+            popup = AnnouncementPopup(announcement_id=notice_id)
+            db.add(popup)
+        popup.image_url, popup.link_url, popup.link_label = data.image_url, data.link_url, data.link_label
+    elif popup is not None:
+        await db.delete(popup)
+    if data.show_again:
+        await db.execute(delete(PopupDismissal).where(PopupDismissal.announcement_id == notice_id))
+        await db.execute(delete(AnnouncementRead).where(AnnouncementRead.announcement_id == notice_id))
+    db.add(AuditLog(user_id=actor.id, email=actor.email, action="notification_updated"))
+    await db.commit()
+    return {"message": "Đã lưu thay đổi", "show_again": data.show_again}
+
+
 @router.get("/announcements")
 async def announcements(db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
     rows = (await db.execute(
