@@ -15,6 +15,7 @@ from app.core.database import get_db
 from app.features.attempts.models import Attempt, AttemptAnswer, AttemptStatus
 from app.features.quizzes.models import QuizQuestion, Question
 from app.features.ai.explanation_context import explanation_context
+from app.features.ai.tutor import ScreenContext, build_context
 from app.core.rate_limit import limiter
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -304,10 +305,12 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: List[ChatMessage] = Field(min_length=1, max_length=CHAT_MAX_MESSAGES)
+    screen: ScreenContext | None = None
 
 
 class ChatResponse(BaseModel):
     answer: str
+    mode: str = "general"
 
 
 def chat_text(response: httpx.Response) -> str:
@@ -333,7 +336,9 @@ async def chat(req: ChatRequest, current_user: User = Depends(get_current_user),
     ai_config, api_key = await ai_runtime(db)
     if not api_key:
         raise HTTPException(status_code=503, detail="Trợ lý AI chưa được bật trên máy chủ.")
-    messages = [{"role": "system", "content": CHAT_PROMPT}, *[{"role": m.role, "content": m.content} for m in req.messages]]
+    mode, screen_prompt = await build_context(db, current_user, req.screen)
+    messages = [{"role": "system", "content": CHAT_PROMPT + 2 * chr(10) + screen_prompt},
+                *[{"role": m.role, "content": m.content} for m in req.messages]]
     try:
         async with httpx.AsyncClient(timeout=60.0, follow_redirects=False) as client:
             response = await client.post(
@@ -350,4 +355,4 @@ async def chat(req: ChatRequest, current_user: User = Depends(get_current_user),
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
         raise HTTPException(status_code=502, detail="Trợ lý AI đang bận. Bạn thử lại sau ít phút.") from exc
     # Some proxies start every reply with their own "[Lwent]" tag.
-    return ChatResponse(answer=answer.strip().removeprefix("[Lwent]").strip())
+    return ChatResponse(answer=answer.strip().removeprefix("[Lwent]").strip(), mode=mode)

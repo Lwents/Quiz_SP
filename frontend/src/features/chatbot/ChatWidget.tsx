@@ -5,17 +5,24 @@ import { apiClient } from '../../shared/api/client';
 import { MarkdownAnswer } from '../../shared/components/MarkdownAnswer';
 import { useAuthStore } from '../../shared/stores/authStore';
 import { OwlMascot } from './OwlMascot';
+import { useScreenStore } from './screenStore';
 
 interface Message { role: 'user' | 'assistant'; content: string; error?: boolean }
 
-/** No assistant while signing in, taking or previewing a quiz, or inside the network lab (it has its own tutor). */
-const QUIET = /^\/(login|register|verify-email|network-lab|practice\/[^/]+|teacher\/quizzes\/[^/]+\/preview)/;
+/** No assistant while signing in, previewing a quiz, or inside the network lab (it has its own tutor). */
+const QUIET = /^\/(login|register|verify-email|network-lab|teacher\/quizzes\/[^/]+\/preview)/;
 
-const SUGGESTIONS = [
-  'Giải thích mã Hamming thật dễ hiểu',
-  'Lập kế hoạch ôn thi 7 ngày cho mình',
-  'Cho mình 3 câu tự kiểm tra về truyền dẫn dị bộ',
-];
+type Mode = 'hint' | 'review' | 'lesson' | 'general';
+const MODES: Record<Mode, { status: string; greeting: string; suggestions: string[] }> = {
+  hint: { status: 'Chế độ gợi ý, không đưa đáp án', greeting: 'Mình thấy câu bạn đang làm. Mình gợi ý từng bước để bạn tự ra đáp án nhé.',
+    suggestions: ['Gợi ý cho mình bước đầu tiên', 'Câu này cần nhớ kiến thức gì?', 'Mình chưa hiểu đề hỏi gì'] },
+  review: { status: 'Xem lại bài đã nộp', greeting: 'Bạn nộp bài rồi. Mình giúp bạn hiểu vì sao đúng, sai.',
+    suggestions: ['Mình sai ở đâu?', 'Giải thích vì sao đáp án như vậy', 'Cho mình một câu tương tự để thử lại'] },
+  lesson: { status: 'Đang học cùng bạn bài này', greeting: 'Mình đang đọc cùng bạn bài này. Chỗ nào chưa rõ cứ hỏi.',
+    suggestions: ['Tóm tắt ý chính của bài', 'Giải thích bằng ví dụ dễ hiểu', 'Hỏi mình 3 câu để tự kiểm tra'] },
+  general: { status: 'Hỏi bài, lên kế hoạch ôn tập', greeting: 'Chào bạn, mình là Cú. Bạn đang vướng bài nào?',
+    suggestions: ['Mình nên ôn môn nào trước?', 'Lập kế hoạch ôn thi theo lịch của mình', 'Giải thích mã Hamming thật dễ hiểu'] },
+};
 
 /** The server accepts at most 12 messages and 8000 characters, so only the recent part of the chat is sent. */
 function recent(messages: Message[]): Array<{ role: string; content: string }> {
@@ -41,32 +48,64 @@ export const ChatWidget: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const storage = `cu-chat:${userId}`;
+  const quiz = useScreenStore((state) => state.quiz);
+  const [nudge, setNudge] = useState(false);
 
-  // The conversation belongs to the signed-in account and lasts for this visit only.
+  // Where the learner is. Each question and lesson keeps its own conversation.
+  const onQuiz = /^\/practice\/[^/]+/.test(pathname);
+  const resultId = pathname.match(/^\/results\/([0-9a-f-]{36})/i)?.[1];
+  const lessonId = pathname.match(/\/lessons\/([0-9a-f-]{36})/i)?.[1];
+  const mode: Mode = onQuiz ? 'hint' : resultId ? 'review' : lessonId ? 'lesson' : 'general';
+  const topic = onQuiz ? quiz?.questionId ?? 'quiz' : resultId ?? lessonId ?? 'general';
+  const storage = `cu-chat:${userId}:${topic}`;
+  const loaded = useRef('');
+  const screen = {
+    path: pathname.slice(0, 200),
+    attempt_id: (onQuiz ? quiz?.attemptId : resultId) ?? null,
+    question_id: onQuiz ? quiz?.questionId ?? null : null,
+    lesson_id: lessonId ?? null,
+  };
+  const hidden = !userId || QUIET.test(pathname) || (onQuiz && (!quiz || quiz.timed));
+
+  // Conversations belong to the signed-in account and last for this visit only.
   useEffect(() => {
     try { setMessages(userId ? JSON.parse(sessionStorage.getItem(storage) || '[]') : []); } catch { setMessages([]); }
-    setOpen(false);
+    loaded.current = storage;
   }, [userId, storage]);
-  useEffect(() => { if (userId) sessionStorage.setItem(storage, JSON.stringify(messages.slice(-30))); }, [messages, storage, userId]);
+  useEffect(() => { if (userId && loaded.current === storage) sessionStorage.setItem(storage, JSON.stringify(messages.slice(-30))); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setOpen(false); }, [userId]);
+  // Offer a hint when the learner has stayed on one question for a while.
+  useEffect(() => {
+    setNudge(false);
+    if (!onQuiz || !quiz || quiz.timed || open) return undefined;
+    const timer = setTimeout(() => setNudge(true), 45000);
+    return () => clearTimeout(timer);
+  }, [onQuiz, quiz?.questionId, open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [messages, busy, open]);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
 
-  if (!userId || QUIET.test(pathname)) return null;
+  if (hidden) return null;
 
   const send = async (question: string) => {
     const content = question.trim();
     if (!content || busy) return;
+    const askedAt = storage;
     const next: Message[] = [...messages, { role: 'user', content }];
+    // If the learner moves on before the reply arrives, keep it with the question it belongs to.
+    const deliver = (reply: Message) => {
+      const all = [...next, reply];
+      sessionStorage.setItem(askedAt, JSON.stringify(all.slice(-30)));
+      if (loaded.current === askedAt) setMessages(all);
+    };
     setMessages(next);
     setText('');
     setBusy(true);
     try {
-      const res = await apiClient.post('/ai/chat', { messages: recent(next) }, { timeout: 90000 });
-      setMessages([...next, { role: 'assistant', content: res.data.answer }]);
+      const res = await apiClient.post('/ai/chat', { messages: recent(next), screen }, { timeout: 90000 });
+      deliver({ role: 'assistant', content: res.data.answer });
     } catch (err: any) {
       const detail = err?.response?.data?.detail;
-      setMessages([...next, { role: 'assistant', error: true, content: typeof detail === 'string' ? detail : 'Không gửi được. Bạn kiểm tra mạng rồi thử lại.' }]);
+      deliver({ role: 'assistant', error: true, content: typeof detail === 'string' ? detail : 'Không gửi được. Bạn kiểm tra mạng rồi thử lại.' });
     } finally {
       setBusy(false);
     }
@@ -74,10 +113,17 @@ export const ChatWidget: React.FC = () => {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label="Mở trợ lý Cú"
-        className="fixed bottom-4 right-4 z-40 flex size-16 items-center justify-center rounded-full border border-blue-100 bg-white shadow-lg transition hover:scale-105 hover:shadow-xl">
-        <OwlMascot className="size-12" />
-      </button>
+      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2">
+        {nudge && (
+          <button type="button" onClick={() => setOpen(true)} className="rounded-2xl rounded-br-sm border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 shadow-lg">
+            Cần một gợi ý cho câu {quiz?.number} không?
+          </button>
+        )}
+        <button type="button" onClick={() => setOpen(true)} aria-label="Mở trợ lý Cú"
+          className="flex size-16 items-center justify-center rounded-full border border-blue-100 bg-white shadow-lg transition hover:scale-105 hover:shadow-xl">
+          <OwlMascot className="size-12" />
+        </button>
+      </div>
     );
   }
 
@@ -88,7 +134,7 @@ export const ChatWidget: React.FC = () => {
         <OwlMascot className="size-11" thinking={busy} />
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-bold text-slate-900">Cú · Trợ lý học tập</h2>
-          <p className="text-xs text-slate-500">{busy ? 'Đang suy nghĩ…' : 'Hỏi bài, lên kế hoạch ôn tập'}</p>
+          <p className="truncate text-xs text-slate-500">{busy ? 'Đang suy nghĩ…' : onQuiz && quiz ? `Câu ${quiz.number} · ${MODES.hint.status}` : MODES[mode].status}</p>
         </div>
         {messages.length > 0 && (
           <button type="button" onClick={() => setMessages([])} disabled={busy} aria-label="Xóa cuộc trò chuyện"
@@ -101,9 +147,9 @@ export const ChatWidget: React.FC = () => {
         {messages.length === 0 && (
           <div className="flex flex-col items-center gap-3 px-2 py-6 text-center">
             <OwlMascot className="size-24" />
-            <p className="text-sm text-slate-600">Chào bạn, mình là <strong>Cú</strong>. Bạn đang vướng bài nào?</p>
+            <p className="text-sm text-slate-600">{MODES[mode].greeting}</p>
             <div className="w-full space-y-2">
-              {SUGGESTIONS.map((s) => (
+              {MODES[mode].suggestions.map((s) => (
                 <button key={s} type="button" onClick={() => void send(s)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 hover:border-blue-400 hover:text-blue-700">{s}</button>
               ))}
             </div>

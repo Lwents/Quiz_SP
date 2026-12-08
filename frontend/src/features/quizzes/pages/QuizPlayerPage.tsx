@@ -1,6 +1,7 @@
 import { toast } from '../../../shared/stores/toastStore';
 ﻿import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useScreenStore } from '../../chatbot/screenStore';
 import { apiClient } from '../../../shared/api/client';
 import { AttemptStart } from '../../../shared/types';
 import { getQuestionRenderer } from '../../question/question-registry';
@@ -106,6 +107,16 @@ export const QuizPlayerPage: React.FC = () => {
       );
     }
   }, [currentIndex, markedReview, attempt]);
+
+  // Tell the study assistant which question is on screen (it stays away from timed quizzes).
+  const setQuizScreen = useScreenStore((state) => state.setQuiz);
+  useEffect(() => {
+    const question = attempt?.questions?.[currentIndex];
+    setQuizScreen(attempt && question
+      ? { attemptId: attempt.id, questionId: question.id, number: currentIndex + 1, timed: attempt.duration_minutes > 0 }
+      : null);
+    return () => setQuizScreen(null);
+  }, [attempt, currentIndex, setQuizScreen]);
 
   // 3. Track wall-clock duration and auto-sync periodically
   useEffect(() => {
