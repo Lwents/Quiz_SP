@@ -68,7 +68,7 @@ def test_export_round_trip_covers_tables_without_id_columns(monkeypatch):
 EXPECTED_TABLES = {
     "users", "subjects", "topics", "lessons", "questions", "quizzes",
     "quiz_questions", "attempts", "attempt_answers", "user_lesson_progress", "audit_logs",
-    "admin_settings", "login_sessions", "announcements", "announcement_reads", "user_presence", "email_verifications",
+    "admin_settings", "login_sessions", "announcements", "announcement_images", "announcement_reads", "user_presence", "email_verifications",
     "subject_access", "subject_unlocks", "answer_suggestions", "answer_verifications", "exam_events",
 }
 
@@ -121,7 +121,7 @@ def test_backup_supports_operational_settings_with_string_primary_key():
 
 def test_old_backup_initializes_new_operational_tables():
     backup = sample_backup()
-    for name in ("audit_logs", "admin_settings", "login_sessions", "announcements", "announcement_reads"):
+    for name in ("audit_logs", "admin_settings", "login_sessions", "announcements", "announcement_images", "announcement_reads"):
         backup["tables"].pop(name)
     backup["checksum"] = hashlib.sha256(_json_bytes(backup["tables"])).hexdigest()
     parsed, summary = parse_backup(_json_bytes(backup))

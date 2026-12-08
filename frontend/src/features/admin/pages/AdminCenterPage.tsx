@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Activity,
@@ -7,12 +7,14 @@ import {
   Database,
   HeartPulse,
   History,
+  ImagePlus,
   Settings2,
   ShieldCheck,
   Users,
   Monitor,
   RefreshCw,
 } from "lucide-react";
+import { AnnouncementImage } from "../../../shared/components/AnnouncementImage";
 import { apiClient } from "../../../shared/api/client";
 import { toast } from "../../../shared/stores/toastStore";
 import { AdminAnalyticsPage } from "./AdminAnalyticsPage";
@@ -156,6 +158,20 @@ function Operations({ tab }: { tab: string }) {
     message: "",
     audience: "ALL",
   });
+  const [noticeImage, setNoticeImage] = useState<{ file: File; preview: string } | null>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (noticeImage) URL.revokeObjectURL(noticeImage.preview);
+    };
+  }, [noticeImage]);
+
+  function clearNoticeImage() {
+    setNoticeImage(null);
+    if (imageInput.current) imageInput.current.value = "";
+  }
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -439,8 +455,18 @@ function Operations({ tab }: { tab: string }) {
             onSubmit={(e) => {
               e.preventDefault();
               void mutate(async () => {
-                await apiClient.post("/admin/announcements", notice);
+                if (noticeImage) {
+                  const form = new FormData();
+                  form.append("notice", JSON.stringify(notice));
+                  form.append("file", noticeImage.file);
+                  await apiClient.post("/admin/announcements/with-image", form, {
+                    headers: { "Content-Type": "multipart/form-data" },
+                  });
+                } else {
+                  await apiClient.post("/admin/announcements", notice);
+                }
                 setNotice({ title: "", message: "", audience: "ALL" });
+                clearNoticeImage();
               }, "Đã đăng thông báo");
             }}
           >
@@ -459,7 +485,7 @@ function Operations({ tab }: { tab: string }) {
             <textarea
               aria-label="Nội dung thông báo"
               className={adminInput}
-              required
+              required={!noticeImage}
               maxLength={4000}
               rows={4}
               placeholder="Nội dung"
@@ -468,6 +494,40 @@ function Operations({ tab }: { tab: string }) {
                 setNotice({ ...notice, message: e.target.value })
               }
             />
+            <div className="space-y-2 rounded-lg border border-dashed border-slate-300 p-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  className={`${adminButton} inline-flex items-center gap-2`}
+                  onClick={() => imageInput.current?.click()}
+                  disabled={busy}
+                >
+                  <ImagePlus size={17} /> {noticeImage ? "Đổi ảnh" : "Thêm ảnh"}
+                </button>
+                <input
+                  ref={imageInput}
+                  type="file"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  className="hidden"
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    if (!file) return;
+                    if (!file.size || file.size > 2 * 1024 * 1024) {
+                      toast.error("Chọn ảnh có dung lượng tối đa 2 MB.");
+                      event.currentTarget.value = "";
+                      return;
+                    }
+                    setNoticeImage({ file, preview: URL.createObjectURL(file) });
+                  }}
+                />
+                {noticeImage ? (
+                  <button type="button" disabled={busy} className="text-sm font-semibold text-rose-600" onClick={clearNoticeImage}>
+                    Gỡ ảnh
+                  </button>
+                ) : <span className="text-xs text-slate-500">JPG, PNG, GIF hoặc WebP · tối đa 2 MB</span>}
+              </div>
+              {noticeImage && <img className="max-h-60 max-w-full rounded-lg object-contain" src={noticeImage.preview} alt="Xem trước ảnh thông báo" />}
+            </div>
             <select
               aria-label="Nhóm nhận"
               className={adminInput}
@@ -504,9 +564,8 @@ function Operations({ tab }: { tab: string }) {
                     Gỡ
                   </button>
                 </div>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm">
-                  {n.message}
-                </p>
+                {n.message && <p className="mt-2 whitespace-pre-wrap break-words text-sm">{n.message}</p>}
+                {n.has_image && <AnnouncementImage id={n.id} />}
                 <p className="mt-2 text-xs text-slate-500">
                   {n.audience === "ALL"
                     ? "Tất cả"

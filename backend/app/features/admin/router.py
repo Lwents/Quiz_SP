@@ -1,4 +1,5 @@
 """Admin-only operational tools. Responses use explicit safe fields."""
+from base64 import b64decode, b64encode
 import os
 import shutil
 import time
@@ -6,7 +7,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, Field, field_validator, SecretStr
 from app.features.admin.confirmation import confirm_admin_password
 from sqlalchemy import select, func, and_, delete
@@ -18,13 +19,14 @@ from app.core.database import get_db
 from app.core.config import settings
 from app.core.security import get_password_hash
 from app.features.admin.policy import AdminPolicy, load_policy
-from app.features.admin.models import AdminSetting, Announcement, AnnouncementRead
+from app.features.admin.models import AdminSetting, Announcement, AnnouncementImage, AnnouncementRead
 from app.features.auth.models import LoginSession
 from app.features.admin.models import AuditLog
 from app.features.accounts.models import User, UserRole
 from app.features.attempts.models import Attempt, AttemptStatus
 from app.features.accounts.schemas import UserCreate, UserResponse
 from app.features.answer_suggestions.models import AnswerVerification
+from app.features.media.router import detect_image_extension
 
 router = APIRouter(prefix="/admin", tags=["administration"])
 admin_only = require_role(UserRole.ADMIN)
@@ -62,10 +64,10 @@ class AdminConfirmation(BaseModel):
 
 class NoticeInput(BaseModel):
     title: str = Field(min_length=1, max_length=160)
-    message: str = Field(min_length=1, max_length=4000)
+    message: str = Field(default="", max_length=4000)
     audience: Literal["ALL", "STUDENT", "ADMIN"] = "ALL"
 
-    @field_validator("title", "message")
+    @field_validator("title")
     @classmethod
     def nonempty(cls, value):
         if not value.strip():
@@ -218,19 +220,64 @@ async def reports(days: int = Query(30, ge=7, le=90), db: AsyncSession = Depends
             "scores": [{"label": label, "count": buckets[i]} for i, label in enumerate(["0–<20%", "20–<40%", "40–<60%", "60–<80%", "80–100%"])]}
 
 
-@router.post("/announcements", status_code=201)
-async def publish(data: NoticeInput, db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
-    notice = Announcement(**data.model_dump(), author_id=actor.id)
+ANNOUNCEMENT_IMAGE_LIMIT = 2 * 1024 * 1024
+ANNOUNCEMENT_IMAGE_TYPES = {
+    ".jpg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp",
+}
+
+
+async def save_announcement(data: NoticeInput, db: AsyncSession, actor: User, image: AnnouncementImage | None = None):
+    notice = Announcement(
+        id=uuid.uuid4(), title=data.title, message=data.message.strip(), audience=data.audience, author_id=actor.id,
+    )
     db.add(notice)
+    if image is not None:
+        await db.flush()
+        image.announcement_id = notice.id
+        db.add(image)
     db.add(AuditLog(user_id=actor.id, email=actor.email, action="notification_published"))
     await db.commit()
     return {"message": "Đã đăng thông báo trong ứng dụng"}
 
 
+@router.post("/announcements", status_code=201)
+async def publish(data: NoticeInput, db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
+    if not data.message.strip():
+        raise HTTPException(422, "Nhập nội dung hoặc đính kèm ảnh.")
+    return await save_announcement(data, db, actor)
+
+
+@router.post("/announcements/with-image", status_code=201)
+async def publish_with_image(
+    notice: str = Form(...),
+    file: UploadFile = File(...),
+    db: AsyncSession = Depends(get_db),
+    actor: User = Depends(admin_only),
+):
+    try:
+        data = NoticeInput.model_validate_json(notice)
+    except ValueError:
+        raise HTTPException(422, "Tiêu đề, nội dung hoặc nhóm nhận không hợp lệ.") from None
+
+    image_data = await file.read(ANNOUNCEMENT_IMAGE_LIMIT + 1)
+    if len(image_data) > ANNOUNCEMENT_IMAGE_LIMIT:
+        raise HTTPException(413, "Ảnh thông báo không được vượt quá 2 MB.")
+    extension = detect_image_extension(image_data)
+    if extension not in ANNOUNCEMENT_IMAGE_TYPES:
+        raise HTTPException(415, "Chỉ hỗ trợ ảnh JPG, PNG, GIF hoặc WebP.")
+    image = AnnouncementImage(extension=extension, data=b64encode(image_data).decode("ascii"))
+    return await save_announcement(data, db, actor, image)
+
+
+def announcement_has_image():
+    return select(AnnouncementImage.announcement_id).where(AnnouncementImage.announcement_id == Announcement.id).exists()
+
+
 @router.get("/announcements")
 async def announcements(db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
-    rows = (await db.execute(select(Announcement).order_by(Announcement.created_at.desc()).limit(100))).scalars().all()
-    return [{"id": n.id, "title": n.title, "message": n.message, "audience": n.audience, "created_at": n.created_at} for n in rows]
+    rows = (await db.execute(select(Announcement, announcement_has_image()).order_by(Announcement.created_at.desc()).limit(100))).all()
+    return [{"id": n.id, "title": n.title, "message": n.message, "audience": n.audience,
+             "created_at": n.created_at, "has_image": has_image} for n, has_image in rows]
 
 
 @router.delete("/announcements/{notice_id}")
@@ -247,16 +294,28 @@ inbox_router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 @inbox_router.get("")
 async def inbox(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
-    rows = (await db.execute(select(Announcement, AnnouncementRead.id).outerjoin(AnnouncementRead, and_(
+    rows = (await db.execute(select(Announcement, AnnouncementRead.id, announcement_has_image()).outerjoin(AnnouncementRead, and_(
         AnnouncementRead.announcement_id == Announcement.id, AnnouncementRead.user_id == user.id)).where(
         Announcement.audience.in_(["ALL", user.role.value])).order_by(Announcement.created_at.desc()).limit(50))).all()
     personal = (await db.scalars(select(AnswerVerification).where(
         AnswerVerification.user_id == user.id, AnswerVerification.status == "accepted",
     ).order_by(AnswerVerification.finished_at.desc()).limit(50))).all()
-    messages = [{"id": n.id, "title": n.title, "message": n.message, "created_at": n.created_at, "read": read_id is not None} for n, read_id in rows]
+    messages = [{"id": n.id, "title": n.title, "message": n.message, "created_at": n.created_at, "read": read_id is not None, "has_image": has_image} for n, read_id, has_image in rows]
     messages.extend({"id": job.id, "title": "Đáp án đóng góp đã được xác nhận", "message": job.message,
                      "created_at": job.finished_at, "read": job.notice_read_at is not None} for job in personal)
     return sorted(messages, key=lambda item: item["created_at"], reverse=True)[:50]
+
+
+@inbox_router.get("/{notice_id}/image")
+async def announcement_image(notice_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    query = select(AnnouncementImage).join(Announcement).where(AnnouncementImage.announcement_id == notice_id)
+    if user.role != UserRole.ADMIN:
+        query = query.where(Announcement.audience.in_(["ALL", user.role.value]))
+    image = await db.scalar(query)
+    if image is None or image.extension not in ANNOUNCEMENT_IMAGE_TYPES:
+        raise HTTPException(404, "Không tìm thấy ảnh thông báo.")
+    return Response(b64decode(image.data), media_type=ANNOUNCEMENT_IMAGE_TYPES[image.extension],
+                    headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
 
 @inbox_router.post("/{notice_id}/read")

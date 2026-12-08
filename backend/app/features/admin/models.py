@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import Column, String, DateTime, ForeignKey, UniqueConstraint, Index
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, UniqueConstraint, Index
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 
 from app.core.database import Base
@@ -19,6 +19,13 @@ class Announcement(Base, UUIDMixin, TimestampMixin):
     message = Column(String(4000), nullable=False)
     audience = Column(String(16), nullable=False, default="ALL")
     author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+
+
+class AnnouncementImage(Base):
+    __tablename__ = "announcement_images"
+    announcement_id = Column(UUID(as_uuid=True), ForeignKey("announcements.id", ondelete="CASCADE"), primary_key=True)
+    extension = Column(String(5), nullable=False)
+    data = Column(Text, nullable=False)
 
 
 class AnnouncementRead(Base, UUIDMixin):

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
+import { AnnouncementImage } from "../components/AnnouncementImage";
 import { apiClient } from "../api/client";
 type Message = {
   id: string;
@@ -7,6 +8,7 @@ type Message = {
   message: string;
   created_at: string;
   read: boolean;
+  has_image?: boolean;
 };
 export function NotificationInbox() {
   const [messages, setMessages] = useState<Message[]>([]);
@@ -84,9 +86,8 @@ export function NotificationInbox() {
                 className={`mb-3 rounded-xl border p-4 ${m.read ? "bg-white" : "border-blue-200 bg-blue-50"}`}
               >
                 <h3 className="font-bold">{m.title}</h3>
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">
-                  {m.message}
-                </p>
+                {m.message && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">{m.message}</p>}
+                {m.has_image && <AnnouncementImage id={m.id} />}
                 <p className="mt-2 text-xs text-slate-400">
                   {new Date(m.created_at).toLocaleString("vi-VN")}
                 </p>

@@ -28,6 +28,7 @@ export type Notice = {
   title: string;
   message: string;
   audience: string;
+  has_image?: boolean;
   created_at: string;
 };
 export type Policy = {

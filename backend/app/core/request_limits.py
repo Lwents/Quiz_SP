@@ -19,7 +19,7 @@ class RequestSizeLimitMiddleware:
             limit = 16 * 1024
         elif path.startswith("/api/v1/ai/"):
             limit = 32 * 1024
-        elif path == "/api/v1/exam-events/extract":
+        elif path in ("/api/v1/exam-events/extract", "/api/v1/admin/announcements/with-image"):
             limit = 3 * 1024 * 1024
         elif path.startswith("/api/v1/media/"):
             limit = 9 * 1024 * 1024
