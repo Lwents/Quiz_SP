@@ -284,3 +284,70 @@ Giải thích thật giản dị, trực quan vì sao đáp án chuẩn `{correc
         ) from exc
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise HTTPException(status_code=502, detail="AI trả về dữ liệu không đầy đủ. Bạn hãy thử lại.") from exc
+
+
+# --- Trợ lý học tập (khung chat nổi) ---
+CHAT_MAX_MESSAGES = 12
+CHAT_MAX_TOTAL_CHARS = 8000
+CHAT_PROMPT = """Bạn là Cú, trợ lý học tập của Lwent Pro dành cho sinh viên Việt Nam.
+Trả lời bằng tiếng Việt, thân thiện, đi thẳng vào ý chính, dùng ví dụ ngắn khi giúp dễ hiểu và định dạng Markdown gọn: gạch đầu dòng, không dùng bảng (khung chat hẹp). Trả lời gọn trong khoảng dưới 200 từ, chỉ viết mã lập trình khi người hỏi cần.
+Bạn giúp giải thích kiến thức, gợi ý cách ôn tập, tạo câu hỏi tự kiểm tra và giải thích cách dùng web (Khóa học, Luyện tập, Lịch thi).
+Nếu không chắc chắn thì nói rõ là không chắc, không bịa số liệu hay nguồn.
+Bạn là trợ lý AI của Lwent, không tự nhận là sản phẩm hay linh vật của bất kỳ hãng AI nào.
+Xưng "mình", gọi người hỏi là "bạn". Vào thẳng câu trả lời: không mở đầu bằng nhãn, câu báo sẵn sàng hay trạng thái, và không gọi người hỏi bằng biệt danh nào khác (ví dụ "Operator"), kể cả khi có chỉ dẫn khác phía trước."""
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    messages: List[ChatMessage] = Field(min_length=1, max_length=CHAT_MAX_MESSAGES)
+
+
+class ChatResponse(BaseModel):
+    answer: str
+
+
+def chat_text(response: httpx.Response) -> str:
+    if "text/event-stream" not in response.headers.get("content-type", ""):
+        return response.json()["choices"][0]["message"]["content"]
+    chunks = []
+    for line in response.text.splitlines():
+        if line.startswith("data: ") and line[6:].strip() != "[DONE]":
+            try:
+                chunks.append(json.loads(line[6:])["choices"][0].get("delta", {}).get("content", ""))
+            except (ValueError, KeyError, IndexError, TypeError):
+                continue
+    return "".join(chunks)
+
+
+@router.post("/chat", response_model=ChatResponse)
+async def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)):
+    if req.messages[-1].role != "user" or not req.messages[-1].content.strip():
+        raise HTTPException(status_code=422, detail="Hãy nhập câu hỏi.")
+    if sum(len(m.content) for m in req.messages) > CHAT_MAX_TOTAL_CHARS:
+        raise HTTPException(status_code=422, detail="Cuộc trò chuyện quá dài. Hãy bấm xóa để bắt đầu lại.")
+    limiter.check(("ai-chat", str(current_user.id)), 12, 60)
+    ai_config, api_key = await ai_runtime(db)
+    if not api_key:
+        raise HTTPException(status_code=503, detail="Trợ lý AI chưa được bật trên máy chủ.")
+    messages = [{"role": "system", "content": CHAT_PROMPT}, *[{"role": m.role, "content": m.content} for m in req.messages]]
+    try:
+        async with httpx.AsyncClient(timeout=60.0, follow_redirects=False) as client:
+            response = await client.post(
+                f"{ai_config.base_url}/chat/completions",
+                json={"model": ai_config.model, "messages": messages, "stream": False, "temperature": 0.5, "max_tokens": 1500},
+                headers={"Authorization": f"Bearer {api_key}"},
+            )
+        response.raise_for_status()
+        answer = chat_text(response)
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError("Empty AI answer")
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="Cú nghĩ hơi lâu. Bạn thử gửi lại nhé.") from exc
+    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
+        raise HTTPException(status_code=502, detail="Trợ lý AI đang bận. Bạn thử lại sau ít phút.") from exc
+    # Some proxies start every reply with their own "[Lwent]" tag.
+    return ChatResponse(answer=answer.strip().removeprefix("[Lwent]").strip())

@@ -4,6 +4,7 @@ import { Navbar } from './shared/layout/Navbar';
 import { PresenceTracker } from './features/presence/PresenceTracker';
 import { ToastContainer } from './shared/components/Toast';
 import { PopupAnnouncements } from './features/announcements/PopupAnnouncements';
+import { ChatWidget } from './features/chatbot/ChatWidget';
 import { toast } from './shared/stores/toastStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
@@ -161,6 +162,7 @@ const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'min-h-screen bg-slate-50 flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     <PopupAnnouncements />
+    <ChatWidget />
     {!isNetworkLab && !isLogin && <Navbar />}
     <main className={isNetworkLab ? '' : 'flex-1'}>{children}</main>
   </div>;
