@@ -66,6 +66,7 @@ def test_export_round_trip_covers_tables_without_id_columns(monkeypatch):
 
 
 EXPECTED_TABLES = {
+    "announcement_popups", "popup_dismissals",
     "users", "subjects", "topics", "lessons", "questions", "quizzes",
     "quiz_questions", "attempts", "attempt_answers", "user_lesson_progress", "audit_logs",
     "admin_settings", "login_sessions", "announcements", "announcement_reads", "user_presence", "email_verifications",

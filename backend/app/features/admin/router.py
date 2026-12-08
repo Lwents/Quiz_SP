@@ -18,7 +18,7 @@ from app.core.database import get_db
 from app.core.config import settings
 from app.core.security import get_password_hash
 from app.features.admin.policy import AdminPolicy, load_policy
-from app.features.admin.models import AdminSetting, Announcement, AnnouncementRead
+from app.features.admin.models import AdminSetting, Announcement, AnnouncementPopup, AnnouncementRead, PopupDismissal
 from app.features.auth.models import LoginSession
 from app.features.admin.models import AuditLog
 from app.features.accounts.models import User, UserRole
@@ -65,12 +65,43 @@ class NoticeInput(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     audience: Literal["ALL", "STUDENT", "ADMIN"] = "ALL"
 
+    popup: bool = False
+    image_url: str | None = Field(default=None, max_length=500)
+    link_url: str | None = Field(default=None, max_length=300)
+    link_label: str | None = Field(default=None, max_length=60)
+
     @field_validator("title", "message")
     @classmethod
     def nonempty(cls, value):
         if not value.strip():
             raise ValueError("Nội dung không được để trống")
         return value.strip()
+
+    @field_validator("image_url")
+    @classmethod
+    def safe_image(cls, value):
+        value = (value or "").strip()
+        if not value:
+            return None
+        if not (value.startswith(("https://", "http://")) or value.startswith("/media/")):
+            raise ValueError("Đường dẫn ảnh không hợp lệ")
+        return value
+
+    @field_validator("link_url")
+    @classmethod
+    def internal_link(cls, value):
+        value = (value or "").strip()
+        if not value:
+            return None
+        # Only pages of this site: a popup must not send learners to another website.
+        if not value.startswith("/") or value.startswith("//") or "\\" in value or any(c.isspace() for c in value):
+            raise ValueError("Nút bấm chỉ được dẫn tới trang trong web, ví dụ /exam-schedule")
+        return value
+
+    @field_validator("link_label")
+    @classmethod
+    def trimmed_label(cls, value):
+        return (value or "").strip() or None
 
 
 @router.get("/policy", response_model=AdminPolicy)
@@ -220,8 +251,12 @@ async def reports(days: int = Query(30, ge=7, le=90), db: AsyncSession = Depends
 
 @router.post("/announcements", status_code=201)
 async def publish(data: NoticeInput, db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
-    notice = Announcement(**data.model_dump(), author_id=actor.id)
+    notice = Announcement(title=data.title, message=data.message, audience=data.audience, author_id=actor.id)
     db.add(notice)
+    if data.popup:
+        await db.flush()
+        db.add(AnnouncementPopup(announcement_id=notice.id, image_url=data.image_url, link_url=data.link_url,
+                                 link_label=data.link_label))
     db.add(AuditLog(user_id=actor.id, email=actor.email, action="notification_published"))
     await db.commit()
     return {"message": "Đã đăng thông báo trong ứng dụng"}
@@ -229,13 +264,21 @@ async def publish(data: NoticeInput, db: AsyncSession = Depends(get_db), actor: 
 
 @router.get("/announcements")
 async def announcements(db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
-    rows = (await db.execute(select(Announcement).order_by(Announcement.created_at.desc()).limit(100))).scalars().all()
-    return [{"id": n.id, "title": n.title, "message": n.message, "audience": n.audience, "created_at": n.created_at} for n in rows]
+    rows = (await db.execute(
+        select(Announcement, AnnouncementPopup)
+        .outerjoin(AnnouncementPopup, AnnouncementPopup.announcement_id == Announcement.id)
+        .order_by(Announcement.created_at.desc()).limit(100)
+    )).all()
+    return [{"id": n.id, "title": n.title, "message": n.message, "audience": n.audience, "created_at": n.created_at,
+             "popup": p is not None, "image_url": p.image_url if p else None, "link_url": p.link_url if p else None,
+             "link_label": p.link_label if p else None} for n, p in rows]
 
 
 @router.delete("/announcements/{notice_id}")
 async def remove_notice(notice_id: uuid.UUID, db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
     await db.execute(delete(AnnouncementRead).where(AnnouncementRead.announcement_id == notice_id))
+    await db.execute(delete(PopupDismissal).where(PopupDismissal.announcement_id == notice_id))
+    await db.execute(delete(AnnouncementPopup).where(AnnouncementPopup.announcement_id == notice_id))
     await db.execute(delete(Announcement).where(Announcement.id == notice_id))
     db.add(AuditLog(user_id=actor.id, email=actor.email, action="notification_removed"))
     await db.commit()
@@ -257,6 +300,32 @@ async def inbox(db: AsyncSession = Depends(get_db), user: User = Depends(get_cur
     messages.extend({"id": job.id, "title": "Đáp án đóng góp đã được xác nhận", "message": job.message,
                      "created_at": job.finished_at, "read": job.notice_read_at is not None} for job in personal)
     return sorted(messages, key=lambda item: item["created_at"], reverse=True)[:50]
+
+
+@inbox_router.get("/popup")
+async def popups(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    """Popups for this user's group that they have not asked to hide, newest first."""
+    rows = (await db.execute(
+        select(Announcement, AnnouncementPopup)
+        .join(AnnouncementPopup, AnnouncementPopup.announcement_id == Announcement.id)
+        .outerjoin(PopupDismissal, and_(PopupDismissal.announcement_id == Announcement.id, PopupDismissal.user_id == user.id))
+        .where(Announcement.audience.in_(["ALL", user.role.value]), PopupDismissal.id.is_(None))
+        .order_by(Announcement.created_at.desc()).limit(5)
+    )).all()
+    return [{"id": n.id, "title": n.title, "message": n.message, "image_url": p.image_url,
+             "link_url": p.link_url, "link_label": p.link_label} for n, p in rows]
+
+
+@inbox_router.post("/{notice_id}/popup-dismiss")
+async def dismiss_popup(notice_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    found = (await db.execute(select(Announcement.id).where(
+        Announcement.id == notice_id, Announcement.audience.in_(["ALL", user.role.value])))).scalar_one_or_none()
+    if found is None:
+        raise HTTPException(404, "Không tìm thấy thông báo")
+    from sqlalchemy.dialects.postgresql import insert
+    await db.execute(insert(PopupDismissal).values(id=uuid.uuid4(), announcement_id=notice_id, user_id=user.id).on_conflict_do_nothing())
+    await db.commit()
+    return {"message": "Sẽ không hiển thị lại thông báo này"}
 
 
 @inbox_router.post("/{notice_id}/read")

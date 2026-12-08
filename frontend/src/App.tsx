@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation } fro
 import { Navbar } from './shared/layout/Navbar';
 import { PresenceTracker } from './features/presence/PresenceTracker';
 import { ToastContainer } from './shared/components/Toast';
+import { PopupAnnouncements } from './features/announcements/PopupAnnouncements';
 import { toast } from './shared/stores/toastStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
@@ -159,6 +160,7 @@ const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
   return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'min-h-screen bg-slate-50 flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
+    <PopupAnnouncements />
     {!isNetworkLab && !isLogin && <Navbar />}
     <main className={isNetworkLab ? '' : 'flex-1'}>{children}</main>
   </div>;

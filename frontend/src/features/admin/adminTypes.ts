@@ -29,6 +29,10 @@ export type Notice = {
   message: string;
   audience: string;
   created_at: string;
+  popup?: boolean;
+  image_url?: string | null;
+  link_url?: string | null;
+  link_label?: string | null;
 };
 export type Policy = {
   registration_enabled: boolean;

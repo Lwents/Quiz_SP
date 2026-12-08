@@ -29,6 +29,29 @@ class AnnouncementRead(Base, UUIDMixin):
     read_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
 
 
+class AnnouncementPopup(Base):
+    """An announcement that also opens in the middle of the screen, with an optional picture and button.
+
+    Kept in its own table so existing databases get it from create_all without a migration.
+    """
+
+    __tablename__ = "announcement_popups"
+    announcement_id = Column(UUID(as_uuid=True), ForeignKey("announcements.id", ondelete="CASCADE"), primary_key=True)
+    image_url = Column(String(500), nullable=True)
+    link_url = Column(String(300), nullable=True)  # a page inside the app, e.g. /exam-schedule
+    link_label = Column(String(60), nullable=True)
+
+
+class PopupDismissal(Base, UUIDMixin):
+    """The user ticked "Không hiển thị lại" for this popup."""
+
+    __tablename__ = "popup_dismissals"
+    __table_args__ = (UniqueConstraint("announcement_id", "user_id"),)
+    announcement_id = Column(UUID(as_uuid=True), ForeignKey("announcements.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    dismissed_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
 class AuditLog(Base, UUIDMixin):
     """Minimal, privacy-conscious authentication audit trail.
 

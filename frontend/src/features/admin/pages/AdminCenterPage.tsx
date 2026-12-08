@@ -23,6 +23,7 @@ import { AdminIntegrationsPage } from "./AdminIntegrationsPage";
 import { BackupSettingsPage } from "./BackupSettingsPage";
 import { dateTime, eventNames, exportCsv } from "../adminTypes";
 import type { Event, Session, Policy, Notice } from "../adminTypes";
+import { PopupFields, EMPTY_POPUP } from "../../announcements/PopupFields";
 
 const tabs = [
   { id: "overview", name: "Tổng quan & biểu đồ", icon: ChartNoAxesCombined },
@@ -155,6 +156,7 @@ function Operations({ tab }: { tab: string }) {
     title: "",
     message: "",
     audience: "ALL",
+    ...EMPTY_POPUP,
   });
   const load = useCallback(async () => {
     setLoading(true);
@@ -440,7 +442,7 @@ function Operations({ tab }: { tab: string }) {
               e.preventDefault();
               void mutate(async () => {
                 await apiClient.post("/admin/announcements", notice);
-                setNotice({ title: "", message: "", audience: "ALL" });
+                setNotice({ title: "", message: "", audience: "ALL", ...EMPTY_POPUP });
               }, "Đã đăng thông báo");
             }}
           >
@@ -480,6 +482,12 @@ function Operations({ tab }: { tab: string }) {
               <option value="STUDENT">Sinh viên</option>
               <option value="ADMIN">Quản trị viên</option>
             </select>
+            <PopupFields
+              value={notice}
+              title={notice.title}
+              message={notice.message}
+              onChange={(popup) => setNotice({ ...notice, ...popup })}
+            />
             <button className={adminButton} disabled={busy}>
               Đăng thông báo
             </button>
@@ -508,6 +516,7 @@ function Operations({ tab }: { tab: string }) {
                   {n.message}
                 </p>
                 <p className="mt-2 text-xs text-slate-500">
+                  {n.popup && <span className="mr-2 rounded-full bg-blue-100 px-2 py-0.5 font-semibold text-blue-700">Hiện nổi</span>}
                   {n.audience === "ALL"
                     ? "Tất cả"
                     : n.audience === "ADMIN"
