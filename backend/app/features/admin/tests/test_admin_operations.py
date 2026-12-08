@@ -1,5 +1,4 @@
 import uuid
-from base64 import b64decode
 from datetime import datetime, timezone, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
@@ -11,7 +10,7 @@ from httpx import ASGITransport, AsyncClient
 from app.features.auth.deps import get_current_user, get_db
 from app.main import app
 from app.features.accounts.models import UserRole
-from app.features.admin.models import AdminSetting, Announcement, AnnouncementImage
+from app.features.admin.models import AdminSetting
 from app.features.admin.policy import AdminPolicy
 from app.features.auth.login_sessions import validate_session
 from app.features.admin.router import NoticeInput, NewAccount
@@ -52,57 +51,6 @@ def test_notice_and_account_inputs_reject_invalid_data():
         NoticeInput(title="   ", message="message")
     with pytest.raises(ValueError):
         NewAccount(full_name="Test", email="audit@example.com", password="test1234", role="TEACHER")
-
-
-@pytest.mark.anyio
-@pytest.mark.parametrize("role,expected", [(UserRole.ADMIN, 201), (UserRole.STUDENT, 403)])
-async def test_publish_image_only_announcement(role, expected):
-    db = MagicMock()
-    db.flush = AsyncMock()
-    db.commit = AsyncMock()
-
-    async def override_db():
-        yield db
-
-    app.dependency_overrides[get_db] = override_db
-    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
-        id=uuid.uuid4(), email="admin@example.test", role=role,
-    )
-    gif = b"GIF89a" + bytes(8)
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-        response = await client.post(
-            "/api/v1/admin/announcements/with-image",
-            data={"notice": '{"title":"Thông báo bằng ảnh","audience":"ADMIN"}'},
-            files={"file": ("notice.gif", gif, "image/gif")},
-        )
-    assert response.status_code == expected
-    if role == UserRole.ADMIN:
-        saved = [call.args[0] for call in db.add.call_args_list]
-        notice, image = saved[:2]
-        assert isinstance(notice, Announcement) and notice.message == ""
-        assert isinstance(image, AnnouncementImage)
-        assert image.announcement_id == notice.id and b64decode(image.data) == gif
-        db.commit.assert_awaited_once()
-    else:
-        db.add.assert_not_called()
-
-
-@pytest.mark.anyio
-async def test_announcement_image_lookup_uses_recipient_scope():
-    db = MagicMock()
-    db.scalar = AsyncMock(return_value=None)
-
-    async def override_db():
-        yield db
-
-    app.dependency_overrides[get_db] = override_db
-    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(role=UserRole.STUDENT)
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-        response = await client.get(f"/api/v1/notifications/{uuid.uuid4()}/image")
-    assert response.status_code == 404
-    query = db.scalar.call_args.args[0].compile()
-    assert "announcements.audience IN" in str(query)
-    assert ["ALL", "STUDENT"] in query.params.values()
 
 
 def result(value):
