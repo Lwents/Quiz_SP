@@ -77,7 +77,7 @@ async def call(user: ToolUser, method: str, path: str, **kwargs):
 async def status(user: CurrentUser):
     can_view_results = user.role == UserRole.ADMIN
     if not enabled():
-        return {"enabled": False, "running": False, "stopping": False, "passJob": None,
+        return {"enabled": False, "running": False, "stopping": False, "queuePosition": None, "passJob": None,
                 "logs": [], "canViewResults": can_view_results}
     data = await call(user, "GET", "/api/status")
     data["canViewResults"] = can_view_results

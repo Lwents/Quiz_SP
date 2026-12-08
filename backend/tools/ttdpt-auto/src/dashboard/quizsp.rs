@@ -1,4 +1,6 @@
-use super::{Web, Work, error, files, json_response, launch, read_body, recent_log, req_header};
+use super::{
+    QueuedPass, Web, Work, error, files, json_response, launch, read_body, recent_log, req_header,
+};
 use crate::{
     runner::pass,
     storage::{App, read_default, text, write_json},
@@ -128,31 +130,39 @@ fn verification_status(web: &Web, app: App, owner: Uuid, id: Uuid) -> Result<Val
 }
 
 fn status(web: &Web, app: &App, owner: Uuid) -> Result<Value> {
-    let (running, stopping) = {
-        let control = web.control.lock().unwrap();
-        let current = control
-            .stop
-            .as_ref()
-            .filter(|_| control.owner == Some(owner));
-        (
-            current.is_some(),
-            current.is_some_and(|stop| stop.load(Ordering::Relaxed)),
-        )
-    };
+    let control = web.control.lock().unwrap();
+    let current = control
+        .stop
+        .as_ref()
+        .filter(|_| control.owner == Some(owner));
+    let running = current.is_some();
+    let pass_running = running && control.passing;
+    let stopping = current.is_some_and(|stop| stop.load(Ordering::Relaxed));
+    let queue_position = control
+        .queued_passes
+        .iter()
+        .position(|entry| entry.owner == owner)
+        .map(|index| index + 1);
     let mut job: Value = read_default(&app.pass_path(), || Value::Null)?;
-    if !running
+    if pass_running && job["status"] == "queued" {
+        job["status"] = json!("signing_in");
+    } else if !pass_running
+        && queue_position.is_none()
         && matches!(
             job["status"].as_str(),
-            Some("signing_in" | "scanning" | "running")
+            Some("queued" | "signing_in" | "scanning" | "running")
         )
     {
         job["status"] = json!("interrupted");
-        job["message"] = json!("Phiên trước bị gián đoạn khi dịch vụ khởi động lại.");
+        job["message"] =
+            json!("Phiên trước bị gián đoạn khi dịch vụ khởi động lại. Vui lòng gửi lại yêu cầu.");
     }
+    drop(control);
     Ok(json!({
         "enabled": configured(app),
         "running": running,
         "stopping": stopping,
+        "queuePosition": queue_position,
         "passJob": job,
         "logs": recent_log(&app.log_path()),
     }))
@@ -204,19 +214,71 @@ pub(super) fn dispatch(web: &Web, request: &mut Request, path: &str, part: &str)
                 Err(err) => return error(400, err),
             };
             let mut control = web.control.lock().unwrap();
-            if control.stop.is_some() {
-                return error(409, "Công cụ đang xử lý một phiên. Hãy thử lại sau.");
+            if (control.passing && control.owner == Some(owner))
+                || control
+                    .queued_passes
+                    .iter()
+                    .any(|entry| entry.owner == owner)
+            {
+                return error(409, "Bạn đã có lượt đang chạy hoặc đang chờ.");
             }
-            match launch(web, &mut control, app, Work::Pass(pass)) {
+            let queued = control.stop.is_some();
+            let job_status = if queued { "queued" } else { "signing_in" };
+            if write_json(
+                &app.pass_path(),
+                &json!({"status": job_status, "topics": []}),
+            )
+            .is_err()
+            {
+                return error(500, "Không lưu được yêu cầu làm bài.");
+            }
+            if queued {
+                control.queued_passes.push_back(QueuedPass {
+                    owner,
+                    app,
+                    request: pass,
+                });
+                return json_response(
+                    202,
+                    json!({"ok": true, "queuePosition": control.queued_passes.len()}),
+                );
+            }
+            match launch(web, &mut control, app.clone(), Work::Pass(pass)) {
                 Ok(()) => {
                     control.owner = Some(owner);
-                    json_response(202, json!({"ok": true}))
+                    json_response(202, json!({"ok": true, "queuePosition": null}))
                 }
-                Err(_) => error(500, "Không khởi động được công cụ."),
+                Err(_) => {
+                    let _ = write_json(
+                        &app.pass_path(),
+                        &json!({
+                            "status": "error", "topics": [], "message": "Không khởi động được công cụ."
+                        }),
+                    );
+                    error(500, "Không khởi động được công cụ.")
+                }
             }
         }
         (&Method::Post, "/api/pass/stop") => {
-            let control = web.control.lock().unwrap();
+            let mut control = web.control.lock().unwrap();
+            if let Some(index) = control
+                .queued_passes
+                .iter()
+                .position(|entry| entry.owner == owner)
+            {
+                if write_json(
+                    &app.pass_path(),
+                    &json!({
+                        "status": "stopped", "topics": [], "message": "Đã hủy lượt chờ."
+                    }),
+                )
+                .is_err()
+                {
+                    return error(500, "Không hủy được lượt chờ.");
+                }
+                control.queued_passes.remove(index);
+                return json_response(202, json!({"ok": true, "cancelled": true}));
+            }
             let Some(stop) = control
                 .stop
                 .as_ref()

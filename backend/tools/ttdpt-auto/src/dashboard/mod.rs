@@ -9,6 +9,7 @@ use anyhow::{Result, bail};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::{Value, json};
 use std::{
+    collections::VecDeque,
     env,
     fs::File,
     io::{Read, Seek, SeekFrom},
@@ -38,6 +39,14 @@ struct Control {
     passing: bool,
     owner: Option<Uuid>,
     verification_id: Option<Uuid>,
+    queued_passes: VecDeque<QueuedPass>,
+    shutting_down: bool,
+}
+
+struct QueuedPass {
+    owner: Uuid,
+    app: App,
+    request: runner::pass::Request,
 }
 struct Web {
     app: Arc<App>,
@@ -153,22 +162,42 @@ fn launch(web: &Web, control: &mut Control, app: App, work: Work) -> Result<()> 
     thread::Builder::new()
         .name("ttdpt-runner".into())
         .spawn(move || {
-            let outcome = match work {
-                Work::Practice(options) => runner::run(&app, options, &handle),
-                Work::Pass(request) => runner::pass::run(&app, request, &handle),
-                Work::Verify(request) => runner::run_verification(app.clone(), request, &handle),
-            };
-            if let Err(error) = &outcome {
-                app.log(format!("LỖI: {error:#}"));
+            let mut lock = lock;
+            let (mut app, mut work, mut handle) = (app, work, handle);
+            loop {
+                let outcome = match work {
+                    Work::Practice(options) => runner::run(&app, options, &handle),
+                    Work::Pass(request) => runner::pass::run(&app, request, &handle),
+                    Work::Verify(request) => {
+                        runner::run_verification(app.clone(), request, &handle)
+                    }
+                };
+                if let Err(error) = &outcome {
+                    app.log(format!("LỖI: {error:#}"));
+                }
+                let mut control = shared.lock().unwrap();
+                control.verification_id = None;
+                if !control.shutting_down
+                    && let Some(next) = control.queued_passes.pop_front()
+                {
+                    app = next.app;
+                    work = Work::Pass(next.request);
+                    handle = Arc::new(AtomicBool::new(false));
+                    control.stop = Some(Arc::clone(&handle));
+                    control.owner = Some(next.owner);
+                    control.last_exit = None;
+                    control.checking = false;
+                    control.passing = true;
+                    continue;
+                }
+                drop(lock.take());
+                control.last_exit = Some(if outcome.is_ok() { 0 } else { 1 });
+                control.stop = None;
+                control.checking = false;
+                control.passing = false;
+                control.owner = None;
+                break;
             }
-            let mut control = shared.lock().unwrap();
-            drop(lock);
-            control.last_exit = Some(if outcome.is_ok() { 0 } else { 1 });
-            control.stop = None;
-            control.checking = false;
-            control.passing = false;
-            control.owner = None;
-            control.verification_id = None;
         })?;
     control.stop = Some(stop);
     control.last_exit = None;
@@ -402,8 +431,13 @@ pub fn serve(app: Arc<App>, scoped: bool) -> Result<()> {
             });
         }
     });
-    if let Some(stop) = web.control.lock().unwrap().stop.as_ref() {
-        stop.store(true, Ordering::Relaxed);
+    {
+        let mut control = web.control.lock().unwrap();
+        control.shutting_down = true;
+        control.queued_passes.clear();
+        if let Some(stop) = control.stop.as_ref() {
+            stop.store(true, Ordering::Relaxed);
+        }
     }
     while web.control.lock().unwrap().stop.is_some() {
         thread::sleep(Duration::from_millis(250));

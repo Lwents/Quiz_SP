@@ -17,7 +17,7 @@ use url::Url;
 use uuid::Uuid;
 
 const TOPICS: &str = include_str!("../../assets/site/pass_topics.js");
-const RESULTS_DIR: &str = "Luyện trên 80%";
+const RESULTS_DIR: &str = "Bài luyện tập";
 
 pub struct Request {
     username: String,
@@ -68,7 +68,6 @@ struct Topic {
     name: String,
     url: String,
     passed: Option<bool>,
-    threshold: Option<f64>,
 }
 
 #[derive(Clone, Copy, Serialize)]
@@ -90,7 +89,6 @@ struct TopicProgress {
     id: String,
     name: String,
     phase: Phase,
-    threshold: Option<f64>,
     opened: u64,
     submitted: u64,
     best: Option<f64>,
@@ -109,7 +107,6 @@ impl From<&Topic> for TopicProgress {
                 Some(false) => Phase::Waiting,
                 None => Phase::Unknown,
             },
-            threshold: topic.threshold,
             opened: 0,
             submitted: 0,
             best: None,
@@ -229,18 +226,12 @@ fn record_attempt(
         progress.best = Some(score);
         progress.score_source = info["nguon_diem"].as_str().map(str::to_owned);
     }
-    let minimum = progress.threshold.unwrap_or(80.0);
-    if score > 80.0 && score >= minimum {
-        let topic = discover(app, browser)?
-            .into_iter()
-            .find(|topic| topic.id == app.topic_id);
-        progress.site_passed = topic.and_then(|topic| topic.passed);
-        if progress.site_passed == Some(true) {
-            progress.phase = Phase::Passed;
-        } else {
-            progress.message =
-                Some("Điểm đã vượt mốc, đang chờ trang chủ đề xác nhận đã đạt.".into());
-        }
+    progress.site_passed = discover(app, browser)?
+        .into_iter()
+        .find(|topic| topic.id == app.topic_id)
+        .and_then(|topic| topic.passed);
+    if progress.site_passed == Some(true) {
+        progress.phase = Phase::Passed;
     }
     app.log(format!(
         "{}: lượt {} có kết quả {score}%.",
@@ -288,7 +279,7 @@ fn work_topic(
     let url = Url::parse(&topic.url)?;
     job.topics[index].phase = Phase::Working;
     write_json(status_path, job)?;
-    app.log(format!("Tự vượt 80%: đang làm {}.", topic.name));
+    app.log(format!("Đang làm bài {}.", topic.name));
     while !stop.load(Ordering::Relaxed) {
         if job.limit > 0 && job.topics[index].opened >= job.limit {
             job.topics[index].phase = Phase::Limit;

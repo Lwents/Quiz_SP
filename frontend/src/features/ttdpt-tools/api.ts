@@ -17,9 +17,10 @@ export interface ToolStatus {
   enabled: boolean;
   running: boolean;
   stopping: boolean;
+  queuePosition?: number | null;
   canViewResults: boolean;
   passJob: {
-    status: 'signing_in' | 'scanning' | 'running' | 'complete' | 'incomplete' | 'stopped' | 'interrupted' | 'error';
+    status: 'queued' | 'signing_in' | 'scanning' | 'running' | 'complete' | 'incomplete' | 'stopped' | 'interrupted' | 'error';
     folder?: string;
     topics: TopicProgress[];
     message: string | null;

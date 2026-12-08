@@ -83,20 +83,22 @@ fn login(app: &App, browser: &mut Browser) -> Result<()> {
     let status = browser.wait_for(
         r#"(() => {
           if (document.readyState === 'loading') return false;
+          const alerts = [...document.querySelectorAll('.alert,.alert-danger,.error,.text-danger,[role="alert"]')];
+          const loginText = /tài khoản|mật khẩu|đăng nhập|username|password|credentials|login/iu;
+          const failure = /sai|không đúng|không hợp lệ|thất bại|không tồn tại|invalid|incorrect|failed/iu;
+          if (alerts.some(node => loginText.test(node.textContent) && failure.test(node.textContent))) return 'rejected';
           if (!document.querySelector('input[name=password]')) return 'signed_in';
-          const alerts = [...document.querySelectorAll('.alert-danger,[role="alert"]')];
-          if (alerts.some(node => /mật khẩu|đăng nhập|invalid|credentials/i.test(node.textContent))) return 'rejected';
           return false;
         })()"#,
         Duration::from_secs(35),
     ).map_err(|error| {
         if error.is::<DialogOpened>() {
-            return error.context("Trang học hiện hộp thoại khi đăng nhập. Mở trang học để kiểm tra thông báo tài khoản.");
+            return error.context("Trang học hiện hộp thoại khi đăng nhập. Hãy kiểm tra lại tài khoản và mật khẩu Learning2ne1.");
         }
         error.context("Trang học chưa xác nhận đăng nhập sau 35 giây. Vui lòng thử lại.")
     })?;
     if status == "rejected" {
-        bail!("Trang học từ chối đăng nhập. Kiểm tra tài khoản và mật khẩu.");
+        bail!("Trang học từ chối đăng nhập. Hãy kiểm tra lại tài khoản và mật khẩu Learning2ne1.");
     }
     Ok(())
 }

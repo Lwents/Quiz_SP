@@ -140,7 +140,7 @@ class PassPractice(Practice):
                       for qid, (_, answer) in self.questions().items()]
             self.server.pass_grades.append(grades)
             score = sum(grades) * 100 // len(grades)
-            if score >= 80:
+            if score >= self.server.pass_score:
                 self.server.pass_marker = True
             attempt = len(self.server.pass_grades)
             return self.reply(f'Điểm của bạn: {score}% <a href="/question_feedback.php?id_de_luyen_tap=pass_{attempt}">Feedback</a>')
@@ -160,6 +160,9 @@ class PassPractice(Practice):
         body = self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode()
         if self.path == "/fixture-login":
             fields = parse_qs(body)
+            self.server.login_order.append(fields.get("username", [""])[0])
+            if self.server.login_gate:
+                self.server.login_gate.wait(timeout=10)
             if fields.get("username") == ["test-account"] and fields.get("password") == ["test:password"]:
                 self.send_response(303)
                 self.send_header("Location", "/view/chude_8.html")
@@ -208,6 +211,8 @@ class EndToEnd(unittest.TestCase):
         self.site.pass_fixture, self.site.pass_marker = False, False
         self.site.comp228_fixture = False
         self.site.bad_login_dialog = False
+        self.site.pass_score = 81
+        self.site.login_gate, self.site.login_order = None, []
         self.site.pass_opened, self.site.pass_grades = [], []
         self.site.rate_limited_calls, self.site.retry_after, self.site.model_timestamps = 0, "1", []
         self.site.model_requests, self.site.truncated_calls = [], 0
@@ -423,8 +428,9 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(self.site.submitted, [])
         self.assertFalse(saved["pending"])
 
-    def test_pass_mode_skips_passed_topic_and_tries_again_at_exactly_80(self):
+    def test_pass_mode_accepts_exactly_80_if_site_marks_passed(self):
         self.site.pass_fixture = True
+        self.site.pass_score = 80
         self.request("/api/pass", {"credentials": "bad-format"}, expected=400)
         self.request("/api/pass", {"username": "test-account", "password": ""}, expected=400)
         self.request("/api/pass", {"username": " ", "password": "test:password"}, expected=400)
@@ -434,9 +440,9 @@ class EndToEnd(unittest.TestCase):
         result = self.wait_runner(lambda x: not x["running"] and x["passJob"]["status"] == "complete", "course pass")
         first, second = result["passJob"]["topics"]
         self.assertEqual((first["phase"], first["submitted"]), ("already_passed", 0))
-        self.assertEqual((second["phase"], second["submitted"], second["best"]), ("passed", 2, 100))
-        self.assertEqual(self.site.pass_opened, ["34", "34"])
-        self.assertEqual([sum(grades) for grades in self.site.pass_grades], [4, 5])
+        self.assertEqual((second["phase"], second["submitted"], second["best"]), ("passed", 1, 80))
+        self.assertEqual(self.site.pass_opened, ["34"])
+        self.assertEqual([sum(grades) for grades in self.site.pass_grades], [4])
         self.assertEqual(result["totalRounds"], 0)
         self.assertNotIn("test:password", json.dumps(result))
         self.assertNotIn("test:password", self.log.read_text())
@@ -552,7 +558,6 @@ class EndToEnd(unittest.TestCase):
         form = {"username": "test-account", "password": "test:password", "maxRounds": 2}
         self.request("/api/pass", {**form, "maxRounds": 0}, expected=400)
         self.request("/api/pass", form, expected=202)
-        self.request("/api/pass", form, headers=other, expected=409)
         self.request("/api/pass/stop", {}, headers=other, expected=409)
         other_status = self.request("/api/status", headers=other)
         self.assertFalse(other_status["running"])
@@ -570,6 +575,44 @@ class EndToEnd(unittest.TestCase):
         archive = self.request("/api/archive?" + urlencode({"path": job["folder"]}))
         with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as pack:
             self.assertTrue(any(name.endswith(".png") for name in pack.getnames()))
+
+    def test_quizsp_queue_advances_after_login_failure_and_supports_cancellation(self):
+        self.site.pass_fixture = True
+        self.site.login_gate = threading.Event()
+        self.addCleanup(self.site.login_gate.set)
+        second = {"X-QuizSP-User": "92599257-c47f-4c68-a138-d078759723cb"}
+        third = {"X-QuizSP-User": "6efe45e0-c108-4bcf-a6eb-1ec6df843c41"}
+        cancelled = {"X-QuizSP-User": "a3c1680d-7c7e-4fa5-a166-04ca5a030328"}
+        form = {"username": "test-account", "password": "test:password", "maxRounds": 2}
+        wrong = {"username": "wrong-first", "password": "wrong-password", "maxRounds": 2}
+
+        self.assertIsNone(self.request("/api/pass", wrong, expected=202)["queuePosition"])
+        self.assertEqual(self.request("/api/pass", form, headers=second, expected=202)["queuePosition"], 1)
+        self.assertEqual(self.request("/api/pass", form, headers=cancelled, expected=202)["queuePosition"], 2)
+        final_form = {**wrong, "username": "wrong-last"}
+        self.assertEqual(self.request("/api/pass", final_form, headers=third, expected=202)["queuePosition"], 3)
+        self.request("/api/pass", form, headers=second, expected=409)
+        self.assertTrue(self.request("/api/pass/stop", {}, headers=cancelled, expected=202)["cancelled"])
+        waiting = self.request("/api/status", headers=third)
+        self.assertEqual(waiting["queuePosition"], 2)
+        self.assertEqual(waiting["passJob"]["status"], "queued")
+        self.assertFalse(waiting["running"])
+        self.assertNotIn("wrong-password", json.dumps(waiting))
+
+        self.site.login_gate.set()
+
+        def last_failed():
+            status = self.request("/api/status", headers=third)
+            return status if status["passJob"]["status"] == "error" and not status["running"] else None
+
+        last = self.wait_until(last_failed, "last queued user failed login after their turn")
+        self.assertIn("từ chối đăng nhập", last["passJob"]["message"])
+        first = self.get_status()
+        self.assertEqual(first["passJob"]["status"], "error")
+        self.assertIn("từ chối đăng nhập", first["passJob"]["message"])
+        self.assertEqual(self.request("/api/status", headers=second)["passJob"]["status"], "complete")
+        self.assertEqual(self.request("/api/status", headers=cancelled)["passJob"]["status"], "stopped")
+        self.assertEqual(self.site.login_order, ["wrong-first", "test-account", "wrong-last"])
 
     def test_quizsp_reuses_comp228_answer_and_rejects_imported_wrong_value(self):
         self.site.pass_fixture = self.site.comp228_fixture = True
@@ -593,7 +636,7 @@ class EndToEnd(unittest.TestCase):
         job_id = "19215924-f44b-424a-b59c-15601e00deef"
         prompt, answer = COMP228_PRACTICE[1673]
         self.request("/api/verify", {
-            "jobId": job_id, "topicId": "34", "questionId": "1673", "prompt": prompt,
+            "jobId": job_id, "topicId": "34", "sourceQuestionId": "1673", "prompt": prompt,
             "answer": answer, "username": "test-account", "password": "test:password",
         }, expected=202)
         url = "/api/verify?" + urlencode({"path": job_id})
@@ -617,7 +660,7 @@ class EndToEnd(unittest.TestCase):
         job_id = "19215924-f44b-424a-b59c-15601e00deef"
         prompt, _ = COMP228_PRACTICE[1673]
         self.request("/api/verify", {
-            "jobId": job_id, "topicId": "34", "questionId": "1673", "prompt": prompt,
+            "jobId": job_id, "topicId": "34", "sourceQuestionId": "1673", "prompt": prompt,
             "answer": "35", "username": "test-account", "password": "test:password",
         }, expected=202)
         self.wait_until(lambda: not self.get_status()["running"], "stop after the first grade")
