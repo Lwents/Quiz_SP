@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     # Registration: extra disposable-mail domains to refuse, comma separated (the built-in list always applies)
     EXTRA_BLOCKED_EMAIL_DOMAINS: str = ""
 
+    # Cloudflare Turnstile on sign-in and sign-up; off unless both keys are set
+    TURNSTILE_SITE_KEY: str = ""
+    TURNSTILE_SECRET_KEY: str = ""
+
     # AI Integration
     AI_BASE_URL: str = "http://localhost:8000/v1"
     AI_API_KEY: str = ""

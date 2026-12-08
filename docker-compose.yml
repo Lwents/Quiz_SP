@@ -36,6 +36,8 @@ services:
       AI_BASE_URL: ${AI_BASE_URL:-http://localhost:8000/v1}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-ag/gemini-3.8-flash-high}
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       TTDPT_SERVICE_URL: http://ttdpt:8766
       TTDPT_SERVICE_TOKEN: ${TTDPT_SERVICE_TOKEN:-}
       TTDPT_AUTH_UPSTREAM: ${BACKEND_UPSTREAM:-}

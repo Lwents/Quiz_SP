@@ -25,6 +25,7 @@ from app.features.accounts.schemas import UserCreate, UserResponse
 from app.features.auth.schemas import Token, LoginRequest, RefreshRequest
 from app.features.auth.deps import get_current_user, oauth2_scheme
 from app.core.rate_limit import limit_auth_requests
+from app.core.turnstile import require_turnstile, turnstile_enabled
 from pydantic import BaseModel, EmailStr, Field
 from app.features.auth.email_verification import send_verification, require_verified, token_digest
 from app.features.auth.models import EmailVerification
@@ -33,7 +34,12 @@ from app.features.auth.email_policy import is_disposable_email
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(limit_auth_requests)])
+@router.get("/turnstile")
+async def turnstile_config():
+    return {"site_key": settings.TURNSTILE_SITE_KEY if turnstile_enabled() else None}
+
+
+@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED, dependencies=[Depends(limit_auth_requests), Depends(require_turnstile)])
 async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
     policy = await load_policy(db)
     if not policy.registration_enabled:
@@ -71,7 +77,7 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
     return db_user
 
 
-@router.post("/login", response_model=Token, dependencies=[Depends(limit_auth_requests)])
+@router.post("/login", response_model=Token, dependencies=[Depends(limit_auth_requests), Depends(require_turnstile)])
 async def login(login_data: LoginRequest, db: AsyncSession = Depends(get_db)):
     identifier = login_data.email.strip()
     if settings.ADMIN_LOGIN_USERNAME and identifier.casefold() == settings.ADMIN_LOGIN_USERNAME.casefold():

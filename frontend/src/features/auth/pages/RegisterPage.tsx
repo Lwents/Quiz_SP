@@ -5,6 +5,7 @@ import { authErrorMessage } from '../../../shared/api/authErrors';
 import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import LoginAvatar from '../../../shared/components/LoginAvatar';
 import './login.css';
+import { useTurnstile } from '../../../shared/components/useTurnstile';
 import { vietnameseValidity, clearVietnameseValidity } from './validation';
 
 export const RegisterPage: React.FC = () => {
@@ -18,10 +19,11 @@ export const RegisterPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const turnstile = useTurnstile();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading) return;
+    if (loading || turnstile.pending) return;
     setError(null);
     setLoading(true);
 
@@ -31,13 +33,14 @@ export const RegisterPage: React.FC = () => {
         password,
         full_name: fullName,
         role: 'STUDENT',
-      });
+      }, { headers: turnstile.headers });
 
       setPassword('');
       setSent(true);
     } catch (err: unknown) {
       setError(authErrorMessage(err, 'Đăng ký không thành công. Vui lòng thử lại.'));
     } finally {
+      turnstile.reset();
       setLoading(false);
     }
   };
@@ -73,7 +76,8 @@ export const RegisterPage: React.FC = () => {
                 </button>
               </div>
             </div>
-            <button type="submit" disabled={loading} className="login-submit">{loading ? <><span className="login-spinner" aria-hidden="true" />Đang tạo tài khoản…</> : <>Tạo tài khoản <ArrowRight size={18} /></>}</button>
+            {turnstile.widget}
+            <button type="submit" disabled={loading || turnstile.pending} className="login-submit">{loading ? <><span className="login-spinner" aria-hidden="true" />Đang tạo tài khoản…</> : <>Tạo tài khoản <ArrowRight size={18} /></>}</button>
           </form>
         )}
         <p className="login-register">Đã có tài khoản? <Link to="/login">Đăng nhập ngay</Link></p>
