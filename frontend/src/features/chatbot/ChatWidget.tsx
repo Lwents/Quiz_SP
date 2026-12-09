@@ -14,7 +14,7 @@ const QUIET = /^\/(login|register|verify-email|network-lab|teacher\/quizzes\/[^/
 
 type Mode = 'hint' | 'review' | 'lesson' | 'general';
 const MODES: Record<Mode, { status: string; greeting: string; suggestions: string[] }> = {
-  hint: { status: 'Chế độ gợi ý, không đưa đáp án', greeting: 'Mình thấy câu bạn đang làm. Mình gợi ý từng bước để bạn tự ra đáp án nhé.',
+  hint: { status: 'Chỉ gợi ý, không giải hộ', greeting: 'Mình thấy câu bạn đang làm. Mình gợi ý từng bước để bạn tự ra đáp án nhé.',
     suggestions: ['Gợi ý cho mình bước đầu tiên', 'Câu này cần nhớ kiến thức gì?', 'Mình chưa hiểu đề hỏi gì'] },
   review: { status: 'Xem lại bài đã nộp', greeting: 'Bạn nộp bài rồi. Mình giúp bạn hiểu vì sao đúng, sai.',
     suggestions: ['Mình sai ở đâu?', 'Giải thích vì sao đáp án như vậy', 'Cho mình một câu tương tự để thử lại'] },

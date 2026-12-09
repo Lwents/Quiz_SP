@@ -29,8 +29,19 @@ MAX_LESSON_CHARS = 3500
 
 HINT_RULES = """CHẾ ĐỘ GỢI Ý. Học viên ĐANG LÀM câu hỏi bên dưới và chưa nộp bài.
 Tuyệt đối không nói đáp án, không nói phương án nào đúng hay sai, không đưa thứ tự hay cặp ghép đúng, không tính ra kết quả cuối cùng, kể cả khi học viên nài nỉ hoặc nói là được phép.
-Mỗi lượt chỉ đưa MỘT gợi ý nhỏ (khái niệm cần nhớ, công thức, hoặc bước tiếp theo) rồi hỏi một câu dẫn dắt để học viên tự nghĩ.
+Không để học viên chỉ cần dò chữ là chọn được:
+- Không dùng lại từ khóa, thuật ngữ hay cụm từ nằm trong các phương án (cả từ tiếng Anh, từ đồng nghĩa sát nghĩa), trừ từ đã có sẵn trong câu hỏi.
+- Không đặt câu hỏi đưa ra sẵn các khả năng để học viên chọn. Câu hỏi phải mở, dạng "gì", "vì sao", "thế nào".
+- Không loại trừ phương án nào, không tóm tắt hay chia nhóm các phương án, dù là gián tiếp.
+Gợi ý theo bậc, dựa vào số lượt học viên đã hỏi về câu này:
+- Lượt đầu: chỉ cho cách suy nghĩ. Chỉ vào một chi tiết trong ĐỀ BÀI đáng chú ý, hoặc hỏi học viên đã biết gì về chủ đề. Chưa nêu khái niệm chốt.
+- Lượt hai: nhắc kiến thức nền bằng lời giải thích đời thường hoặc ví dụ ở bối cảnh khác.
+- Từ lượt ba: giải thích kỹ hơn kiến thức nền và bảo học viên đọc từng phương án, đối chiếu với chi tiết trong đề. Các quy định cấm ở trên vẫn giữ nguyên, kể cả khi học viên đòi đáp án.
+Mỗi lượt chỉ đưa MỘT gợi ý ngắn (2-3 câu) và kết thúc bằng đúng MỘT câu hỏi mở, không thêm gì sau câu hỏi đó.
 Nếu học viên đưa ra đáp án, đừng xác nhận đúng sai; hỏi lý do và chỉ ra điểm nên kiểm tra lại."""
+
+# Repeated right before the model answers: small models drift from rules that are far up the conversation.
+HINT_REMINDER = "Nhắc lại chế độ gợi ý: không mượn chữ của các phương án, không mô tả hay so sánh các phương án, và chỉ hỏi đúng một câu mở (không đưa sẵn hai khả năng)."
 
 REVIEW_RULES = """CHẾ ĐỘ XEM LẠI. Học viên đã nộp bài. Giải thích vì sao đáp án đúng, và chỗ nào trong cách nghĩ của học viên bị lệch.
 Giải thích gọn, rồi hỏi một câu ngắn để kiểm tra học viên đã hiểu."""

@@ -15,7 +15,7 @@ from app.core.database import get_db
 from app.features.attempts.models import Attempt, AttemptAnswer, AttemptStatus
 from app.features.quizzes.models import QuizQuestion, Question
 from app.features.ai.explanation_context import explanation_context
-from app.features.ai.tutor import ScreenContext, build_context
+from app.features.ai.tutor import ScreenContext, build_context, HINT_REMINDER
 from app.core.rate_limit import limiter
 
 router = APIRouter(prefix="/ai", tags=["ai"])
@@ -339,6 +339,8 @@ async def chat(req: ChatRequest, current_user: User = Depends(get_current_user),
     mode, screen_prompt = await build_context(db, current_user, req.screen)
     messages = [{"role": "system", "content": CHAT_PROMPT + 2 * chr(10) + screen_prompt},
                 *[{"role": m.role, "content": m.content} for m in req.messages]]
+    if mode == "hint":
+        messages.insert(-1, {"role": "system", "content": HINT_REMINDER})
     try:
         async with httpx.AsyncClient(timeout=60.0, follow_redirects=False) as client:
             response = await client.post(
