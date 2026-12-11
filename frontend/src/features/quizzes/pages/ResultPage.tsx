@@ -1,4 +1,5 @@
 import { AIPracticeQuestion, AIPracticeData } from '../components/AIPracticeQuestion';
+import { fetchPinnedIds, setPin } from '../../pins/api';
 import { toast } from '../../../shared/stores/toastStore';
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -20,6 +21,7 @@ import {
   Sparkles,
   ChevronDown,
   ChevronUp,
+  Bookmark,
 } from 'lucide-react';
 
 // Render string containing markdown bold and math tokens into ReactNode
@@ -442,7 +444,8 @@ export const ResultPage: React.FC = () => {
   const aiStorageKey = `quiz-sp:ai-explanations:v1:${userId}:${attemptId}`;
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [loading, setLoading] = useState(true);
-  const [filterMode, setFilterMode] = useState<'all' | 'wrong' | 'answered-wrong' | 'correct'>('all');
+  const [filterMode, setFilterMode] = useState<'all' | 'wrong' | 'answered-wrong' | 'correct' | 'pinned'>('all');
+  const [pinned, setPinned] = useState<Record<string, boolean>>({});
 
   // AI Tutor states
   const [aiExplanations, setAiExplanations] = useState<Record<string, string>>({});
@@ -479,6 +482,20 @@ export const ResultPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    fetchPinnedIds().then(setPinned).catch(() => {});
+  }, [attemptId]);
+
+  const togglePin = (questionId: string) => {
+    if (!result) return;
+    const next = !pinned[questionId];
+    setPinned((prev) => ({ ...prev, [questionId]: next }));
+    setPin(questionId, result.quiz_id, next).catch(() => {
+      setPinned((prev) => ({ ...prev, [questionId]: !next }));
+      toast.error('Chưa lưu được ghim, thử lại nhé.');
+    });
   };
 
   const triggerAiForQuestion = async (questionId: string, regenerate = false) => {
@@ -549,6 +566,7 @@ export const ResultPage: React.FC = () => {
     (item.is_correct === 'false' || item.is_correct === 'partial') && hasAnswer(item.user_answer));
   const answeredWrongIds = new Set(answeredWrong.map((item) => item.question.id));
   const filteredReviews = reviews.filter((item) => {
+    if (filterMode === 'pinned') return Boolean(pinned[item.question.id]);
     if (filterMode === 'answered-wrong') return answeredWrongIds.has(item.question.id);
     if (filterMode === 'correct') return item.is_correct === 'true';
     if (filterMode === 'wrong') return item.is_correct !== 'true';
@@ -685,11 +703,20 @@ export const ResultPage: React.FC = () => {
               >
                 Câu đúng ({result.correct_count})
               </button>
+              <button
+                type="button"
+                onClick={() => setFilterMode('pinned')}
+                aria-pressed={filterMode === 'pinned'}
+                className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg transition cursor-pointer ${filterMode === 'pinned' ? 'bg-amber-500 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+              >
+                <Bookmark className="w-3.5 h-3.5" /> Đã ghim ({reviews.filter((item) => pinned[item.question.id]).length})
+              </button>
             </div>
           </div>
 
           <div className="space-y-5">
             {filterMode === 'answered-wrong' && filteredReviews.length === 0 && <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">Không có câu đã trả lời sai trong lượt làm này.</p>}
+            {filterMode === 'pinned' && filteredReviews.length === 0 && <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">Lượt làm này chưa có câu nào được ghim.</p>}
             {filteredReviews.map((rev, idx) => {
               const isCorrect = rev.is_correct === 'true';
               const isPartial = rev.is_correct === 'partial';
@@ -713,6 +740,16 @@ export const ResultPage: React.FC = () => {
                   <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
                     <span className="font-bold text-sm text-slate-800">Câu {reviews.findIndex((item) => item.question.id === qId) + 1}</span>
                     <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => togglePin(qId)}
+                        aria-pressed={Boolean(pinned[qId])}
+                        aria-label={pinned[qId] ? 'Bỏ ghim câu này' : 'Ghim câu này'}
+                        title={pinned[qId] ? 'Bỏ ghim' : 'Ghim để xem lại'}
+                        className={`rounded-lg p-1.5 cursor-pointer ${pinned[qId] ? 'bg-amber-100 text-amber-700' : 'text-slate-400 hover:bg-slate-100'}`}
+                      >
+                        <Bookmark className={`w-4 h-4 ${pinned[qId] ? 'fill-amber-500' : ''}`} />
+                      </button>
                       <span
                         className={`text-xs font-bold px-2.5 py-1 rounded-lg ${
                           isCorrect

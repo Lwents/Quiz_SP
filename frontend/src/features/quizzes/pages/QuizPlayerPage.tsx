@@ -2,6 +2,7 @@ import { toast } from '../../../shared/stores/toastStore';
 ﻿import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useScreenStore } from '../../chatbot/screenStore';
+import { fetchPinnedIds, setPin } from '../../pins/api';
 import { apiClient } from '../../../shared/api/client';
 import { AttemptStart } from '../../../shared/types';
 import { getQuestionRenderer } from '../../question/question-registry';
@@ -71,12 +72,16 @@ export const QuizPlayerPage: React.FC = () => {
           if (typeof parsed.currentIndex === 'number' && parsed.currentIndex < data.questions.length) {
             setCurrentIndex(parsed.currentIndex);
           }
-          if (parsed.markedReview) {
-            setMarkedReview(parsed.markedReview);
-          }
         }
       } catch (e) {
         console.warn('Could not restore local quiz meta', e);
+      }
+
+      // Pins follow the account; ones made earlier in this browser are moved over first.
+      try {
+        setMarkedReview(await fetchPinnedIds());
+      } catch {
+        toast.error('Chưa tải được câu đã ghim.');
       }
 
       setAttempt(data);
@@ -101,12 +106,15 @@ export const QuizPlayerPage: React.FC = () => {
   // 2. Persist local state whenever currentIndex or markedReview changes
   useEffect(() => {
     if (attempt) {
-      localStorage.setItem(
-        `quiz_meta_${attempt.id}`,
-        JSON.stringify({ currentIndex, markedReview })
-      );
+      let saved: Record<string, unknown> = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(`quiz_meta_${attempt.id}`) || '{}');
+      } catch {
+        saved = {};
+      }
+      localStorage.setItem(`quiz_meta_${attempt.id}`, JSON.stringify({ ...saved, currentIndex }));
     }
-  }, [currentIndex, markedReview, attempt]);
+  }, [currentIndex, attempt]);
 
   // Tell the study assistant which question is on screen (it stays away from timed quizzes).
   const setQuizScreen = useScreenStore((state) => state.setQuiz);
@@ -210,7 +218,13 @@ export const QuizPlayerPage: React.FC = () => {
   };
 
   const toggleReview = (qId: string) => {
-    setMarkedReview((prev) => ({ ...prev, [qId]: !prev[qId] }));
+    if (!quizId) return;
+    const pinned = !markedReview[qId];
+    setMarkedReview((prev) => ({ ...prev, [qId]: pinned }));
+    setPin(qId, quizId, pinned).catch(() => {
+      setMarkedReview((prev) => ({ ...prev, [qId]: !pinned }));
+      toast.error('Chưa lưu được ghim, thử lại nhé.');
+    });
   };
 
   // 7. Flush pending saves and exit cleanly
@@ -281,6 +295,12 @@ export const QuizPlayerPage: React.FC = () => {
     (k) => answers[k] !== undefined && answers[k] !== null && answers[k] !== '' && answers[k]?.length !== 0
   ).length;
   const unansweredCount = totalQuestions - answeredCount;
+
+  const pinnedIndexes = questions.flatMap((q, i) => (markedReview[q.id] ? [i] : []));
+  const jumpToNextPin = () => {
+    const next = pinnedIndexes.find((i) => i > currentIndex) ?? pinnedIndexes[0];
+    if (next !== undefined) setCurrentIndex(next);
+  };
 
   const Renderer = currentQuestion ? getQuestionRenderer(currentQuestion.type) : null;
 
@@ -471,10 +491,10 @@ export const QuizPlayerPage: React.FC = () => {
                 <span className="w-3.5 h-3.5 rounded-md bg-slate-50 border border-slate-200"></span>
                 <span>Chưa làm ({unansweredCount})</span>
               </div>
-              <div className="flex items-center gap-2">
+              <button type="button" onClick={jumpToNextPin} disabled={!pinnedIndexes.length} className="flex items-center gap-2 rounded-md enabled:cursor-pointer enabled:hover:text-amber-700">
                 <span className="w-3.5 h-3.5 rounded-full bg-amber-500"></span>
-                <span>Đánh dấu xem lại</span>
-              </div>
+                <span>Đã ghim ({pinnedIndexes.length}){pinnedIndexes.length ? ' · bấm để xem' : ''}</span>
+              </button>
             </div>
 
             <button

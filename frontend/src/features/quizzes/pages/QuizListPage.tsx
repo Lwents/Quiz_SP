@@ -16,6 +16,7 @@ import {
   Plus,
   Lock,
   Wrench,
+  Bookmark,
 } from 'lucide-react';
 import { AnswerSuggestionsBanner } from '../../answer-suggestions/components/AnswerSuggestionsBanner';
 import { LEARNER_ANSWER_SUGGESTIONS_ENABLED } from '../../answer-suggestions/flags';
@@ -181,6 +182,11 @@ export const QuizListPage: React.FC = () => {
           </p>
         </div>
 
+        {user && (
+          <Link to="/pinned" className="inline-flex items-center gap-2 self-start rounded-xl border border-amber-200 bg-white px-4 py-2.5 text-sm font-semibold text-amber-800 shadow-xs transition hover:bg-amber-50 md:self-auto md:ml-auto">
+            <Bookmark className="size-4 fill-amber-500 text-amber-500" /> Câu đã ghim
+          </Link>
+        )}
         {user?.role === 'STUDENT' && (
           <Link to="/tools" className="inline-flex items-center gap-2 self-start rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow-xs transition hover:bg-blue-50 md:self-auto">
             <Wrench className="size-4" /> Công cụ theo môn

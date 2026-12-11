@@ -21,6 +21,7 @@ from app.features.backups.router import router as backups_router
 from app.features.courses.lessons_router import router as lessons_router
 from app.features.exam_schedule.router import router as exam_schedule_router
 from app.features.exam_schedule.reminders import reminder_worker
+from app.features.pins.router import router as pins_router
 from app.features.courses.subjects_router import router as subjects_router
 from app.features.integrations.router import router as integrations_router
 from app.features.media.router import router as media_router
@@ -50,6 +51,7 @@ FEATURE_ROUTERS = [
     integrations_router,
     answer_suggestions_router,
     exam_schedule_router,
+    pins_router,
     ttdpt_tools_router,
 ]
 from app.features.attempts.lifecycle import expiry_worker
