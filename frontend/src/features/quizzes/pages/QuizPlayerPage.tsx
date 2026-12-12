@@ -296,12 +296,6 @@ export const QuizPlayerPage: React.FC = () => {
   ).length;
   const unansweredCount = totalQuestions - answeredCount;
 
-  const pinnedIndexes = questions.flatMap((q, i) => (markedReview[q.id] ? [i] : []));
-  const jumpToNextPin = () => {
-    const next = pinnedIndexes.find((i) => i > currentIndex) ?? pinnedIndexes[0];
-    if (next !== undefined) setCurrentIndex(next);
-  };
-
   const Renderer = currentQuestion ? getQuestionRenderer(currentQuestion.type) : null;
 
   return (
@@ -491,10 +485,10 @@ export const QuizPlayerPage: React.FC = () => {
                 <span className="w-3.5 h-3.5 rounded-md bg-slate-50 border border-slate-200"></span>
                 <span>Chưa làm ({unansweredCount})</span>
               </div>
-              <button type="button" onClick={jumpToNextPin} disabled={!pinnedIndexes.length} className="flex items-center gap-2 rounded-md enabled:cursor-pointer enabled:hover:text-amber-700">
+              <div className="flex items-center gap-2">
                 <span className="w-3.5 h-3.5 rounded-full bg-amber-500"></span>
-                <span>Đã ghim ({pinnedIndexes.length}){pinnedIndexes.length ? ' · bấm để xem' : ''}</span>
-              </button>
+                <span>Đánh dấu xem lại</span>
+              </div>
             </div>
 
             <button

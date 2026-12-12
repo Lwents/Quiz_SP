@@ -14,7 +14,6 @@ import type { UserRole } from './shared/types';
 const RegisterPage = lazy(() => import('./features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const VerifyEmailPage = lazy(() => import('./features/auth/pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
 const ExamSchedulePage = lazy(() => import('./features/exam-schedule/pages/ExamSchedulePage').then((m) => ({ default: m.ExamSchedulePage })));
-const PinnedQuestionsPage = lazy(() => import('./features/pins/PinnedQuestionsPage').then((m) => ({ default: m.PinnedQuestionsPage })));
 const QuizListPage = lazy(() => import('./features/quizzes/pages/QuizListPage').then((m) => ({ default: m.QuizListPage })));
 const QuizPlayerPage = lazy(() => import('./features/quizzes/pages/QuizPlayerPage').then((m) => ({ default: m.QuizPlayerPage })));
 const ResultPage = lazy(() => import('./features/quizzes/pages/ResultPage').then((m) => ({ default: m.ResultPage })));
@@ -213,7 +212,6 @@ export const App: React.FC = () => {
                 <Route path="/practice/:quizId" element={<QuizPlayerPage />} />
               </Route>
               <Route path="/results/:attemptId" element={<ResultPage />} />
-              <Route path="/pinned" element={<PinnedQuestionsPage />} />
               <Route path="/answers-needed" element={<OpenQuestionsPage />} />
               <Route path="/exam-schedule" element={<ExamSchedulePage />} />
               <Route path="/dashboard" element={<DashboardPage />} />

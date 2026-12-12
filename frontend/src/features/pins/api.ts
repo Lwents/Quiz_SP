@@ -1,16 +1,5 @@
 import { apiClient } from '../../shared/api/client';
 
-export interface PinnedQuestion {
-  question_id: string;
-  quiz_id: string;
-  quiz_title: string;
-  type: string;
-  content: string;
-  config: Record<string, any>;
-  answer_revealed: boolean;
-  explanation: string | null;
-}
-
 // Pins used to live only in this browser (`quiz_meta_<attempt>`). Move them to the account once.
 async function importLocalPins() {
   const found: { key: string; meta: any; attempt_id: string; question_ids: string[] }[] = [];
@@ -46,11 +35,6 @@ export async function fetchPinnedIds(): Promise<Record<string, boolean>> {
   await moveOldPins();
   const { data } = await apiClient.get<string[]>('/pins/ids');
   return Object.fromEntries(data.map((id) => [id, true]));
-}
-
-export async function fetchPins(): Promise<PinnedQuestion[]> {
-  await moveOldPins();
-  return (await apiClient.get<PinnedQuestion[]>('/pins')).data;
 }
 
 export const setPin = (questionId: string, quizId: string, pinned: boolean) =>
