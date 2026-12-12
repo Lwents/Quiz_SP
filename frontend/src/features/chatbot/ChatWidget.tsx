@@ -4,6 +4,7 @@ import { Send, Trash2, X } from 'lucide-react';
 import { apiClient } from '../../shared/api/client';
 import { MarkdownAnswer } from '../../shared/components/MarkdownAnswer';
 import { useAuthStore } from '../../shared/stores/authStore';
+import { DraggableOwl } from './DraggableOwl';
 import { OwlMascot } from './OwlMascot';
 import { useScreenStore } from './screenStore';
 
@@ -112,19 +113,7 @@ export const ChatWidget: React.FC = () => {
   };
 
   if (!open) {
-    return (
-      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2">
-        {nudge && (
-          <button type="button" onClick={() => setOpen(true)} className="rounded-2xl rounded-br-sm border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 shadow-lg">
-            Cần một gợi ý cho câu {quiz?.number} không?
-          </button>
-        )}
-        <button type="button" onClick={() => setOpen(true)} aria-label="Mở trợ lý Cú"
-          className="flex size-16 items-center justify-center rounded-full border border-blue-100 bg-white shadow-lg transition hover:scale-105 hover:shadow-xl">
-          <OwlMascot className="size-12" />
-        </button>
-      </div>
-    );
+    return <DraggableOwl onOpen={() => setOpen(true)} nudge={nudge ? `Cần một gợi ý cho câu ${quiz?.number} không?` : null} />;
   }
 
   return (
