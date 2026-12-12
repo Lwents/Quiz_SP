@@ -485,14 +485,14 @@ export const ResultPage: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchPinnedIds().then(setPinned).catch(() => {});
+    if (attemptId) fetchPinnedIds(attemptId).then(setPinned).catch(() => {});
   }, [attemptId]);
 
   const togglePin = (questionId: string) => {
-    if (!result) return;
+    if (!result || !attemptId) return;
     const next = !pinned[questionId];
     setPinned((prev) => ({ ...prev, [questionId]: next }));
-    setPin(questionId, result.quiz_id, next).catch(() => {
+    setPin(attemptId, questionId, next).catch(() => {
       setPinned((prev) => ({ ...prev, [questionId]: !next }));
       toast.error('Chưa lưu được ghim, thử lại nhé.');
     });

@@ -79,7 +79,7 @@ export const QuizPlayerPage: React.FC = () => {
 
       // Pins follow the account; ones made earlier in this browser are moved over first.
       try {
-        setMarkedReview(await fetchPinnedIds());
+        setMarkedReview(await fetchPinnedIds(data.id));
       } catch {
         toast.error('Chưa tải được câu đã ghim.');
       }
@@ -218,10 +218,10 @@ export const QuizPlayerPage: React.FC = () => {
   };
 
   const toggleReview = (qId: string) => {
-    if (!quizId) return;
+    if (!attempt) return;
     const pinned = !markedReview[qId];
     setMarkedReview((prev) => ({ ...prev, [qId]: pinned }));
-    setPin(qId, quizId, pinned).catch(() => {
+    setPin(attempt.id, qId, pinned).catch(() => {
       setMarkedReview((prev) => ({ ...prev, [qId]: !pinned }));
       toast.error('Chưa lưu được ghim, thử lại nhé.');
     });

@@ -31,13 +31,14 @@ async function moveOldPins() {
   }
 }
 
-export async function fetchPinnedIds(): Promise<Record<string, boolean>> {
+// Pins belong to one attempt: the same question in another quiz (or a retake) starts unpinned.
+export async function fetchPinnedIds(attemptId: string): Promise<Record<string, boolean>> {
   await moveOldPins();
-  const { data } = await apiClient.get<string[]>('/pins/ids');
+  const { data } = await apiClient.get<string[]>(`/pins/attempt/${attemptId}`);
   return Object.fromEntries(data.map((id) => [id, true]));
 }
 
-export const setPin = (questionId: string, quizId: string, pinned: boolean) =>
+export const setPin = (attemptId: string, questionId: string, pinned: boolean) =>
   pinned
-    ? apiClient.put(`/pins/${questionId}`, { quiz_id: quizId })
-    : apiClient.delete(`/pins/${questionId}`);
+    ? apiClient.put(`/pins/attempt/${attemptId}/${questionId}`)
+    : apiClient.delete(`/pins/attempt/${attemptId}/${questionId}`);
