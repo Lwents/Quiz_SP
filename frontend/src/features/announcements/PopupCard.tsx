@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { resolveMediaUrl } from '../../shared/api/urls';
+import { firstLink, LinkedText } from '../../shared/components/LinkedText';
 
 export interface PopupItem {
   id: string;
@@ -21,6 +22,9 @@ export const PopupCard: React.FC<{
   const [hideForever, setHideForever] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
   const image = item.image_url ? resolveMediaUrl(item.image_url) : '';
+  // A banner usually carries its own "register now" button, so tapping it follows the address in the text.
+  const imageLink = firstLink(item.message);
+  const picture = image && <img src={image} alt="" className="max-h-[45vh] w-full bg-slate-100 object-contain" />;
 
   useEffect(() => {
     closeButton.current?.focus();
@@ -44,8 +48,10 @@ export const PopupCard: React.FC<{
             <p className="text-xs font-bold uppercase tracking-wide text-blue-600">Thông báo mới{position ? ` · ${position}` : ''}</p>
             <h2 id="popup-title" className="mt-1 text-xl font-bold leading-snug text-slate-900">{item.title}</h2>
           </header>
-          {image && <img src={image} alt="" className="max-h-[45vh] w-full bg-slate-100 object-contain" />}
-          <p className="whitespace-pre-wrap break-words px-6 py-4 text-sm leading-relaxed text-slate-700">{item.message}</p>
+          {image && imageLink
+            ? <a href={imageLink} target="_blank" rel="noopener noreferrer" aria-label="Mở đường link trong thông báo" className="block">{picture}</a>
+            : picture}
+          <p className="whitespace-pre-wrap break-words px-6 py-4 text-sm leading-relaxed text-slate-700"><LinkedText text={item.message} /></p>
         </div>
 
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-6 py-4">

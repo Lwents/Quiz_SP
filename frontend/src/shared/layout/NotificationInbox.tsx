@@ -1,3 +1,4 @@
+import { LinkedText } from "../components/LinkedText";
 import { useEffect, useState } from "react";
 import { Bell, X } from "lucide-react";
 import { apiClient } from "../api/client";
@@ -85,7 +86,7 @@ export function NotificationInbox() {
               >
                 <h3 className="font-bold">{m.title}</h3>
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-700">
-                  {m.message}
+                  <LinkedText text={m.message} />
                 </p>
                 <p className="mt-2 text-xs text-slate-400">
                   {new Date(m.created_at).toLocaleString("vi-VN")}
