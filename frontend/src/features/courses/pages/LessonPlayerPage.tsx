@@ -1,4 +1,5 @@
 import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../../quizzes/components/ConfirmStartQuizModal";
+import { LessonVideo } from '../components/LessonVideo';
 import { courseLockedInfo } from '../components/CourseUnlockPanel';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -744,11 +745,10 @@ export const LessonPlayerPage: React.FC = () => {
         {/* MAIN LESSON CONTENT AREA (SCROLLS NATURALLY) */}
         <main className="flex-1 min-w-0 max-w-4xl p-4 sm:p-8 space-y-6 mx-auto">
           {/* Video Player (nếu có video_url) */}
-          {embedVideoUrl && (
+          {embedVideoUrl && (/\.(mp4|webm)$/i.test(embedVideoUrl) ? (
+            <LessonVideo key={embedVideoUrl} src={embedVideoUrl} />
+          ) : (
             <div className="rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-black aspect-video">
-              {/\.(mp4|webm)$/i.test(embedVideoUrl) ? (
-                <video src={embedVideoUrl} controls preload="metadata" playsInline className="w-full h-full" />
-              ) : (
               <iframe
                 src={embedVideoUrl}
                 title={lesson.title}
@@ -756,9 +756,8 @@ export const LessonPlayerPage: React.FC = () => {
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               ></iframe>
-              )}
             </div>
-          )}
+          ))}
 
           {/* Lesson Card */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 sm:p-8 space-y-6">
