@@ -321,6 +321,22 @@ export const LessonPlayerPage: React.FC = () => {
     lines.forEach((line, idx) => {
       const trimmed = line.trim();
 
+      // A picture on its own line: ![caption](/path or https address)
+      const picture = !codeLines && trimmed.match(/^!\[([^\]]*)\]\(((?:https?:\/\/|\/)[^\s)]+)\)$/);
+      if (picture) {
+        flushList();
+        flushTable();
+        elements.push(
+          <figure key={`img-${idx}`} className="my-4">
+            <a href={picture[2]} target="_blank" rel="noopener noreferrer">
+              <img src={picture[2]} alt={picture[1]} loading="lazy" className="max-w-full rounded-xl border border-slate-200" />
+            </a>
+            {picture[1] && <figcaption className="mt-1.5 text-center text-xs text-slate-500">{picture[1]}</figcaption>}
+          </figure>
+        );
+        return;
+      }
+
       if (trimmed.startsWith('```')) {
         flushList();
         flushTable();
@@ -730,6 +746,9 @@ export const LessonPlayerPage: React.FC = () => {
           {/* Video Player (nếu có video_url) */}
           {embedVideoUrl && (
             <div className="rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-black aspect-video">
+              {/\.(mp4|webm)$/i.test(embedVideoUrl) ? (
+                <video src={embedVideoUrl} controls preload="metadata" playsInline className="w-full h-full" />
+              ) : (
               <iframe
                 src={embedVideoUrl}
                 title={lesson.title}
@@ -737,6 +756,7 @@ export const LessonPlayerPage: React.FC = () => {
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               ></iframe>
+              )}
             </div>
           )}
 

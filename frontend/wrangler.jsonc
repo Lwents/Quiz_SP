@@ -1,5 +1,6 @@
 {
   "name": "lwent",
   "pages_build_output_dir": "./dist",
-  "compatibility_date": "2026-10-16"
+  "compatibility_date": "2026-10-16",
+  "r2_buckets": [{ "binding": "KHO", "bucket_name": "lwent-course-slides" }]
 }
