@@ -319,8 +319,29 @@ export const LessonPlayerPage: React.FC = () => {
       });
     };
 
+    // A scrollable box, used to show a document's pages: ":::cuon Title" ... ":::"
+    let box: { title: string; start: number } | null = null;
     lines.forEach((line, idx) => {
       const trimmed = line.trim();
+
+      if (!codeLines && trimmed.startsWith(':::')) {
+        flushList();
+        flushTable();
+        if (box) {
+          const { title, start } = box;
+          box = null;
+          const inside = elements.splice(start);
+          elements.push(
+            <section key={`box-${idx}`} className="my-4 overflow-hidden rounded-xl border border-slate-200">
+              {title && <div className="bg-slate-800 px-4 py-2.5 text-xs font-semibold text-white">{title}</div>}
+              <div tabIndex={0} role="region" aria-label={title || 'Tài liệu'} className="max-h-[70vh] overflow-y-auto bg-slate-100 px-3">{inside}</div>
+            </section>
+          );
+        } else if (trimmed.startsWith(':::cuon')) {
+          box = { title: trimmed.slice(':::cuon'.length).trim(), start: elements.length };
+        }
+        return;
+      }
 
       // A picture on its own line: ![caption](/path or https address)
       const picture = !codeLines && trimmed.match(/^!\[([^\]]*)\]\(((?:https?:\/\/|\/)[^\s)]+)\)$/);
