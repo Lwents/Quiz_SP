@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { describeAnswer } from '../describeAnswer';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { BaseQuestion } from '../../../shared/types';
@@ -234,22 +235,18 @@ export const QuizPreviewPage: React.FC = () => {
                     <CheckCircle className="w-4 h-4 text-emerald-600" />
                     Thông tin đáp án (chỉ Admin/Teacher thấy):
                   </div>
-                  <div className="font-mono bg-white p-2.5 rounded-lg border border-emerald-200 text-slate-800 break-words">
+                  <div className="space-y-2 rounded-lg border border-emerald-200 bg-white p-3 text-slate-800 [overflow-wrap:anywhere]">
                     {currentQ.config?.import_review_only && (
                       <div><strong>Đối chiếu:</strong> {currentQ.config?.answer_reference || 'Chưa có đáp án xác minh.'}</div>
                     )}
-                    {currentQ.config?.correct !== undefined && (
-                      <div><strong>Đáp án (correct):</strong> {JSON.stringify(currentQ.config.correct)}</div>
-                    )}
-                    {currentQ.config?.accepted_answers && (
-                      <div><strong>Đáp án chấp nhận:</strong> {JSON.stringify(currentQ.config.accepted_answers)}</div>
-                    )}
-                    {currentQ.config?.correct_order && (
-                      <div><strong>Thứ tự chuẩn:</strong> {JSON.stringify(currentQ.config.correct_order)}</div>
-                    )}
-                    {currentQ.config?.pairs && (
-                      <div><strong>Cặp ghép:</strong> {JSON.stringify(currentQ.config.pairs)}</div>
-                    )}
+                    {describeAnswer(currentQ.config).map((block) => (
+                      <div key={block.title}>
+                        <div className="text-xs font-bold uppercase tracking-wide text-emerald-700">{block.title}</div>
+                        <ul className="mt-1 space-y-1">
+                          {block.lines.map((line, i) => <li key={i} className="font-semibold">{line}</li>)}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
                   {currentQ.explanation && (
                     <p className="text-slate-600 italic pt-1">

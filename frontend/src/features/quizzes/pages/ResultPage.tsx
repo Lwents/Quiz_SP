@@ -368,7 +368,7 @@ const AnswerReviewSummary: React.FC<AnswerReviewSummaryProps> = ({ rev, isCorrec
     );
   }
 
-  // Include the option content so students need not revisit the quiz.
+  // Show the option's content so students need not revisit the quiz.
   const formatChoice = (value: unknown): string => {
     if (qType === 'true_false') {
       if (value === true || value === 'true') return 'Đúng';
@@ -379,10 +379,8 @@ const AnswerReviewSummary: React.FC<AnswerReviewSummaryProps> = ({ rev, isCorrec
     const index = options.findIndex((option) => String(option.id).trim().toLowerCase() === key
       || String(option.text).trim().toLowerCase() === key);
     if (index >= 0) {
-      const option = options[index];
-      const label = /^[a-z]$/i.test(String(option.id)) ? String(option.id).toUpperCase()
-        : index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
-      return `${label}. ${option.text}`;
+      // Options are not lettered on screen, so show their own words rather than a letter to count down to.
+      return String(options[index].text);
     }
     return typeof value === 'object' ? JSON.stringify(value) : String(value);
   };
