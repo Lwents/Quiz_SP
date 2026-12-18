@@ -63,7 +63,8 @@ async def extract_exams(db: AsyncSession, *, image: Optional[str], text: Optiona
             response = await client.post(
                 f"{config.base_url}/chat/completions",
                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-                json={"model": config.model, "messages": [{"role": "user", "content": content}],
+                json={"model": (config.vision_model if image else "") or config.model,
+                      "messages": [{"role": "user", "content": content}],
                       "stream": False, "temperature": 0, "max_tokens": 2500},
             )
         response.raise_for_status()

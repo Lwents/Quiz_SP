@@ -4,6 +4,7 @@ import { toast } from "../../../shared/stores/toastStore";
 type AIForm = {
   base_url: string;
   model: string;
+  vision_model: string;
   api_key: string;
   key_configured: boolean;
 };
@@ -58,6 +59,7 @@ export function AdminIntegrationsPage({ kind }: { kind: "ai" | "email" }) {
         ? {
             base_url: ai.base_url,
             model: ai.model,
+            vision_model: ai.vision_model || "",
             ...(ai.api_key ? { api_key: ai.api_key } : {}),
           }
         : mail
@@ -162,6 +164,19 @@ export function AdminIntegrationsPage({ kind }: { kind: "ai" | "email" }) {
                 maxLength={200}
                 onChange={(e) => setAI({ ...ai, model: e.target.value })}
               />
+            </label>
+            <label className="block text-sm font-semibold text-slate-700">
+              Model đọc ảnh (không bắt buộc)
+              <input
+                className={input}
+                value={ai.vision_model || ""}
+                maxLength={200}
+                onChange={(e) => setAI({ ...ai, vision_model: e.target.value })}
+                placeholder="Để trống = dùng model ở trên"
+              />
+              <span className="mt-1 block text-xs font-normal text-slate-500">
+                Dùng khi gửi ảnh cho AI, ví dụ đọc ảnh lịch thi. Model chỉ xử lý chữ sẽ không đọc được ảnh.
+              </span>
             </label>
             <label className="block text-sm font-semibold text-slate-700">
               API key

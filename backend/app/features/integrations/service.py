@@ -40,6 +40,8 @@ def write_secret(secret: str, context: str):
 class AIConfig(BaseModel):
     base_url: str = Field(min_length=1, max_length=1000)
     model: str = Field(min_length=1, max_length=200)
+    # Used when a request carries an image: many text models cannot read pictures. Empty = use `model`.
+    vision_model: str = Field(default="", max_length=200)
 
     @field_validator("base_url")
     @classmethod
@@ -67,6 +69,13 @@ class AIConfig(BaseModel):
     @classmethod
     def valid_model(cls, value):
         if not value.strip() or any(c in value for c in '\r\n'):
+            raise ValueError("Model không hợp lệ")
+        return value.strip()
+
+    @field_validator("vision_model")
+    @classmethod
+    def valid_vision_model(cls, value):
+        if any(c in value for c in '\r\n'):
             raise ValueError("Model không hợp lệ")
         return value.strip()
 
@@ -135,7 +144,8 @@ async def read_config(db, key):
 
 async def ai_runtime(db, *, decrypt=True):
     saved = await read_config(db, "ai_integration")
-    config = AIConfig(base_url=saved.get("base_url", settings.AI_BASE_URL), model=saved.get("model", settings.AI_MODEL))
+    config = AIConfig(base_url=saved.get("base_url", settings.AI_BASE_URL), model=saved.get("model", settings.AI_MODEL),
+                      vision_model=saved.get("vision_model", ""))
     encrypted = stored_secret("ai")
     key = (decrypt_secret(encrypted, "ai") if decrypt else "configured") if encrypted else settings.AI_API_KEY
     return config, key

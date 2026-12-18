@@ -168,7 +168,7 @@ def run(coro):
 
 def test_extract_exams_sends_image_to_configured_ai(monkeypatch):
     async def runtime(db, **_):
-        return SimpleNamespace(base_url="https://ai.example/v1", model="vision-1"), "secret-key"
+        return SimpleNamespace(base_url="https://ai.example/v1", model="vision-1", vision_model=""), "secret-key"
 
     captured = {}
     reply = {"choices": [{"message": {"content": '{"exams":[{"subject":"Toán","date":"2026-12-25"}]}'}}]}
@@ -185,7 +185,7 @@ def test_extract_exams_sends_image_to_configured_ai(monkeypatch):
 
 def test_extract_exams_reports_missing_key_and_ai_failure(monkeypatch):
     async def no_key(db, **_):
-        return SimpleNamespace(base_url="https://ai.example/v1", model="m"), ""
+        return SimpleNamespace(base_url="https://ai.example/v1", model="m", vision_model=""), ""
 
     monkeypatch.setattr(ai_extract, "ai_runtime", no_key)
     with pytest.raises(HTTPException) as missing:
@@ -193,7 +193,7 @@ def test_extract_exams_reports_missing_key_and_ai_failure(monkeypatch):
     assert missing.value.status_code == 503
 
     async def with_key(db, **_):
-        return SimpleNamespace(base_url="https://ai.example/v1", model="m"), "k"
+        return SimpleNamespace(base_url="https://ai.example/v1", model="m", vision_model=""), "k"
 
     class Boom:
         def __init__(self, *a, **k):
@@ -244,3 +244,18 @@ def test_mail_ready_needs_host_sender_and_password():
     assert not reminders.mail_ready(ok, "")
     assert not reminders.mail_ready(SimpleNamespace(host="", from_email="a@x", username=""), "")
     assert reminders.mail_ready(SimpleNamespace(host="smtp.x", from_email="a@x", username=""), "")
+
+
+def test_image_uses_the_vision_model_but_text_keeps_the_text_model(monkeypatch):
+    async def runtime(db, **_):
+        return SimpleNamespace(base_url="https://ai.example/v1", model="text-1", vision_model="vision-1"), "secret-key"
+
+    reply = {"choices": [{"message": {"content": '{"exams":[{"subject":"Toán","date":"2026-12-25"}]}'}}]}
+    monkeypatch.setattr(ai_extract, "ai_runtime", runtime)
+    with_image, with_text = {}, {}
+    monkeypatch.setattr(ai_extract.httpx, "AsyncClient", fake_client(with_image, FakeResponse(reply)))
+    run(ai_extract.extract_exams(None, image="data:image/png;base64,iVBORw0KGgo=", text=None, today=TODAY))
+    monkeypatch.setattr(ai_extract.httpx, "AsyncClient", fake_client(with_text, FakeResponse(reply)))
+    run(ai_extract.extract_exams(None, image=None, text="Toán 25/12", today=TODAY))
+    assert with_image["json"]["model"] == "vision-1"
+    assert with_text["json"]["model"] == "text-1"
