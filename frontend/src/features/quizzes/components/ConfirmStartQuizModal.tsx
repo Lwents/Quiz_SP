@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Clock,
   Award,
@@ -21,6 +21,8 @@ interface ConfirmStartQuizModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  /** Only offered for a quiz that is already under way: drop the old attempt and start over. */
+  onRestart?: () => Promise<void> | void;
   quiz: ConfirmQuizInfo | null;
 }
 
@@ -28,8 +30,12 @@ export const ConfirmStartQuizModal: React.FC<ConfirmStartQuizModalProps> = ({
   isOpen,
   onClose,
   onConfirm,
+  onRestart,
   quiz,
 }) => {
+  const [askRestart, setAskRestart] = useState(false);
+  const [restarting, setRestarting] = useState(false);
+  useEffect(() => { if (!isOpen) setAskRestart(false); }, [isOpen]);
   if (!isOpen || !quiz) return null;
 
   const duration = quiz.duration_minutes || 0;
@@ -124,6 +130,40 @@ export const ConfirmStartQuizModal: React.FC<ConfirmStartQuizModalProps> = ({
             Bạn đã sẵn sàng và bố trí đủ thời gian làm bài chưa?
           </p>
         </div>
+
+        {quiz.isInProgress && onRestart && (
+          <div className="mx-6 mb-5 rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-xs sm:text-sm text-rose-950">
+            {askRestart ? (
+              <div className="space-y-3">
+                <p>
+                  Bài đang làm dở sẽ bị <strong>xóa</strong>, gồm các câu đã trả lời và các câu đã ghim. Bài mới bắt đầu từ câu 1. Không hoàn tác được.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    disabled={restarting}
+                    onClick={async () => { setRestarting(true); try { await onRestart(); } finally { setRestarting(false); } }}
+                    className="rounded-xl bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
+                  >
+                    {restarting ? 'Đang xóa…' : 'Xóa bài cũ và làm lại'}
+                  </button>
+                  <button type="button" disabled={restarting} onClick={() => setAskRestart(false)}
+                    className="rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">
+                    Giữ bài cũ
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span>Bạn đang có một bài làm dở của đề này. Muốn làm bài mới thay vì tiếp tục?</span>
+                <button type="button" onClick={() => setAskRestart(true)}
+                  className="rounded-xl border border-rose-300 bg-white px-4 py-2 font-bold text-rose-700 hover:bg-rose-100 cursor-pointer">
+                  Làm lại từ đầu
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Modal Footer */}
         <div className="p-5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">

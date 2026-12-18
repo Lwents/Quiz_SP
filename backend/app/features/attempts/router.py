@@ -187,6 +187,31 @@ async def start_quiz_attempt(
     )
 
 
+@router.delete("/quiz/{quiz_id}/in-progress", status_code=status.HTTP_204_NO_CONTENT)
+async def discard_unfinished_attempt(
+    quiz_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Throw away the learner's unfinished attempt (its answers and pins go with it) so the next start is a fresh one."""
+    if current_user.role != UserRole.STUDENT:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={"error": {"code": "FORBIDDEN_ROLE", "message": "Chỉ sinh viên mới được làm lại bài thi"}}
+        )
+    await db.execute(select(User.id).where(User.id == current_user.id).with_for_update())
+    unfinished = (await db.execute(
+        select(Attempt).where(and_(
+            Attempt.quiz_id == quiz_id,
+            Attempt.user_id == current_user.id,
+            Attempt.status == AttemptStatus.IN_PROGRESS,
+        ))
+    )).scalars().all()
+    for attempt in unfinished:
+        await db.delete(attempt)
+    await db.commit()
+
+
 @router.get("/my-active", response_model=List[uuid.UUID])
 async def get_my_active_attempts(
     db: AsyncSession = Depends(get_db),

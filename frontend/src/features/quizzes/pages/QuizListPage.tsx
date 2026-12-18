@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 ﻿import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
+import { toast } from '../../../shared/stores/toastStore';
 import { Quiz, Subject, DifficultyLevel } from '../../../shared/types';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import {
@@ -36,6 +37,18 @@ export const QuizListPage: React.FC = () => {
       isInProgress: inProgress,
     });
     setQuizModalOpen(true);
+  };
+
+  const handleRestart = async () => {
+    if (!selectedQuizForConfirm) return;
+    const qid = selectedQuizForConfirm.id;
+    try {
+      await apiClient.delete(`/attempts/quiz/${qid}/in-progress`);
+      setQuizModalOpen(false);
+      navigate(`/practice/${qid}`);
+    } catch {
+      toast.error('Không xóa được bài cũ. Hãy thử lại.');
+    }
   };
 
   const handleConfirmStart = () => {
@@ -511,6 +524,7 @@ export const QuizListPage: React.FC = () => {
         isOpen={quizModalOpen}
         onClose={() => setQuizModalOpen(false)}
         onConfirm={handleConfirmStart}
+        onRestart={handleRestart}
         quiz={selectedQuizForConfirm}
       />
     </div>
