@@ -259,3 +259,18 @@ def test_image_uses_the_vision_model_but_text_keeps_the_text_model(monkeypatch):
     run(ai_extract.extract_exams(None, image=None, text="Toán 25/12", today=TODAY))
     assert with_image["json"]["model"] == "vision-1"
     assert with_text["json"]["model"] == "text-1"
+
+
+def test_subject_key_ignores_class_code_accents_and_brackets():
+    plain = logic.subject_key("Truyền thông đa phương tiện")
+    assert logic.subject_key("2611_COMP366_01-Truyền thông đa phương tiện") == plain
+    assert logic.subject_key("  TRUYEN THONG DA PHUONG TIEN (COMP366) ") == plain
+    assert logic.subject_key("2611_COMP373_01-Học máy") == logic.subject_key("Học máy")
+    assert logic.subject_key("Toán rời rạc") != logic.subject_key("Học máy")
+    assert logic.subject_key("") == ""
+
+
+def test_class_coded_name_still_matches_the_platform_subject():
+    sid = uuid.uuid4()
+    subjects = [(uuid.uuid4(), "Toán rời rạc"), (sid, "Truyền thông đa phương tiện")]
+    assert logic.match_subject("2611_COMP366_01-Truyền thông đa phương tiện", subjects) == sid

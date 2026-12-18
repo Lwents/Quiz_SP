@@ -61,7 +61,7 @@ export const examApi = {
     ((await apiClient.get('/subjects')).data as any[]).map((s) => ({ id: s.id, name: s.name })),
   extract: async (body: { image?: string; text?: string }): Promise<ExamDraft[]> =>
     (await apiClient.post('/exam-events/extract', body, { timeout: 120000 })).data.exams,
-  createMany: async (events: Array<ExamDraft & { email_reminder: boolean; remind_days: number[]; source: string }>) =>
+  createMany: async (events: Array<ExamDraft & { email_reminder: boolean; remind_days: number[]; source: string }>): Promise<{ created: number; updated: number }> =>
     (await apiClient.post('/exam-events/bulk', { events })).data,
   update: async (id: string, patch: Partial<ExamEvent>): Promise<ExamEvent> =>
     (await apiClient.patch(`/exam-events/${id}`, patch)).data,

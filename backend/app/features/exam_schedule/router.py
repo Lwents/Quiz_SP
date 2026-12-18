@@ -190,17 +190,45 @@ async def create_event(data: EventIn, db: AsyncSession = Depends(get_db), user: 
 
 @router.post("/bulk", status_code=status.HTTP_201_CREATED)
 async def create_events(data: BulkIn, db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+    """Save a batch. A subject the learner already has is updated (new date, time, room) instead of added twice."""
     limiter.check(("exam-create", str(user.id)), 60, 60)
-    if await _count(db, user) + len(data.events) > MAX_EVENTS:
-        raise _error(status.HTTP_409_CONFLICT, "TOO_MANY", f"Mỗi tài khoản lưu tối đa {MAX_EVENTS} lịch thi.")
     for item in data.events:
         await _check_subject(db, item.subject_id)
-    events = [_new(user, item) for item in data.events]
-    db.add_all(events)
+    existing = (await db.execute(
+        select(ExamEvent).where(ExamEvent.user_id == user.id).order_by(ExamEvent.exam_date)
+    )).scalars().all()
+    by_key: dict[str, ExamEvent] = {}
+    for event in existing:
+        by_key.setdefault(logic.subject_key(event.subject_name), event)
+    fresh = {logic.subject_key(item.subject_name) for item in data.events} - set(by_key)
+    if len(existing) + len(fresh) > MAX_EVENTS:
+        raise _error(status.HTTP_409_CONFLICT, "TOO_MANY", f"Mỗi tài khoản lưu tối đa {MAX_EVENTS} lịch thi.")
+    created, touched, changed = 0, [], set()
+    for item in data.events:
+        key = logic.subject_key(item.subject_name)
+        event = by_key.get(key) if key else None
+        if event is None:
+            event = _new(user, item)
+            db.add(event)
+            if key:
+                by_key[key] = event
+            created += 1
+        else:
+            if event.exam_date != item.exam_date:
+                event.reminders_sent = []  # a new date needs its own reminders
+            event.exam_date = item.exam_date
+            event.start_time = item.start_time or event.start_time
+            event.room = item.room or event.room
+            event.exam_form = item.exam_form or event.exam_form
+            event.note = item.note or event.note
+            event.subject_id = event.subject_id or item.subject_id
+            changed.add(event.id)
+        if event not in touched:
+            touched.append(event)
     await db.commit()
-    totals = await question_totals(db, [e.subject_id for e in events])
+    totals = await question_totals(db, [e.subject_id for e in touched])
     today = logic.today_vn()
-    return {"created": len(events), "events": [_out(e, today, totals) for e in events]}
+    return {"created": created, "updated": len(changed), "events": [_out(e, today, totals) for e in touched]}
 
 
 @router.post("/extract")

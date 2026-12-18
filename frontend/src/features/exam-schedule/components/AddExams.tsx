@@ -74,12 +74,13 @@ export const AddExams: React.FC<{
     if (bad) { toast.error('Mỗi môn cần có tên môn và ngày thi.'); return; }
     setSaving(true);
     try {
-      await examApi.createMany(chosen.map((r) => ({
+      const result = await examApi.createMany(chosen.map((r) => ({
         subject_name: r.subject_name.trim(), subject_id: r.subject_id, exam_date: r.exam_date,
         start_time: r.start_time, room: r.room, exam_form: r.exam_form,
         email_reminder: emailOn && emailAvailable, remind_days: days, source,
       })));
-      toast.success(`Đã lưu ${chosen.length} lịch thi.`);
+      const parts = [result.created ? `thêm ${result.created} lịch mới` : '', result.updated ? `cập nhật ${result.updated} lịch đã có` : ''].filter(Boolean);
+      toast.success(parts.length ? `Đã ${parts.join(', ')}.` : `Đã lưu ${chosen.length} lịch thi.`);
       setRows(mode === 'manual' ? [newRow()] : []);
       setPreview(null);
       onSaved();

@@ -148,9 +148,18 @@ def _plain(value: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]+", " ", value)).strip()
 
 
+# Timetables prefix the subject with its class code, e.g. "2611_COMP366_01-Truyền thông đa phương tiện".
+_CLASS_CODE = re.compile(r"^\s*\d{2,4}[_-]?[A-Za-z]{2,6}\d{2,4}[_-]\d{1,3}\s*[-–:]\s*")
+
+
+def subject_key(name: str) -> str:
+    """The same subject written with or without class code, brackets, accents or capitals gives the same key."""
+    return _plain(re.sub(r"\([^)]*\)", " ", _CLASS_CODE.sub("", name or "")))
+
+
 def match_subject(name: str, subjects: Iterable[tuple[Any, str]]) -> Optional[Any]:
     """Id of the platform subject that best matches an exam's name, ignoring accents and case."""
-    target = _plain(name)
+    target = subject_key(name) or _plain(name)
     if not target:
         return None
     best, best_score = None, 0.0
