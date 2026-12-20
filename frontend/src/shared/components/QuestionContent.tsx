@@ -12,7 +12,7 @@ interface QuestionContentProps {
 
 const MARKDOWN_IMAGE = /!\[([^\]]*)\]\(((?:https?:\/\/|\/media\/)[^\s)]+)\)/g;
 
-const ImageViewer: React.FC<{ src: string; alt: string; onClose: () => void }> = ({ src, alt, onClose }) => {
+export const ImageViewer: React.FC<{ src: string; alt: string; onClose: () => void }> = ({ src, alt, onClose }) => {
   const dialog = useRef<HTMLDialogElement>(null);
   const [zoom, setZoom] = useState(1);
   useEffect(() => {
