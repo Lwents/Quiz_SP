@@ -141,3 +141,13 @@ def test_score_question_dispatcher():
     assert res["correct"] is True
     assert res["score"] == 1.0
     assert res["max_score"] == 1.0
+
+
+def test_fill_blank_ignores_accent_encoding_and_extra_spaces():
+    import unicodedata
+    config = {"accepted_answers": ["lưu trữ", "storage media"]}
+    for typed in ("Lưu Trữ", "LƯU TRỮ", unicodedata.normalize("NFD", "lưu trữ"),
+                  unicodedata.normalize("NFD", "Lưu Trữ"), "  lưu   trữ ", "Storage  Media"):
+        assert score_fill_blank(config, typed, 1.0)[0] is True, typed
+    for typed in ("luu tru", "storage", ""):
+        assert score_fill_blank(config, typed, 1.0)[0] is False, typed

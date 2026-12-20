@@ -1,3 +1,4 @@
+import unicodedata
 import math
 from typing import Any, Dict, Tuple
 
@@ -55,6 +56,17 @@ def score_true_false(config: Dict[str, Any], user_answer: Any, max_score: float)
     return is_correct, max_score if is_correct else 0.0
 
 
+def _clean_text(value: Any) -> str:
+    """Typed and stored text compare equal when only invisible differences exist.
+
+    Vietnamese can be encoded two ways (precomposed or letter + combining accent) and a pasted
+    answer or an extra space is not a different answer.
+    """
+    if value is None:
+        return ""
+    return " ".join(unicodedata.normalize("NFC", str(value)).split())
+
+
 def score_fill_blank(config: Dict[str, Any], user_answer: Any, max_score: float) -> Tuple[bool, float]:
     accepted = config.get("accepted_answers", [])
     if isinstance(accepted, str):
@@ -65,15 +77,15 @@ def score_fill_blank(config: Dict[str, Any], user_answer: Any, max_score: float)
             accepted = [accepted]
 
     case_sensitive = config.get("case_sensitive", False)
-    user_str = str(user_answer).strip() if user_answer is not None else ""
+    user_str = _clean_text(user_answer)
     if not user_str:
         return False, 0.0
 
     if not case_sensitive:
-        user_str = user_str.lower()
-        accepted_set = set(str(a).strip().lower() for a in accepted)
+        user_str = user_str.casefold()
+        accepted_set = set(_clean_text(a).casefold() for a in accepted)
     else:
-        accepted_set = set(str(a).strip() for a in accepted)
+        accepted_set = set(_clean_text(a) for a in accepted)
 
     is_correct = user_str in accepted_set
     return is_correct, max_score if is_correct else 0.0
