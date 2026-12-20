@@ -22,6 +22,7 @@ const ProfilePage = lazy(() => import('./features/accounts/pages/ProfilePage').t
 const TeacherDashboardPage = lazy(() => import('./features/dashboard/pages/TeacherDashboardPage').then((m) => ({ default: m.TeacherDashboardPage })));
 const SubjectManagementPage = lazy(() => import('./features/courses/pages/SubjectManagementPage').then((m) => ({ default: m.SubjectManagementPage })));
 const QuizEditorPage = lazy(() => import('./features/quizzes/pages/QuizEditorPage').then((m) => ({ default: m.QuizEditorPage })));
+const QuizAnswersPage = lazy(() => import('./features/answer-access/QuizAnswersPage').then((m) => ({ default: m.QuizAnswersPage })));
 const QuizPreviewPage = lazy(() => import('./features/quizzes/pages/QuizPreviewPage').then((m) => ({ default: m.QuizPreviewPage })));
 const CourseListPage = lazy(() => import('./features/courses/pages/CourseListPage').then((m) => ({ default: m.CourseListPage })));
 const CourseDetailPage = lazy(() => import('./features/courses/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage })));
@@ -211,6 +212,7 @@ export const App: React.FC = () => {
                 <Route path="/practice" element={<QuizListPage />} />
                 <Route path="/practice/:quizId" element={<QuizPlayerPage />} />
               </Route>
+              <Route path="/answers/:quizId" element={<QuizAnswersPage />} />
               <Route path="/results/:attemptId" element={<ResultPage />} />
               <Route path="/answers-needed" element={<OpenQuestionsPage />} />
               <Route path="/exam-schedule" element={<ExamSchedulePage />} />

@@ -5,6 +5,7 @@ import {
   Bell,
   ChartNoAxesCombined,
   Database,
+  Eye,
   HeartPulse,
   History,
   Settings2,
@@ -20,6 +21,7 @@ import { AdminAccounts } from "./AdminAccounts";
 import { AdminReports } from "./AdminReports";
 import { AdminOnlinePage } from "./AdminOnlinePage";
 import { AdminIntegrationsPage } from "./AdminIntegrationsPage";
+import { AnswerAccessPanel } from "../../answer-access/AnswerAccessPanel";
 import { BackupSettingsPage } from "./BackupSettingsPage";
 import { dateTime, eventNames, exportCsv } from "../adminTypes";
 import type { Event, Session, Policy, Notice } from "../adminTypes";
@@ -35,6 +37,7 @@ const tabs = [
   { id: "health", name: "Sức khỏe hệ thống", icon: HeartPulse },
   { id: "reports", name: "Báo cáo luyện tập", icon: ChartNoAxesCombined },
   { id: "notices", name: "Thông báo", icon: Bell },
+  { id: "answers", name: "Quyền xem đáp án", icon: Eye },
   { id: "backup", name: "Sao lưu & khôi phục", icon: Database },
 ];
 export const adminButton =
@@ -108,6 +111,8 @@ export function AdminCenterPage() {
             <AdminReports />
           ) : tab === "active" ? (
             <AdminOnlinePage />
+          ) : tab === "answers" ? (
+            <AnswerAccessPanel />
           ) : tab === "backup" ? (
             <BackupSettingsPage embedded />
           ) : tab === "security" ? (

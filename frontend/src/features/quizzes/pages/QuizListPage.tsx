@@ -17,6 +17,7 @@ import {
   Plus,
   Lock,
   Wrench,
+  Eye,
 } from 'lucide-react';
 import { AnswerSuggestionsBanner } from '../../answer-suggestions/components/AnswerSuggestionsBanner';
 import { LEARNER_ANSWER_SUGGESTIONS_ENABLED } from '../../answer-suggestions/flags';
@@ -65,6 +66,7 @@ export const QuizListPage: React.FC = () => {
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [activeQuizIds, setActiveQuizIds] = useState<string[]>([]);
+  const [answerQuizIds, setAnswerQuizIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const { user } = useAuthStore();
@@ -86,15 +88,17 @@ export const QuizListPage: React.FC = () => {
   const fetchInitialData = async () => {
     setLoading(true);
     try {
-      const [quizzesRes, subjectsRes, activeRes] = await Promise.all([
+      const [quizzesRes, subjectsRes, activeRes, answerRes] = await Promise.all([
         apiClient.get('/quizzes'),
         apiClient.get('/subjects'),
         apiClient.get('/attempts/my-active').catch(() => ({ data: [] })),
+        apiClient.get('/answer-access/mine').catch(() => ({ data: { quiz_ids: [] } })),
       ]);
       setAllQuizzes(quizzesRes.data);
       setQuizzes(quizzesRes.data);
       setSubjects(subjectsRes.data);
       setActiveQuizIds(activeRes.data || []);
+      setAnswerQuizIds(answerRes.data?.quiz_ids || []);
     } catch (err) {
       console.error('Error fetching initial data:', err);
     } finally {
@@ -511,6 +515,15 @@ export const QuizListPage: React.FC = () => {
                         <span>Bắt đầu làm bài</span>
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                       </button>
+                    )}
+                    {answerQuizIds.includes(quiz.id) && (
+                      <Link
+                        to={`/answers/${quiz.id}`}
+                        className="mt-2 w-full py-2.5 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2"
+                      >
+                        <Eye className="w-4 h-4" />
+                        <span>Xem đáp án</span>
+                      </Link>
                     )}
                   </div>
                 );
