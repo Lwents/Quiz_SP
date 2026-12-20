@@ -317,13 +317,19 @@ inbox_router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 @inbox_router.get("")
 async def inbox(db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
-    rows = (await db.execute(select(Announcement, AnnouncementRead.id).outerjoin(AnnouncementRead, and_(
-        AnnouncementRead.announcement_id == Announcement.id, AnnouncementRead.user_id == user.id)).where(
-        Announcement.audience.in_(["ALL", user.role.value])).order_by(Announcement.created_at.desc()).limit(50))).all()
+    rows = (await db.execute(
+        select(Announcement, AnnouncementRead.id, AnnouncementPopup)
+        .outerjoin(AnnouncementRead, and_(AnnouncementRead.announcement_id == Announcement.id, AnnouncementRead.user_id == user.id))
+        .outerjoin(AnnouncementPopup, AnnouncementPopup.announcement_id == Announcement.id)
+        .where(Announcement.audience.in_(["ALL", user.role.value]))
+        .order_by(Announcement.created_at.desc()).limit(50))).all()
     personal = (await db.scalars(select(AnswerVerification).where(
         AnswerVerification.user_id == user.id, AnswerVerification.status == "accepted",
     ).order_by(AnswerVerification.finished_at.desc()).limit(50))).all()
-    messages = [{"id": n.id, "title": n.title, "message": n.message, "created_at": n.created_at, "read": read_id is not None} for n, read_id in rows]
+    # The picture and button of a popup stay in the list, so a closed popup can be opened again from the bell.
+    messages = [{"id": n.id, "title": n.title, "message": n.message, "created_at": n.created_at, "read": read_id is not None,
+                 "image_url": p.image_url if p else None, "link_url": p.link_url if p else None,
+                 "link_label": p.link_label if p else None} for n, read_id, p in rows]
     messages.extend({"id": job.id, "title": "Đáp án đóng góp đã được xác nhận", "message": job.message,
                      "created_at": job.finished_at, "read": job.notice_read_at is not None} for job in personal)
     return sorted(messages, key=lambda item: item["created_at"], reverse=True)[:50]
