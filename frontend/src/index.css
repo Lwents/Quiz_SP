@@ -4,6 +4,7 @@
 
 @theme {
   --font-sans: "Plus Jakarta Sans Variable", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-slate-50: #eef3fa;
 }
 
 .rs-submenu:hover > .rs-submenu-panel,

@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { homePath } from '../../../shared/auth/homePath';
-import { irisTransition } from '../../../shared/motion/iris';
+import { morphTransition } from '../../../shared/motion/morph';
 import { apiClient } from '../../../shared/api/client';
 import { authErrorMessage } from '../../../shared/api/authErrors';
 import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
@@ -51,13 +51,14 @@ export const LoginPage: React.FC = () => {
       const requestedPath = (location.state as { from?: string } | null)?.from;
       const safeRequestedPath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') && !requestedPath.startsWith('/login') ? requestedPath : null;
       setWelcome(true);
-      await irisTransition({
-        from: document.querySelector('.login-avatar'),
+      await morphTransition({
+        from: document.querySelector('.lwent-login-card'),
+        to: () => document.querySelector('[data-nav-shell]'),
         swap: () => {
           setAuth(user, access_token, refresh_token);
           navigate(safeRequestedPath ?? homePath(user.role), { replace: true });
         },
-        ready: () => !document.querySelector('.lwent-login, [data-page-loading]'),
+        ready: () => !document.querySelector('.lwent-login, [data-page-loading], .skeleton'),
       });
     } catch (err: unknown) {
       const message = authErrorMessage(err, 'Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.');

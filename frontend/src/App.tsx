@@ -9,7 +9,7 @@ import { toast } from './shared/stores/toastStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
 import { homePath } from './shared/auth/homePath';
-import { irisRunning, prefersReducedMotion } from './shared/motion/iris';
+import { morphRunning, prefersReducedMotion } from './shared/motion/morph';
 import type { UserRole } from './shared/types';
 
 // Each page is its own chunk, downloaded the first time it is opened.
@@ -169,11 +169,11 @@ const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isNetworkLab = pathname.startsWith('/network-lab');
   // Opacity only: a transform here would move the fixed bars of a page while it fades in.
   useEffect(() => {
-    if (irisRunning() || prefersReducedMotion()) return;
+    if (morphRunning() || prefersReducedMotion()) return;
     mainRef.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
   }, [pathname]);
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
-  return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-slate-50 flex flex-col text-slate-900 antialiased font-sans'}>
+  return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     <PopupAnnouncements />
     <ChatWidget />

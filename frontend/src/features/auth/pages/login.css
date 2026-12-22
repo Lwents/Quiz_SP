@@ -201,11 +201,14 @@
   }
 }
 
-/* Rings around the card: the circle the page closes into after signing in. */
-.lwent-login { background: radial-gradient(circle at 50% 42%, #dbe9ff 0 300px, #cfe1ff 300.5px 470px, #c2d8ff 470.5px 690px, #b5cfff 690.5px); }
-.lwent-login-card { border: 0; border-radius: 28px; box-shadow: 0 24px 70px #1e40af24; animation: login-card-enter 560ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+/* Soft surface: the card is the first shape of the sign-in transition (shared/motion/morph.ts). */
+.lwent-login { background: var(--soft-ground); }
+.lwent-login-card { border: 0; border-radius: 32px; background: var(--soft-face); box-shadow: 16px 18px 44px #b4c3dc99, -14px -14px 36px #ffffff; animation: login-card-enter 560ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 /* Shortened, not removed: removing it would replay the entrance once the transition ends. */
-.iris-on .lwent-login-card { animation-duration: 1ms; }
+.morphing .lwent-login-card { animation-duration: 1ms; }
+.lwent-login .login-field input { border-color: transparent; background: #e8eef7; box-shadow: inset 4px 4px 9px #bccbe3a6, inset -4px -4px 9px #ffffff; }
+.lwent-login .login-field input:focus { border-color: #2563eb; background: #f1f5fc; }
+.lwent-login .login-submit:not(:disabled) { box-shadow: 6px 8px 18px #7f9ad366; }
 @keyframes login-card-enter { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
 .login-brand { display:flex; justify-content:center; margin-bottom: 4px; }
 .login-heading p { color:#64748b; font-size:14px; margin-top:8px; }

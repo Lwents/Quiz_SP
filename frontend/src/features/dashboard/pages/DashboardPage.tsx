@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
+import { RollingNumber } from '../../../shared/components/RollingNumber';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { Award, Clock, BookOpen, RotateCcw, ArrowRight, TrendingUp } from 'lucide-react';
 
@@ -59,7 +60,7 @@ export const DashboardPage: React.FC = () => {
             <span className="text-xs font-semibold uppercase tracking-wider">Lượt thi đã làm</span>
             <RotateCcw className="w-4 h-4 text-blue-500" />
           </div>
-          <div className="text-3xl font-black text-slate-900">{stats?.total_attempts ?? 0}</div>
+          <div className="text-3xl font-black text-slate-900"><RollingNumber value={stats?.total_attempts ?? 0} /></div>
           <span className="text-xs text-slate-400 mt-1 block">Tổng số lần nộp bài</span>
         </div>
 
@@ -68,7 +69,7 @@ export const DashboardPage: React.FC = () => {
             <span className="text-xs font-semibold uppercase tracking-wider">Đề thi đã học</span>
             <BookOpen className="w-4 h-4 text-emerald-500" />
           </div>
-          <div className="text-3xl font-black text-slate-900">{stats?.unique_quizzes_completed ?? 0}</div>
+          <div className="text-3xl font-black text-slate-900"><RollingNumber value={stats?.unique_quizzes_completed ?? 0} /></div>
           <span className="text-xs text-slate-400 mt-1 block">Chủ đề / đề khác nhau</span>
         </div>
 
@@ -77,7 +78,7 @@ export const DashboardPage: React.FC = () => {
             <span className="text-xs font-semibold uppercase tracking-wider">Điểm trung bình</span>
             <Award className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-3xl font-black text-slate-900">{stats?.average_percentage ?? 0}%</div>
+          <div className="text-3xl font-black text-slate-900"><RollingNumber value={stats?.average_percentage ?? 0} />%</div>
           <span className="text-xs text-slate-400 mt-1 block">Tỷ lệ trả lời chính xác</span>
         </div>
 

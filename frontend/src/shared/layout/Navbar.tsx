@@ -5,7 +5,7 @@ import { Logo } from '../components/Logo';
 import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
 import { homePath } from '../auth/homePath';
-import { irisTransition } from '../motion/iris';
+import { morphTransition } from '../motion/morph';
 import { LEARNER_TOOLS_LINK_ENABLED } from './menuFlags';
 import {
   BookOpen,
@@ -76,20 +76,20 @@ export const Navbar: React.FC = () => {
   const handleConfirmLogout = async () => {
     setShowLogoutConfirm(false);
     try { await apiClient.post('/auth/logout'); } catch { /* Clear the local session even if it has already expired. */ }
-    await irisTransition({
-      from: accountButtonRef.current?.querySelector('[data-account-avatar]'),
-      to: () => document.querySelector('.login-avatar'),
+    await morphTransition({
+      from: document.querySelector('[data-nav-shell]'),
+      to: () => document.querySelector('.lwent-login-card'),
       swap: () => { logout(); navigate('/login'); },
-      ready: () => !!document.querySelector('.login-avatar'),
+      ready: () => !!document.querySelector('.lwent-login-card'),
     });
   };
 
   return (
     <>
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-40 h-16 bg-(--soft-ground) px-2 py-1.5 sm:px-6 lg:px-8">
+        <div data-nav-shell className="soft-raised mx-auto flex h-full max-w-7xl items-center justify-between rounded-full px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-4 lg:gap-8">
-            <Link
+            <Link data-reveal
               to={home}
               onClick={(e) => handleGuardedNav(e, home)}
               className="hover:opacity-90 transition-opacity"
@@ -98,7 +98,7 @@ export const Navbar: React.FC = () => {
               <span className="sm:hidden"><Logo size="sm" showSubtitle={false} /></span>
             </Link>
 
-            <nav id="main-navigation" aria-label="Điều hướng chính"
+            <nav id="main-navigation" data-reveal="children" aria-label="Điều hướng chính"
               onClick={(event) => { if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false); }}
               className={`${mobileMenuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-slate-200 bg-white p-3 text-sm font-medium shadow-lg ${wideNav}`}>
               {isAdmin ? (
@@ -106,7 +106,7 @@ export const Navbar: React.FC = () => {
                 <Link
                   to="/admin/analytics"
                   onClick={(e) => handleGuardedNav(e, '/admin/analytics')}
-                  className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                  className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                     location.pathname.startsWith('/admin/analytics')
                       ? 'text-blue-600 bg-blue-50 font-semibold'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -121,7 +121,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/teacher"
                     onClick={(e) => handleGuardedNav(e, '/teacher')}
-                    className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                       location.pathname === '/teacher' || location.pathname.startsWith('/teacher/quizzes')
                         ? 'text-blue-600 bg-blue-50 font-semibold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -134,7 +134,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/teacher/subjects"
                     onClick={(e) => handleGuardedNav(e, '/teacher/subjects')}
-                    className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                       location.pathname.startsWith('/teacher/subjects')
                         ? 'text-blue-600 bg-blue-50 font-semibold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -147,7 +147,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/teacher/classes"
                     onClick={(e) => handleGuardedNav(e, '/teacher/classes')}
-                    className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                       location.pathname.startsWith('/teacher/classes')
                         ? 'text-blue-600 bg-blue-50 font-semibold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -160,7 +160,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/teacher/answer-suggestions"
                     onClick={(e) => handleGuardedNav(e, '/teacher/answer-suggestions')}
-                    className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                       location.pathname.startsWith('/teacher/answer-suggestions')
                         ? 'text-blue-600 bg-blue-50 font-semibold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -176,7 +176,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/courses"
                     onClick={(e) => handleGuardedNav(e, '/courses')}
-                    className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                       location.pathname.startsWith('/courses')
                         ? 'text-blue-600 bg-blue-50 font-semibold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -189,7 +189,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     to="/practice"
                     onClick={(e) => handleGuardedNav(e, '/practice')}
-                    className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                       location.pathname.startsWith('/practice')
                         ? 'text-blue-600 bg-blue-50 font-semibold'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -203,7 +203,7 @@ export const Navbar: React.FC = () => {
                     <Link
                       to="/classes"
                       onClick={(e) => handleGuardedNav(e, '/classes')}
-                      className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                      className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                         location.pathname.startsWith('/classes')
                           ? 'text-blue-600 bg-blue-50 font-semibold'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -218,7 +218,7 @@ export const Navbar: React.FC = () => {
                     <Link
                       to="/tools"
                       onClick={(event) => handleGuardedNav(event, '/tools')}
-                      className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                      className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                         location.pathname.startsWith('/tools')
                           ? 'text-blue-600 bg-blue-50 font-semibold'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -233,7 +233,7 @@ export const Navbar: React.FC = () => {
                     <Link
                       to="/exam-schedule"
                       onClick={(e) => handleGuardedNav(e, '/exam-schedule')}
-                      className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                      className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
                         location.pathname.startsWith('/exam-schedule')
                           ? 'text-blue-600 bg-blue-50 font-semibold'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -250,7 +250,7 @@ export const Navbar: React.FC = () => {
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 sm:gap-4">
+          <div data-reveal="children" className="flex shrink-0 items-center gap-1 sm:gap-4">
             {user ? (
               <div className="flex items-center gap-1 sm:gap-3">
                 <NotificationInbox />
@@ -270,7 +270,7 @@ export const Navbar: React.FC = () => {
                       {user.role === 'ADMIN' ? 'Quản trị viên' : user.role === 'TEACHER' ? 'Giáo viên' : 'Sinh viên'}
                     </span>
                   </div>
-                  <div data-account-avatar className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 shadow-2xs bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0 group-hover:ring-2 group-hover:ring-blue-500/30 transition">
+                  <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 shadow-2xs bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0 group-hover:ring-2 group-hover:ring-blue-500/30 transition">
                     {user.avatar_url ? (
                       <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                     ) : (

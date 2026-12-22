@@ -1,6 +1,7 @@
 import { toast } from '../../../shared/stores/toastStore';
 import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { RollingNumber } from '../../../shared/components/RollingNumber';
 import { apiClient } from '../../../shared/api/client';
 import { Quiz } from '../../../shared/types';
 import { Plus, BookOpen, Edit, Trash2, Eye, Layers, Folder, ArrowLeft } from 'lucide-react';
@@ -153,25 +154,25 @@ export const TeacherDashboardPage: React.FC = () => {
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Tổng số đề thi</div>
-          <div className="text-3xl font-black text-slate-900">{overview?.total_quizzes ?? '—'}</div>
+          <div className="text-3xl font-black text-slate-900"><RollingNumber value={overview?.total_quizzes ?? '—'} /></div>
           <span className="text-xs text-emerald-600 mt-1 block">Đã publish: {overview?.published_quizzes ?? '—'}</span>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Ngân hàng câu hỏi</div>
-          <div className="text-3xl font-black text-slate-900">{overview?.total_questions ?? '—'}</div>
+          <div className="text-3xl font-black text-slate-900"><RollingNumber value={overview?.total_questions ?? '—'} /></div>
           <span className="text-xs text-slate-400 mt-1 block">Tất cả các dạng</span>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Học sinh tham gia</div>
-          <div className="text-3xl font-black text-slate-900">{overview?.total_students ?? '—'}</div>
+          <div className="text-3xl font-black text-slate-900"><RollingNumber value={overview?.total_students ?? '—'} /></div>
           <span className="text-xs text-slate-400 mt-1 block">Tài khoản sinh viên</span>
         </div>
 
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Lượt nộp bài</div>
-          <div className="text-3xl font-black text-slate-900">{overview?.total_attempts ?? '—'}</div>
+          <div className="text-3xl font-black text-slate-900"><RollingNumber value={overview?.total_attempts ?? '—'} /></div>
           <span className="text-xs text-blue-600 mt-1 block">Đã hoàn thành chấm điểm</span>
         </div>
       </div>
