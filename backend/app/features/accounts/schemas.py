@@ -27,7 +27,8 @@ class UserCreate(UserBase):
 
 class UserUpdate(BaseModel):
     email: Optional[EmailStr] = None
-    full_name: Optional[str] = None
+    # An empty name would make every later response about this account invalid.
+    full_name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     password: Optional[str] = None
     avatar_url: Optional[str] = None
     is_active: Optional[bool] = None

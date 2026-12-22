@@ -121,6 +121,17 @@ def test_backup_supports_operational_settings_with_string_primary_key():
     assert parsed["admin_settings"][0]["key"] == "auth_policy"
 
 
+def test_exam_dates_survive_export_and_restore():
+    from datetime import date
+    from app.features.backups.router import _decode_value, _encode_value
+
+    column = TABLES["exam_events"].c.exam_date
+    assert _encode_value(date(2027, 1, 5)) == "2027-01-05"
+    assert _decode_value(column, "2027-01-05") == date(2027, 1, 5)
+    with pytest.raises(ValueError):
+        _decode_value(column, "05/01/2027")
+
+
 def test_old_backup_initializes_new_operational_tables():
     backup = sample_backup()
     for name in ("audit_logs", "admin_settings", "login_sessions", "announcements", "announcement_reads"):

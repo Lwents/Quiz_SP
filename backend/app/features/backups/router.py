@@ -9,12 +9,12 @@ import hmac
 import json
 import math
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from enum import Enum as PythonEnum
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
-from sqlalchemy import Boolean, DateTime, Enum, Float, Integer, String, UniqueConstraint, delete, func, insert, select, text
+from sqlalchemy import Boolean, Date, DateTime, Enum, Float, Integer, String, UniqueConstraint, delete, func, insert, select, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PGUUID
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -83,8 +83,10 @@ def _json_bytes(value: object) -> bytes:
 def _encode_value(value: object) -> object:
     if isinstance(value, PythonEnum):
         return value.value
-    if isinstance(value, (uuid.UUID, datetime)):
-        return str(value) if isinstance(value, uuid.UUID) else value.isoformat()
+    if isinstance(value, uuid.UUID):
+        return str(value)
+    if isinstance(value, date):  # datetime is a date too
+        return value.isoformat()
     return value
 
 
@@ -108,6 +110,10 @@ def _decode_value(column, value: object) -> object:
         if parsed.tzinfo is None:
             raise ValueError(f"Date must include timezone in {column.table.name}.{column.name}")
         return parsed
+    if isinstance(column_type, Date):
+        if not isinstance(value, str):
+            raise ValueError(f"Invalid date in {column.table.name}.{column.name}")
+        return date.fromisoformat(value)
     if isinstance(column_type, Enum):
         if not isinstance(value, str):
             raise ValueError(f"Invalid enum in {column.table.name}.{column.name}")
