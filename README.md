@@ -3,6 +3,7 @@
 Hệ thống Website Full-stack hoàn chỉnh phục vụ thi và luyện tập trắc nghiệm trực tuyến theo đúng đặc tả kiến trúc hiện đại, type-safe và mở rộng linh hoạt:
 - **Frontend**: React 18, TypeScript, Vite, Tailwind CSS v4, Lucide React, Zustand, React Router v6.
 - **Backend**: Python 3.11, FastAPI, SQLAlchemy 2.0 (Async), Pydantic v2, JWT Auth, Bcrypt.
+- **Backend Rust** (`server/`, đang chờ thay bản Python): axum, sqlx, cùng API và cơ sở dữ liệu.
 - **Database**: PostgreSQL 16 Alpine (Asyncpg driver, UUID, JSONB).
 - **DevOps**: Docker, Docker Compose đa container, Nginx alpine reverse proxy.
 
@@ -61,7 +62,7 @@ Sau khi đổi cấu hình, chạy `docker compose up -d --build --no-deps front
 2. Ở máy đích đã cài cùng phiên bản ứng dụng, mở trang này bằng tài khoản admin tạm thời, chọn tệp và bấm **Xem trước bản sao lưu**. Kiểm tra ngày tạo cùng số tài khoản, khóa học, câu hỏi và bài làm.
 3. Sao lưu dữ liệu hiện có ở máy đích nếu cần giữ lại. Nhập `KHOI PHUC`, bấm **Khôi phục và thay thế dữ liệu**, rồi đăng nhập lại bằng tài khoản trong bản sao lưu.
 
-Khôi phục thay thế toàn bộ 10 bảng dữ liệu của ứng dụng trong một giao dịch; tệp sai hoặc thao tác thất bại không làm thay đổi dữ liệu cũ. Tệp chứa cả thông tin cá nhân và mã băm mật khẩu, nên không đăng công khai. Giới hạn tệp là 50 MB. Khóa API, JWT secret, biến `.env` và tệp bên ngoài được nhúng bằng URL không được sao lưu; hãy cấu hình lại chúng trên máy đích. Máy chủ chỉ nạp dữ liệu mẫu khi cơ sở dữ liệu trống, nên khởi động lại sau khôi phục không tạo lại dữ liệu mẫu.
+Khôi phục thay thế toàn bộ dữ liệu của ứng dụng trong một giao dịch; tệp sai hoặc thao tác thất bại không làm thay đổi dữ liệu cũ. Tệp chứa cả thông tin cá nhân và mã băm mật khẩu, nên không đăng công khai. Giới hạn tệp là 50 MB. Khóa API, JWT secret, biến `.env` và tệp bên ngoài được nhúng bằng URL không được sao lưu; hãy cấu hình lại chúng trên máy đích. Máy chủ chỉ nạp dữ liệu mẫu khi cơ sở dữ liệu trống, nên khởi động lại sau khôi phục không tạo lại dữ liệu mẫu.
 
 ---
 

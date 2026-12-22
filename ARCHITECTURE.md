@@ -75,6 +75,53 @@ Các test end-to-end (phân quyền giáo viên, khóa học, chấm bài hết 
 PostgreSQL dùng tạm, nếu không sẽ bị bỏ qua:
 `TEST_POSTGRES_URL=<url> DATABASE_URL=<url> python -m pytest`.
 
+## Backend Rust (`server/`)
+
+Bản viết lại của backend bằng Rust (axum, sqlx, PostgreSQL). Nó phục vụ **đúng
+các đường dẫn, kiểu dữ liệu và thông báo lỗi của bản Python**, dùng chung cơ sở
+dữ liệu, nên frontend không phải đổi gì. Website vẫn chạy bản Python cho tới khi
+chuyển `compose.production.yaml` và workflow deploy sang `server/`; trong thời
+gian đó, sửa nghiệp vụ thì sửa ở cả hai bản.
+
+```
+server/
+  migrations/        Cấu trúc cơ sở dữ liệu; chạy tự động khi khởi động, chỉ thêm file mới, không sửa file cũ
+  crates/
+    domain/          Nghiệp vụ thuần: chấm điểm, đáp án, lịch thi, bài tập lớp. Không HTTP, không SQL
+    platform/        Hạ tầng dùng chung: cấu hình, CSDL, lỗi, đọc request, mật khẩu/token, email, AI
+    server/          Ứng dụng HTTP
+      src/lib.rs       Ghép router, middleware và tiến trình nền
+      src/http.rs      Giới hạn kích thước, header bảo mật, CORS
+      src/features/    Một thư mục cho mỗi chức năng, cùng tên với bản Python
+```
+
+Phụ thuộc chỉ đi một chiều: `server` → `platform` → `domain`.
+
+### Quy tắc
+
+- Mỗi feature có hàm `routes()`; thêm feature thì khai báo trong `features/mod.rs`.
+- Luật tính toán đặt ở `domain` kèm test; handler chỉ đọc request, kiểm tra quyền, gọi SQL.
+- Người dùng lấy qua `CurrentUser`, `Staff` (giáo viên + quản trị) hoặc `Admin` trong
+  tham số của handler. Endpoint cho `Staff` phải lọc thêm bằng `features/teaching/access.rs`.
+- Kiểu dữ liệu vào khai báo bằng `Payload`; sai thì tự trả lỗi 422 giống Pydantic.
+- Thay đổi bảng: thêm file `migrations/000N_<tên>.sql`. Sao lưu tự nhận bảng mới;
+  bảng không còn dùng thì ghi vào `backups/catalog.rs`.
+- Công cụ TTDPT và phần tự kiểm chứng đáp án trên Learning2ne1 **không** có trong bản
+  Rust: server trả lời như khi công cụ chưa được cấu hình. Trang `/docs` cũng không có.
+
+### Chạy và kiểm tra
+
+```bash
+cd server
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+# Chạy cạnh bản Python, ở http://localhost:8001
+docker compose --profile rust up -d --build server
+```
+
+Khi đặt sau reverse proxy: `TRUST_PROXY=true` và `ROOT_PATH=/quiz` (thay cho
+`--proxy-headers` và `--root-path` của uvicorn). `LISTEN` mặc định `0.0.0.0:8000`,
+`RUST_LOG` chỉnh mức log.
+
 ## Frontend (`frontend/src/`)
 
 ```

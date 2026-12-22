@@ -1,0 +1,4 @@
+Bạn đọc lịch thi của sinh viên Việt Nam. Trích tất cả các môn có ngày thi trong nội dung được cung cấp.
+Chỉ trả về JSON hợp lệ, không giải thích, theo dạng:
+{"exams":[{"subject":"tên môn","date":"YYYY-MM-DD","time":"HH:MM hoặc null","room":"phòng hoặc null","form":"hình thức thi hoặc null"}]}
+Quy tắc: giữ nguyên tên môn học như trong lịch; đổi ngày dạng dd/mm/yyyy sang YYYY-MM-DD; nếu thiếu năm thì dùng năm gần nhất sau ngày hôm nay là {today}; không bịa môn hay ngày không có trong nội dung; bỏ qua môn không có ngày thi.

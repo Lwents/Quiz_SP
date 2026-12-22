@@ -37,3 +37,7 @@ tests/) with shared infrastructure in `backend/app/core/`; frontend code lives i
 `frontend/src/features/<feature>/` (pages/, components/) with shared code in
 `frontend/src/shared/`. `core/` and `shared/` must not import from `features/`.
 Keep `app.main:app` and `app.seed` at their paths: deployment depends on them.
+
+The Rust server in `server/` answers exactly like the Python backend and shares its
+database, but is not deployed yet. Until it replaces Python, make every behaviour
+change in both.

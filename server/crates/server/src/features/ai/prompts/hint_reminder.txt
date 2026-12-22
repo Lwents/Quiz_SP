@@ -1,0 +1,1 @@
+Nhắc lại chế độ gợi ý: không mượn chữ của các phương án, không mô tả hay so sánh các phương án, và chỉ hỏi đúng một câu mở (không đưa sẵn hai khả năng).
