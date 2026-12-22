@@ -15,8 +15,8 @@ use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 use crate::features::admin::first_day;
-use crate::features::auth::session::{Admin, CurrentUser, Staff};
-use crate::features::teaching::access::{managed_quiz, reviewable_attempt, scope, taught_student, visible_question};
+use crate::features::auth::session::{Admin, CurrentUser, Teacher};
+use crate::features::teaching::access::{managed_quiz, reviewable_attempt, taught_student, visible_question};
 
 pub fn routes() -> Router<App> {
     Router::new()
@@ -120,7 +120,7 @@ async fn admin(State(app): State<App>, _: Admin, Query(Period(days)): Query<Peri
             "total": accounts.total, "active": accounts.total - no_access, "inactive": accounts.locked,
             "pending_verification": accounts.pending, "no_access": no_access, "new_in_period": new_users,
             "by_role": {"students": accounts.students, "admins": accounts.admins,
-                "legacy_roles": accounts.total - accounts.students - accounts.admins},
+                "teachers": accounts.total - accounts.students - accounts.admins},
         },
         "security": {
             "failed_logins_in_period": on(None, &["login_failed"]), "blocked_logins_in_period": on(None, &BLOCKED),
@@ -174,8 +174,8 @@ async fn student(State(app): State<App>, CurrentUser(user): CurrentUser) -> ApiR
     })))
 }
 
-/// The whole site for an administrator, the own courses and classes for a teacher.
-async fn teacher(State(app): State<App>, Staff(user): Staff) -> ApiResult<Json<Value>> {
+/// Numbers for the teacher's own courses and classes.
+async fn teacher(State(app): State<App>, Teacher(user): Teacher) -> ApiResult<Json<Value>> {
     let mut db = app.db.acquire().await?;
     // `$2` is the optional course of `taught_student`: always all of them here.
     let graded = format!(
@@ -192,14 +192,14 @@ async fn teacher(State(app): State<App>, Staff(user): Staff) -> ApiResult<Json<V
         quiz = managed_quiz(1),
     );
     let (quizzes, published, questions, students, attempts): (i64, i64, i64, i64, i64) = sqlx::query_as(&counts)
-        .bind(scope(&user))
+        .bind(user.id)
         .bind(None::<Uuid>)
         .fetch_one(&mut *db)
         .await?;
     let recent: Vec<Finished> = sqlx::query_as(&format!(
         "SELECT a.*, q.title {graded} ORDER BY a.submitted_at DESC LIMIT 10"
     ))
-    .bind(scope(&user))
+    .bind(user.id)
     .fetch_all(&mut *db)
     .await?;
     let recent = recent.iter().map(|a| {

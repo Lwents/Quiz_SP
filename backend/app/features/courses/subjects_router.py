@@ -9,7 +9,6 @@ from app.core.database import get_db
 from app.features.courses.access import (
     course_access_state,
     ensure_subject_access,
-    is_admin,
     validate_new_course_password,
 )
 from app.core.rate_limit import limiter
@@ -77,9 +76,9 @@ async def unlock_subject(
             detail={"error": {"code": "SUBJECT_NOT_FOUND", "message": "Không tìm thấy khóa học"}}
         )
     access = (await db.execute(select(SubjectAccess).where(SubjectAccess.subject_id == subject_id))).scalar_one_or_none()
-    if current_user.role == UserRole.TEACHER:
+    if current_user.role != UserRole.STUDENT:
         await ensure_manages_subject(db, current_user, subject_id)
-    if access is None or is_admin(current_user) or current_user.role == UserRole.TEACHER:
+    if access is None or current_user.role != UserRole.STUDENT:
         return (await subjects_out(db, current_user, [subject]))[0]
 
     # Count every attempt (also correct ones) before the slow hash check.
@@ -115,7 +114,7 @@ async def set_subject_password(
     subject_id: uuid.UUID,
     body: CoursePasswordUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     subject = await db.get(Subject, subject_id)
     if not subject:
@@ -285,7 +284,7 @@ async def create_topic(
     subject_id: uuid.UUID,
     topic_in: TopicCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     subject = await db.get(Subject, subject_id)
     if not subject:
@@ -320,7 +319,7 @@ async def reorder_topics(
     subject_id: uuid.UUID,
     reorder_data: TopicReorderRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     subject = await db.get(Subject, subject_id)
     if not subject:
@@ -355,7 +354,7 @@ async def update_topic(
     topic_id: uuid.UUID,
     topic_in: TopicUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     topic = await db.get(Topic, topic_id)
     if not topic or topic.subject_id != subject_id:
@@ -390,7 +389,7 @@ async def delete_topic(
     subject_id: uuid.UUID,
     topic_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     topic = await db.get(Topic, topic_id)
     if not topic or topic.subject_id != subject_id:

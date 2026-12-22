@@ -22,11 +22,11 @@ use self::model::{Placed, Question, Quiz};
 use self::questions::QuestionInput;
 use self::settings::{NewQuiz, QuizChanges, check_publishable, check_settings, free_slug};
 use crate::features::accounts::user::User;
-use crate::features::auth::session::{CurrentUser, Staff};
+use crate::features::auth::session::{CurrentUser, Teacher};
 use crate::features::courses::access::{self, Access};
 use crate::features::courses::{Subject, Topic};
 use crate::features::teaching::access::{
-    QUIZ_SUBJECT, ensure_manages_quiz, ensure_manages_subject, ensure_reads_question, managed_quiz, scope,
+    QUIZ_SUBJECT, ensure_manages_quiz, ensure_manages_subject, ensure_reads_question, managed_quiz,
 };
 
 pub fn routes() -> Router<App> {
@@ -86,7 +86,7 @@ async fn list(
     Query(f): Query<Filters>,
 ) -> ApiResult<Json<Vec<Value>>> {
     let mut db = app.db.acquire().await?;
-    // Learners see published quizzes of courses they have opened; staff the courses they manage.
+    // Students see published quizzes of courses they have opened, teachers those of their courses.
     let student = user.is_student();
     let blocked: Vec<Uuid> = if student {
         access::blocked(&app, &mut db, &user).await?.into_iter().collect()
@@ -98,7 +98,7 @@ async fn list(
                 (SELECT coalesce(sum(coalesce(nullif(qq.points_override, 0), 1.0)), 0.0)
                  FROM quiz_questions qq WHERE qq.quiz_id = q.id) AS total_points
          FROM quizzes q
-         WHERE {}
+         WHERE ($1::uuid IS NULL OR {})
            AND NOT coalesce({QUIZ_SUBJECT} = ANY($2), false)
            AND ($3::quizstatus IS NULL OR q.status = $3)
            AND ($4::uuid IS NULL OR q.subject_id = $4)
@@ -109,7 +109,7 @@ async fn list(
         managed_quiz(1)
     );
     let rows: Vec<ListRow> = sqlx::query_as(&sql)
-        .bind(if student { None } else { scope(&user) })
+        .bind((!student).then_some(user.id))
         .bind(blocked)
         .bind(if student { Some(QuizStatus::Published) } else { f.status })
         .bind(f.subject_id)
@@ -160,7 +160,7 @@ fn with_questions(mut quiz: Value, questions: Vec<Value>, total_points: f64) -> 
 
 async fn create(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Body(input): Body<NewQuiz>,
 ) -> ApiResult<(StatusCode, Json<Value>)> {
     let mut db = app.db.acquire().await?;
@@ -243,7 +243,7 @@ async fn detail_view(app: &App, db: &mut PgConnection, user: &User, quiz: &Quiz)
 
 async fn update(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Body(changes): Body<QuizChanges>,
 ) -> ApiResult<Json<Value>> {
@@ -304,7 +304,7 @@ async fn update(
     detail_view(&app, &mut db, &user, &quiz).await.map(Json)
 }
 
-async fn remove(State(app): State<App>, Staff(user): Staff, Ids([id]): Ids<1>) -> ApiResult<StatusCode> {
+async fn remove(State(app): State<App>, Teacher(user): Teacher, Ids([id]): Ids<1>) -> ApiResult<StatusCode> {
     let mut tx = app.db.begin().await?;
     managed(&mut tx, &user, id, "Quiz not found").await?;
     let attempts: i64 = sqlx::query_scalar("SELECT count(*) FROM attempts WHERE quiz_id = $1")
@@ -372,7 +372,7 @@ const NO_QUIZ: &str = "Không tìm thấy bài thi";
 /// Creates a question and puts it into the quiz in one transaction, so no question is left without a quiz.
 async fn create_question(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Query(at): Query<Placement>,
     Body(input): Body<QuestionInput>,
@@ -390,7 +390,7 @@ async fn create_question(
 
 async fn add_question(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id, question_id]): Ids<2>,
     Query(at): Query<Placement>,
 ) -> ApiResult<Json<Value>> {
@@ -422,7 +422,7 @@ async fn add_question(
 
 async fn remove_question(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id, question_id]): Ids<2>,
 ) -> ApiResult<StatusCode> {
     let mut tx = app.db.begin().await?;
@@ -452,7 +452,7 @@ impl Payload for Order {
 
 async fn reorder(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Body(Order(ids)): Body<Order>,
 ) -> ApiResult<Json<Value>> {

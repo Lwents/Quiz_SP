@@ -7,18 +7,17 @@ import { apiErrorMessage } from '../../../shared/api/errorMessage';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { toast } from '../../../shared/stores/toastStore';
 import type { Subject } from '../../../shared/types';
-import type { ClassCard, Teacher } from '../types';
+import type { ClassCard } from '../types';
 import { field, panel, primaryButton, secondaryButton } from '../ui';
 
-const EMPTY = { name: '', subject_id: '', teacher_id: '', description: '' };
+const EMPTY = { name: '', subject_id: '', description: '' };
 
-/** Teacher: own classes. Administrator: every class. */
+/** The teacher's classes, and classes of their courses that lost their teacher. */
 export function ClassListPage() {
-  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
+  const me = useAuthStore((state) => state.user?.id);
   const navigate = useNavigate();
   const [classes, setClasses] = useState<ClassCard[] | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [failed, setFailed] = useState(false);
   const [creating, setCreating] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
@@ -30,12 +29,11 @@ export function ClassListPage() {
     Promise.all([
       apiClient.get<ClassCard[]>('/classrooms'),
       apiClient.get<Subject[]>('/subjects'),
-      isAdmin ? apiClient.get<Teacher[]>('/teaching/teachers') : Promise.resolve({ data: [] as Teacher[] }),
     ])
-      .then(([c, s, t]) => { setClasses(c.data); setSubjects(s.data); setTeachers(t.data); })
+      .then(([c, s]) => { setClasses(c.data); setSubjects(s.data); })
       .catch(() => setFailed(true));
   };
-  useEffect(load, [isAdmin]);
+  useEffect(load, []);
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
@@ -43,7 +41,6 @@ export function ClassListPage() {
     try {
       const { data } = await apiClient.post<ClassCard>('/classrooms', {
         name: form.name, subject_id: form.subject_id, description: form.description || null,
-        ...(isAdmin ? { teacher_id: form.teacher_id } : {}),
       });
       toast.success('Đã tạo lớp.');
       navigate(`/teacher/classes/${data.id}`);
@@ -52,7 +49,6 @@ export function ClassListPage() {
     } finally { setBusy(false); }
   };
 
-  const candidates = teachers.filter((t) => t.is_active && t.subject_ids.includes(form.subject_id));
   const shown = (classes ?? []).filter((c) => c.is_archived === showArchived);
   const archivedCount = (classes ?? []).filter((c) => c.is_archived).length;
 
@@ -77,24 +73,11 @@ export function ClassListPage() {
             <input className={`${field} mt-1 font-normal`} required maxLength={160} placeholder="Ví dụ: K72 CNTT, nhóm 2" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </label>
           <label className="text-sm font-semibold text-slate-700">Môn học
-            <select className={`${field} mt-1 font-normal`} required value={form.subject_id} onChange={(e) => setForm({ ...form, subject_id: e.target.value, teacher_id: '' })}>
+            <select className={`${field} mt-1 font-normal`} required value={form.subject_id} onChange={(e) => setForm({ ...form, subject_id: e.target.value })}>
               <option value="">Chọn môn</option>
               {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
-          {isAdmin && (
-            <label className="text-sm font-semibold text-slate-700">Giáo viên phụ trách
-              <select className={`${field} mt-1 font-normal`} required disabled={!form.subject_id} value={form.teacher_id} onChange={(e) => setForm({ ...form, teacher_id: e.target.value })}>
-                <option value="">Chọn giáo viên</option>
-                {candidates.map((t) => <option key={t.id} value={t.id}>{t.full_name} ({t.email})</option>)}
-              </select>
-              {form.subject_id && !candidates.length && (
-                <span className="mt-1 block text-xs font-normal text-amber-700">
-                  Chưa giáo viên nào được giao môn này. <Link className="font-semibold underline" to="/admin/analytics?tab=teachers">Giao môn</Link>
-                </span>
-              )}
-            </label>
-          )}
           <label className="text-sm font-semibold text-slate-700">Ghi chú (không bắt buộc)
             <input className={`${field} mt-1 font-normal`} maxLength={2000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </label>
@@ -108,7 +91,7 @@ export function ClassListPage() {
         </div>
       ) : classes === null ? (
         <p className="py-12 text-center text-sm text-slate-500">Đang tải…</p>
-      ) : !subjects.length && !isAdmin ? (
+      ) : !subjects.length ? (
         <p className={`${panel} text-center text-sm text-slate-600`}>Bạn chưa được giao môn nào. Hãy nhờ quản trị viên giao môn cho tài khoản của bạn.</p>
       ) : (
         <>
@@ -125,7 +108,7 @@ export function ClassListPage() {
                 <Link key={c.id} to={`/teacher/classes/${c.id}`} className="block rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-300 hover:bg-blue-50/40">
                   <p className="text-xs font-semibold text-blue-700">{c.subject.name}</p>
                   <h2 className="mt-1 truncate font-bold text-slate-900">{c.name}</h2>
-                  {isAdmin && <p className="mt-1 text-xs text-slate-500">Giáo viên: {c.teacher?.full_name ?? 'chưa có'}</p>}
+                  {c.teacher?.id !== me && <p className="mt-1 text-xs font-semibold text-amber-700">Lớp đang thiếu giáo viên</p>}
                   <p className="mt-3 flex items-center gap-1.5 text-sm text-slate-600">
                     <Users className="h-4 w-4" /> {c.member_count} học viên · {c.assignment_count} đề đã giao
                   </p>

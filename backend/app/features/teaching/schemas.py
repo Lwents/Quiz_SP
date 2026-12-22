@@ -28,7 +28,6 @@ class ClassroomCreate(BaseModel):
     name: str = Field(min_length=1, max_length=160)
     subject_id: uuid.UUID
     description: Optional[str] = Field(default=None, max_length=2000)
-    teacher_id: Optional[uuid.UUID] = None
 
     _clean = field_validator("name")(_name)
 

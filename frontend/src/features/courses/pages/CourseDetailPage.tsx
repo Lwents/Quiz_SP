@@ -27,7 +27,7 @@ export const CourseDetailPage: React.FC = () => {
   const { subjectId } = useParams<{ subjectId: string }>();
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const isStaff = user?.role === 'ADMIN' || user?.role === 'TEACHER';
+  const isTeacher = user?.role === 'TEACHER';
 
   const [curriculum, setCurriculum] = useState<CourseCurriculum | null>(null);
   const [loading, setLoading] = useState(true);
@@ -144,7 +144,7 @@ export const CourseDetailPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-slate-50 pb-16">
       {/* Thanh quản lý cho quản trị viên và giáo viên của môn */}
-      {isStaff && (
+      {isTeacher && (
         <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-4 py-3 border-b border-indigo-500/30 sticky top-16 z-30 shadow-md">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm">
             <div className="flex items-center gap-2">

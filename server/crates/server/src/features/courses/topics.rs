@@ -12,7 +12,7 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::{Subject, Topic, access, has_attempts, no_subject};
-use crate::features::auth::session::{CurrentUser, Staff};
+use crate::features::auth::session::{CurrentUser, Teacher};
 use crate::features::teaching::access::ensure_manages_subject;
 
 pub fn routes() -> Router<App> {
@@ -58,7 +58,7 @@ impl Payload for NewTopic {
 
 async fn create(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([subject_id]): Ids<1>,
     Body(input): Body<NewTopic>,
 ) -> ApiResult<(StatusCode, Json<Value>)> {
@@ -92,7 +92,7 @@ impl Payload for Order {
 
 async fn reorder(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([subject_id]): Ids<1>,
     Body(Order(ids)): Body<Order>,
 ) -> ApiResult<Json<Vec<Value>>> {
@@ -139,7 +139,7 @@ async fn topic_in(db: &mut PgConnection, subject_id: Uuid, topic_id: Uuid) -> Ap
 
 async fn update(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([subject_id, topic_id]): Ids<2>,
     Body(changes): Body<TopicChanges>,
 ) -> ApiResult<Json<Value>> {
@@ -168,7 +168,7 @@ async fn update(
 
 async fn remove(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([subject_id, topic_id]): Ids<2>,
 ) -> ApiResult<StatusCode> {
     let mut tx = app.db.begin().await?;

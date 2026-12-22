@@ -9,6 +9,7 @@ from app.features.accounts.models import User, UserRole
 from app.features.courses.models import Subject, Topic
 from app.features.quizzes.models import Quiz
 from app.features.quizzes.models import Question
+from app.features.teaching import access
 
 
 def make_user(role: UserRole, user_id: str = None) -> User:
@@ -26,6 +27,17 @@ def clean_overrides():
     app.dependency_overrides.clear()
     yield
     app.dependency_overrides.clear()
+
+
+class EverySubject:
+    def __contains__(self, subject_id):
+        return True
+
+
+@pytest.fixture(autouse=True)
+def teacher_runs_every_subject(monkeypatch):
+    """These tests are about validation; who may edit what is covered in features/teaching."""
+    monkeypatch.setattr(access, "managed_subject_ids", AsyncMock(return_value=EverySubject()))
 
 
 @pytest.mark.anyio
@@ -105,7 +117,7 @@ async def test_update_topic_validation():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -182,7 +194,7 @@ async def test_delete_topic_attempt_protection():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -213,7 +225,7 @@ async def test_delete_quiz_attempt_protection():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -244,7 +256,9 @@ async def test_delete_question_attempt_protection():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
+    teacher = make_user(UserRole.TEACHER)
+    mock_q.created_by = teacher.id
+    app.dependency_overrides[get_current_user] = lambda: teacher
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -258,11 +272,12 @@ async def test_delete_question_attempt_protection():
 async def test_empty_quiz_cannot_be_published_directly():
     """Chặn xuất bản đề thi mới khi chưa có câu hỏi nào (EMPTY_QUIZ_PUBLISH)"""
     mock_session = MagicMock()
+    mock_session.get = AsyncMock()
 
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -271,6 +286,7 @@ async def test_empty_quiz_cannot_be_published_directly():
             "/api/v1/quizzes",
             json={
                 "title": "Đề thi rỗng",
+                "subject_id": str(uuid.uuid4()),
                 "difficulty": "EASY",
                 "duration_minutes": 30,
                 "pass_score": 5.0,
@@ -319,7 +335,7 @@ async def test_lesson_quiz_subject_mismatch_validation():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -364,7 +380,7 @@ async def test_atomic_create_question_in_quiz():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)

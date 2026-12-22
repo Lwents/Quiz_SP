@@ -21,10 +21,10 @@ use std::collections::HashMap;
 use uuid::Uuid;
 
 use crate::features::accounts::user::User;
-use crate::features::auth::session::{CurrentUser, Staff};
+use crate::features::auth::session::{CurrentUser, Teacher};
 use crate::features::courses::access::blocked;
 use crate::features::quizzes::model::Question;
-use crate::features::teaching::access::{QUIZ_SUBJECT, ensure_edits_question, scope, visible_question};
+use crate::features::teaching::access::{QUIZ_SUBJECT, ensure_edits_question, visible_question};
 
 pub fn routes() -> Router<App> {
     Router::new()
@@ -230,7 +230,7 @@ struct Suggested {
 
 async fn list(
     State(app): State<App>,
-    Staff(staff): Staff,
+    Teacher(staff): Teacher,
     Query(StatusFilter(status)): Query<StatusFilter>,
 ) -> ApiResult<Json<Vec<Value>>> {
     let sql = format!(
@@ -242,7 +242,7 @@ async fn list(
         visible_question(1)
     );
     let rows: Vec<Suggested> = sqlx::query_as(&sql)
-        .bind(scope(&staff))
+        .bind(staff.id)
         .bind(status)
         .fetch_all(&app.db)
         .await?;
@@ -285,7 +285,7 @@ async fn close(db: &mut PgConnection, id: Uuid, status: SuggestionStatus, staff:
     Ok(())
 }
 
-async fn accept(State(app): State<App>, Staff(staff): Staff, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
+async fn accept(State(app): State<App>, Teacher(staff): Teacher, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
     let mut tx = app.db.begin().await?;
     let (answer, question) = reviewable(&mut tx, &staff, id).await?;
     let config = question.config();
@@ -317,7 +317,7 @@ async fn accept(State(app): State<App>, Staff(staff): Staff, Ids([id]): Ids<1>) 
     ))
 }
 
-async fn reject(State(app): State<App>, Staff(staff): Staff, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
+async fn reject(State(app): State<App>, Teacher(staff): Teacher, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
     let mut tx = app.db.begin().await?;
     reviewable(&mut tx, &staff, id).await?;
     close(&mut tx, id, SuggestionStatus::Rejected, &staff).await?;

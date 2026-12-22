@@ -59,9 +59,7 @@ async def list_quizzes(
     if current_user.role == UserRole.STUDENT:
         query = query.where(Quiz.status == QuizStatus.PUBLISHED)
     else:
-        managed = managed_quiz_filter(current_user)
-        if managed is not None:
-            query = query.where(managed)
+        query = query.where(managed_quiz_filter(current_user))
         if status_filter:
             query = query.where(Quiz.status == status_filter)
 
@@ -217,7 +215,7 @@ async def validate_quiz_settings(
 async def create_quiz(
     quiz_in: QuizCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     await ensure_manages_subject(db, current_user, quiz_in.subject_id)
     await validate_quiz_settings(
@@ -297,7 +295,7 @@ async def get_quiz_detail(
         )
     await ensure_quiz_access(db, current_user, quiz)
 
-    is_teacher_or_admin = current_user.role in (UserRole.TEACHER, UserRole.ADMIN)
+    is_teacher = current_user.role == UserRole.TEACHER
 
     questions_out = []
     total_points = 0.0
@@ -306,7 +304,7 @@ async def get_quiz_detail(
         points = qq.points_override if qq.points_override is not None else q.points
         total_points += points
 
-        if is_teacher_or_admin:
+        if is_teacher:
             # Teacher sees complete question including correct answers and explanation
             questions_out.append(QuestionTeacherResponse(
                 id=q.id,
@@ -335,7 +333,7 @@ async def get_quiz_detail(
                 order=qq.order
             ))
 
-    if is_teacher_or_admin:
+    if is_teacher:
         return QuizTeacherDetailResponse(
             id=quiz.id,
             title=quiz.title,
@@ -384,7 +382,7 @@ async def update_quiz(
     quiz_id: uuid.UUID,
     quiz_in: QuizUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     quiz = await db.get(Quiz, quiz_id)
     if not quiz:
@@ -445,7 +443,7 @@ async def update_quiz(
 async def delete_quiz(
     quiz_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     quiz = await db.get(Quiz, quiz_id)
     if not quiz:
@@ -483,7 +481,7 @@ async def create_and_attach_question(
     order: Optional[int] = None,
     points_override: Optional[float] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     """
     Thực hiện TẠO câu hỏi và GẮN vào đề thi trong cùng một transaction nguyên tử (atomic),
@@ -541,7 +539,7 @@ async def add_question_to_quiz(
     order: Optional[int] = None,
     points_override: Optional[float] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     quiz = await db.get(Quiz, quiz_id)
     question = await db.get(Question, question_id)
@@ -584,7 +582,7 @@ async def remove_question_from_quiz(
     quiz_id: uuid.UUID,
     question_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     quiz = await db.get(Quiz, quiz_id)
     if not quiz:
@@ -629,7 +627,7 @@ async def reorder_quiz_questions(
     quiz_id: uuid.UUID,
     reorder_in: QuizQuestionReorderRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     quiz = await db.get(Quiz, quiz_id)
     if not quiz:

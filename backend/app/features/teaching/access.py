@@ -1,8 +1,9 @@
 """The one place that decides what a teacher may manage.
 
-Administrators manage everything. A teacher manages the courses an administrator
-assigned to them, and sees work only from students in their own classes of those
-courses. Routers call these helpers; none of them compares roles on its own.
+A teacher manages the courses an administrator assigned to them, and sees work only
+from students in their own classes of those courses. Administrators run accounts and
+the system: they create and assign courses, but have no part in what is taught, so
+these helpers treat them like a teacher without any course.
 """
 
 import uuid
@@ -34,9 +35,7 @@ QUIZ_SUBJECT = func.coalesce(Quiz.subject_id, _topic_subject)
 
 
 def managed_quiz_filter(user: User):
-    """Condition on Quiz; None when the user manages every quiz."""
-    if user.role == UserRole.ADMIN:
-        return None
+    """Condition on Quiz: those of the teacher's courses."""
     return QUIZ_SUBJECT.in_(assigned_subjects(user))
 
 
@@ -50,18 +49,14 @@ async def quiz_subject_id(db: AsyncSession, quiz: Quiz) -> Optional[uuid.UUID]:
 
 
 async def managed_subject_ids(db: AsyncSession, user: User) -> set:
-    """Courses assigned to a teacher; empty for students. Administrators need no lookup."""
+    """Courses assigned to a teacher; empty for everyone else."""
     if user.role != UserRole.TEACHER:
         return set()
     return set((await db.execute(assigned_subjects(user))).scalars().all())
 
 
 async def manages_subject(db: AsyncSession, user: User, subject_id: Optional[uuid.UUID]) -> bool:
-    if user.role == UserRole.ADMIN:
-        return True
-    if user.role != UserRole.TEACHER or subject_id is None:
-        return False
-    return subject_id in await managed_subject_ids(db, user)
+    return subject_id is not None and subject_id in await managed_subject_ids(db, user)
 
 
 async def ensure_manages_subject(db: AsyncSession, user: User, subject_id: Optional[uuid.UUID]) -> None:
@@ -70,8 +65,7 @@ async def ensure_manages_subject(db: AsyncSession, user: User, subject_id: Optio
 
 
 async def ensure_manages_quiz(db: AsyncSession, user: User, quiz: Quiz) -> None:
-    if user.role != UserRole.ADMIN:
-        await ensure_manages_subject(db, user, await quiz_subject_id(db, quiz))
+    await ensure_manages_subject(db, user, await quiz_subject_id(db, quiz))
 
 
 def _question_subjects(question_id):
@@ -81,25 +75,18 @@ def _question_subjects(question_id):
 
 def visible_question_filter(user: User):
     """Questions a teacher may read: their own, and those used in their courses."""
-    if user.role == UserRole.ADMIN:
-        return None
     used = (select(QuizQuestion.question_id).join(Quiz, Quiz.id == QuizQuestion.quiz_id)
             .where(managed_quiz_filter(user)))
     return or_(Question.created_by == user.id, Question.id.in_(used))
 
 
 async def ensure_reads_question(db: AsyncSession, user: User, question: Question) -> None:
-    condition = visible_question_filter(user)
-    if condition is None:
-        return
-    if (await db.execute(select(Question.id).where(Question.id == question.id, condition))).first() is None:
+    if (await db.execute(select(Question.id).where(Question.id == question.id, visible_question_filter(user)))).first() is None:
         raise forbidden("QUESTION_NOT_ASSIGNED", "Câu hỏi này không thuộc môn bạn phụ trách.")
 
 
 async def ensure_edits_question(db: AsyncSession, user: User, question: Question) -> None:
     """Editing changes the question everywhere, so every quiz using it must be the teacher's."""
-    if user.role == UserRole.ADMIN:
-        return
     subjects = set((await db.execute(_question_subjects(question.id))).scalars().all())
     if not subjects and question.created_by == user.id:
         return
@@ -108,8 +95,15 @@ async def ensure_edits_question(db: AsyncSession, user: User, question: Question
 
 
 def own_classes(user: User):
-    """Condition on Classroom: classes this teacher runs in a course still assigned to them."""
-    return and_(Classroom.teacher_id == user.id, Classroom.subject_id.in_(assigned_subjects(user)))
+    """Condition on Classroom: the teacher's classes in a course still assigned to them.
+
+    When a class loses its teacher (moved off the course or no longer a teacher), the
+    remaining teachers of the course look after it until one of them takes it over.
+    """
+    has_teacher = (select(SubjectTeacher.id)
+                   .where(SubjectTeacher.user_id == Classroom.teacher_id, SubjectTeacher.subject_id == Classroom.subject_id)
+                   .correlate(Classroom).exists())
+    return and_(Classroom.subject_id.in_(assigned_subjects(user)), or_(Classroom.teacher_id == user.id, ~has_teacher))
 
 
 def taught_students(user: User, subject_id: Optional[uuid.UUID] = None):
@@ -120,9 +114,7 @@ def taught_students(user: User, subject_id: Optional[uuid.UUID] = None):
 
 
 def reviewable_attempt_filter(user: User):
-    """Condition for a query joining Attempt and Quiz; None when every attempt is visible."""
-    if user.role == UserRole.ADMIN:
-        return None
+    """Condition for a query joining Attempt and Quiz: work of the teacher's own students."""
     in_class = (select(ClassroomMember.id).join(Classroom, Classroom.id == ClassroomMember.classroom_id)
                 .where(own_classes(user), ClassroomMember.user_id == Attempt.user_id,
                        Classroom.subject_id == QUIZ_SUBJECT)
@@ -131,9 +123,7 @@ def reviewable_attempt_filter(user: User):
 
 
 async def can_review_attempt(db: AsyncSession, user: User, attempt: Attempt) -> bool:
-    """Whether the user may read somebody else's attempt as its teacher or as administrator."""
-    if user.role == UserRole.ADMIN:
-        return True
+    """Whether the user may read somebody else's attempt as its teacher."""
     if user.role != UserRole.TEACHER:
         return False
     return (await db.execute(select(Attempt.id).join(Quiz, Quiz.id == Attempt.quiz_id)

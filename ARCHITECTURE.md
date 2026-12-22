@@ -52,10 +52,13 @@ Test liên quan nhiều feature cùng lúc (phân quyền, ranh giới bảo m�
 - `core/` không import từ `features/`. Feature được phép import `core/` và
   import `models`/`schemas` của feature khác khi thật sự cần (vd. `quizzes`
   dùng `Subject` của `courses`).
-- Quyền của giáo viên: endpoint cho `TEACHER` phải gọi hàm trong
-  `features/teaching/access.py` (`ensure_manages_subject`, `ensure_manages_quiz`,
-  `can_review_attempt`...). Chỉ `require_role(TEACHER, ADMIN)` là chưa đủ, vì nó
-  không kiểm tra môn học.
+- Ba vai trò không chồng nhau. `ADMIN` lo tài khoản, hệ thống và danh mục môn (tạo môn,
+  giao môn). `TEACHER` lo nội dung môn, lớp, đề và đáp án của môn được giao. `STUDENT`
+  học và làm bài. `require_role(...)` chỉ nhận đúng vai trò được ghi, không tự cho `ADMIN` qua.
+- Quyền của giáo viên: `require_role(TEACHER)` là chưa đủ, endpoint còn phải gọi hàm trong
+  `features/teaching/access.py` (`ensure_manages_quiz`, `ensure_manages_subject`,
+  `can_review_attempt`...) để giới hạn theo môn và lớp. Lớp mất giáo viên thì các giáo viên
+  còn lại của môn thấy và nhận được.
 - Thêm bảng mới: khai báo trong `features/<tên>/models.py`, thêm import vào
   `app/db_models.py` và (nếu cần) vào `OPTIONAL_LEGACY_TABLES` của
   `features/backups/router.py` để backup cũ vẫn khôi phục được.
@@ -101,8 +104,9 @@ Phụ thuộc chỉ đi một chiều: `server` → `platform` → `domain`.
 
 - Mỗi feature có hàm `routes()`; thêm feature thì khai báo trong `features/mod.rs`.
 - Luật tính toán đặt ở `domain` kèm test; handler chỉ đọc request, kiểm tra quyền, gọi SQL.
-- Người dùng lấy qua `CurrentUser`, `Staff` (giáo viên + quản trị) hoặc `Admin` trong
-  tham số của handler. Endpoint cho `Staff` phải lọc thêm bằng `features/teaching/access.rs`.
+- Người dùng lấy qua `CurrentUser`, `Teacher`, `Admin`, hoặc `Staff` (thứ hiếm hoi cả hai cùng
+  dùng, như tải ảnh) trong tham số của handler. Endpoint cho `Teacher` phải lọc thêm bằng
+  `features/teaching/access.rs`.
 - Kiểu dữ liệu vào khai báo bằng `Payload`; sai thì tự trả lỗi 422 giống Pydantic.
 - Thay đổi bảng: thêm file `migrations/000N_<tên>.sql`. Sao lưu tự nhận bảng mới;
   bảng không còn dùng thì ghi vào `backups/catalog.rs`.

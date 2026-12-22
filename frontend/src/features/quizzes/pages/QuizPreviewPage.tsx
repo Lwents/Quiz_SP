@@ -117,8 +117,7 @@ export const QuizPreviewPage: React.FC = () => {
           <div className="flex items-center gap-2 text-center sm:text-left">
             <Eye className="w-4 h-4 text-slate-950 shrink-0" />
             <span>
-              <strong>CHẾ ĐỘ XEM TRƯỚC (PREVIEW):</strong> Bạn đang xem đề với quyền{' '}
-              {user?.role === 'ADMIN' ? 'Quản trị viên' : 'Giáo viên'}. Không tạo Attempt, không đếm giờ, không tính vào thống kê.
+              <strong>CHẾ ĐỘ XEM TRƯỚC (PREVIEW):</strong> Bạn đang xem đề với quyền Giáo viên. Không tạo Attempt, không đếm giờ, không tính vào thống kê.
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">

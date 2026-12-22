@@ -1,8 +1,11 @@
 //! The one place that decides what a teacher may manage.
 //!
-//! Administrators manage everything. A teacher manages the courses an administrator
-//! assigned to them, and sees work only from students in their own classes of those
-//! courses. Other features call these helpers and never compare roles on their own.
+//! A teacher manages the courses an administrator assigned to them, and sees work only
+//! from students in their own classes of those courses. Administrators run accounts and
+//! the system: they create and assign courses, but have no part in what is taught, so
+//! these helpers treat them like a teacher without any course.
+//!
+//! The SQL conditions take the id of the teacher as `$n`.
 
 use quiz_domain::types::Role;
 use quiz_platform::error::{ApiError, ApiResult};
@@ -12,45 +15,41 @@ use uuid::Uuid;
 
 use crate::features::accounts::user::User;
 
-/// The value bound to the `$n` of the SQL conditions below: `NULL` means "no restriction".
-pub fn scope(user: &User) -> Option<Uuid> {
-    (!user.is_admin()).then_some(user.id)
-}
-
 /// The course of quiz `q`: its own, or the course of its topic when only that is set.
 pub const QUIZ_SUBJECT: &str = "coalesce(q.subject_id, (SELECT qt.subject_id FROM topics qt WHERE qt.id = q.topic_id))";
 
-/// Quizzes (`q`) in the user's courses.
+/// Quizzes (`q`) in the teacher's courses.
 pub fn managed_quiz(n: usize) -> String {
-    format!(
-        "(${n}::uuid IS NULL OR {QUIZ_SUBJECT} IN (SELECT st.subject_id FROM subject_teachers st WHERE st.user_id = ${n}))"
-    )
+    format!("{QUIZ_SUBJECT} IN (SELECT st.subject_id FROM subject_teachers st WHERE st.user_id = ${n})")
 }
 
 /// Questions (`qn`) the user may read: their own, and those used in their courses.
 pub fn visible_question(n: usize) -> String {
     format!(
-        "(${n}::uuid IS NULL OR qn.created_by = ${n} OR EXISTS (
+        "(qn.created_by = ${n} OR EXISTS (
             SELECT 1 FROM quiz_questions vq JOIN quizzes q ON q.id = vq.quiz_id
             JOIN subject_teachers st ON st.user_id = ${n} AND st.subject_id = {QUIZ_SUBJECT}
             WHERE vq.question_id = qn.id))"
     )
 }
 
-/// Classes (`c`) this teacher runs in a course still assigned to them.
+/// The teacher's classes (`c`) in a course still assigned to them.
+///
+/// When a class loses its teacher (moved off the course or no longer a teacher), the
+/// remaining teachers of the course look after it until one of them takes it over.
 pub fn own_class(n: usize) -> String {
     format!(
-        "(${n}::uuid IS NULL OR (c.teacher_id = ${n}
-            AND c.subject_id IN (SELECT st.subject_id FROM subject_teachers st WHERE st.user_id = ${n})))"
+        "(c.subject_id IN (SELECT st.subject_id FROM subject_teachers st WHERE st.user_id = ${n})
+          AND (c.teacher_id = ${n} OR NOT EXISTS (
+            SELECT 1 FROM subject_teachers ct WHERE ct.user_id = c.teacher_id AND ct.subject_id = c.subject_id)))"
     )
 }
 
 /// Students (`u`) in the teacher's classes, only of the course in `$subject` unless that is `NULL`.
 pub fn taught_student(n: usize, subject: usize) -> String {
     format!(
-        "(${n}::uuid IS NULL OR u.id IN (SELECT m.user_id FROM classroom_members m
-            JOIN classrooms c ON c.id = m.classroom_id
-            WHERE {} AND (${subject}::uuid IS NULL OR c.subject_id = ${subject})))",
+        "u.id IN (SELECT m.user_id FROM classroom_members m JOIN classrooms c ON c.id = m.classroom_id
+            WHERE {} AND (${subject}::uuid IS NULL OR c.subject_id = ${subject}))",
         own_class(n)
     )
 }
@@ -58,8 +57,8 @@ pub fn taught_student(n: usize, subject: usize) -> String {
 /// Attempts (`a`) at quiz (`q`) by a student of the teacher's class of that course.
 pub fn reviewable_attempt(n: usize) -> String {
     format!(
-        "(${n}::uuid IS NULL OR EXISTS (SELECT 1 FROM classroom_members m JOIN classrooms c ON c.id = m.classroom_id
-            WHERE m.user_id = a.user_id AND c.subject_id = {QUIZ_SUBJECT} AND {}))",
+        "EXISTS (SELECT 1 FROM classroom_members m JOIN classrooms c ON c.id = m.classroom_id
+            WHERE m.user_id = a.user_id AND c.subject_id = {QUIZ_SUBJECT} AND {})",
         own_class(n)
     )
 }
@@ -82,7 +81,6 @@ pub async fn managed_subjects(db: &mut PgConnection, user: &User) -> sqlx::Resul
 
 pub async fn ensure_manages_subject(db: &mut PgConnection, user: &User, subject_id: Option<Uuid>) -> ApiResult<()> {
     let allowed = match subject_id {
-        _ if user.is_admin() => true,
         Some(id) => managed_subjects(db, user).await?.contains(&id),
         None => false,
     };
@@ -106,9 +104,6 @@ pub async fn quiz_subject(db: &mut PgConnection, quiz_id: Uuid) -> sqlx::Result<
 }
 
 pub async fn ensure_manages_quiz(db: &mut PgConnection, user: &User, quiz_id: Uuid) -> ApiResult<()> {
-    if user.is_admin() {
-        return Ok(());
-    }
     let subject = quiz_subject(db, quiz_id).await?;
     ensure_manages_subject(db, user, subject).await
 }
@@ -120,7 +115,7 @@ pub async fn ensure_reads_question(db: &mut PgConnection, user: &User, question_
     );
     let visible: bool = sqlx::query_scalar(&sql)
         .bind(question_id)
-        .bind(scope(user))
+        .bind(user.id)
         .fetch_one(db)
         .await?;
     if visible {
@@ -140,9 +135,6 @@ pub async fn ensure_edits_question(
     question_id: Uuid,
     created_by: Option<Uuid>,
 ) -> ApiResult<()> {
-    if user.is_admin() {
-        return Ok(());
-    }
     let used_in: Vec<Option<Uuid>> = sqlx::query_scalar(&format!(
         "SELECT DISTINCT {QUIZ_SUBJECT} FROM quiz_questions qq JOIN quizzes q ON q.id = qq.quiz_id WHERE qq.question_id = $1"
     ))
@@ -167,23 +159,20 @@ pub async fn ensure_edits_question(
     }
 }
 
-/// Whether the user may read somebody else's attempt as its teacher or as administrator.
+/// Whether the user may read somebody else's attempt as its teacher.
 pub async fn can_review_attempt(db: &mut PgConnection, user: &User, attempt_id: Uuid) -> sqlx::Result<bool> {
-    match user.role {
-        Role::Admin => Ok(true),
-        Role::Student => Ok(false),
-        Role::Teacher => {
-            let sql = format!(
-                "SELECT EXISTS (SELECT 1 FROM attempts a JOIN quizzes q ON q.id = a.quiz_id WHERE a.id = $1 AND {})",
-                reviewable_attempt(2)
-            );
-            sqlx::query_scalar(&sql)
-                .bind(attempt_id)
-                .bind(user.id)
-                .fetch_one(db)
-                .await
-        }
+    if user.role != Role::Teacher {
+        return Ok(false);
     }
+    let sql = format!(
+        "SELECT EXISTS (SELECT 1 FROM attempts a JOIN quizzes q ON q.id = a.quiz_id WHERE a.id = $1 AND {})",
+        reviewable_attempt(2)
+    );
+    sqlx::query_scalar(&sql)
+        .bind(attempt_id)
+        .bind(user.id)
+        .fetch_one(db)
+        .await
 }
 
 /// Courses a student reaches through an active class, without the course password.

@@ -117,7 +117,7 @@ async def get_admin_overview(
                 "admins": admins,
                 # Kept only to make existing historic rows visible while the
                 # legacy role is no longer assignable in the admin UI.
-                "legacy_roles": total_users - students - admins,
+                "teachers": total_users - students - admins,
             },
         },
         "security": {
@@ -214,26 +214,21 @@ async def get_student_dashboard(
 @router.get("/teacher/overview")
 async def get_teacher_overview(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
-    """Numbers for the whole site (administrator) or for the teacher's own courses and classes."""
-    quizzes = [c for c in [managed_quiz_filter(current_user)] if c is not None]
-    questions = [c for c in [visible_question_filter(current_user)] if c is not None]
-    reviewable = [c for c in [reviewable_attempt_filter(current_user)] if c is not None]
-    students = [User.role == UserRole.STUDENT]
-    if current_user.role == UserRole.TEACHER:
-        students.append(User.id.in_(taught_students(current_user)))
+    """Numbers for the teacher's own courses and classes."""
+    managed = managed_quiz_filter(current_user)
 
     async def count(column, *conditions) -> int:
         return (await db.execute(select(func.count(column)).where(*conditions))).scalar() or 0
 
-    total_quizzes = await count(Quiz.id, *quizzes)
-    published_quizzes = await count(Quiz.id, Quiz.status == QuizStatus.PUBLISHED, *quizzes)
-    total_questions = await count(Question.id, *questions)
-    total_students = await count(User.id, *students)
+    total_quizzes = await count(Quiz.id, managed)
+    published_quizzes = await count(Quiz.id, Quiz.status == QuizStatus.PUBLISHED, managed)
+    total_questions = await count(Question.id, visible_question_filter(current_user))
+    total_students = await count(User.id, User.role == UserRole.STUDENT, User.id.in_(taught_students(current_user)))
 
     # Lượt nộp bài và lịch sử gần đây chỉ tính Attempt của STUDENT
-    graded = [Attempt.status == AttemptStatus.GRADED, User.role == UserRole.STUDENT, *reviewable]
+    graded = [Attempt.status == AttemptStatus.GRADED, User.role == UserRole.STUDENT, reviewable_attempt_filter(current_user)]
     total_attempts = (await db.execute(
         select(func.count(Attempt.id)).join(User, Attempt.user_id == User.id).join(Quiz, Attempt.quiz_id == Quiz.id).where(*graded)
     )).scalar() or 0

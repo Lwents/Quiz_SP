@@ -2,6 +2,7 @@ import { toast } from '../../../shared/stores/toastStore';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../../../shared/stores/authStore';
+import { homePath } from '../../../shared/auth/homePath';
 import { apiClient } from '../../../shared/api/client';
 import { authErrorMessage } from '../../../shared/api/authErrors';
 import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
@@ -50,8 +51,8 @@ export const LoginPage: React.FC = () => {
       const safeRequestedPath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') && !requestedPath.startsWith('/login') ? requestedPath : null;
       if (safeRequestedPath) {
         navigate(safeRequestedPath, { replace: true });
-      } else if (user.role === 'ADMIN' || user.role === 'TEACHER') {
-        navigate('/teacher', { replace: true });
+      } else if (user.role !== 'STUDENT') {
+        navigate(homePath(user.role), { replace: true });
       } else {
         toast.success('Đăng nhập thành công! Chào mừng bạn quay trở lại.');
         navigate('/courses', { replace: true });

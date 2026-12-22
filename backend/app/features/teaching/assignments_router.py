@@ -3,7 +3,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -11,7 +11,7 @@ from app.features.accounts.models import User, UserRole
 from app.features.admin.models import AuditLog
 from app.features.auth.deps import require_role
 from app.features.courses.models import Subject
-from app.features.teaching.models import Classroom, SubjectTeacher
+from app.features.teaching.models import SubjectTeacher
 from app.features.teaching.schemas import SubjectAssignment
 
 router = APIRouter(prefix="/teaching", tags=["teaching"])
@@ -31,7 +31,7 @@ async def list_teachers(db: AsyncSession = Depends(get_db), _: User = Depends(ad
 @router.put("/teachers/{user_id}/subjects")
 async def set_teacher_subjects(user_id: uuid.UUID, body: SubjectAssignment, db: AsyncSession = Depends(get_db),
                                admin: User = Depends(admin_only)):
-    """Replace the courses of one teacher."""
+    """Replace the courses of one teacher. Classes left behind go to the other teachers of the course."""
     # Locking the account keeps two administrators from interleaving their changes.
     teacher = (await db.execute(select(User).where(User.id == user_id).with_for_update())).scalar_one_or_none()
     if teacher is None or teacher.role != UserRole.TEACHER:
@@ -43,10 +43,6 @@ async def set_teacher_subjects(user_id: uuid.UUID, body: SubjectAssignment, db: 
     current = set((await db.execute(select(SubjectTeacher.subject_id).where(SubjectTeacher.user_id == user_id))).scalars().all())
     dropped = current - wanted
     if dropped:
-        running = (await db.execute(select(func.count(Classroom.id)).where(
-            Classroom.teacher_id == user_id, Classroom.subject_id.in_(dropped), Classroom.is_archived.is_(False)))).scalar_one()
-        if running:
-            raise HTTPException(409, f"Giáo viên còn {running} lớp đang mở ở môn bị bỏ. Hãy chuyển lớp cho giáo viên khác hoặc lưu trữ lớp trước.")
         await db.execute(delete(SubjectTeacher).where(SubjectTeacher.user_id == user_id, SubjectTeacher.subject_id.in_(dropped)))
     for subject_id in wanted - current:
         db.add(SubjectTeacher(subject_id=subject_id, user_id=user_id, assigned_by=admin.id))

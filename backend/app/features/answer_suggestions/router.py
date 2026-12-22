@@ -205,14 +205,12 @@ async def verification_status(job_id: uuid.UUID, db: AsyncSession = Depends(get_
 
 @router.get("")
 async def list_suggestions(status_filter: Optional[SuggestionStatus] = None, db: AsyncSession = Depends(get_db),
-                           staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))):
+                           staff: User = Depends(require_role(UserRole.TEACHER))):
     query = (select(AnswerSuggestion, Question, User)
              .join(Question, Question.id == AnswerSuggestion.question_id)
              .join(User, User.id == AnswerSuggestion.user_id)
+             .where(visible_question_filter(staff))
              .order_by(AnswerSuggestion.updated_at.desc()))
-    visible = visible_question_filter(staff)
-    if visible is not None:
-        query = query.where(visible)
     if status_filter:
         query = query.where(AnswerSuggestion.status == status_filter)
     rows = (await db.execute(query.limit(500))).all()
@@ -251,7 +249,7 @@ async def _review(db: AsyncSession, suggestion_id: uuid.UUID, staff: User):
 
 @router.post("/{suggestion_id}/accept")
 async def accept_suggestion(suggestion_id: uuid.UUID, db: AsyncSession = Depends(get_db),
-                            staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))):
+                            staff: User = Depends(require_role(UserRole.TEACHER))):
     suggestion = await _review(db, suggestion_id, staff)
     question = await db.get(Question, suggestion.question_id, with_for_update=True, populate_existing=True)
     if question is None or not logic.is_open(question.config):
@@ -277,7 +275,7 @@ async def accept_suggestion(suggestion_id: uuid.UUID, db: AsyncSession = Depends
 
 @router.post("/{suggestion_id}/reject")
 async def reject_suggestion(suggestion_id: uuid.UUID, db: AsyncSession = Depends(get_db),
-                            staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))):
+                            staff: User = Depends(require_role(UserRole.TEACHER))):
     suggestion = await _review(db, suggestion_id, staff)
     suggestion.status = SuggestionStatus.REJECTED
     await db.commit()

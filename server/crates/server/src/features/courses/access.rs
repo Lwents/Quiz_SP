@@ -2,8 +2,8 @@
 //!
 //! A course with a password is locked. A student unlocks it once; the unlock is bound to
 //! the password of that moment, so changing it locks the course again. A student in an
-//! active class of the course needs no password. Administrators open everything, teachers
-//! only their assigned courses. Every content endpoint calls these helpers.
+//! active class of the course needs no password. Teachers open their assigned courses,
+//! administrators none. Every content endpoint calls these helpers.
 
 use quiz_domain::types::Role;
 use quiz_platform::App;
@@ -49,15 +49,13 @@ pub async fn states(
         .collect();
     // Teachers reach their own courses, students the courses of their classes.
     let reachable = match user.role {
-        Role::Admin => HashSet::new(),
-        Role::Teacher => managed_subjects(db, user).await?,
+        Role::Teacher | Role::Admin => managed_subjects(db, user).await?,
         Role::Student if unlocked.is_empty() => HashSet::new(),
         Role::Student => class_subjects(db, user).await?,
     };
     let state = |id: &Uuid| {
         let open = match user.role {
-            Role::Admin => true,
-            Role::Teacher => reachable.contains(id),
+            Role::Teacher | Role::Admin => reachable.contains(id),
             Role::Student => reachable.contains(id) || unlocked.get(id).copied().unwrap_or(true),
         };
         (
@@ -73,14 +71,11 @@ pub async fn states(
 
 /// Courses whose content this user may not open.
 pub async fn blocked(app: &App, db: &mut PgConnection, user: &User) -> sqlx::Result<HashSet<Uuid>> {
-    if user.is_admin() {
-        return Ok(HashSet::new());
-    }
     // Only a password closes a course for students; teachers see nothing but their own courses.
-    let candidates = if user.role == Role::Teacher {
-        "SELECT id FROM subjects"
-    } else {
+    let candidates = if user.is_student() {
         "SELECT subject_id FROM subject_access"
+    } else {
+        "SELECT id FROM subjects"
     };
     let ids: Vec<Uuid> = sqlx::query_scalar(candidates).fetch_all(&mut *db).await?;
     Ok(states(app, db, user, &ids)
@@ -92,10 +87,8 @@ pub async fn blocked(app: &App, db: &mut PgConnection, user: &User) -> sqlx::Res
 }
 
 pub async fn ensure_subject(app: &App, db: &mut PgConnection, user: &User, subject_id: Option<Uuid>) -> ApiResult<()> {
-    match user.role {
-        Role::Admin => return Ok(()),
-        Role::Teacher => return ensure_manages_subject(db, user, subject_id).await,
-        Role::Student => {}
+    if !user.is_student() {
+        return ensure_manages_subject(db, user, subject_id).await;
     }
     let Some(id) = subject_id else { return Ok(()) };
     if states(app, db, user, &[id])
@@ -119,9 +112,6 @@ pub async fn ensure_subject(app: &App, db: &mut PgConnection, user: &User, subje
 }
 
 pub async fn ensure_quiz(app: &App, db: &mut PgConnection, user: &User, quiz_id: Uuid) -> ApiResult<()> {
-    if user.is_admin() {
-        return Ok(());
-    }
     let subject = quiz_subject(db, quiz_id).await?;
     ensure_subject(app, db, user, subject).await
 }

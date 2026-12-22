@@ -8,6 +8,7 @@ import { ChatWidget } from './features/chatbot/ChatWidget';
 import { toast } from './shared/stores/toastStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
+import { homePath } from './shared/auth/homePath';
 import type { UserRole } from './shared/types';
 
 // Each page is its own chunk, downloaded the first time it is opened.
@@ -99,10 +100,7 @@ const RootRedirect: React.FC = () => {
     return <div className="py-12 text-center text-slate-500">Đang tải...</div>;
   }
   if (!user) return <Navigate to="/login" replace />;
-  if (user && (user.role === 'ADMIN' || user.role === 'TEACHER')) {
-    return <Navigate to="/teacher" replace />;
-  }
-  return <Navigate to="/courses" replace />;
+  return <Navigate to={homePath(user.role)} replace />;
 };
 
 const RequireLogin: React.FC = () => {
@@ -113,7 +111,7 @@ const RequireLogin: React.FC = () => {
   return <Outlet />;
 };
 
-// Chặn ADMIN và TEACHER vào luồng làm bài thật ở frontend
+// Giáo viên xem trước đề thay vì làm bài thật
 const StudentPracticeGuard: React.FC = () => {
   const { user, initialized } = useAuthStore();
   const location = useLocation();
@@ -122,7 +120,7 @@ const StudentPracticeGuard: React.FC = () => {
     return <div className="py-12 text-center text-slate-500">Đang tải...</div>;
   }
 
-  if (user && (user.role === 'ADMIN' || user.role === 'TEACHER')) {
+  if (user?.role === 'TEACHER') {
     const match = location.pathname.match(/^\/practice\/([^/]+)$/);
     if (match && match[1]) {
       return <Navigate to={`/teacher/quizzes/${match[1]}/preview`} replace />;
@@ -145,10 +143,10 @@ const RoleRoute: React.FC<{ allowedRoles: UserRole[]; roleLabel: string }> = ({ 
   if (!allowedRoles.includes(user.role)) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-xl font-bold text-slate-900">Bạn không có quyền truy cập trang quản trị</h1>
+        <h1 className="text-xl font-bold text-slate-900">Bạn không có quyền vào trang này</h1>
         <p className="text-slate-600">Trang này chỉ dành cho {roleLabel}.</p>
-        <Link to="/courses" className="inline-block rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
-          Về trang khóa học
+        <Link to={homePath(user.role)} className="inline-block rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+          Về trang của bạn
         </Link>
       </div>
     );
@@ -210,25 +208,28 @@ export const App: React.FC = () => {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route element={<RequireLogin />}>
-              <Route path="/courses" element={<CourseListPage />} />
-              <Route path="/courses/:subjectId" element={<CourseDetailPage />} />
-              <Route path="/courses/:subjectId/lessons/:lessonId" element={<LessonPlayerPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/network-lab" element={<RouterSimPage />} />
               <Route path="/tools" element={<ToolsPage />} />
               <Route path="/tools/ttdpt" element={<TtdptToolsPage />} />
-              <Route element={<StudentPracticeGuard />}>
-                <Route path="/practice" element={<QuizListPage />} />
-                <Route path="/practice/:quizId" element={<QuizPlayerPage />} />
+              {/* Learning pages: administrators run the system and have no part in the courses. */}
+              <Route element={<RoleRoute allowedRoles={['STUDENT', 'TEACHER']} roleLabel="học viên và giáo viên" />}>
+                <Route path="/courses" element={<CourseListPage />} />
+                <Route path="/courses/:subjectId" element={<CourseDetailPage />} />
+                <Route path="/courses/:subjectId/lessons/:lessonId" element={<LessonPlayerPage />} />
+                <Route element={<StudentPracticeGuard />}>
+                  <Route path="/practice" element={<QuizListPage />} />
+                  <Route path="/practice/:quizId" element={<QuizPlayerPage />} />
+                </Route>
+                <Route path="/answers/:quizId" element={<QuizAnswersPage />} />
+                <Route path="/results/:attemptId" element={<ResultPage />} />
+                <Route path="/answers-needed" element={<OpenQuestionsPage />} />
+                <Route path="/classes" element={<MyClassesPage />} />
+                <Route path="/exam-schedule" element={<ExamSchedulePage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
               </Route>
-              <Route path="/answers/:quizId" element={<QuizAnswersPage />} />
-              <Route path="/results/:attemptId" element={<ResultPage />} />
-              <Route path="/answers-needed" element={<OpenQuestionsPage />} />
-              <Route path="/classes" element={<MyClassesPage />} />
-              <Route path="/exam-schedule" element={<ExamSchedulePage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
             </Route>
-            <Route element={<RoleRoute allowedRoles={['TEACHER', 'ADMIN']} roleLabel="giáo viên và quản trị viên" />}>
+            <Route element={<RoleRoute allowedRoles={['TEACHER']} roleLabel="giáo viên" />}>
               <Route path="/teacher" element={<TeacherDashboardPage />} />
               <Route path="/teacher/subjects" element={<SubjectManagementPage />} />
               <Route path="/teacher/classes" element={<ClassListPage />} />

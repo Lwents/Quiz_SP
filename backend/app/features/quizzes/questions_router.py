@@ -21,12 +21,9 @@ async def list_questions(
     difficulty: Optional[DifficultyLevel] = None,
     search: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
-    query = select(Question)
-    visible = visible_question_filter(current_user)
-    if visible is not None:
-        query = query.where(visible)
+    query = select(Question).where(visible_question_filter(current_user))
     if type:
         query = query.where(Question.type == type)
     if difficulty:
@@ -43,7 +40,7 @@ async def list_questions(
 async def create_question(
     q_in: QuestionCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     question = Question(
         **q_in.model_dump(),
@@ -59,7 +56,7 @@ async def create_question(
 async def get_question(
     question_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     question = await db.get(Question, question_id)
     if not question:
@@ -76,7 +73,7 @@ async def update_question(
     question_id: uuid.UUID,
     q_in: QuestionUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     question = await db.get(Question, question_id)
     if not question:
@@ -98,7 +95,7 @@ async def update_question(
 async def delete_question(
     question_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     question = await db.get(Question, question_id)
     if not question:

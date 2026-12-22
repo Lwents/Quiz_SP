@@ -5,7 +5,7 @@ use axum::http::StatusCode;
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use chrono::{DateTime, Utc};
-use quiz_domain::types::{QuizStatus, Role};
+use quiz_domain::types::QuizStatus;
 use quiz_platform::App;
 use quiz_platform::error::{ApiError, ApiResult, conflict};
 use quiz_platform::input::{Body, Email, Ids, Payload, Reader};
@@ -16,11 +16,11 @@ use sqlx::{FromRow, PgConnection};
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
-use super::access::{ensure_manages_subject, own_class, scope};
+use super::access::{ensure_manages_subject, own_class};
 use super::classwork::{Assignment, Results};
 use crate::features::accounts::user::User;
 use crate::features::admin::audit;
-use crate::features::auth::session::{CurrentUser, Staff};
+use crate::features::auth::session::{CurrentUser, Teacher};
 use crate::features::courses::Subject;
 
 const MAX_MEMBERS: usize = 500;
@@ -64,11 +64,7 @@ impl Classroom {
             "SELECT c.* FROM classrooms c WHERE c.id = $1 AND {} FOR UPDATE OF c",
             own_class(2)
         );
-        let found: Option<Self> = sqlx::query_as(&sql)
-            .bind(id)
-            .bind(scope(user))
-            .fetch_optional(db)
-            .await?;
+        let found: Option<Self> = sqlx::query_as(&sql).bind(id).bind(user.id).fetch_optional(db).await?;
         found.ok_or_else(|| ApiError::new(404, "Không tìm thấy lớp học."))
     }
 
@@ -118,7 +114,7 @@ async fn cards(db: &mut PgConnection, user: &User, id: Option<Uuid>) -> sqlx::Re
          WHERE {} AND ($2::uuid IS NULL OR c.id = $2) ORDER BY c.is_archived, s.name, c.name",
         own_class(1)
     );
-    sqlx::query_as(&sql).bind(scope(user)).bind(id).fetch_all(db).await
+    sqlx::query_as(&sql).bind(user.id).bind(id).fetch_all(db).await
 }
 
 async fn card(db: &mut PgConnection, user: &User, id: Uuid) -> ApiResult<Value> {
@@ -239,7 +235,7 @@ async fn leave(State(app): State<App>, CurrentUser(user): CurrentUser, Ids([id])
 
 // ---- Teachers --------------------------------------------------------------
 
-async fn list(State(app): State<App>, Staff(user): Staff) -> ApiResult<Json<Vec<Value>>> {
+async fn list(State(app): State<App>, Teacher(user): Teacher) -> ApiResult<Json<Vec<Value>>> {
     let cards = cards(&mut *app.db.acquire().await?, &user, None).await?;
     Ok(Json(cards.iter().map(Card::view).collect()))
 }
@@ -261,11 +257,10 @@ struct NewClass {
     name: String,
     subject_id: Uuid,
     description: Option<String>,
-    teacher_id: Option<Uuid>,
 }
 
 impl Payload for NewClass {
-    const ONLY: Option<&'static [&'static str]> = Some(&["name", "subject_id", "description", "teacher_id"]);
+    const ONLY: Option<&'static [&'static str]> = Some(&["name", "subject_id", "description"]);
 
     fn read(f: &mut Reader<'_>) -> Self {
         let name = f.text("name", 1, 160);
@@ -273,26 +268,13 @@ impl Payload for NewClass {
             name: class_name(f, Some(name)).unwrap_or_default(),
             subject_id: f.required("subject_id"),
             description: tidy(f.optional_text("description", 0, 2000)),
-            teacher_id: f.optional("teacher_id"),
         }
     }
 }
 
-async fn valid_teacher(db: &mut PgConnection, teacher_id: Uuid, subject_id: Uuid) -> ApiResult<Uuid> {
-    let found: Option<Uuid> = sqlx::query_scalar(
-        "SELECT u.id FROM users u JOIN subject_teachers st ON st.user_id = u.id
-         WHERE u.id = $1 AND u.role = 'TEACHER' AND u.is_active AND st.subject_id = $2",
-    )
-    .bind(teacher_id)
-    .bind(subject_id)
-    .fetch_optional(db)
-    .await?;
-    found.ok_or_else(|| ApiError::new(400, "Giáo viên này chưa được giao môn của lớp."))
-}
-
 async fn create(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Body(input): Body<NewClass>,
 ) -> ApiResult<(StatusCode, Json<Value>)> {
     let mut tx = app.db.begin().await?;
@@ -300,11 +282,6 @@ async fn create(
         return Err(ApiError::new(404, "Không tìm thấy môn học."));
     }
     ensure_manages_subject(&mut tx, &user, Some(input.subject_id)).await?;
-    let teacher_id = match input.teacher_id {
-        _ if user.role == Role::Teacher => user.id,
-        Some(id) => valid_teacher(&mut tx, id, input.subject_id).await?,
-        None => return Err(ApiError::new(400, "Hãy chọn giáo viên phụ trách lớp.")),
-    };
     for _ in 0..5 {
         let id: Option<Uuid> = sqlx::query_scalar(
             "INSERT INTO classrooms (id, name, description, subject_id, teacher_id, join_code, is_archived, created_at, updated_at)
@@ -314,7 +291,7 @@ async fn create(
         .bind(&input.name)
         .bind(&input.description)
         .bind(input.subject_id)
-        .bind(teacher_id)
+        .bind(user.id)
         .bind(new_code())
         .fetch_optional(&mut *tx)
         .await?;
@@ -330,7 +307,7 @@ async fn create(
 }
 
 /// Members, assignments and the result of every member for every assignment.
-async fn detail(State(app): State<App>, Staff(user): Staff, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
+async fn detail(State(app): State<App>, Teacher(user): Teacher, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
     #[derive(FromRow)]
     struct Member {
         #[sqlx(flatten)]
@@ -387,7 +364,7 @@ impl Payload for ClassChanges {
 
 async fn update(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Body(changes): Body<ClassChanges>,
 ) -> ApiResult<Json<Value>> {
@@ -395,13 +372,11 @@ async fn update(
     let class = Classroom::managed(&mut tx, &user, id).await?;
     let mut teacher_id = class.teacher_id;
     if let Some(new) = changes.teacher_id.filter(|new| Some(*new) != teacher_id) {
-        if !user.is_admin() {
-            return Err(ApiError::new(
-                403,
-                "Chỉ quản trị viên được chuyển lớp cho giáo viên khác.",
-            ));
+        // `managed` found it, so the class is without a teacher of its course.
+        if new != user.id {
+            return Err(ApiError::new(403, "Bạn chỉ nhận được lớp về cho chính mình."));
         }
-        teacher_id = Some(valid_teacher(&mut tx, new, class.subject_id).await?);
+        teacher_id = Some(new);
         audit::record(&mut tx, &user, "classroom_transferred").await?;
     }
     sqlx::query(
@@ -420,7 +395,7 @@ async fn update(
 }
 
 /// Removes the class only; the attempts of its students stay.
-async fn remove(State(app): State<App>, Staff(user): Staff, Ids([id]): Ids<1>) -> ApiResult<StatusCode> {
+async fn remove(State(app): State<App>, Teacher(user): Teacher, Ids([id]): Ids<1>) -> ApiResult<StatusCode> {
     let mut tx = app.db.begin().await?;
     Classroom::managed(&mut tx, &user, id).await?;
     sqlx::query("DELETE FROM classrooms WHERE id = $1")
@@ -432,7 +407,7 @@ async fn remove(State(app): State<App>, Staff(user): Staff, Ids([id]): Ids<1>) -
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn rotate_code(State(app): State<App>, Staff(user): Staff, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
+async fn rotate_code(State(app): State<App>, Teacher(user): Teacher, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
     let mut tx = app.db.begin().await?;
     Classroom::managed(&mut tx, &user, id).await?;
     let code = new_code();
@@ -461,7 +436,7 @@ impl Payload for NewMembers {
 
 async fn add_members(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Body(NewMembers(wanted)): Body<NewMembers>,
 ) -> ApiResult<Json<Value>> {
@@ -496,7 +471,11 @@ async fn add_members(
     ))
 }
 
-async fn remove_member(State(app): State<App>, Staff(user): Staff, Ids([id, member]): Ids<2>) -> ApiResult<StatusCode> {
+async fn remove_member(
+    State(app): State<App>,
+    Teacher(user): Teacher,
+    Ids([id, member]): Ids<2>,
+) -> ApiResult<StatusCode> {
     let mut tx = app.db.begin().await?;
     Classroom::managed(&mut tx, &user, id).await?;
     drop_member(&mut tx, id, member).await?;

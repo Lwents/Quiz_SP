@@ -37,8 +37,8 @@ Sau khi khởi động thành công:
 ## 👥 Tài khoản và vai trò
 
 - **Học sinh:** Đăng ký tại `/register`; tài khoản mới luôn có vai trò `STUDENT`.
-- **Giáo viên:** Quản trị viên tạo tài khoản hoặc đổi vai trò ở *Quản trị hệ thống → Quản lý tài khoản*, rồi giao môn ở *Giáo viên & môn*. Giáo viên chỉ quản lý môn được giao, tạo lớp, giao đề và xem điểm học viên trong lớp của mình.
-- **Quản trị viên:** Dữ liệu khởi tạo tạo `admin@gmail.com` khi cơ sở dữ liệu mới, với mật khẩu từ `ADMIN_BOOTSTRAP_PASSWORD`. Có thể đổi email ban đầu qua `ADMIN_BOOTSTRAP_EMAIL`. Khởi động lại không đặt lại mật khẩu của tài khoản đã tồn tại.
+- **Giáo viên:** Quản trị viên tạo tài khoản hoặc đổi vai trò ở *Quản trị hệ thống → Quản lý tài khoản*, rồi giao môn ở *Môn học & giáo viên*. Giáo viên soạn bài, ra đề, mở lớp, giao đề, xem điểm và cấp quyền xem đáp án trong môn được giao.
+- **Quản trị viên:** Quản lý tài khoản, hệ thống và danh mục môn học; không soạn đề, không quản lý lớp. Dữ liệu khởi tạo tạo `admin@gmail.com` khi cơ sở dữ liệu mới, với mật khẩu từ `ADMIN_BOOTSTRAP_PASSWORD`. Có thể đổi email ban đầu qua `ADMIN_BOOTSTRAP_EMAIL`. Khởi động lại không đặt lại mật khẩu của tài khoản đã tồn tại.
 
 Các tài khoản mẫu `student@example.com`, `teacher@example.com` và `admin@example.com` không được cấp sẵn. Dữ liệu tài khoản đã tồn tại được giữ nguyên khi khởi động lại.
 
@@ -68,7 +68,7 @@ Khôi phục thay thế toàn bộ dữ liệu của ứng dụng trong một gi
 
 ## Dữ liệu khi cài mới
 
-Cơ sở dữ liệu mới chỉ có tài khoản quản trị từ biến môi trường. Backend không tự tạo môn học, chủ đề, bài học, câu hỏi hay đề thi. Nội dung chỉ có sau khi quản trị viên tạo hoặc nhập dữ liệu.
+Cơ sở dữ liệu mới chỉ có tài khoản quản trị từ biến môi trường. Backend không tự tạo môn học, chủ đề, bài học, câu hỏi hay đề thi. Quản trị viên tạo môn và giao cho giáo viên; giáo viên tạo nội dung.
 
 Khởi động lại và triển khai bản mới không nạp lại dữ liệu mẫu hoặc xóa dữ liệu đang có. Dữ liệu đã nạp ở bản cũ cần được xóa riêng nếu muốn bắt đầu trống.
 

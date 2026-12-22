@@ -16,7 +16,7 @@ use uuid::Uuid;
 use super::access::quiz_subject;
 use super::classrooms::Classroom;
 use super::classwork::Assignment;
-use crate::features::auth::session::Staff;
+use crate::features::auth::session::Teacher;
 use crate::features::quizzes::model::Quiz;
 
 pub fn routes() -> Router<App> {
@@ -53,7 +53,7 @@ impl Payload for NewAssignment {
 
 async fn assign(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Body(input): Body<NewAssignment>,
 ) -> ApiResult<(StatusCode, Json<Value>)> {
@@ -107,7 +107,7 @@ impl Payload for DueDate {
 
 async fn change_due_date(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id, assignment_id]): Ids<2>,
     Body(DueDate(due_at)): Body<DueDate>,
 ) -> ApiResult<Json<Value>> {
@@ -130,7 +130,7 @@ async fn change_due_date(
 
 async fn withdraw(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id, assignment_id]): Ids<2>,
 ) -> ApiResult<StatusCode> {
     let mut tx = app.db.begin().await?;

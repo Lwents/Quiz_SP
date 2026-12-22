@@ -296,7 +296,7 @@ async def create_lesson(
     topic_id: uuid.UUID,
     lesson_in: LessonCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     topic = await db.get(Topic, topic_id)
     if not topic:
@@ -366,7 +366,7 @@ async def update_lesson(
     lesson_id: uuid.UUID,
     lesson_in: LessonUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     lesson = await db.get(Lesson, lesson_id)
     if not lesson:
@@ -417,7 +417,7 @@ async def update_lesson(
 async def delete_lesson(
     lesson_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     lesson = await db.get(Lesson, lesson_id)
     if not lesson:
@@ -437,7 +437,7 @@ async def reorder_lessons(
     topic_id: uuid.UUID,
     reorder_data: LessonReorderRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.TEACHER))
 ):
     topic = await db.get(Topic, topic_id)
     if not topic:

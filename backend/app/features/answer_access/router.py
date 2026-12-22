@@ -37,15 +37,12 @@ async def _quiz(db: AsyncSession, quiz_id: uuid.UUID) -> Quiz:
 
 async def _grantable(db: AsyncSession, staff: User, quiz: Optional[Quiz]):
     """Condition on User: the students this person may give answers to."""
-    students = User.role == UserRole.STUDENT
-    if staff.role == UserRole.ADMIN:
-        return students
     subject_id = await quiz_subject_id(db, quiz) if quiz is not None else None
-    return and_(students, User.id.in_(taught_students(staff, subject_id)))
+    return and_(User.role == UserRole.STUDENT, User.id.in_(taught_students(staff, subject_id)))
 
 
 @router.get("/students")
-async def list_students(quiz_id: Optional[uuid.UUID] = None, db: AsyncSession = Depends(get_db), staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))):
+async def list_students(quiz_id: Optional[uuid.UUID] = None, db: AsyncSession = Depends(get_db), staff: User = Depends(require_role(UserRole.TEACHER))):
     quiz = await _quiz(db, quiz_id) if quiz_id is not None else None
     if quiz is not None:
         await ensure_manages_quiz(db, staff, quiz)
@@ -62,7 +59,7 @@ async def my_granted_quizzes(db: AsyncSession = Depends(get_db), user: User = De
 
 
 @router.get("/quiz/{quiz_id}")
-async def quiz_grants(quiz_id: uuid.UUID, db: AsyncSession = Depends(get_db), staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))):
+async def quiz_grants(quiz_id: uuid.UUID, db: AsyncSession = Depends(get_db), staff: User = Depends(require_role(UserRole.TEACHER))):
     quiz = await _quiz(db, quiz_id)
     await ensure_manages_quiz(db, staff, quiz)
     rows = await db.execute(select(QuizAnswerAccess.user_id).join(User, User.id == QuizAnswerAccess.user_id)
@@ -75,7 +72,7 @@ async def set_quiz_grants(
     quiz_id: uuid.UUID,
     body: GrantList,
     db: AsyncSession = Depends(get_db),
-    staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN)),
+    staff: User = Depends(require_role(UserRole.TEACHER)),
 ):
     """Replace the grants of the students this person is responsible for; other grants stay."""
     quiz = await _quiz(db, quiz_id)

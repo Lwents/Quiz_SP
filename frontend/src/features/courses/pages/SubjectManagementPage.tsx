@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { Subject, Topic, LessonSimple, Quiz } from '../../../shared/types';
 import { toast } from '../../../shared/stores/toastStore';
-import { useAuthStore } from '../../../shared/stores/authStore';
 import { CoursePasswordModal } from '../components/CoursePasswordModal';
 import {
   Plus,
@@ -31,14 +30,6 @@ export const SubjectManagementPage: React.FC = () => {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [topicsMap, setTopicsMap] = useState<Record<string, Topic[]>>({});
   const [loading, setLoading] = useState(true);
-
-  // Modal create/edit subject
-  const [showSubjectModal, setShowSubjectModal] = useState(false);
-  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
-  const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
-  const [subjectName, setSubjectName] = useState('');
-  const [subjectCode, setSubjectCode] = useState('');
-  const [subjectDesc, setSubjectDesc] = useState('');
 
   // Course password modal (see components/CoursePasswordModal)
   const [passwordSubject, setPasswordSubject] = useState<Subject | null>(null);
@@ -102,62 +93,6 @@ export const SubjectManagementPage: React.FC = () => {
       toast.error('Không thể tải danh sách môn học');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleOpenSubjectModal = (sub?: Subject) => {
-    if (sub) {
-      setEditingSubject(sub);
-      setSubjectName(sub.name);
-      setSubjectCode(sub.code);
-      setSubjectDesc(sub.description || '');
-    } else {
-      setEditingSubject(null);
-      setSubjectName('');
-      setSubjectCode('');
-      setSubjectDesc('');
-    }
-    setShowSubjectModal(true);
-  };
-
-  const handleSaveSubject = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subjectName.trim() || !subjectCode.trim()) {
-      toast.warning('Vui lòng nhập tên môn học và mã môn học');
-      return;
-    }
-
-    try {
-      if (editingSubject) {
-        await apiClient.put(`/subjects/${editingSubject.id}`, {
-          name: subjectName.trim(),
-          code: subjectCode.trim(),
-          description: subjectDesc.trim() || undefined,
-        });
-        toast.success('Đã cập nhật môn học!');
-      } else {
-        await apiClient.post('/subjects', {
-          name: subjectName.trim(),
-          code: subjectCode.trim(),
-          description: subjectDesc.trim() || undefined,
-        });
-        toast.success('Đã tạo môn học mới!');
-      }
-      setShowSubjectModal(false);
-      fetchSubjects();
-    } catch (err: any) {
-      toast.error(err.response?.data?.detail?.error?.message || 'Có lỗi khi lưu môn học');
-    }
-  };
-
-  const handleDeleteSubject = async (subId: string) => {
-    if (!confirm('Bạn có chắc chắn muốn xóa môn học này cùng tất cả chủ đề liên quan?')) return;
-    try {
-      await apiClient.delete(`/subjects/${subId}`);
-      toast.success('Đã xóa môn học');
-      fetchSubjects();
-    } catch (err: any) {
-      toast.error(err.response?.data?.detail?.error?.message || 'Không thể xóa môn học');
     }
   };
 
@@ -433,19 +368,10 @@ export const SubjectManagementPage: React.FC = () => {
           </Link>
           <div>
             <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Quản lý Môn học & Chủ đề (Courses & Topics)</h1>
-            <p className="text-sm text-slate-500 mt-0.5">Tạo các môn học nền tảng, phân loại chủ đề và quản lý bài học trước khi tạo bài thi</p>
+            <p className="text-sm text-slate-500 mt-0.5">Chia chủ đề, soạn bài học và đặt mật khẩu cho môn bạn phụ trách</p>
           </div>
         </div>
 
-        {isAdmin && <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => handleOpenSubjectModal()}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition shadow-xs flex items-center gap-2 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" /> Thêm môn học mới
-          </button>
-        </div>}
       </div>
 
       {/* Navigation tabs for Teacher */}
@@ -469,14 +395,7 @@ export const SubjectManagementPage: React.FC = () => {
         <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
           <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <h3 className="text-base font-semibold text-slate-800">Chưa có môn học nào</h3>
-          <p className="text-sm text-slate-500 mt-1 mb-4">{isAdmin ? 'Hãy tạo môn học đầu tiên để bắt đầu xây dựng bài kiểm tra và bài giảng' : 'Bạn chưa được giao môn nào. Hãy nhờ quản trị viên giao môn.'}</p>
-          {isAdmin && <button
-            type="button"
-            onClick={() => handleOpenSubjectModal()}
-            className="px-4 py-2 bg-blue-600 text-white font-semibold text-sm rounded-xl cursor-pointer"
-          >
-            + Tạo môn học ngay
-          </button>}
+          <p className="text-sm text-slate-500 mt-1 mb-4">Bạn chưa được giao môn nào. Hãy nhờ quản trị viên giao môn.</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -527,22 +446,6 @@ export const SubjectManagementPage: React.FC = () => {
                       >
                         {sub.is_locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
                       </button>
-                      {isAdmin && <><button
-                        type="button"
-                        onClick={() => handleOpenSubjectModal(sub)}
-                        className="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-slate-100 cursor-pointer"
-                        title="Chỉnh sửa thông tin môn học"
-                      >
-                        <Edit3 className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSubject(sub.id)}
-                        className="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 cursor-pointer"
-                        title="Xóa môn học"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button></>}
                     </div>
                   </div>
 
@@ -777,85 +680,6 @@ export const SubjectManagementPage: React.FC = () => {
               </div>
             );
           })}
-        </div>
-      )}
-
-      {/* Modal Tạo/Sửa Môn học */}
-      {showSubjectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="text-lg font-bold text-slate-900">
-                {editingSubject ? 'Chỉnh sửa môn học' : 'Thêm môn học mới'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowSubjectModal(false)}
-                className="text-slate-400 hover:text-slate-600 cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveSubject} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">
-                  Mã môn học *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={subjectCode}
-                  onChange={(e) => setSubjectCode(e.target.value)}
-                  placeholder="Nhập mã môn học (ví dụ: MATH12, PHYS11)..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-mono uppercase"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">
-                  Tên môn học *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={subjectName}
-                  onChange={(e) => setSubjectName(e.target.value)}
-                  placeholder="Nhập tên môn học (ví dụ: Toán học 12)..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1 uppercase tracking-wider">
-                  Mô tả tổng quan môn học
-                </label>
-                <textarea
-                  rows={3}
-                  value={subjectDesc}
-                  onChange={(e) => setSubjectDesc(e.target.value)}
-                  placeholder="Nhập giới thiệu tóm tắt về môn học..."
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowSubjectModal(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer"
-                >
-                  Hủy bỏ
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition shadow-xs cursor-pointer"
-                >
-                  {editingSubject ? 'Lưu cập nhật' : 'Tạo môn học'}
-                </button>
-              </div>
-            </form>
-          </div>
         </div>
       )}
 

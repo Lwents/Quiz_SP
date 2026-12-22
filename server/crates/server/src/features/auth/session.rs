@@ -1,4 +1,5 @@
-//! Who is signed in. Handlers name the extractor they need: `CurrentUser`, `Staff` or `Admin`.
+//! Who is signed in. Handlers name the extractor they need: `CurrentUser`, `Teacher`, `Admin`,
+//! or `Staff` for the few things teachers and administrators share.
 
 use axum::extract::FromRequestParts;
 use axum::http::header::{AUTHORIZATION, WWW_AUTHENTICATE};
@@ -25,8 +26,10 @@ pub struct SignedIn {
 }
 
 pub struct CurrentUser(pub User);
-/// Teachers and administrators. Being staff says nothing about a course: use `teaching::access`.
+/// Teachers and administrators.
 pub struct Staff(pub User);
+/// Being a teacher says nothing about a course: use `teaching::access`.
+pub struct Teacher(pub User);
 pub struct Admin(pub User);
 
 fn bearer(parts: &Parts) -> Option<&str> {
@@ -112,6 +115,19 @@ impl FromRequestParts<App> for Staff {
                 403,
                 "Permission denied. Required role: ['TEACHER', 'ADMIN']",
             )),
+        }
+    }
+}
+
+impl FromRequestParts<App> for Teacher {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(parts: &mut Parts, app: &App) -> ApiResult<Self> {
+        let CurrentUser(user) = CurrentUser::from_request_parts(parts, app).await?;
+        if user.role == Role::Teacher {
+            Ok(Self(user))
+        } else {
+            Err(ApiError::new(403, "Permission denied. Required role: ['TEACHER']"))
         }
     }
 }

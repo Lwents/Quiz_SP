@@ -2,7 +2,6 @@
 
 import secrets
 import uuid
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import delete, func, select
@@ -17,14 +16,14 @@ from app.features.auth.deps import get_current_user, require_role
 from app.features.courses.models import Subject
 from app.features.quizzes.models import Quiz, QuizStatus
 from app.features.teaching.access import ensure_manages_subject, own_classes, quiz_subject_id
-from app.features.teaching.models import Classroom, ClassroomAssignment, ClassroomMember, SubjectTeacher
+from app.features.teaching.models import Classroom, ClassroomAssignment, ClassroomMember
 from app.features.teaching.results import attempts_by_student_and_quiz, summarize
 from app.features.teaching.schemas import (
     AddMembers, AssignmentCreate, AssignmentUpdate, ClassroomCreate, ClassroomUpdate, JoinRequest,
 )
 
 router = APIRouter(prefix="/classrooms", tags=["classrooms"])
-staff_only = require_role(UserRole.TEACHER, UserRole.ADMIN)
+teacher_only = require_role(UserRole.TEACHER)
 
 # No 0/O or 1/I/L: students often copy the code from a projector.
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -43,9 +42,7 @@ def require_student(user: User) -> None:
 
 async def managed_class(db: AsyncSession, user: User, classroom_id: uuid.UUID, *, lock: bool = False) -> Classroom:
     """The class, or 404 when it does not exist or is not this teacher's."""
-    query = select(Classroom).where(Classroom.id == classroom_id)
-    if user.role != UserRole.ADMIN:
-        query = query.where(own_classes(user))
+    query = select(Classroom).where(Classroom.id == classroom_id, own_classes(user))
     classroom = (await db.execute(query.with_for_update() if lock else query)).scalar_one_or_none()
     if classroom is None:
         raise HTTPException(404, "Không tìm thấy lớp học.")
@@ -57,21 +54,12 @@ def ensure_open(classroom: Classroom) -> None:
         raise HTTPException(409, "Lớp đã lưu trữ. Hãy mở lại lớp trước khi thay đổi.")
 
 
-async def valid_teacher(db: AsyncSession, teacher_id: uuid.UUID, subject_id: uuid.UUID) -> uuid.UUID:
-    found = (await db.execute(select(User.id).join(SubjectTeacher, SubjectTeacher.user_id == User.id).where(
-        User.id == teacher_id, User.role == UserRole.TEACHER, User.is_active.is_(True),
-        SubjectTeacher.subject_id == subject_id))).scalar_one_or_none()
-    if found is None:
-        raise HTTPException(400, "Giáo viên này chưa được giao môn của lớp.")
-    return found
-
-
 async def class_cards(db: AsyncSession, condition) -> list:
     query = (select(Classroom, Subject.name, User.full_name)
              .join(Subject, Subject.id == Classroom.subject_id)
              .outerjoin(User, User.id == Classroom.teacher_id)
              .order_by(Classroom.is_archived, Subject.name, Classroom.name))
-    rows = (await db.execute(query if condition is None else query.where(condition))).all()
+    rows = (await db.execute(query.where(condition))).all()
     ids = [classroom.id for classroom, _, _ in rows]
 
     async def counts(model):
@@ -159,25 +147,19 @@ async def leave_class(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_db
 # ---- Teachers -------------------------------------------------------------
 
 @router.get("")
-async def list_classes(db: AsyncSession = Depends(get_db), user: User = Depends(staff_only)):
-    return await class_cards(db, None if user.role == UserRole.ADMIN else own_classes(user))
+async def list_classes(db: AsyncSession = Depends(get_db), user: User = Depends(teacher_only)):
+    return await class_cards(db, own_classes(user))
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
-async def create_class(body: ClassroomCreate, db: AsyncSession = Depends(get_db), user: User = Depends(staff_only)):
+async def create_class(body: ClassroomCreate, db: AsyncSession = Depends(get_db), user: User = Depends(teacher_only)):
     if await db.get(Subject, body.subject_id) is None:
         raise HTTPException(404, "Không tìm thấy môn học.")
     await ensure_manages_subject(db, user, body.subject_id)
-    if user.role == UserRole.TEACHER:
-        teacher_id: Optional[uuid.UUID] = user.id
-    elif body.teacher_id is not None:
-        teacher_id = await valid_teacher(db, body.teacher_id, body.subject_id)
-    else:
-        raise HTTPException(400, "Hãy chọn giáo viên phụ trách lớp.")
     actor = (user.id, user.email)
     for _ in range(5):
         classroom = Classroom(name=body.name, description=(body.description or "").strip() or None,
-                              subject_id=body.subject_id, teacher_id=teacher_id, join_code=new_code())
+                              subject_id=body.subject_id, teacher_id=actor[0], join_code=new_code())
         db.add(classroom)
         db.add(AuditLog(user_id=actor[0], email=actor[1], action="classroom_created"))
         try:
@@ -191,7 +173,7 @@ async def create_class(body: ClassroomCreate, db: AsyncSession = Depends(get_db)
 
 
 @router.get("/{classroom_id}")
-async def class_detail(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(staff_only)):
+async def class_detail(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(teacher_only)):
     """Members, assignments and the result of every member for every assignment."""
     await managed_class(db, user, classroom_id)
     card = (await class_cards(db, Classroom.id == classroom_id))[0]
@@ -213,13 +195,14 @@ async def class_detail(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_d
 
 @router.patch("/{classroom_id}")
 async def update_class(classroom_id: uuid.UUID, body: ClassroomUpdate, db: AsyncSession = Depends(get_db),
-                       user: User = Depends(staff_only)):
+                       user: User = Depends(teacher_only)):
     classroom = await managed_class(db, user, classroom_id, lock=True)
     changes = body.model_dump(exclude_unset=True)
     if changes.get("teacher_id") is not None and changes["teacher_id"] != classroom.teacher_id:
-        if user.role != UserRole.ADMIN:
-            raise HTTPException(403, "Chỉ quản trị viên được chuyển lớp cho giáo viên khác.")
-        classroom.teacher_id = await valid_teacher(db, changes["teacher_id"], classroom.subject_id)
+        # `managed_class` found it, so the class is without a teacher of its course.
+        if changes["teacher_id"] != user.id:
+            raise HTTPException(403, "Bạn chỉ nhận được lớp về cho chính mình.")
+        classroom.teacher_id = user.id
         db.add(AuditLog(user_id=user.id, email=user.email, action="classroom_transferred"))
     if changes.get("name") is not None:
         classroom.name = changes["name"]
@@ -232,7 +215,7 @@ async def update_class(classroom_id: uuid.UUID, body: ClassroomUpdate, db: Async
 
 
 @router.delete("/{classroom_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_class(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(staff_only)):
+async def delete_class(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(teacher_only)):
     """Remove the class only; the attempts of its students stay."""
     await db.delete(await managed_class(db, user, classroom_id, lock=True))
     db.add(AuditLog(user_id=user.id, email=user.email, action="classroom_deleted"))
@@ -240,7 +223,7 @@ async def delete_class(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_d
 
 
 @router.post("/{classroom_id}/join-code")
-async def rotate_join_code(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(staff_only)):
+async def rotate_join_code(classroom_id: uuid.UUID, db: AsyncSession = Depends(get_db), user: User = Depends(teacher_only)):
     classroom = await managed_class(db, user, classroom_id, lock=True)
     code = new_code()
     classroom.join_code = code
@@ -254,7 +237,7 @@ async def rotate_join_code(classroom_id: uuid.UUID, db: AsyncSession = Depends(g
 
 @router.post("/{classroom_id}/members")
 async def add_members(classroom_id: uuid.UUID, body: AddMembers, db: AsyncSession = Depends(get_db),
-                      user: User = Depends(staff_only)):
+                      user: User = Depends(teacher_only)):
     ensure_open(await managed_class(db, user, classroom_id, lock=True))
     wanted = list(dict.fromkeys(e.strip().lower() for e in body.emails))
     students = {email.lower(): user_id for user_id, email in (await db.execute(
@@ -274,7 +257,7 @@ async def add_members(classroom_id: uuid.UUID, body: AddMembers, db: AsyncSessio
 
 @router.delete("/{classroom_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_member(classroom_id: uuid.UUID, user_id: uuid.UUID, db: AsyncSession = Depends(get_db),
-                        user: User = Depends(staff_only)):
+                        user: User = Depends(teacher_only)):
     await managed_class(db, user, classroom_id)
     await db.execute(delete(ClassroomMember).where(ClassroomMember.classroom_id == classroom_id,
                                                    ClassroomMember.user_id == user_id))
@@ -283,7 +266,7 @@ async def remove_member(classroom_id: uuid.UUID, user_id: uuid.UUID, db: AsyncSe
 
 @router.post("/{classroom_id}/assignments", status_code=status.HTTP_201_CREATED)
 async def assign_quiz(classroom_id: uuid.UUID, body: AssignmentCreate, db: AsyncSession = Depends(get_db),
-                      user: User = Depends(staff_only)):
+                      user: User = Depends(teacher_only)):
     classroom = await managed_class(db, user, classroom_id, lock=True)
     ensure_open(classroom)
     quiz = await db.get(Quiz, body.quiz_id)
@@ -313,7 +296,7 @@ async def _assignment(db: AsyncSession, user: User, classroom_id: uuid.UUID, ass
 
 @router.patch("/{classroom_id}/assignments/{assignment_id}")
 async def change_due_date(classroom_id: uuid.UUID, assignment_id: uuid.UUID, body: AssignmentUpdate,
-                          db: AsyncSession = Depends(get_db), user: User = Depends(staff_only)):
+                          db: AsyncSession = Depends(get_db), user: User = Depends(teacher_only)):
     assignment = await _assignment(db, user, classroom_id, assignment_id)
     assignment.due_at = body.due_at
     await db.commit()
@@ -322,6 +305,6 @@ async def change_due_date(classroom_id: uuid.UUID, assignment_id: uuid.UUID, bod
 
 @router.delete("/{classroom_id}/assignments/{assignment_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def withdraw_assignment(classroom_id: uuid.UUID, assignment_id: uuid.UUID, db: AsyncSession = Depends(get_db),
-                              user: User = Depends(staff_only)):
+                              user: User = Depends(teacher_only)):
     await db.delete(await _assignment(db, user, classroom_id, assignment_id))
     await db.commit()

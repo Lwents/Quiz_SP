@@ -1,4 +1,4 @@
-//! Staff let single students read the answer key of a quiz without taking it.
+//! Teacher let single students read the answer key of a quiz without taking it.
 //! Teachers can do so only for students of their own classes.
 
 use axum::extract::State;
@@ -13,10 +13,10 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::features::accounts::user::User;
-use crate::features::auth::session::{CurrentUser, Staff};
+use crate::features::auth::session::{CurrentUser, Teacher};
 use crate::features::courses::access;
 use crate::features::quizzes::model::{Placed, Quiz};
-use crate::features::teaching::access::{ensure_manages_quiz, quiz_subject, scope, taught_student};
+use crate::features::teaching::access::{ensure_manages_quiz, quiz_subject, taught_student};
 
 const MAX_GRANTS: usize = 5000;
 /// The only configuration that describes the right answer; import notes stay on the server.
@@ -60,7 +60,7 @@ impl Payload for QuizFilter {
 
 async fn students(
     State(app): State<App>,
-    Staff(staff): Staff,
+    Teacher(staff): Teacher,
     Query(QuizFilter(quiz_id)): Query<QuizFilter>,
 ) -> ApiResult<Json<Vec<Value>>> {
     let mut db = app.db.acquire().await?;
@@ -76,7 +76,7 @@ async fn students(
         grantable()
     );
     let rows: Vec<(Uuid, String, String)> = sqlx::query_as(&sql)
-        .bind(scope(&staff))
+        .bind(staff.id)
         .bind(subject)
         .bind(MAX_GRANTS as i64)
         .fetch_all(&mut *db)
@@ -101,14 +101,14 @@ async fn granted(db: &mut PgConnection, staff: &User, quiz_id: Uuid, subject: Op
         grantable()
     );
     sqlx::query_scalar(&sql)
-        .bind(scope(staff))
+        .bind(staff.id)
         .bind(subject)
         .bind(quiz_id)
         .fetch_all(db)
         .await
 }
 
-async fn grants(State(app): State<App>, Staff(staff): Staff, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
+async fn grants(State(app): State<App>, Teacher(staff): Teacher, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
     let mut db = app.db.acquire().await?;
     find(&mut db, id).await?;
     ensure_manages_quiz(&mut db, &staff, id).await?;
@@ -127,7 +127,7 @@ impl Payload for GrantList {
 /// Replaces the grants of the students this person is responsible for; other grants stay.
 async fn set_grants(
     State(app): State<App>,
-    Staff(staff): Staff,
+    Teacher(staff): Teacher,
     Ids([id]): Ids<1>,
     Body(GrantList(wanted)): Body<GrantList>,
 ) -> ApiResult<Json<Value>> {
@@ -137,7 +137,7 @@ async fn set_grants(
     let subject = quiz_subject(&mut tx, id).await?;
     let sql = format!("SELECT u.id FROM users u WHERE {} AND u.id = ANY($3)", grantable());
     let allowed: Vec<Uuid> = sqlx::query_scalar(&sql)
-        .bind(scope(&staff))
+        .bind(staff.id)
         .bind(subject)
         .bind(wanted)
         .fetch_all(&mut *tx)

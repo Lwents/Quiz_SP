@@ -10,7 +10,7 @@ import { exportCsv } from '../../../shared/utils/csv';
 import { dateTime } from '../../../shared/utils/format';
 import type { Quiz } from '../../../shared/types';
 import { ScoreTable } from '../components/ScoreTable';
-import type { Assignment, ClassDetail, Teacher } from '../types';
+import type { Assignment, ClassDetail } from '../types';
 import { field, panel, primaryButton, secondaryButton } from '../ui';
 
 /** datetime-local value (browser time) ↔ ISO time with zone. */
@@ -24,10 +24,9 @@ const toLocal = (iso: string | null) => {
 export function ClassDetailPage() {
   const { classId } = useParams();
   const navigate = useNavigate();
-  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
+  const me = useAuthStore((state) => state.user?.id);
   const [room, setRoom] = useState<ClassDetail | null>(null);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
-  const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [emails, setEmails] = useState('');
@@ -44,8 +43,7 @@ export function ClassDetailPage() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
     apiClient.get<Quiz[]>('/quizzes').then((r) => setQuizzes(r.data)).catch(() => toast.error('Không tải được danh sách đề.'));
-    if (isAdmin) apiClient.get<Teacher[]>('/teaching/teachers').then((r) => setTeachers(r.data)).catch(() => undefined);
-  }, [isAdmin]);
+  }, []);
 
   const run = async (action: () => Promise<unknown>, done?: string) => {
     setBusy(true);
@@ -135,6 +133,13 @@ export function ClassDetailPage() {
         </div>
       </header>
 
+      {room.teacher?.id !== me && (
+        <section className={`${panel} flex flex-wrap items-center justify-between gap-3`}>
+          <p className="text-sm text-slate-700">Lớp này đang thiếu giáo viên{room.teacher && ` (trước đây: ${room.teacher.full_name})`}. Nhận lớp để tên bạn hiện với học viên.</p>
+          <button type="button" className={primaryButton} disabled={busy} onClick={() => void run(() => apiClient.patch(url, { teacher_id: me }), 'Bạn đã nhận lớp.')}>Nhận lớp</button>
+        </section>
+      )}
+
       <section className={`${panel} flex flex-wrap items-center gap-x-6 gap-y-3`}>
         <div>
           <p className="text-sm text-slate-500">Mã vào lớp</p>
@@ -143,14 +148,6 @@ export function ClassDetailPage() {
         <button type="button" className={secondaryButton} onClick={() => navigator.clipboard.writeText(room.join_code).then(() => toast.success('Đã chép mã lớp.'), () => toast.error('Trình duyệt không cho chép. Hãy chép tay.'))}><Copy className="h-4 w-4" /> Chép mã</button>
         <button type="button" className={secondaryButton} disabled={busy} onClick={() => { if (window.confirm('Đổi mã lớp? Mã cũ sẽ không vào lớp được nữa.')) void run(() => apiClient.post(`${url}/join-code`), 'Đã đổi mã lớp.'); }}><RefreshCw className="h-4 w-4" /> Đổi mã</button>
         <p className="text-sm text-slate-500">Học viên vào mục "Lớp của tôi" rồi nhập mã này.</p>
-        {isAdmin && (
-          <label className="text-sm text-slate-500">Giáo viên phụ trách
-            <select className={`${field} mt-1`} disabled={busy} value={room.teacher?.id ?? ''} onChange={(e) => void run(() => apiClient.patch(url, { teacher_id: e.target.value }), 'Đã chuyển lớp.')}>
-              {!room.teacher && <option value="">Chưa có</option>}
-              {teachers.filter((t) => t.id === room.teacher?.id || (t.is_active && t.subject_ids.includes(room.subject.id))).map((t) => <option key={t.id} value={t.id}>{t.full_name}</option>)}
-            </select>
-          </label>
-        )}
       </section>
 
       {!room.is_archived && (

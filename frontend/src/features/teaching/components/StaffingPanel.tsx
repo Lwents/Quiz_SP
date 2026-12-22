@@ -6,6 +6,7 @@ import { toast } from '../../../shared/stores/toastStore';
 import type { Subject } from '../../../shared/types';
 import type { Teacher } from '../types';
 import { panel, primaryButton, secondaryButton } from '../ui';
+import { SubjectCatalog } from './SubjectCatalog';
 
 function TeacherRow({ teacher, subjects, onSaved }: { teacher: Teacher; subjects: Subject[]; onSaved: (ids: string[]) => void }) {
   const [picked, setPicked] = useState(() => new Set(teacher.subject_ids));
@@ -42,8 +43,8 @@ function TeacherRow({ teacher, subjects, onSaved }: { teacher: Teacher; subjects
   );
 }
 
-/** Administrator: which courses each teacher is responsible for. */
-export function TeacherSubjectsPanel() {
+/** Administrator: the list of courses, and which teacher is responsible for each. */
+export function StaffingPanel() {
   const [teachers, setTeachers] = useState<Teacher[] | null>(null);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [failed, setFailed] = useState(false);
@@ -56,16 +57,19 @@ export function TeacherSubjectsPanel() {
   };
   useEffect(load, []);
 
+  if (failed) return <section className={panel}><button type="button" className={secondaryButton} onClick={load}>Không tải được. Thử lại</button></section>;
+  if (teachers === null) return <section className={panel}><p className="text-sm text-slate-500">Đang tải…</p></section>;
   return (
-    <section className={`${panel} space-y-4`}>
-      <div>
-        <h2 className="text-lg font-bold text-slate-900">Giáo viên và môn phụ trách</h2>
-        <p className="text-sm text-slate-500">Giáo viên chỉ sửa được bài học, đề thi của môn được giao và chỉ xem điểm học viên trong lớp của mình.</p>
-      </div>
-      {failed ? <button type="button" className={secondaryButton} onClick={load}>Không tải được. Thử lại</button>
-        : teachers === null ? <p className="text-sm text-slate-500">Đang tải…</p>
-        : teachers.length === 0 ? <p className="text-sm text-slate-600">Chưa có giáo viên. Vào <Link className="font-semibold text-blue-700 underline" to="/admin/analytics?tab=users">Quản lý tài khoản</Link> để tạo tài khoản với vai trò Giáo viên, hoặc đổi vai trò của tài khoản có sẵn.</p>
-        : teachers.map((t) => <TeacherRow key={t.id} teacher={t} subjects={subjects} onSaved={(ids) => setTeachers((prev) => prev!.map((x) => (x.id === t.id ? { ...x, subject_ids: ids } : x)))} />)}
-    </section>
+    <div className="space-y-5">
+      <SubjectCatalog subjects={subjects} teachers={teachers} onChanged={load} />
+      <section className={`${panel} space-y-4`}>
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">Giao môn cho giáo viên</h2>
+          <p className="text-sm text-slate-500">Giáo viên soạn bài, ra đề, mở lớp và cấp quyền xem đáp án trong môn được giao. Khi bỏ môn của một giáo viên, lớp của họ chuyển cho các giáo viên còn lại của môn.</p>
+        </div>
+        {teachers.length === 0 ? <p className="text-sm text-slate-600">Chưa có giáo viên. Vào <Link className="font-semibold text-blue-700 underline" to="/admin/analytics?tab=users">Quản lý tài khoản</Link> để tạo tài khoản với vai trò Giáo viên, hoặc đổi vai trò của tài khoản có sẵn.</p>
+          : teachers.map((t) => <TeacherRow key={t.id + subjects.map((s) => s.id).join()} teacher={t} subjects={subjects} onSaved={(ids) => setTeachers((prev) => prev!.map((x) => (x.id === t.id ? { ...x, subject_ids: ids } : x)))} />)}
+      </section>
+    </div>
   );
 }

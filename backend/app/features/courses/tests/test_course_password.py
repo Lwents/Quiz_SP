@@ -40,12 +40,6 @@ def test_new_course_password_is_validated(password, code):
     assert exc.value.detail["error"]["code"] == code
 
 
-def test_only_administrators_open_every_course():
-    assert course_access.is_admin(SimpleNamespace(role=UserRole.ADMIN))
-    for role in (UserRole.TEACHER, UserRole.STUDENT):
-        assert not course_access.is_admin(SimpleNamespace(role=role))
-
-
 @pytest.mark.anyio
 async def test_course_endpoints_require_login():
     from app.main import app

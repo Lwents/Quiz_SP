@@ -18,7 +18,7 @@ use super::access::{self, Access};
 use super::{Subject, has_attempts, no_subject};
 use crate::features::accounts::user::User;
 use crate::features::admin::audit;
-use crate::features::auth::session::{Admin, CurrentUser, Staff};
+use crate::features::auth::session::{Admin, CurrentUser, Teacher};
 use crate::features::teaching::access::ensure_manages_subject;
 
 pub fn routes() -> Router<App> {
@@ -72,7 +72,7 @@ async fn unlock(
     let subject = Subject::find(&mut db, id)
         .await?
         .ok_or_else(|| no_subject("Không tìm thấy khóa học"))?;
-    if user.role == Role::Teacher {
+    if !user.is_student() {
         ensure_manages_subject(&mut db, &user, Some(id)).await?;
     }
     let hash: Option<String> = sqlx::query_scalar("SELECT password_hash FROM subject_access WHERE subject_id = $1")
@@ -122,7 +122,7 @@ impl Payload for NewPassword {
 /// Sets the password, or removes it when none is given. Every earlier unlock is cancelled.
 async fn set_password(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Body(NewPassword(password)): Body<NewPassword>,
 ) -> ApiResult<Json<Value>> {

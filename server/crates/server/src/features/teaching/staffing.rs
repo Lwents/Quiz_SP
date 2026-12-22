@@ -42,7 +42,7 @@ impl Payload for SubjectList {
     }
 }
 
-/// Replaces the courses of one teacher.
+/// Replaces the courses of one teacher. Classes left behind go to the other teachers of the course.
 async fn set_subjects(
     State(app): State<App>,
     Admin(admin): Admin,
@@ -66,22 +66,6 @@ async fn set_subjects(
     if known != wanted.len() as i64 {
         return Err(ApiError::new(400, "Có môn học không tồn tại."));
     }
-    let running: i64 = sqlx::query_scalar(
-        "SELECT count(*) FROM classrooms c JOIN subject_teachers st ON st.user_id = c.teacher_id AND st.subject_id = c.subject_id
-         WHERE c.teacher_id = $1 AND NOT c.is_archived AND c.subject_id <> ALL($2)",
-    )
-    .bind(id)
-    .bind(&wanted)
-    .fetch_one(&mut *tx)
-    .await?;
-    if running > 0 {
-        return Err(ApiError::new(
-            409,
-            format!(
-                "Giáo viên còn {running} lớp đang mở ở môn bị bỏ. Hãy chuyển lớp cho giáo viên khác hoặc lưu trữ lớp trước."
-            ),
-        ));
-    }
     sqlx::query("DELETE FROM subject_teachers WHERE user_id = $1 AND subject_id <> ALL($2)")
         .bind(id)
         .bind(&wanted)
@@ -102,19 +86,8 @@ async fn set_subjects(
     Ok(Json(json!({"subject_ids": wanted})))
 }
 
-/// Drops every course when an account stops being a teacher; refuses while open classes
-/// would be left without one.
-pub async fn release_teacher(db: &mut PgConnection, user_id: Uuid) -> ApiResult<()> {
-    let running: i64 = sqlx::query_scalar("SELECT count(*) FROM classrooms WHERE teacher_id = $1 AND NOT is_archived")
-        .bind(user_id)
-        .fetch_one(&mut *db)
-        .await?;
-    if running > 0 {
-        return Err(ApiError::new(
-            409,
-            format!("Giáo viên còn {running} lớp đang mở. Hãy chuyển lớp cho giáo viên khác hoặc lưu trữ lớp trước."),
-        ));
-    }
+/// Drops every course when an account stops being a teacher.
+pub async fn release_teacher(db: &mut PgConnection, user_id: Uuid) -> sqlx::Result<()> {
     sqlx::query("DELETE FROM subject_teachers WHERE user_id = $1")
         .bind(user_id)
         .execute(db)

@@ -1,4 +1,4 @@
-//! The question bank. Staff only: every answer here contains the answer key.
+//! The question bank. Teacher only: every answer here contains the answer key.
 
 use axum::extract::State;
 use axum::http::StatusCode;
@@ -13,8 +13,8 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::model::Question;
-use crate::features::auth::session::Staff;
-use crate::features::teaching::access::{ensure_edits_question, ensure_reads_question, scope, visible_question};
+use crate::features::auth::session::Teacher;
+use crate::features::teaching::access::{ensure_edits_question, ensure_reads_question, visible_question};
 
 pub fn routes() -> Router<App> {
     Router::new()
@@ -85,7 +85,7 @@ impl Payload for Filters {
     }
 }
 
-async fn list(State(app): State<App>, Staff(user): Staff, Query(f): Query<Filters>) -> ApiResult<Json<Vec<Value>>> {
+async fn list(State(app): State<App>, Teacher(user): Teacher, Query(f): Query<Filters>) -> ApiResult<Json<Vec<Value>>> {
     let sql = format!(
         "SELECT qn.* FROM questions qn
          WHERE {} AND ($2::questiontype IS NULL OR qn.type = $2) AND ($3::difficultylevel IS NULL OR qn.difficulty = $3)
@@ -94,7 +94,7 @@ async fn list(State(app): State<App>, Staff(user): Staff, Query(f): Query<Filter
         visible_question(1)
     );
     let questions: Vec<Question> = sqlx::query_as(&sql)
-        .bind(scope(&user))
+        .bind(user.id)
         .bind(f.kind)
         .bind(f.difficulty)
         .bind(f.search)
@@ -105,7 +105,7 @@ async fn list(State(app): State<App>, Staff(user): Staff, Query(f): Query<Filter
 
 async fn create(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Body(input): Body<QuestionInput>,
 ) -> ApiResult<(StatusCode, Json<Value>)> {
     let question = input.insert(&mut *app.db.acquire().await?, user.id).await?;
@@ -118,7 +118,7 @@ async fn find(db: &mut PgConnection, id: Uuid) -> ApiResult<Question> {
         .ok_or_else(|| ApiError::coded(404, "QUESTION_NOT_FOUND", "Question not found"))
 }
 
-async fn detail(State(app): State<App>, Staff(user): Staff, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
+async fn detail(State(app): State<App>, Teacher(user): Teacher, Ids([id]): Ids<1>) -> ApiResult<Json<Value>> {
     let mut db = app.db.acquire().await?;
     let question = find(&mut db, id).await?;
     ensure_reads_question(&mut db, &user, id).await?;
@@ -151,7 +151,7 @@ impl Payload for QuestionChanges {
 
 async fn update(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Body(changes): Body<QuestionChanges>,
 ) -> ApiResult<Json<Value>> {
@@ -176,7 +176,7 @@ async fn update(
     Ok(Json(view(&question)))
 }
 
-async fn remove(State(app): State<App>, Staff(user): Staff, Ids([id]): Ids<1>) -> ApiResult<StatusCode> {
+async fn remove(State(app): State<App>, Teacher(user): Teacher, Ids([id]): Ids<1>) -> ApiResult<StatusCode> {
     let mut tx = app.db.begin().await?;
     let question = find(&mut tx, id).await?;
     ensure_edits_question(&mut tx, &user, id, question.created_by).await?;

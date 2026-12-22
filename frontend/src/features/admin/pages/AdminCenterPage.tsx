@@ -5,7 +5,6 @@ import {
   Bell,
   ChartNoAxesCombined,
   Database,
-  Eye,
   GraduationCap,
   HeartPulse,
   History,
@@ -22,8 +21,7 @@ import { AdminAccounts } from "./AdminAccounts";
 import { AdminReports } from "./AdminReports";
 import { AdminOnlinePage } from "./AdminOnlinePage";
 import { AdminIntegrationsPage } from "./AdminIntegrationsPage";
-import { AnswerAccessPanel } from "../../answer-access/AnswerAccessPanel";
-import { TeacherSubjectsPanel } from "../../teaching/components/TeacherSubjectsPanel";
+import { StaffingPanel } from "../../teaching/components/StaffingPanel";
 import { BackupSettingsPage } from "./BackupSettingsPage";
 import { dateTime } from "../../../shared/utils/format";
 import { exportCsv } from "../../../shared/utils/csv";
@@ -34,7 +32,7 @@ import { PopupFields, EMPTY_POPUP } from "../../announcements/PopupFields";
 const tabs = [
   { id: "overview", name: "Tổng quan & biểu đồ", icon: ChartNoAxesCombined },
   { id: "users", name: "Quản lý tài khoản", icon: Users },
-  { id: "teachers", name: "Giáo viên & môn", icon: GraduationCap },
+  { id: "teachers", name: "Môn học & giáo viên", icon: GraduationCap },
   { id: "active", name: "Đang hoạt động", icon: Activity },
   { id: "sessions", name: "Phiên đăng nhập", icon: Monitor },
   { id: "activity", name: "Nhật ký hoạt động", icon: History },
@@ -42,7 +40,6 @@ const tabs = [
   { id: "health", name: "Sức khỏe hệ thống", icon: HeartPulse },
   { id: "reports", name: "Báo cáo luyện tập", icon: ChartNoAxesCombined },
   { id: "notices", name: "Thông báo", icon: Bell },
-  { id: "answers", name: "Quyền xem đáp án", icon: Eye },
   { id: "backup", name: "Sao lưu & khôi phục", icon: Database },
 ];
 export const adminButton =
@@ -117,9 +114,7 @@ export function AdminCenterPage() {
           ) : tab === "active" ? (
             <AdminOnlinePage />
           ) : tab === "teachers" ? (
-            <TeacherSubjectsPanel />
-          ) : tab === "answers" ? (
-            <AnswerAccessPanel />
+            <StaffingPanel />
           ) : tab === "backup" ? (
             <BackupSettingsPage embedded />
           ) : tab === "security" ? (

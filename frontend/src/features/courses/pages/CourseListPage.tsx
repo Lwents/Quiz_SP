@@ -15,8 +15,7 @@ import {
 
 export const CourseListPage: React.FC = () => {
   const { user } = useAuthStore();
-  const isAdmin = user?.role === 'ADMIN';
-  const isStaff = user?.role === 'ADMIN' || user?.role === 'TEACHER';
+  const isTeacher = user?.role === 'TEACHER';
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [curriculums, setCurriculums] = useState<Record<string, CourseCurriculum>>({});
@@ -97,19 +96,6 @@ export const CourseListPage: React.FC = () => {
             Lộ trình học tập bài bản với lý thuyết cô đọng, ví dụ trực quan dễ hiểu và bài kiểm tra củng cố kiến thức.
           </p>
         </div>
-
-        {/* Admin Action: Tạo khóa học mới (Ẩn 2 tab Khóa học lý thuyết / Luyện đề trắc nghiệm) */}
-        {isAdmin && (
-          <div className="flex items-center gap-3 shrink-0 self-start md:self-auto">
-            <Link
-              to="/teacher/subjects"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xs transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>+ Tạo khóa học mới</span>
-            </Link>
-          </div>
-        )}
       </div>
 
       {loading ? (
@@ -231,7 +217,7 @@ export const CourseListPage: React.FC = () => {
                     <FileCheck2 className="w-4 h-4" />
                   </Link>
 
-                  {isStaff && (
+                  {isTeacher && (
                     <Link
                       to="/teacher/subjects"
                       className="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-xl transition border border-slate-200 bg-white"

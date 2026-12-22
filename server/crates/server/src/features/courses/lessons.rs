@@ -17,7 +17,7 @@ use uuid::Uuid;
 
 use super::{Subject, Topic, access, no_subject};
 use crate::features::accounts::user::User;
-use crate::features::auth::session::{CurrentUser, Staff};
+use crate::features::auth::session::{CurrentUser, Teacher};
 use crate::features::teaching::access::{ensure_manages_quiz, ensure_manages_subject};
 
 pub fn routes() -> Router<App> {
@@ -274,7 +274,7 @@ fn no_topic() -> ApiError {
 
 async fn create(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([topic_id]): Ids<1>,
     Body(input): Body<NewLesson>,
 ) -> ApiResult<(StatusCode, Json<Value>)> {
@@ -339,7 +339,7 @@ async fn manage(db: &mut PgConnection, user: &User, lesson_id: Uuid) -> ApiResul
 
 async fn update(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([id]): Ids<1>,
     Body(changes): Body<LessonChanges>,
 ) -> ApiResult<Json<Value>> {
@@ -364,7 +364,7 @@ async fn update(
     Ok(Json(lesson.brief(&app, false)))
 }
 
-async fn remove(State(app): State<App>, Staff(user): Staff, Ids([id]): Ids<1>) -> ApiResult<StatusCode> {
+async fn remove(State(app): State<App>, Teacher(user): Teacher, Ids([id]): Ids<1>) -> ApiResult<StatusCode> {
     let mut db = app.db.acquire().await?;
     manage(&mut db, &user, id).await?;
     sqlx::query("DELETE FROM lessons WHERE id = $1")
@@ -384,7 +384,7 @@ impl Payload for Order {
 
 async fn reorder(
     State(app): State<App>,
-    Staff(user): Staff,
+    Teacher(user): Teacher,
     Ids([topic_id]): Ids<1>,
     Body(Order(ids)): Body<Order>,
 ) -> ApiResult<Json<Vec<Value>>> {

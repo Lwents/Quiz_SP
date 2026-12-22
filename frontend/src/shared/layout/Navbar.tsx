@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/authStore';
 import { Logo } from '../components/Logo';
 import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
+import { homePath } from '../auth/homePath';
 import { LEARNER_TOOLS_LINK_ENABLED } from './menuFlags';
 import {
   BookOpen,
@@ -48,11 +49,11 @@ export const Navbar: React.FC = () => {
   const [showQuizLeaveModal, setShowQuizLeaveModal] = useState(false);
   const [pendingNav, setPendingNav] = useState<string>('');
 
-  const isStaff = user?.role === 'ADMIN' || user?.role === 'TEACHER';
+  const isTeacher = user?.role === 'TEACHER';
   const isAdmin = user?.role === 'ADMIN';
-  const homePath = isStaff ? '/teacher' : '/courses';
-  // The staff menu is longer, so it needs a wider screen before it fits on one line.
-  const wideNav = isStaff
+  const home = homePath(user?.role);
+  // The teacher menu is longer, so it needs a wider screen before it fits on one line.
+  const wideNav = isTeacher
     ? 'xl:static xl:flex xl:max-h-none xl:flex-row xl:items-center xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none'
     : 'md:static md:flex md:max-h-none md:flex-row md:items-center md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none';
 
@@ -84,8 +85,8 @@ export const Navbar: React.FC = () => {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex min-w-0 items-center gap-4 lg:gap-8">
             <Link
-              to={homePath}
-              onClick={(e) => handleGuardedNav(e, homePath)}
+              to={home}
+              onClick={(e) => handleGuardedNav(e, home)}
               className="hover:opacity-90 transition-opacity"
             >
               <span className="hidden sm:block"><Logo size="md" showSubtitle={true} /></span>
@@ -95,8 +96,22 @@ export const Navbar: React.FC = () => {
             <nav id="main-navigation" aria-label="Điều hướng chính"
               onClick={(event) => { if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false); }}
               className={`${mobileMenuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-slate-200 bg-white p-3 text-sm font-medium shadow-lg ${wideNav}`}>
-              {isStaff ? (
-                /* Menu quản lý dành riêng cho TEACHER & ADMIN */
+              {isAdmin ? (
+                /* Quản trị viên chỉ lo tài khoản và hệ thống */
+                <Link
+                  to="/admin/analytics"
+                  onClick={(e) => handleGuardedNav(e, '/admin/analytics')}
+                  className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                    location.pathname.startsWith('/admin/analytics')
+                      ? 'text-blue-600 bg-blue-50 font-semibold'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`}
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  Quản trị hệ thống
+                </Link>
+              ) : isTeacher ? (
+                /* Giáo viên lo nội dung môn, lớp và đề */
                 <>
                   <Link
                     to="/teacher"
@@ -149,22 +164,6 @@ export const Navbar: React.FC = () => {
                     <Inbox className="w-4 h-4" />
                     Đáp án đề xuất
                   </Link>
-
-                  {isAdmin && (
-                    <Link
-                      to="/admin/analytics"
-                      onClick={(e) => handleGuardedNav(e, '/admin/analytics')}
-                      className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
-                        location.pathname.startsWith('/admin/analytics')
-                          ? 'text-blue-600 bg-blue-50 font-semibold'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                      }`}
-                    >
-                      <BarChart3 className="w-4 h-4" />
-                      Quản trị hệ thống
-                    </Link>
-                  )}
-
                 </>
               ) : (
                 /* Menu học tập dành riêng cho STUDENT & Khách */
@@ -300,7 +299,7 @@ export const Navbar: React.FC = () => {
               </div>
             )}
             <button type="button" aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={mobileMenuOpen} aria-controls="main-navigation"
-              onClick={() => setMobileMenuOpen((open) => !open)} className={`flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 ${isStaff ? 'xl:hidden' : 'md:hidden'}`}>
+              onClick={() => setMobileMenuOpen((open) => !open)} className={`flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 ${isTeacher ? 'xl:hidden' : 'md:hidden'}`}>
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>

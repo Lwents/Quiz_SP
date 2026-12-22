@@ -13,7 +13,7 @@ type Overview = {
     pending_verification: number;
     no_access: number;
     new_in_period: number;
-    by_role: { students: number; admins: number; legacy_roles: number };
+    by_role: { students: number; teachers: number; admins: number };
   };
   security: {
     failed_logins_in_period: number;
@@ -197,15 +197,8 @@ export function AdminAnalyticsPage() {
               <BarChart
                 values={[
                   { label: "Sinh viên", value: data.users.by_role.students },
+                  { label: "Giáo viên", value: data.users.by_role.teachers },
                   { label: "Quản trị viên", value: data.users.by_role.admins },
-                  ...(data.users.by_role.legacy_roles
-                    ? [
-                        {
-                          label: "Quyền cũ chưa chuyển đổi",
-                          value: data.users.by_role.legacy_roles,
-                        },
-                      ]
-                    : []),
                 ]}
               />
             </ChartCard>

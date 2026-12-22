@@ -38,6 +38,7 @@ async def test_teacher_scope_end_to_end():
     from app.core.rate_limit import limiter
     from app.core.security import get_password_hash
     from app.features.accounts.models import User
+    from app.features.answer_access.models import QuizAnswerAccess
     from app.features.attempts.models import Attempt
     from app.features.auth.deps import get_current_user
     from app.features.courses.models import Lesson, Subject, Topic
@@ -133,6 +134,21 @@ async def test_teacher_scope_end_to_end():
             await call(an, "GET", "/users/admin", 403)
             await call(an, "GET", "/backups/status", 403)
 
+            # An administrator hands out courses but has no part in what is taught.
+            assert {str(mine.id), str(other.id)} <= {s["id"] for s in await call(admin, "GET", "/subjects", 200)}
+            assert await call(admin, "GET", "/quizzes", 200) == []
+            for path in ("/questions", "/classrooms", "/answer-suggestions", "/answer-access/students", "/stats/teacher/overview",
+                         f"/quizzes/{q1.id}", f"/lessons/{l1.id}", f"/lessons/subject/{mine.id}", f"/subjects/{mine.id}/topics",
+                         f"/questions/{k1.id}", f"/answer-access/quiz/{q1.id}", f"/answer-access/quiz/{q1.id}/answers"):
+                await call(admin, "GET", path, 403)
+            await call(admin, "PATCH", f"/quizzes/{q1.id}", 403, title="x")
+            await call(admin, "PATCH", f"/questions/{k1.id}", 403, content="x")
+            await call(admin, "DELETE", f"/lessons/{l1.id}", 403)
+            await call(admin, "POST", f"/subjects/{mine.id}/topics", 403, name="x", subject_id=str(mine.id))
+            await call(admin, "PUT", f"/subjects/{mine.id}/access-password", 403, password="secret1")
+            await call(admin, "POST", "/classrooms", 403, name="K", subject_id=str(mine.id))
+            await call(admin, "POST", f"/attempts/quiz/{q1.id}", 403)
+
             # Classes.
             await call(an, "POST", "/classrooms", 403, name="K", subject_id=str(other.id))
             room = await call(an, "POST", "/classrooms", 201, name="K72", subject_id=str(mine.id))
@@ -158,14 +174,17 @@ async def test_teacher_scope_end_to_end():
             await call(an, "GET", f"/attempts/{early}/result", 200)
             await call(an, "GET", f"/attempts/{outsider}/result", 403)
             await call(binh, "GET", f"/attempts/{graded}/result", 403)
-            await call(admin, "GET", f"/attempts/{outsider}/result", 200)
+            await call(admin, "GET", f"/attempts/{graded}/result", 403)
             stats = await call(an, "GET", "/stats/teacher/overview", 200)
             assert (stats["total_quizzes"], stats["total_students"], stats["total_attempts"]) == (2, 1, 2)
 
             # Answer grants: own students only, other people's grants survive.
-            await call(admin, "PUT", f"/answer-access/quiz/{q1.id}", 200, user_ids=[str(s2.id)])
+            async with AsyncSessionLocal() as db:
+                db.add(QuizAnswerAccess(quiz_id=q1.id, user_id=s2.id))
+                await db.commit()
             await call(an, "PUT", f"/answer-access/quiz/{q1.id}", 200, user_ids=[str(s1.id)])
-            assert set((await call(admin, "GET", f"/answer-access/quiz/{q1.id}", 200))["user_ids"]) == {str(s1.id), str(s2.id)}
+            for student in (s1, s2):
+                await call(student, "GET", f"/answer-access/quiz/{q1.id}/answers", 200)
             assert (await call(an, "GET", f"/answer-access/quiz/{q1.id}", 200))["user_ids"] == [str(s1.id)]
 
             # Joining by code also opens a password-protected course, until the student leaves.
@@ -183,19 +202,23 @@ async def test_teacher_scope_end_to_end():
             assert fresh["join_code"] != room["join_code"]
             await call(s2, "POST", "/classrooms/join", 404, code=room["join_code"])
 
-            # Handing over: no course or role is taken away while it leaves a class orphaned.
-            await call(admin, "PUT", f"/teaching/teachers/{an.id}/subjects", 409, subject_ids=[])
+            # A class that loses its teacher goes to the other teachers of the course.
             await call(an, "PATCH", path, 403, teacher_id=str(binh.id))
-            await call(admin, "PATCH", path, 200, teacher_id=str(binh.id))
-            await call(binh, "GET", path, 200)
-            await call(an, "GET", path, 404)
+            await call(binh, "PATCH", path, 404, teacher_id=str(binh.id))
             await call(admin, "PUT", f"/teaching/teachers/{an.id}/subjects", 200, subject_ids=[])
             assert await call(an, "GET", "/subjects", 200) == []
+            await call(an, "GET", path, 404)
+            assert (await call(binh, "GET", path, 200))["teacher"]["id"] == str(an.id)
+            await call(binh, "GET", f"/attempts/{graded}/result", 200)
+            await call(binh, "PATCH", path, 403, teacher_id=str(s1.id))
+            assert (await call(binh, "PATCH", path, 200, teacher_id=str(binh.id)))["teacher"]["id"] == str(binh.id)
+            await call(admin, "PUT", f"/teaching/teachers/{an.id}/subjects", 200, subject_ids=[str(mine.id)])
+            await call(an, "GET", path, 404)
             await call(binh, "PATCH", path, 200, is_archived=True)
             await call(binh, "POST", path + "/members", 409, emails=[s2.email])
             assert await call(s1, "GET", "/classrooms/mine", 200) == []
             await call(binh, "DELETE", path, 204)
-            await call(admin, "GET", f"/attempts/{graded}/result", 200)
+            await call(s1, "GET", f"/attempts/{graded}/result", 200)
     finally:
         app.dependency_overrides.clear()
         limiter.entries.clear()
