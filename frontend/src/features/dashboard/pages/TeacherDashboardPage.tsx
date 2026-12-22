@@ -150,7 +150,7 @@ export const TeacherDashboardPage: React.FC = () => {
       </div>
 
       {/* Metrics Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
           <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Tổng số đề thi</div>
           <div className="text-3xl font-black text-slate-900">{overview?.total_quizzes ?? '—'}</div>
@@ -207,7 +207,7 @@ export const TeacherDashboardPage: React.FC = () => {
         ) : (
           <>
             {!openGroup && (
-              <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Các môn học">
+              <div className="stagger grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="Các môn học">
                 {groups.map((g) => {
                   const published = g.quizzes.filter((q) => q.status === 'PUBLISHED').length;
                   return (

@@ -178,7 +178,7 @@ export const CourseDetailPage: React.FC = () => {
       )}
 
       {/* HERO BANNER KHÓA HỌC */}
-      <div className="bg-gradient-to-b from-blue-900 via-slate-900 to-slate-900 text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-800 shadow-inner">
+      <div className="rings bg-blue-900 text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-slate-800 shadow-inner">
         <div className="max-w-5xl mx-auto space-y-6">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs font-semibold text-blue-300">

@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { Subject, CourseCurriculum } from '../../../shared/types';
 import { useAuthStore } from '../../../shared/stores/authStore';
+import LoginAvatar from '../../../shared/components/LoginAvatar';
+import { SubjectCardsLoading, SubjectCover } from '../../../shared/components/SubjectCover';
 import {
-  GraduationCap,
   BookOpen,
   ArrowRight,
   Settings,
   FileCheck2,
-  Plus,
   Lock,
 } from 'lucide-react';
 
@@ -53,56 +53,29 @@ export const CourseListPage: React.FC = () => {
     }
   };
 
-  const subjectThemes = [
-    {
-      badge: 'bg-blue-100 text-blue-800 border-blue-200',
-      gradient: 'from-blue-600 to-indigo-600',
-      border: 'hover:border-blue-400',
-      bar: 'bg-blue-600',
-    },
-    {
-      badge: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-      gradient: 'from-indigo-600 to-purple-600',
-      border: 'hover:border-indigo-400',
-      bar: 'bg-indigo-600',
-    },
-    {
-      badge: 'bg-purple-100 text-purple-800 border-purple-200',
-      gradient: 'from-purple-600 to-pink-600',
-      border: 'hover:border-purple-400',
-      bar: 'bg-purple-600',
-    },
-    {
-      badge: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-      gradient: 'from-emerald-600 to-teal-600',
-      border: 'hover:border-emerald-400',
-      bar: 'bg-emerald-600',
-    },
-  ];
+  const lessonsDone = Object.values(curriculums).reduce((total, item) => total + (item.completed_lessons || 0), 0);
+  const lessonsTotal = Object.values(curriculums).reduce((total, item) => total + (item.total_lessons || 0), 0);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">
-            <GraduationCap className="w-4 h-4" />
-            Không gian Học tập & Khóa học Sư phạm
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Khóa học Môn học
+      <header className="rings flex items-center justify-between gap-6 rounded-3xl bg-blue-700 px-6 text-white sm:px-10" style={{ '--rings-size': '620px', '--rings-x': '-190px' } as React.CSSProperties}>
+        <div className="py-8 sm:py-10">
+          <h1 className="text-2xl font-extrabold tracking-tight text-balance sm:text-4xl">
+            {user ? `Chào ${user.full_name}!` : 'Khóa học'}
           </h1>
-          <p className="text-slate-500 text-sm mt-1 max-w-2xl">
-            Lộ trình học tập bài bản với lý thuyết cô đọng, ví dụ trực quan dễ hiểu và bài kiểm tra củng cố kiến thức.
+          <p className="mt-2 max-w-xl text-sm text-blue-100 sm:text-base">
+            {isTeacher ? 'Các môn đang mở trên hệ thống, đúng như học viên nhìn thấy.'
+              : lessonsDone > 0 ? `Bạn đã học xong ${lessonsDone} trên ${lessonsTotal} bài. Chọn một môn để học tiếp.`
+              : 'Chọn một môn để bắt đầu bài học đầu tiên.'}
           </p>
         </div>
-      </div>
+        <div className="hidden w-40 shrink-0 self-end sm:block lg:mr-6 [&_.login-avatar]:m-0 [&_.login-avatar]:w-full [&_.login-avatar]:max-w-none [&_.login-avatar]:translate-y-5"><LoginAvatar covering={false} watching={false} gaze={0} /></div>
+      </header>
+
+      <h2 className="text-xl font-bold text-slate-900">Môn học</h2>
 
       {loading ? (
-        <div className="text-center py-20 bg-white rounded-2xl border border-slate-200 shadow-xs">
-          <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-          <p className="text-sm text-slate-500 font-medium">Đang tải danh sách khóa học...</p>
-        </div>
+        <SubjectCardsLoading label="Đang tải danh sách khóa học..." />
       ) : subjects.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-2xl border border-slate-200 shadow-xs">
           <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-3" />
@@ -110,9 +83,8 @@ export const CourseListPage: React.FC = () => {
           <p className="text-sm text-slate-500 mt-1">Hệ thống đang chuẩn bị nội dung khóa học mới.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {subjects.map((sub, idx) => {
-            const theme = subjectThemes[idx % subjectThemes.length];
+        <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {subjects.map((sub) => {
             const curr = curriculums[sub.id];
             const totalLessons = curr?.total_lessons || 0;
             const completedLessons = curr?.completed_lessons || 0;
@@ -123,31 +95,18 @@ export const CourseListPage: React.FC = () => {
             return (
               <div
                 key={sub.id}
-                className={`bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:shadow-md ${theme.border} transition-all duration-200 flex flex-col justify-between overflow-hidden group`}
+                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
               >
-                {/* Card Top Banner */}
-                <div className="p-6 space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg border ${theme.badge}`}>
-                      {sub.code}
-                    </span>
-                    {sub.is_locked && sub.has_access === false ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">
-                        <Lock className="w-3 h-3" /> Cần mật khẩu
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">
-                        {sub.is_locked && <Lock className="w-3 h-3" />}
-                        {topicsCount} chương
-                      </span>
-                    )}
-                  </div>
-
+                <SubjectCover name={sub.name} code={sub.code} percent={user && totalLessons > 0 ? progressPct : undefined}
+                  note={sub.is_locked && sub.has_access === false
+                    ? <><Lock className="size-4" /> Cần mật khẩu</>
+                    : <>{sub.is_locked && <Lock className="size-4" />}{topicsCount} chương</>} />
+                <div className="flex-1 space-y-4 p-6">
                   <div>
                     <h3 className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                       {sub.name}
                     </h3>
-                    <p className="text-xs text-slate-500 line-clamp-3 mt-2 leading-relaxed">
+                    <p className="text-sm text-slate-600 line-clamp-3 mt-2 leading-relaxed">
                       {sub.description || 'Học phần nền tảng hỗ trợ ôn luyện kiến thức và thực hành.'}
                     </p>
                   </div>
@@ -171,20 +130,14 @@ export const CourseListPage: React.FC = () => {
                   </div>
                   )}
 
-                  {/* Progress Bar (if logged in) */}
+                  {/* The ring on the cover shows the same number */}
                   {user && totalLessons > 0 && (
                     <div className="space-y-1.5 pt-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-500 font-medium">Tiến độ học tập</span>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate-600 font-medium">Đã học</span>
                         <span className="font-bold text-slate-700">
                           {completedLessons}/{totalLessons} bài ({progressPct}%)
                         </span>
-                      </div>
-                      <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full ${theme.bar} rounded-full transition-all duration-500`}
-                          style={{ width: `${progressPct}%` }}
-                        ></div>
                       </div>
                     </div>
                   )}

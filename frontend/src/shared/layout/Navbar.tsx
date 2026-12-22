@@ -5,6 +5,7 @@ import { Logo } from '../components/Logo';
 import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
 import { homePath } from '../auth/homePath';
+import { irisTransition } from '../motion/iris';
 import { LEARNER_TOOLS_LINK_ENABLED } from './menuFlags';
 import {
   BookOpen,
@@ -75,8 +76,12 @@ export const Navbar: React.FC = () => {
   const handleConfirmLogout = async () => {
     setShowLogoutConfirm(false);
     try { await apiClient.post('/auth/logout'); } catch { /* Clear the local session even if it has already expired. */ }
-    logout();
-    navigate('/login');
+    await irisTransition({
+      from: accountButtonRef.current?.querySelector('[data-account-avatar]'),
+      to: () => document.querySelector('.login-avatar'),
+      swap: () => { logout(); navigate('/login'); },
+      ready: () => !!document.querySelector('.login-avatar'),
+    });
   };
 
   return (
@@ -265,7 +270,7 @@ export const Navbar: React.FC = () => {
                       {user.role === 'ADMIN' ? 'Quản trị viên' : user.role === 'TEACHER' ? 'Giáo viên' : 'Sinh viên'}
                     </span>
                   </div>
-                  <div className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 shadow-2xs bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0 group-hover:ring-2 group-hover:ring-blue-500/30 transition">
+                  <div data-account-avatar className="w-9 h-9 rounded-full overflow-hidden border border-slate-200 shadow-2xs bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0 group-hover:ring-2 group-hover:ring-blue-500/30 transition">
                     {user.avatar_url ? (
                       <img src={user.avatar_url} alt={user.full_name} className="w-full h-full object-cover" />
                     ) : (
@@ -273,7 +278,7 @@ export const Navbar: React.FC = () => {
                     )}
                   </div>
                 </button>
-                {accountOpen && <div id="account-dropdown" className="absolute right-0 top-full mt-3 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                {accountOpen && <div id="account-dropdown" className="animate-in fade-in zoom-in-95 duration-150 origin-top-right absolute right-0 top-full mt-3 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
                   <div className="border-b border-slate-100 px-3 py-2 text-sm"><p className="font-semibold truncate">{user.full_name}</p><p className="truncate text-xs text-slate-500">{user.email}</p></div>
                   <Link to="/profile" onClick={(event) => { setAccountOpen(false); handleGuardedNav(event, '/profile'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4" />Hồ sơ & cài đặt</Link>
                   {user.role === 'STUDENT' && <Link to="/dashboard" onClick={(event) => { setAccountOpen(false); handleGuardedNav(event, '/dashboard'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><BarChart3 className="h-4 w-4" />Lịch sử làm bài</Link>}

@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { toast } from '../../../shared/stores/toastStore';
 import { Quiz, Subject, DifficultyLevel } from '../../../shared/types';
+import { SubjectCardsLoading, SubjectCover } from '../../../shared/components/SubjectCover';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import {
   Search,
@@ -173,14 +174,6 @@ export const QuizListPage: React.FC = () => {
     HARD: { text: 'Nâng cao', bg: 'bg-rose-50', color: 'text-rose-700 border-rose-200' },
   };
 
-  const subjectColorThemes = [
-    { bg: 'bg-blue-50', text: 'text-blue-600', border: 'border-blue-200', badge: 'bg-blue-100 text-blue-800' },
-    { bg: 'bg-indigo-50', text: 'text-indigo-600', border: 'border-indigo-200', badge: 'bg-indigo-100 text-indigo-800' },
-    { bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-200', badge: 'bg-emerald-100 text-emerald-800' },
-    { bg: 'bg-purple-50', text: 'text-purple-600', border: 'border-purple-200', badge: 'bg-purple-100 text-purple-800' },
-    { bg: 'bg-amber-50', text: 'text-amber-600', border: 'border-amber-200', badge: 'bg-amber-100 text-amber-800' },
-  ];
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Header Banner & Mode Switch */}
@@ -213,8 +206,8 @@ export const QuizListPage: React.FC = () => {
               <Play className="w-5 h-5 fill-white" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900 animate-pulse">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900 animate-pulse">
                   ĐANG LÀM BÀI
                 </span>
                 <span className="text-xs text-amber-800 font-medium">
@@ -237,10 +230,7 @@ export const QuizListPage: React.FC = () => {
       )}
 
       {loading ? (
-        <div className="text-center py-16">
-          <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-          <p className="text-sm text-slate-500 font-medium">Đang tải danh mục bài thi...</p>
-        </div>
+        <SubjectCardsLoading label="Đang tải danh mục bài thi..." />
       ) : !selectedSubject ? (
         /* STEP 1: CHỌN MÔN HỌC */
         <div className="space-y-6">
@@ -257,9 +247,8 @@ export const QuizListPage: React.FC = () => {
               <p className="text-sm text-slate-500 mt-1">Hệ thống đang chuẩn bị nội dung môn học</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {visibleSubjects.map((sub, idx) => {
-                const theme = subjectColorThemes[idx % subjectColorThemes.length];
+            <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {visibleSubjects.map((sub) => {
                 const count = quizCountBySubject[sub.id] || 0;
                 // Quizzes of a locked course stay hidden until it is unlocked on the course page.
                 const locked = sub.has_access === false;
@@ -269,34 +258,20 @@ export const QuizListPage: React.FC = () => {
                   <div
                     key={sub.id}
                     onClick={openSubject}
-                    className="bg-white rounded-2xl border border-slate-200/90 hover:border-blue-400 hover:shadow-md transition-all duration-200 p-6 flex flex-col justify-between group relative overflow-hidden cursor-pointer"
+                    className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg ${theme.badge}`}>
-                          {sub.code}
-                        </span>
-                        {locked ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-md">
-                            <Lock className="w-3 h-3" /> Cần mật khẩu
-                          </span>
-                        ) : (
-                          <span className="text-xs font-semibold text-slate-400">
-                            {count} đề thi
-                          </span>
-                        )}
-                      </div>
-
+                    <SubjectCover name={sub.name} code={sub.code} note={locked ? <><Lock className="size-4" /> Cần mật khẩu</> : `${count} đề thi`} />
+                    <div className="flex-1 space-y-2 px-6 pt-5">
                       <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                         {sub.name}
                       </h3>
 
-                      <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                      <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed">
                         {sub.description || 'Các bài kiểm tra ôn luyện kiến thức, rèn luyện kỹ năng và đánh giá năng lực theo chuẩn chương trình.'}
                       </p>
                     </div>
 
-                    <div className="pt-5 mt-4 border-t border-slate-100">
+                    <div className="p-6 pt-5">
                       <button
                         type="button"
                         onClick={(e) => {
@@ -420,7 +395,7 @@ export const QuizListPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {quizzes.map((quiz) => {
                 const badge = difficultyBadges[quiz.difficulty] || difficultyBadges.MEDIUM;
                 const isInProgress = activeQuizIds.includes(quiz.id);

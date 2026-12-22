@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { homePath } from '../../../shared/auth/homePath';
+import { irisTransition } from '../../../shared/motion/iris';
 import { apiClient } from '../../../shared/api/client';
 import { authErrorMessage } from '../../../shared/api/authErrors';
 import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
@@ -17,6 +18,7 @@ export const LoginPage: React.FC = () => {
   const { setAuth } = useAuthStore();
   const turnstile = useTurnstile();
   const [angry, setAngry] = useState(false);
+  const [welcome, setWelcome] = useState(false);
   const [activeField, setActiveField] = useState<'email' | 'password' | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [gaze, setGaze] = useState(0);
@@ -46,17 +48,17 @@ export const LoginPage: React.FC = () => {
     try {
       const res = await apiClient.post('/auth/login', { email: email.trim().toLowerCase(), password }, { timeout: 20000, headers: turnstile.headers });
       const { access_token, refresh_token, user } = res.data;
-      setAuth(user, access_token, refresh_token);
       const requestedPath = (location.state as { from?: string } | null)?.from;
       const safeRequestedPath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') && !requestedPath.startsWith('/login') ? requestedPath : null;
-      if (safeRequestedPath) {
-        navigate(safeRequestedPath, { replace: true });
-      } else if (user.role !== 'STUDENT') {
-        navigate(homePath(user.role), { replace: true });
-      } else {
-        toast.success('Đăng nhập thành công! Chào mừng bạn quay trở lại.');
-        navigate('/courses', { replace: true });
-      }
+      setWelcome(true);
+      await irisTransition({
+        from: document.querySelector('.login-avatar'),
+        swap: () => {
+          setAuth(user, access_token, refresh_token);
+          navigate(safeRequestedPath ?? homePath(user.role), { replace: true });
+        },
+        ready: () => !document.querySelector('.lwent-login, [data-page-loading]'),
+      });
     } catch (err: unknown) {
       const message = authErrorMessage(err, 'Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản hoặc mật khẩu.');
       const wrongCredentials = (err as { response?: { status?: number } })?.response?.status === 401;
@@ -74,10 +76,12 @@ export const LoginPage: React.FC = () => {
     }
   };
 
+  // State changes belong in onInput: in the capture phase React re-renders before onChange
+  // and puts the old value back, which swallowed the first character after a wrong password.
   return (
     <main className="lwent-login">
-      <form onSubmit={handleSubmit} className="lwent-login-card" onInvalidCapture={(event) => { vietnameseValidity(event); setAngry(true); }} onInputCapture={(event) => { clearVietnameseValidity(event); setAngry(false); setError(null); }} aria-labelledby="login-title" aria-busy={loading}>
-        <LoginAvatar angry={angry} covering={activeField === 'password' || showPassword || loading} watching={activeField === 'email' && !showPassword && !loading} gaze={gaze} />
+      <form onSubmit={handleSubmit} className="lwent-login-card" onInvalidCapture={(event) => { vietnameseValidity(event); setAngry(true); }} onInputCapture={clearVietnameseValidity} onInput={() => { setAngry(false); setError(null); }} aria-labelledby="login-title" aria-busy={loading}>
+        <LoginAvatar angry={angry} happy={welcome} covering={!welcome && (activeField === 'password' || showPassword || loading)} watching={activeField === 'email' && !showPassword && !loading} gaze={gaze} />
         <header className="login-heading">
           <h1 id="login-title">Chào mừng trở lại!</h1>
           <p>Tiếp tục hành trình học tập cùng Lwent.</p>
@@ -106,7 +110,7 @@ export const LoginPage: React.FC = () => {
         </div>
         {turnstile.widget}
         <button type="submit" disabled={loading || turnstile.pending} className="login-submit">
-          {loading ? <><span className="login-spinner" aria-hidden="true" />Đang đăng nhập…</> : <>Đăng nhập <ArrowRight size={18} /></>}
+          {welcome ? 'Chào mừng bạn!' : loading ? <><span className="login-spinner" aria-hidden="true" />Đang đăng nhập…</> : <>Đăng nhập <ArrowRight size={18} /></>}
         </button>
         <p className="login-register">Chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link></p>
       </form>

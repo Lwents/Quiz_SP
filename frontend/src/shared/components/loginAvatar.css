@@ -1,0 +1,144 @@
+.login-avatar {
+  width: 198px;
+  max-width: 75%;
+  margin: 17px auto 10px;
+  aspect-ratio: 1;
+  user-select: none;
+}
+.login-avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.login-avatar-head {
+  transform-origin: 120px 145px;
+  transform: translate(calc(var(--avatar-look-x) * 2px), calc(var(--avatar-look-y) * 0.4px))
+    rotate(calc(var(--avatar-look-x) * 3deg));
+  transition: transform 220ms ease-out;
+}
+.login-avatar-tail {
+  transform-origin: 178px 224px;
+  animation: login-tail-sway 4s ease-in-out infinite;
+}
+.login-avatar-ear {
+  transition: transform 240ms ease-out;
+}
+.login-avatar-ear-left {
+  transform-origin: 77px 91px;
+  transform: rotate(calc(var(--avatar-look-x) * -4deg));
+}
+.login-avatar-ear-right {
+  transform-origin: 163px 91px;
+  transform: rotate(calc(var(--avatar-look-x) * 4deg));
+}
+.login-avatar[data-covering='true'] .login-avatar-ear-left {
+  transform: rotate(-8deg);
+}
+.login-avatar[data-covering='true'] .login-avatar-ear-right {
+  transform: rotate(8deg);
+}
+.login-avatar-pupils {
+  transform: translate(calc(var(--avatar-look-x) * 5px), calc(var(--avatar-look-y) * 1px));
+  transition: transform 180ms ease-out;
+}
+.login-avatar-eyes {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: login-blink 6s 1s infinite;
+}
+.login-avatar-arm {
+  transition: transform 460ms cubic-bezier(0.4, 0, 0.15, 1);
+}
+.login-avatar-arm-left {
+  transform-origin: 35px 168px;
+  transform: translate(-12px, 112px) rotate(-16deg);
+}
+.login-avatar-arm-right {
+  transform-origin: 205px 168px;
+  transform: translate(12px, 112px) rotate(16deg);
+  transition-delay: 45ms;
+}
+.login-avatar[data-covering='true'] .login-avatar-arm {
+  transform: translate(0, 0) rotate(0);
+}
+.login-avatar[data-covering='true'] .login-avatar-head {
+  transform: translate(0, 3px);
+}
+.login-avatar-finger {
+  transform-origin: 97px 108px;
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform 300ms ease-out,
+    opacity 120ms;
+}
+.login-avatar[data-watching='true'] .login-avatar-brows {
+  transform: translateY(-1px);
+}
+.login-avatar[data-angry='true'] .login-avatar-head {
+  animation: login-angry-shake 360ms ease-in-out;
+}
+.login-avatar[data-angry='true'] .login-avatar-ear-left {
+  transform: rotate(-20deg);
+}
+.login-avatar[data-angry='true'] .login-avatar-ear-right {
+  transform: rotate(20deg);
+}
+.login-avatar[data-angry='true'] .login-avatar-arm-right {
+  transform: translate(32px, 36px);
+}
+.login-avatar[data-angry='true'] .login-avatar-arm-right .login-avatar-finger {
+  transform: scaleY(1);
+  opacity: 1;
+}
+.login-avatar[data-angry='true'] .login-avatar-arm-right .login-avatar-middle-pad {
+  opacity: 0;
+}
+.login-avatar[data-angry='true'] .login-avatar-tail {
+  animation-duration: 800ms;
+}
+@keyframes login-blink {
+  0%,
+  43%,
+  47%,
+  100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes login-tail-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes login-angry-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25%,
+  75% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.login-avatar[data-happy='true'] .login-avatar-head { animation: login-happy-nod 420ms ease-in-out infinite alternate; }
+.login-avatar[data-happy='true'] .login-avatar-tail { animation-duration: 700ms; }
+@keyframes login-happy-nod {
+  from { transform: translateY(2px) rotate(-3deg); }
+  to { transform: translateY(-4px) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-avatar *, .login-avatar { animation: none !important; transition: none !important; }
+}

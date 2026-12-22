@@ -1,4 +1,10 @@
 @import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "./shared/motion/motion.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
 
 .rs-submenu:hover > .rs-submenu-panel,
 .rs-submenu:focus-within > .rs-submenu-panel {

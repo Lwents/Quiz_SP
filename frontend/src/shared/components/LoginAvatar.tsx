@@ -1,3 +1,4 @@
+import './loginAvatar.css';
 import { useId } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -6,6 +7,7 @@ type Props = {
   watching: boolean;
   gaze: number;
   angry?: boolean;
+  happy?: boolean;
 };
 
 // Original cat artwork. The face, tail and paws animate independently of the form.
@@ -14,6 +16,7 @@ export default function LoginAvatar({
   watching,
   gaze,
   angry = false,
+  happy = false,
 }: Props) {
   const clip = useId();
   const style = {
@@ -27,6 +30,7 @@ export default function LoginAvatar({
       data-covering={covering && !angry}
       data-watching={watching && !angry}
       data-angry={angry}
+      data-happy={happy}
       style={style}
       aria-hidden="true"
     >
@@ -109,12 +113,12 @@ export default function LoginAvatar({
               strokeLinecap="round"
             />
             <g className="login-avatar-eyes">
-              <g className="login-avatar-pupils">
+              {happy ? <path d="M90 119q9-12 18 0m24 0q9-12 18 0" stroke="#614536" strokeWidth="4" strokeLinecap="round" /> : <g className="login-avatar-pupils">
                 <ellipse cx="99" cy="117" rx="6" ry={angry ? 4 : 8} fill="#614536" />
                 <ellipse cx="141" cy="117" rx="6" ry={angry ? 4 : 8} fill="#614536" />
                 <ellipse cx="101" cy="114" rx="1.8" ry="2.3" fill="white" />
                 <ellipse cx="143" cy="114" rx="1.8" ry="2.3" fill="white" />
-              </g>
+              </g>}
             </g>
             <ellipse cx="83" cy="138" rx="9" ry="4" fill={angry ? '#e58e80' : '#efb3a2'} />
             <ellipse cx="157" cy="138" rx="9" ry="4" fill={angry ? '#e58e80' : '#efb3a2'} />

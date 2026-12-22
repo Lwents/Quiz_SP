@@ -37,9 +37,8 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-8 text-white shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+      <div className="rings bg-blue-700 rounded-3xl p-8 text-white shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-200">Bảng điều khiển học tập</span>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">Xin chào, {user?.full_name}!</h1>
           <p className="text-sm text-blue-100 mt-2 max-w-lg">
             Theo dõi tiến độ, tỷ lệ hoàn thành và lịch sử luyện tập trắc nghiệm của bạn qua các môn học.
@@ -54,7 +53,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
           <div className="flex items-center justify-between text-slate-500 mb-2">
             <span className="text-xs font-semibold uppercase tracking-wider">Lượt thi đã làm</span>

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation } from 'react-router-dom';
 import { Navbar } from './shared/layout/Navbar';
 import { PresenceTracker } from './features/presence/PresenceTracker';
@@ -9,6 +9,7 @@ import { toast } from './shared/stores/toastStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
 import { homePath } from './shared/auth/homePath';
+import { irisRunning, prefersReducedMotion } from './shared/motion/iris';
 import type { UserRole } from './shared/types';
 
 // Each page is its own chunk, downloaded the first time it is opened.
@@ -156,7 +157,7 @@ const RoleRoute: React.FC<{ allowedRoles: UserRole[]; roleLabel: string }> = ({ 
 };
 
 const PageLoading: React.FC = () => (
-  <div className="flex items-center justify-center py-24" role="status" aria-live="polite">
+  <div className="flex items-center justify-center py-24" role="status" aria-live="polite" data-page-loading>
     <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
     <span className="sr-only">Đang tải trang...</span>
   </div>
@@ -164,14 +165,20 @@ const PageLoading: React.FC = () => (
 
 const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
   const isNetworkLab = pathname.startsWith('/network-lab');
+  // Opacity only: a transform here would move the fixed bars of a page while it fades in.
+  useEffect(() => {
+    if (irisRunning() || prefersReducedMotion()) return;
+    mainRef.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  }, [pathname]);
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
-  return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'min-h-screen bg-slate-50 flex flex-col text-slate-900 antialiased font-sans'}>
+  return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-slate-50 flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     <PopupAnnouncements />
     <ChatWidget />
     {!isNetworkLab && !isLogin && <Navbar />}
-    <main className={isNetworkLab ? '' : 'flex-1'}>{children}</main>
+    <main ref={mainRef} className={isNetworkLab ? '' : 'flex-1'}>{children}</main>
   </div>;
 };
 

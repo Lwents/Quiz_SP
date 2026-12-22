@@ -1,0 +1,71 @@
+/* Shared motion. Everything here is switched off by prefers-reduced-motion at the end. */
+
+/* ---- Iris transition (see iris.ts) ---- */
+.iris-on body {
+  background:
+    radial-gradient(circle at var(--iris-x) var(--iris-y), #2563eb 0 150px, #1d4fd7 150.5px 290px, #1b47c4 290.5px 470px, #1a40b0 470.5px)
+    fixed !important;
+}
+.iris-on #root { pointer-events: none; }
+.iris-dot {
+  position: fixed;
+  left: var(--iris-x);
+  top: var(--iris-y);
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: #fff;
+  animation: iris-dot 700ms ease-in-out infinite alternate;
+}
+@keyframes iris-dot { from { transform: scale(0.7); } to { transform: scale(1.5); } }
+
+/* ---- animate-in: the classes used by dialogs, menus and drawers ---- */
+@utility animate-in {
+  animation: motion-enter var(--tw-duration, 200ms) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@utility fade-in { --enter-opacity: 0; }
+@utility zoom-in-95 { --enter-scale: 0.95; }
+@utility slide-in-from-left { --enter-x: -100%; }
+@keyframes motion-enter {
+  from {
+    opacity: var(--enter-opacity, 1);
+    transform: translateX(var(--enter-x, 0)) scale(var(--enter-scale, 1));
+  }
+}
+
+/* ---- Lists: cards rise one after another ---- */
+.stagger > * { animation: motion-rise 460ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.stagger > :nth-child(2) { animation-delay: 60ms; }
+.stagger > :nth-child(3) { animation-delay: 120ms; }
+.stagger > :nth-child(4) { animation-delay: 180ms; }
+.stagger > :nth-child(5) { animation-delay: 240ms; }
+.stagger > :nth-child(n + 6) { animation-delay: 300ms; }
+@keyframes motion-rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* Loading placeholder in the shape of what is coming. */
+.skeleton { background: #e2e8f0; border-radius: 10px; animation: skeleton-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes skeleton-pulse { to { opacity: 0.45; } }
+
+/* Buttons answer the press. */
+.app-ui :is(button, a[class*='rounded-xl']):not(:disabled):active { scale: 0.97; }
+
+/* ---- Ring pattern: the circle of the transition, reused as decoration ---- */
+.rings { position: relative; isolation: isolate; overflow: hidden; }
+.rings::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: var(--rings-x, -70px);
+  top: 50%;
+  width: var(--rings-size, 420px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff2b 0 45%, #ffffff1a 45.4% 72%, #ffffff0f 72.4% 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, .skeleton, .animate-in, .iris-dot { animation: none; }
+  .app-ui :is(button, a):active { scale: none; }
+}

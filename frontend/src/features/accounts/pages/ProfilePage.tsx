@@ -173,7 +173,7 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Profile Hero Card */}
-      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+      <div className="rings bg-blue-700 rounded-3xl p-6 sm:p-8 text-white shadow-sm flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
         <div className="flex min-w-0 w-full flex-col sm:w-auto sm:flex-row items-center gap-5 text-center sm:text-left z-10">
           {/* Avatar Preview */}
           <div className="relative group shrink-0">
