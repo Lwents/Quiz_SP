@@ -14,8 +14,8 @@ app/
   db_models.py     Import models của mọi feature để Base.metadata đầy đủ
   core/            Hạ tầng dùng chung, KHÔNG phụ thuộc feature nào
   features/<tên>/  Một thư mục cho mỗi chức năng
-  scripts/         Script chạy một lần (seed khóa học, nhập câu hỏi...)
-  data/            Dữ liệu nguồn cho các script
+  scripts/         Nạp / cập nhật bài học từ data/ vào cơ sở dữ liệu
+  data/            Nội dung bài học (Markdown)
 ```
 
 Mỗi feature dùng cùng một bộ tên file:
@@ -35,6 +35,7 @@ Mỗi feature dùng cùng một bộ tên file:
 | `admin` | Trung tâm quản trị, chính sách, xác nhận thao tác nguy hiểm, thông báo, audit log |
 | `courses` | Khóa học (`subjects_router`), chủ đề, bài học (`lessons_router`), mật khẩu khóa học (`access.py`) |
 | `quizzes` | Đề thi, ngân hàng câu hỏi (`questions_router`), chấm điểm (`scoring.py`), dạng hiển thị cho học viên (`student_view.py`) |
+| `teaching` | Môn được giao cho giáo viên, lớp học, đề giao cho lớp; `access.py` là nơi duy nhất quyết định giáo viên được quản lý gì |
 | `attempts` | Làm bài, lưu đáp án, nộp bài, kết quả |
 | `ai` | Giải thích bằng AI, trợ giảng phòng lab mạng |
 | `stats` | Số liệu dashboard |
@@ -51,11 +52,15 @@ Test liên quan nhiều feature cùng lúc (phân quyền, ranh giới bảo m�
 - `core/` không import từ `features/`. Feature được phép import `core/` và
   import `models`/`schemas` của feature khác khi thật sự cần (vd. `quizzes`
   dùng `Subject` của `courses`).
+- Quyền của giáo viên: endpoint cho `TEACHER` phải gọi hàm trong
+  `features/teaching/access.py` (`ensure_manages_subject`, `ensure_manages_quiz`,
+  `can_review_attempt`...). Chỉ `require_role(TEACHER, ADMIN)` là chưa đủ, vì nó
+  không kiểm tra môn học.
 - Thêm bảng mới: khai báo trong `features/<tên>/models.py`, thêm import vào
   `app/db_models.py` và (nếu cần) vào `OPTIONAL_LEGACY_TABLES` của
   `features/backups/router.py` để backup cũ vẫn khôi phục được.
 - Thêm router mới: thêm vào danh sách `FEATURE_ROUTERS` trong `main.py`.
-- Script một lần đặt trong `app/scripts/`, chạy bằng
+- Script đặt trong `app/scripts/`, chạy bằng
   `python -m app.scripts.<tên>`; script phải `from app import db_models`.
 - Không đổi đường dẫn `app.main:app` và `app.seed`: server và CI dùng chúng.
 
@@ -66,8 +71,9 @@ cd backend
 SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" python -m pytest -q
 ```
 
-Test end-to-end khóa học cần một PostgreSQL dùng tạm:
-`COURSE_LOCK_TEST_DATABASE_URL=<url> DATABASE_URL=<url> python -m pytest app/features/courses`.
+Các test end-to-end (phân quyền giáo viên, khóa học, chấm bài hết giờ) cần một
+PostgreSQL dùng tạm, nếu không sẽ bị bỏ qua:
+`TEST_POSTGRES_URL=<url> DATABASE_URL=<url> python -m pytest`.
 
 ## Frontend (`frontend/src/`)
 
@@ -93,6 +99,7 @@ src/
 | `dashboard` | Dashboard học viên và giáo viên |
 | `courses` | Danh sách / chi tiết khóa học, học bài, quản lý môn học, mật khẩu khóa học |
 | `quizzes` | Danh sách đề, làm bài, kết quả, soạn đề, xem trước |
+| `teaching` | Lớp học của giáo viên và học viên, giao môn cho giáo viên |
 | `question` | Bộ hiển thị và bộ soạn cho từng dạng câu hỏi |
 | `network-lab` | Mô phỏng router (RouterSim) |
 | `presence` | Báo trạng thái online |

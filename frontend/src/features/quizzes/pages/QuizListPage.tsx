@@ -14,7 +14,6 @@ import {
   ArrowLeft,
   GraduationCap,
   Play,
-  Plus,
   Lock,
   Wrench,
   Eye,
@@ -70,7 +69,6 @@ export const QuizListPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const { user } = useAuthStore();
-  const isAdmin = user?.role === 'ADMIN';
 
   const [selectedSubject, setSelectedSubject] = useState<string>(subjectParam);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('');
@@ -160,12 +158,10 @@ export const QuizListPage: React.FC = () => {
     }
   });
 
-  // Learners only see subjects that already have quizzes. Admins and teachers still see every subject (to
-  // create quizzes), a locked course stays visible so it can be unlocked, and the subject opened via
-  // ?subject= is kept.
-  const canSeeEmptySubjects = isAdmin || user?.role === 'TEACHER';
+  // Only subjects that already have quizzes are listed; a locked course stays visible so it can be
+  // unlocked, and the subject opened via ?subject= is kept.
   const visibleSubjects = subjects.filter(
-    (s) => canSeeEmptySubjects || s.has_access === false || s.id === selectedSubject || (quizCountBySubject[s.id] || 0) > 0,
+    (s) => s.has_access === false || s.id === selectedSubject || (quizCountBySubject[s.id] || 0) > 0,
   );
 
   const activeSubjectObj = subjects.find((s) => s.id === selectedSubject);
@@ -202,17 +198,6 @@ export const QuizListPage: React.FC = () => {
           <Link to="/tools" className="inline-flex items-center gap-2 self-start rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 shadow-xs transition hover:bg-blue-50 md:self-auto">
             <Wrench className="size-4" /> Công cụ theo môn
           </Link>
-        )}
-        {isAdmin && (
-          <div className="flex items-center gap-3 shrink-0 self-start md:self-auto">
-            <Link
-              to="/teacher/quizzes/new"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-xs transition cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>+ Tạo bài tập mới</span>
-            </Link>
-          </div>
         )}
       </div>
 
@@ -346,15 +331,6 @@ export const QuizListPage: React.FC = () => {
                 <span>← Chọn môn học khác</span>
               </button>
 
-              {isAdmin && selectedSubject && (
-                <Link
-                  to={`/teacher/quizzes/new?subject=${selectedSubject}`}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition shadow-xs cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>+ Tạo bài tập cho môn này</span>
-                </Link>
-              )}
             </div>
 
             {/* Quick Switch Pills */}

@@ -36,7 +36,7 @@ Sau khi khởi động thành công:
 ## 👥 Tài khoản và vai trò
 
 - **Học sinh:** Đăng ký tại `/register`; tài khoản mới luôn có vai trò `STUDENT`.
-- **Giáo viên:** Không có tài khoản mẫu. Tài khoản đã đăng ký cần được cấp vai trò `TEACHER` trong cơ sở dữ liệu; hiện chưa có màn hình cấp vai trò.
+- **Giáo viên:** Quản trị viên tạo tài khoản hoặc đổi vai trò ở *Quản trị hệ thống → Quản lý tài khoản*, rồi giao môn ở *Giáo viên & môn*. Giáo viên chỉ quản lý môn được giao, tạo lớp, giao đề và xem điểm học viên trong lớp của mình.
 - **Quản trị viên:** Dữ liệu khởi tạo tạo `admin@gmail.com` khi cơ sở dữ liệu mới, với mật khẩu từ `ADMIN_BOOTSTRAP_PASSWORD`. Có thể đổi email ban đầu qua `ADMIN_BOOTSTRAP_EMAIL`. Khởi động lại không đặt lại mật khẩu của tài khoản đã tồn tại.
 
 Các tài khoản mẫu `student@example.com`, `teacher@example.com` và `admin@example.com` không được cấp sẵn. Dữ liệu tài khoản đã tồn tại được giữ nguyên khi khởi động lại.
@@ -73,7 +73,7 @@ Khởi động lại và triển khai bản mới không nạp lại dữ liệu
 
 ## Triển khai tự động
 
-Xem [DEPLOYMENT.md](DEPLOYMENT.md) để cấu hình GitHub Actions, Cloudflare Pages và Docker trên VPS.
+Xem [DEPLOYMENT.md](docs/DEPLOYMENT.md) để cấu hình GitHub Actions, Cloudflare Pages và Docker trên VPS.
 
 ## Công cụ TTDPT cho học viên
 

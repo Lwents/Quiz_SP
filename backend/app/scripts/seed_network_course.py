@@ -18,7 +18,9 @@ from app.features.courses.models import Lesson
 from app.features.quizzes.models import Quiz
 from app.features.courses.models import Subject, Topic
 from app.scripts.lesson_upgrade import is_shipped_draft
-from app.scripts.seed_network_advanced import QUIZ_SLUG, SUBJECT_CODE
+
+SUBJECT_CODE = "COMP356"
+QUIZ_SLUG = "on-tap-mang-may-tinh-nang-cao-k74"
 
 
 CONTENT_DIR = Path(__file__).resolve().parents[1] / "data" / "network_course"

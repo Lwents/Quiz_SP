@@ -9,13 +9,6 @@ export interface User {
   avatar_url?: string;
 }
 
-export interface AuthResponse {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  user: User;
-}
-
 export type QuestionType =
   | 'single_choice'
   | 'multiple_choice'
@@ -94,16 +87,6 @@ export interface Quiz {
 }
 
 export type AttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'GRADED';
-
-export interface AttemptAnswer {
-  id: string;
-  question_id: string;
-  answer: any;
-  is_correct?: string;
-  score: number;
-  max_score: number;
-  feedback?: string;
-}
 
 export interface AttemptStart {
   id: string;
