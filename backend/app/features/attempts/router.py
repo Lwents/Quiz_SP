@@ -25,6 +25,7 @@ from app.features.attempts.schemas import (
 from app.features.quizzes.schemas import QuestionStudentResponse, QuestionTeacherResponse
 from app.features.attempts.lifecycle import grade_and_finalize_attempt, question_in_attempt
 from app.features.auth.deps import get_current_user
+from app.features.teaching.access import can_review_attempt
 from app.features.quizzes.student_view import student_question_config
 
 router = APIRouter(prefix="/attempts", tags=["attempts"])
@@ -297,7 +298,7 @@ async def get_attempt_state(
             detail={"error": {"code": "ATTEMPT_NOT_FOUND", "message": "Attempt not found"}}
         )
 
-    if attempt.user_id != current_user.id and current_user.role not in (UserRole.TEACHER, UserRole.ADMIN):
+    if attempt.user_id != current_user.id and not await can_review_attempt(db, current_user, attempt):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"error": {"code": "FORBIDDEN", "message": "You cannot access this attempt"}}
@@ -472,7 +473,7 @@ async def get_attempt_result(
             detail={"error": {"code": "ATTEMPT_NOT_FOUND", "message": "Attempt not found"}}
         )
 
-    if attempt.user_id != current_user.id and current_user.role not in (UserRole.TEACHER, UserRole.ADMIN):
+    if attempt.user_id != current_user.id and not await can_review_attempt(db, current_user, attempt):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={"error": {"code": "FORBIDDEN", "message": "Forbidden"}}
@@ -491,7 +492,7 @@ async def get_attempt_result(
 
     questions_review = None
     # Show detailed answer review if configured or if teacher/admin
-    can_view_answers = quiz.show_answer_after_submit or current_user.role in (UserRole.TEACHER, UserRole.ADMIN)
+    can_view_answers = quiz.show_answer_after_submit or await can_review_attempt(db, current_user, attempt)
 
     if can_view_answers:
         questions_review = []

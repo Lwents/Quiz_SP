@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiClient } from "../../../shared/api/client";
 import { toast } from "../../../shared/stores/toastStore";
-import { dateTime, exportCsv } from "../adminTypes";
+import { dateTime } from "../../../shared/utils/format";
+import { exportCsv } from "../../../shared/utils/csv";
 import type { Account } from "../adminTypes";
 import { AdminDialog } from '../components/AdminDialog';
 import { useAuthStore } from '../../../shared/stores/authStore';
@@ -17,7 +18,7 @@ const roleName = (role: string) =>
     ? "Quản trị viên"
     : role === "STUDENT"
       ? "Sinh viên"
-      : "Quyền cũ";
+      : "Giáo viên";
 const empty = { full_name: "", email: "", password: "", role: "STUDENT" };
 const verificationLabel = (account: Account) => {
   switch (account.email_verification_status) {
@@ -132,7 +133,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
           onSubmit={(e) => {
             e.preventDefault();
             void mutate(async () => {
-              await apiClient.post("/admin/users", { ...form, ...(form.role === 'ADMIN' ? { admin_password: adminPassword } : {}) });
+              await apiClient.post("/admin/users", { ...form, ...(form.role !== 'STUDENT' ? { admin_password: adminPassword } : {}) });
               setForm(empty);
               setAdminPassword('');
               setCreating(false);
@@ -177,9 +178,10 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
             onChange={(e) => setForm({ ...form, role: e.target.value })}
           >
             <option value="STUDENT">Sinh viên</option>
+            <option value="TEACHER">Giáo viên</option>
             <option value="ADMIN">Quản trị viên</option>
           </select>
-          {form.role === 'ADMIN' && <label className="text-sm font-semibold sm:col-span-2">Xác minh mật khẩu admin đang đăng nhập ({actor?.email})
+          {form.role !== 'STUDENT' && <label className="text-sm font-semibold sm:col-span-2">Xác minh mật khẩu admin đang đăng nhập ({actor?.email})
             <input required type="password" autoComplete="current-password" maxLength={72} className={`${input} mt-2`} value={adminPassword} onChange={(event) => setAdminPassword(event.target.value)} />
           </label>}
           <button disabled={busy} className={button}>
@@ -210,6 +212,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
           >
             <option value="">Mọi vai trò</option>
             <option value="ADMIN">Quản trị viên</option>
+            <option value="TEACHER">Giáo viên</option>
             <option value="STUDENT">Sinh viên</option>
           </select>
           <button
@@ -260,15 +263,11 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
                   onChange={(e) => {
                     const next = e.target.value;
                     setAdminPassword(''); setConfirmationError('');
-                    setPendingChange({ user: u, changes: { role: next }, title: 'Xác nhận đổi quyền tài khoản', description: `Đổi ${u.email} từ ${roleName(u.role)} thành ${roleName(next)}.${next === 'ADMIN' ? ' Tài khoản sẽ có toàn quyền quản trị hệ thống.' : ''}` });
+                    setPendingChange({ user: u, changes: { role: next }, title: 'Xác nhận đổi quyền tài khoản', description: `Đổi ${u.email} từ ${roleName(u.role)} thành ${roleName(next)}.${next === 'ADMIN' ? ' Tài khoản sẽ có toàn quyền quản trị hệ thống.' : next === 'TEACHER' ? ' Sau đó hãy giao môn cho giáo viên ở mục Giáo viên & môn.' : ''}` });
                   }}
                 >
-                  {u.role === "TEACHER" && (
-                    <option disabled value="TEACHER">
-                      Quyền cũ
-                    </option>
-                  )}
                   <option value="STUDENT">Sinh viên</option>
+                  <option value="TEACHER">Giáo viên</option>
                   <option value="ADMIN">Quản trị viên</option>
                 </select>
                 <button

@@ -1,11 +1,11 @@
-"""Admin grants; a granted student reads the answer key of that quiz without an attempt."""
+"""Staff grants (teachers: only to students of their own classes); a granted student reads the answer key of that quiz without an attempt."""
 
 import uuid
-from typing import List
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -15,6 +15,7 @@ from app.features.answer_access.models import QuizAnswerAccess
 from app.features.auth.deps import get_current_user, require_role
 from app.features.courses.access import ensure_quiz_access
 from app.features.quizzes.models import Quiz, QuizQuestion, QuizStatus
+from app.features.teaching.access import ensure_manages_quiz, quiz_subject_id, taught_students
 
 router = APIRouter(prefix="/answer-access", tags=["answer-access"])
 
@@ -34,10 +35,22 @@ async def _quiz(db: AsyncSession, quiz_id: uuid.UUID) -> Quiz:
     return quiz
 
 
+async def _grantable(db: AsyncSession, staff: User, quiz: Optional[Quiz]):
+    """Condition on User: the students this person may give answers to."""
+    students = User.role == UserRole.STUDENT
+    if staff.role == UserRole.ADMIN:
+        return students
+    subject_id = await quiz_subject_id(db, quiz) if quiz is not None else None
+    return and_(students, User.id.in_(taught_students(staff, subject_id)))
+
+
 @router.get("/students")
-async def list_students(db: AsyncSession = Depends(get_db), _: User = Depends(require_role(UserRole.ADMIN))):
+async def list_students(quiz_id: Optional[uuid.UUID] = None, db: AsyncSession = Depends(get_db), staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))):
+    quiz = await _quiz(db, quiz_id) if quiz_id is not None else None
+    if quiz is not None:
+        await ensure_manages_quiz(db, staff, quiz)
     rows = await db.execute(
-        select(User).where(User.role == UserRole.STUDENT, User.is_active.is_(True)).order_by(User.full_name).limit(MAX_GRANTS)
+        select(User).where(await _grantable(db, staff, quiz), User.is_active.is_(True)).order_by(User.full_name).limit(MAX_GRANTS)
     )
     return [{"id": str(u.id), "email": u.email, "full_name": u.full_name} for u in rows.scalars().all()]
 
@@ -49,9 +62,11 @@ async def my_granted_quizzes(db: AsyncSession = Depends(get_db), user: User = De
 
 
 @router.get("/quiz/{quiz_id}")
-async def quiz_grants(quiz_id: uuid.UUID, db: AsyncSession = Depends(get_db), _: User = Depends(require_role(UserRole.ADMIN))):
-    await _quiz(db, quiz_id)
-    rows = await db.execute(select(QuizAnswerAccess.user_id).where(QuizAnswerAccess.quiz_id == quiz_id))
+async def quiz_grants(quiz_id: uuid.UUID, db: AsyncSession = Depends(get_db), staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))):
+    quiz = await _quiz(db, quiz_id)
+    await ensure_manages_quiz(db, staff, quiz)
+    rows = await db.execute(select(QuizAnswerAccess.user_id).join(User, User.id == QuizAnswerAccess.user_id)
+                            .where(QuizAnswerAccess.quiz_id == quiz_id, await _grantable(db, staff, quiz)))
     return {"user_ids": [str(u) for u in rows.scalars().all()]}
 
 
@@ -60,20 +75,23 @@ async def set_quiz_grants(
     quiz_id: uuid.UUID,
     body: GrantList,
     db: AsyncSession = Depends(get_db),
-    admin: User = Depends(require_role(UserRole.ADMIN)),
+    staff: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN)),
 ):
-    """Replace the set of students who may read this quiz answers."""
-    await _quiz(db, quiz_id)
+    """Replace the grants of the students this person is responsible for; other grants stay."""
+    quiz = await _quiz(db, quiz_id)
+    await ensure_manages_quiz(db, staff, quiz)
+    grantable = await _grantable(db, staff, quiz)
     wanted = list(dict.fromkeys(body.user_ids))
     students: set = set()
     if wanted:
-        students = set((await db.execute(select(User.id).where(User.id.in_(wanted), User.role == UserRole.STUDENT))).scalars().all())
-    have = set((await db.execute(select(QuizAnswerAccess.user_id).where(QuizAnswerAccess.quiz_id == quiz_id))).scalars().all())
+        students = set((await db.execute(select(User.id).where(User.id.in_(wanted), grantable))).scalars().all())
+    have = set((await db.execute(select(QuizAnswerAccess.user_id).join(User, User.id == QuizAnswerAccess.user_id)
+                                 .where(QuizAnswerAccess.quiz_id == quiz_id, grantable))).scalars().all())
     drop = have - students
     if drop:
         await db.execute(delete(QuizAnswerAccess).where(QuizAnswerAccess.quiz_id == quiz_id, QuizAnswerAccess.user_id.in_(drop)))
     for uid in students - have:
-        db.add(QuizAnswerAccess(quiz_id=quiz_id, user_id=uid, granted_by=admin.id))
+        db.add(QuizAnswerAccess(quiz_id=quiz_id, user_id=uid, granted_by=staff.id))
     await db.commit()
     return {"user_ids": [str(u) for u in students]}
 
@@ -95,7 +113,7 @@ async def read_answers(quiz_id: uuid.UUID, db: AsyncSession = Depends(get_db), u
         ).first()
         if granted is None or quiz.status != QuizStatus.PUBLISHED:
             raise HTTPException(status_code=403, detail="Bạn chưa được cấp quyền xem đáp án của đề này.")
-        await ensure_quiz_access(db, user, quiz)
+    await ensure_quiz_access(db, user, quiz)
     questions = []
     for qq in sorted(quiz.quiz_questions, key=lambda x: x.order):
         q = qq.question

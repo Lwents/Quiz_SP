@@ -1,10 +1,10 @@
 """Course (subject) access passwords are enforced by the server.
 
 Unit tests run everywhere. The end-to-end test needs a disposable PostgreSQL
-database and runs only when COURSE_LOCK_TEST_DATABASE_URL is set, e.g.:
+database and runs only when TEST_POSTGRES_URL is set, e.g.:
 
     DATABASE_URL=postgresql+asyncpg://u:p@host/db \
-    COURSE_LOCK_TEST_DATABASE_URL=$DATABASE_URL pytest tests/test_course_password.py
+    TEST_POSTGRES_URL=$DATABASE_URL pytest tests/test_course_password.py
 """
 import os
 import uuid
@@ -40,10 +40,10 @@ def test_new_course_password_is_validated(password, code):
     assert exc.value.detail["error"]["code"] == code
 
 
-def test_staff_always_have_access():
-    for role in (UserRole.ADMIN, UserRole.TEACHER):
-        assert course_access.is_staff(SimpleNamespace(role=role))
-    assert not course_access.is_staff(SimpleNamespace(role=UserRole.STUDENT))
+def test_only_administrators_open_every_course():
+    assert course_access.is_admin(SimpleNamespace(role=UserRole.ADMIN))
+    for role in (UserRole.TEACHER, UserRole.STUDENT):
+        assert not course_access.is_admin(SimpleNamespace(role=role))
 
 
 @pytest.mark.anyio
@@ -55,11 +55,11 @@ async def test_course_endpoints_require_login():
         assert (await client.put(f"/api/v1/subjects/{sid}/access-password", json={"password": "secret1"})).status_code == 401
 
 
-DB_URL = os.getenv("COURSE_LOCK_TEST_DATABASE_URL")
+DB_URL = os.getenv("TEST_POSTGRES_URL")
 
 
 @pytest.mark.anyio
-@pytest.mark.skipif(not DB_URL, reason="needs a disposable PostgreSQL (COURSE_LOCK_TEST_DATABASE_URL)")
+@pytest.mark.skipif(not DB_URL, reason="needs a disposable PostgreSQL (TEST_POSTGRES_URL)")
 async def test_locked_course_end_to_end():
     from app.features.auth.deps import get_current_user
     from app.core.database import AsyncSessionLocal, Base, engine
@@ -68,6 +68,7 @@ async def test_locked_course_end_to_end():
     from app.features.courses.models import Lesson, Subject, Topic
     from app.features.quizzes.models import Quiz, QuizStatus
     from app.features.accounts.models import User
+    from app.features.teaching.models import SubjectTeacher
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
@@ -83,6 +84,7 @@ async def test_locked_course_end_to_end():
         subject = Subject(name=f"Locked {tag}", code=f"L{tag}")
         db.add_all([student, other, teacher, subject])
         await db.flush()
+        db.add(SubjectTeacher(subject_id=subject.id, user_id=teacher.id))
         topic = Topic(subject_id=subject.id, name="T1")
         db.add(topic)
         await db.flush()
@@ -116,7 +118,7 @@ async def test_locked_course_end_to_end():
             r = await c.put(f"/api/v1/subjects/{s}/access-password", json={"password": "secret1"})
             assert r.status_code == 200 and r.json()["is_locked"] is True
             assert "password" not in r.text.lower().replace("access-password", "")
-            # Staff keep full access to a locked course.
+            # The teacher of the course keeps full access to it.
             assert (await c.get(f"/api/v1/lessons/subject/{s}")).status_code == 200
 
             as_(ids.student)
@@ -167,3 +169,4 @@ async def test_locked_course_end_to_end():
     finally:
         app.dependency_overrides.clear()
         limiter.entries.clear()
+        await engine.dispose()

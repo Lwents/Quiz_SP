@@ -25,6 +25,9 @@ from app.features.courses.schemas import SubjectResponse, TopicResponse
 from app.features.quizzes.schemas import QuestionStudentResponse, QuestionTeacherResponse, QuestionCreate
 from app.features.auth.deps import get_current_user, require_role
 from app.features.quizzes.student_view import student_question_config
+from app.features.teaching.access import (
+    ensure_manages_quiz, ensure_manages_subject, ensure_reads_question, managed_quiz_filter,
+)
 
 router = APIRouter(prefix="/quizzes", tags=["quizzes"])
 
@@ -55,8 +58,12 @@ async def list_quizzes(
     # Students only see published quizzes.
     if current_user.role == UserRole.STUDENT:
         query = query.where(Quiz.status == QuizStatus.PUBLISHED)
-    elif status_filter:
-        query = query.where(Quiz.status == status_filter)
+    else:
+        managed = managed_quiz_filter(current_user)
+        if managed is not None:
+            query = query.where(managed)
+        if status_filter:
+            query = query.where(Quiz.status == status_filter)
 
     if subject_id:
         query = query.where(Quiz.subject_id == subject_id)
@@ -72,7 +79,7 @@ async def list_quizzes(
     quizzes = result.scalars().all()
 
     # Quizzes of locked courses stay hidden until the student unlocks the course.
-    blocked = await blocked_subject_ids(db, current_user)
+    blocked = await blocked_subject_ids(db, current_user) if current_user.role == UserRole.STUDENT else set()
     if blocked:
         quizzes = [q for q in quizzes
                    if (q.subject_id or (q.topic.subject_id if q.topic else None)) not in blocked]
@@ -212,6 +219,7 @@ async def create_quiz(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
 ):
+    await ensure_manages_subject(db, current_user, quiz_in.subject_id)
     await validate_quiz_settings(
         title=quiz_in.title,
         subject_id=quiz_in.subject_id,
@@ -384,6 +392,10 @@ async def update_quiz(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "QUIZ_NOT_FOUND", "message": "Quiz not found"}}
         )
+    await ensure_manages_quiz(db, current_user, quiz)
+    if "subject_id" in quiz_in.model_fields_set and quiz_in.subject_id != quiz.subject_id:
+        # Moving a quiz needs both courses, and only an administrator may leave it without one.
+        await ensure_manages_subject(db, current_user, quiz_in.subject_id)
 
     # Validate quiz settings
     new_title = quiz_in.title if quiz_in.title is not None else quiz.title
@@ -441,6 +453,7 @@ async def delete_quiz(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "QUIZ_NOT_FOUND", "message": "Quiz not found"}}
         )
+    await ensure_manages_quiz(db, current_user, quiz)
 
     # Bảo vệ dữ liệu lịch sử thi: chặn xóa cứng nếu bài thi đã có sinh viên làm bài
     att_res = await db.execute(
@@ -482,6 +495,7 @@ async def create_and_attach_question(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "QUIZ_NOT_FOUND", "message": "Không tìm thấy bài thi"}}
         )
+    await ensure_manages_quiz(db, current_user, quiz)
 
     question = Question(
         **q_in.model_dump(),
@@ -536,6 +550,8 @@ async def add_question_to_quiz(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "NOT_FOUND", "message": "Quiz or Question not found"}}
         )
+    await ensure_manages_quiz(db, current_user, quiz)
+    await ensure_reads_question(db, current_user, question)
 
     # Check if already linked
     existing = await db.execute(
@@ -570,6 +586,14 @@ async def remove_question_from_quiz(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
 ):
+    quiz = await db.get(Quiz, quiz_id)
+    if not quiz:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": {"code": "QUIZ_NOT_FOUND", "message": "Không tìm thấy bài thi"}}
+        )
+    await ensure_manages_quiz(db, current_user, quiz)
+
     # Bảo vệ dữ liệu thi: nếu đề thi đã có sinh viên làm bài thì không được gỡ câu hỏi
     att_res = await db.execute(
         select(func.count(Attempt.id)).where(
@@ -607,6 +631,14 @@ async def reorder_quiz_questions(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
 ):
+    quiz = await db.get(Quiz, quiz_id)
+    if not quiz:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": {"code": "QUIZ_NOT_FOUND", "message": "Không tìm thấy bài thi"}}
+        )
+    await ensure_manages_quiz(db, current_user, quiz)
+
     # Bảo vệ thứ tự hiển thị của các bài thi đã có kết quả
     att_res = await db.execute(
         select(func.count(Attempt.id)).where(

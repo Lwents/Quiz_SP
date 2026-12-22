@@ -21,9 +21,10 @@ def test_audit_log_schema_never_persists_credentials_or_network_identity():
     assert not {"password", "hashed_password", "access_token", "refresh_token", "request_body", "ip_address"}.intersection(columns)
 
 
-def test_admin_cannot_assign_the_retired_teacher_role():
+def test_admin_can_assign_every_role_but_not_an_unknown_one():
+    assert AdminUserUpdate(role="TEACHER").role == UserRole.TEACHER
     with pytest.raises(ValueError):
-        AdminUserUpdate(role=UserRole.TEACHER)
+        AdminUserUpdate(role="OWNER")
 
 
 @pytest.mark.anyio

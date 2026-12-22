@@ -34,7 +34,7 @@ started = time.monotonic()
 class NewAccount(UserCreate):
     admin_password: SecretStr | None = None
     password: str = Field(min_length=8, max_length=72)
-    role: Literal["ADMIN", "STUDENT"] = "STUDENT"
+    role: Literal["ADMIN", "TEACHER", "STUDENT"] = "STUDENT"
 
     @field_validator("full_name")
     @classmethod
@@ -63,7 +63,7 @@ class AdminConfirmation(BaseModel):
 class NoticeInput(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     message: str = Field(min_length=1, max_length=4000)
-    audience: Literal["ALL", "STUDENT", "ADMIN"] = "ALL"
+    audience: Literal["ALL", "STUDENT", "TEACHER", "ADMIN"] = "ALL"
 
     popup: bool = False
     image_url: str | None = Field(default=None, max_length=500)
@@ -124,7 +124,7 @@ async def save_policy(data: AdminPolicy, db: AsyncSession = Depends(get_db), act
 @router.post("/users", response_model=UserResponse, status_code=201)
 async def create_account(data: NewAccount, db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
     from app.features.auth.email_verification import send_verification
-    if data.role == "ADMIN":
+    if data.role != "STUDENT":
         confirm_admin_password(actor, data.admin_password)
     if (await db.execute(select(User.id).where(func.lower(User.email) == data.email.lower()))).scalar_one_or_none():
         raise HTTPException(409, "Email đã tồn tại")

@@ -13,6 +13,9 @@ from app.features.accounts.models import User, UserRole
 from app.features.admin.models import AuditLog
 from app.features.auth.models import EmailVerification
 from app.features.auth.deps import get_current_user, require_role
+from app.features.teaching.access import (
+    managed_quiz_filter, reviewable_attempt_filter, taught_students, visible_question_filter,
+)
 
 router = APIRouter(prefix="/stats", tags=["stats"])
 
@@ -213,37 +216,30 @@ async def get_teacher_overview(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
 ):
-    total_quizzes = (await db.execute(select(func.count(Quiz.id)))).scalar() or 0
-    published_quizzes = (await db.execute(select(func.count(Quiz.id)).where(Quiz.status == QuizStatus.PUBLISHED))).scalar() or 0
-    total_questions = (await db.execute(select(func.count(Question.id)))).scalar() or 0
-    total_students = (await db.execute(select(func.count(User.id)).where(User.role == UserRole.STUDENT))).scalar() or 0
+    """Numbers for the whole site (administrator) or for the teacher's own courses and classes."""
+    quizzes = [c for c in [managed_quiz_filter(current_user)] if c is not None]
+    questions = [c for c in [visible_question_filter(current_user)] if c is not None]
+    reviewable = [c for c in [reviewable_attempt_filter(current_user)] if c is not None]
+    students = [User.role == UserRole.STUDENT]
+    if current_user.role == UserRole.TEACHER:
+        students.append(User.id.in_(taught_students(current_user)))
+
+    async def count(column, *conditions) -> int:
+        return (await db.execute(select(func.count(column)).where(*conditions))).scalar() or 0
+
+    total_quizzes = await count(Quiz.id, *quizzes)
+    published_quizzes = await count(Quiz.id, Quiz.status == QuizStatus.PUBLISHED, *quizzes)
+    total_questions = await count(Question.id, *questions)
+    total_students = await count(User.id, *students)
 
     # Lượt nộp bài và lịch sử gần đây chỉ tính Attempt của STUDENT
-    total_attempts = (
-        await db.execute(
-            select(func.count(Attempt.id))
-            .join(User, Attempt.user_id == User.id)
-            .where(
-                and_(
-                    Attempt.status == AttemptStatus.GRADED,
-                    User.role == UserRole.STUDENT
-                )
-            )
-        )
-    ).scalar() or 0
-
+    graded = [Attempt.status == AttemptStatus.GRADED, User.role == UserRole.STUDENT, *reviewable]
+    total_attempts = (await db.execute(
+        select(func.count(Attempt.id)).join(User, Attempt.user_id == User.id).join(Quiz, Attempt.quiz_id == Quiz.id).where(*graded)
+    )).scalar() or 0
     recent_attempts_res = await db.execute(
-        select(Attempt)
-        .join(User, Attempt.user_id == User.id)
-        .where(
-            and_(
-                Attempt.status == AttemptStatus.GRADED,
-                User.role == UserRole.STUDENT
-            )
-        )
-        .options(selectinload(Attempt.quiz))
-        .order_by(Attempt.submitted_at.desc())
-        .limit(10)
+        select(Attempt).join(User, Attempt.user_id == User.id).join(Quiz, Attempt.quiz_id == Quiz.id)
+        .where(*graded).options(selectinload(Attempt.quiz)).order_by(Attempt.submitted_at.desc()).limit(10)
     )
     recent_attempts = recent_attempts_res.scalars().all()
 

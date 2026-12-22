@@ -32,6 +32,10 @@ const TtdptToolsPage = lazy(() => import('./features/ttdpt-tools/pages/TtdptTool
 const ToolsPage = lazy(() => import('./features/ttdpt-tools/pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
 const OpenQuestionsPage = lazy(() => import('./features/answer-suggestions/pages/OpenQuestionsPage').then((m) => ({ default: m.OpenQuestionsPage })));
 const SuggestionReviewPage = lazy(() => import('./features/answer-suggestions/pages/SuggestionReviewPage').then((m) => ({ default: m.SuggestionReviewPage })));
+const ClassListPage = lazy(() => import('./features/teaching/pages/ClassListPage').then((m) => ({ default: m.ClassListPage })));
+const ClassDetailPage = lazy(() => import('./features/teaching/pages/ClassDetailPage').then((m) => ({ default: m.ClassDetailPage })));
+const MyClassesPage = lazy(() => import('./features/teaching/pages/MyClassesPage').then((m) => ({ default: m.MyClassesPage })));
+const AnswerAccessPage = lazy(() => import('./features/answer-access/AnswerAccessPage').then((m) => ({ default: m.AnswerAccessPage })));
 const AdminCenterPage = lazy(() => import('./features/admin/pages/AdminCenterPage').then((m) => ({ default: m.AdminCenterPage })));
 
 const PageTitleHandler: React.FC = () => {
@@ -65,6 +69,10 @@ const PageTitleHandler: React.FC = () => {
       document.title = 'Làm bài thi | Lwent Pro';
     } else if (path.startsWith('/practice')) {
       document.title = 'Luyện tập & Đề thi | Lwent Pro';
+    } else if (path.startsWith('/classes')) {
+      document.title = 'Lớp của tôi | Lwent Pro';
+    } else if (path.startsWith('/teacher/classes')) {
+      document.title = 'Lớp học | Lwent Pro';
     } else if (path.startsWith('/teacher/subjects')) {
       document.title = 'Quản lý môn học | Lwent Pro';
     } else if (path.startsWith('/teacher')) {
@@ -215,6 +223,7 @@ export const App: React.FC = () => {
               <Route path="/answers/:quizId" element={<QuizAnswersPage />} />
               <Route path="/results/:attemptId" element={<ResultPage />} />
               <Route path="/answers-needed" element={<OpenQuestionsPage />} />
+              <Route path="/classes" element={<MyClassesPage />} />
               <Route path="/exam-schedule" element={<ExamSchedulePage />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/profile" element={<ProfilePage />} />
@@ -222,6 +231,9 @@ export const App: React.FC = () => {
             <Route element={<RoleRoute allowedRoles={['TEACHER', 'ADMIN']} roleLabel="giáo viên và quản trị viên" />}>
               <Route path="/teacher" element={<TeacherDashboardPage />} />
               <Route path="/teacher/subjects" element={<SubjectManagementPage />} />
+              <Route path="/teacher/classes" element={<ClassListPage />} />
+              <Route path="/teacher/classes/:classId" element={<ClassDetailPage />} />
+              <Route path="/teacher/answer-access" element={<AnswerAccessPage />} />
               <Route path="/teacher/quizzes/new" element={<QuizEditorPage />} />
               <Route path="/teacher/quizzes/:id/edit" element={<QuizEditorPage />} />
               <Route path="/teacher/quizzes/:quizId/preview" element={<QuizPreviewPage />} />

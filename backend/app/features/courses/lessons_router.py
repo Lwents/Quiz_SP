@@ -14,6 +14,7 @@ from app.features.quizzes.models import Quiz, QuizStatus
 from app.features.courses.models import Lesson, UserLessonProgress
 from app.features.accounts.models import User, UserRole
 from app.features.auth.deps import get_current_user, require_role
+from app.features.teaching.access import ensure_manages_quiz, ensure_manages_subject
 from app.features.courses.schemas import (
     LessonCreate,
     LessonUpdate,
@@ -303,6 +304,7 @@ async def create_lesson(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "TOPIC_NOT_FOUND", "message": "Không tìm thấy chủ đề"}}
         )
+    await ensure_manages_subject(db, current_user, topic.subject_id)
 
     # Determine order
     if lesson_in.order is None:
@@ -322,6 +324,7 @@ async def create_lesson(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={"error": {"code": "QUIZ_NOT_FOUND", "message": "Đề thi liên kết không tồn tại"}}
             )
+        await ensure_manages_quiz(db, current_user, quiz)
         if quiz.subject_id and quiz.subject_id != topic.subject_id:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -371,6 +374,8 @@ async def update_lesson(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "LESSON_NOT_FOUND", "message": "Không tìm thấy bài học"}}
         )
+    lesson_topic = await db.get(Topic, lesson.topic_id)
+    await ensure_manages_subject(db, current_user, lesson_topic.subject_id)
 
     # Nếu cập nhật quiz_id, kiểm tra xem quiz có tồn tại và có thuộc cùng subject không
     if lesson_in.quiz_id is not None:
@@ -380,9 +385,8 @@ async def update_lesson(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={"error": {"code": "QUIZ_NOT_FOUND", "message": "Đề thi liên kết không tồn tại"}}
             )
-        # Kiểm tra subject của topic chứa lesson
-        topic = await db.get(Topic, lesson.topic_id)
-        if topic and quiz.subject_id and quiz.subject_id != topic.subject_id:
+        await ensure_manages_quiz(db, current_user, quiz)
+        if quiz.subject_id and quiz.subject_id != lesson_topic.subject_id:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail={"error": {"code": "SUBJECT_MISMATCH", "message": "Đề thi không thuộc môn học của bài giảng này"}}
@@ -421,6 +425,8 @@ async def delete_lesson(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "LESSON_NOT_FOUND", "message": "Không tìm thấy bài học"}}
         )
+    lesson_topic = await db.get(Topic, lesson.topic_id)
+    await ensure_manages_subject(db, current_user, lesson_topic.subject_id)
     await db.delete(lesson)
     await db.commit()
     return None
@@ -439,6 +445,7 @@ async def reorder_lessons(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "TOPIC_NOT_FOUND", "message": "Không tìm thấy chủ đề"}}
         )
+    await ensure_manages_subject(db, current_user, topic.subject_id)
 
     res = await db.execute(select(Lesson).where(Lesson.topic_id == topic_id))
     lessons = res.scalars().all()

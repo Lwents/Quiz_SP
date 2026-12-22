@@ -24,6 +24,7 @@ from app.features.auth.deps import get_current_user, require_role
 from app.features.courses.access import blocked_subject_ids
 from app.features.quizzes.models import Question, Quiz, QuizQuestion, QuizStatus
 from app.features.quizzes.student_view import student_question_config
+from app.features.teaching.access import ensure_edits_question, visible_question_filter
 
 router = APIRouter(prefix="/answer-suggestions", tags=["answer-suggestions"])
 
@@ -209,6 +210,9 @@ async def list_suggestions(status_filter: Optional[SuggestionStatus] = None, db:
              .join(Question, Question.id == AnswerSuggestion.question_id)
              .join(User, User.id == AnswerSuggestion.user_id)
              .order_by(AnswerSuggestion.updated_at.desc()))
+    visible = visible_question_filter(staff)
+    if visible is not None:
+        query = query.where(visible)
     if status_filter:
         query = query.where(AnswerSuggestion.status == status_filter)
     rows = (await db.execute(query.limit(500))).all()
@@ -237,6 +241,9 @@ async def _review(db: AsyncSession, suggestion_id: uuid.UUID, staff: User):
     suggestion = await db.get(AnswerSuggestion, suggestion_id)
     if suggestion is None:
         raise _error(status.HTTP_404_NOT_FOUND, "SUGGESTION_NOT_FOUND", "Không tìm thấy đề xuất.")
+    question = await db.get(Question, suggestion.question_id)
+    if question is not None:
+        await ensure_edits_question(db, staff, question)
     suggestion.reviewed_by = staff.id
     suggestion.reviewed_at = datetime.now(timezone.utc)
     return suggestion

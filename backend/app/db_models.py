@@ -14,3 +14,4 @@ from app.features.exam_schedule import models as exam_schedule_models  # noqa: F
 from app.features.pins import models as pins_models  # noqa: F401
 from app.features.presence import models as presence_models  # noqa: F401
 from app.features.quizzes import models as quizzes_models  # noqa: F401
+from app.features.teaching import models as teaching_models  # noqa: F401

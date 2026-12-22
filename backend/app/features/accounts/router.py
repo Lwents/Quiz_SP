@@ -18,6 +18,7 @@ from app.features.courses.models import UserLessonProgress
 from app.features.accounts.schemas import AdminUserResponse, AdminUserUpdate, UserResponse, UserUpdate
 from app.features.auth.schemas import ChangePasswordRequest
 from app.features.auth.deps import get_current_user, require_role
+from app.features.teaching.staffing import release_teacher
 from app.features.admin.confirmation import confirm_admin_password
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -185,6 +186,8 @@ async def update_user_for_admin(
         if remaining_admins == 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Phải giữ lại ít nhất một quản trị viên đang hoạt động")
 
+    if changes.role is not None and target.role == UserRole.TEACHER and changes.role != UserRole.TEACHER:
+        await release_teacher(db, target.id)
     if changes.role is not None:
         target.role = changes.role
     if changes.is_active is not None:

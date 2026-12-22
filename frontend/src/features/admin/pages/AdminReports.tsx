@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { apiClient } from "../../../shared/api/client";
 import { toast } from "../../../shared/stores/toastStore";
 import { ChartCard, TimelineChart, BarChart } from "../components/AdminCharts";
-import { exportCsv } from "../adminTypes";
+import { exportCsv } from "../../../shared/utils/csv";
 type Report = {
   submissions: number;
   learners: number;

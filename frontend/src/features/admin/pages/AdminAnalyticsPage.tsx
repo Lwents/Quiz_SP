@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { RefreshCw } from "lucide-react";
 import { apiClient } from "../../../shared/api/client";
 import { ChartCard, TimelineChart, BarChart } from "../components/AdminCharts";
-import { exportCsv } from "../adminTypes";
+import { exportCsv } from "../../../shared/utils/csv";
 
 type Overview = {
   users: {

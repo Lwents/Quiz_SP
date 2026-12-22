@@ -9,7 +9,7 @@ from app.core.database import get_db
 from app.features.courses.access import (
     course_access_state,
     ensure_subject_access,
-    is_staff,
+    is_admin,
     validate_new_course_password,
 )
 from app.core.rate_limit import limiter
@@ -31,6 +31,7 @@ from app.features.courses.schemas import (
     TopicReorderRequest,
 )
 from app.features.auth.deps import get_current_user, require_role
+from app.features.teaching.access import assigned_subjects, ensure_manages_subject
 
 router = APIRouter(prefix="/subjects", tags=["subjects"])
 
@@ -54,7 +55,10 @@ async def subjects_out(db: AsyncSession, user: User, subjects) -> List[SubjectRe
 
 @router.get("", response_model=List[SubjectResponse])
 async def list_subjects(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    result = await db.execute(select(Subject).order_by(Subject.name))
+    query = select(Subject).order_by(Subject.name)
+    if current_user.role == UserRole.TEACHER:
+        query = query.where(Subject.id.in_(assigned_subjects(current_user)))
+    result = await db.execute(query)
     return await subjects_out(db, current_user, result.scalars().all())
 
 
@@ -73,7 +77,9 @@ async def unlock_subject(
             detail={"error": {"code": "SUBJECT_NOT_FOUND", "message": "Không tìm thấy khóa học"}}
         )
     access = (await db.execute(select(SubjectAccess).where(SubjectAccess.subject_id == subject_id))).scalar_one_or_none()
-    if access is None or is_staff(current_user):
+    if current_user.role == UserRole.TEACHER:
+        await ensure_manages_subject(db, current_user, subject_id)
+    if access is None or is_admin(current_user) or current_user.role == UserRole.TEACHER:
         return (await subjects_out(db, current_user, [subject]))[0]
 
     # Count every attempt (also correct ones) before the slow hash check.
@@ -117,6 +123,7 @@ async def set_subject_password(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "SUBJECT_NOT_FOUND", "message": "Không tìm thấy khóa học"}}
         )
+    await ensure_manages_subject(db, current_user, subject_id)
     access = (await db.execute(select(SubjectAccess).where(SubjectAccess.subject_id == subject_id))).scalar_one_or_none()
 
     if body.password is None or body.password == "":
@@ -143,7 +150,7 @@ async def set_subject_password(
 async def create_subject(
     subject_in: SubjectCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.ADMIN))
 ):
     code_clean = subject_in.code.strip().upper()
     name_clean = subject_in.name.strip()
@@ -183,7 +190,7 @@ async def update_subject(
     subject_id: uuid.UUID,
     subject_in: SubjectCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.ADMIN))
 ):
     subject = await db.get(Subject, subject_id)
     if not subject:
@@ -230,7 +237,7 @@ async def update_subject(
 async def delete_subject(
     subject_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
+    current_user: User = Depends(require_role(UserRole.ADMIN))
 ):
     subject = await db.get(Subject, subject_id)
     if not subject:
@@ -286,6 +293,7 @@ async def create_topic(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "SUBJECT_NOT_FOUND", "message": "Môn học không tồn tại"}}
         )
+    await ensure_manages_subject(db, current_user, subject_id)
     
     if topic_in.order is not None:
         topic_order = topic_in.order
@@ -320,6 +328,7 @@ async def reorder_topics(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "SUBJECT_NOT_FOUND", "message": "Không tìm thấy môn học"}}
         )
+    await ensure_manages_subject(db, current_user, subject_id)
     
     result = await db.execute(select(Topic).where(Topic.subject_id == subject_id))
     topics = result.scalars().all()
@@ -354,6 +363,7 @@ async def update_topic(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "TOPIC_NOT_FOUND", "message": "Chủ đề không tồn tại"}}
         )
+    await ensure_manages_subject(db, current_user, subject_id)
 
     if topic_in.name is not None:
         trimmed_name = topic_in.name.strip()
@@ -388,6 +398,7 @@ async def delete_topic(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "TOPIC_NOT_FOUND", "message": "Chủ đề không tồn tại"}}
         )
+    await ensure_manages_subject(db, current_user, subject_id)
 
     # Kiểm tra bảo vệ dữ liệu: nếu có đề thi thuộc topic này đã có lượt làm bài thì chặn xóa cứng topic
     attempt_check = await db.execute(

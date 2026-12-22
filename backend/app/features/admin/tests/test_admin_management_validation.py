@@ -49,7 +49,7 @@ async def test_create_subject_unique_code_and_name_validation():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -105,7 +105,7 @@ async def test_update_topic_validation():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -149,7 +149,7 @@ async def test_delete_subject_attempt_protection():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -182,7 +182,7 @@ async def test_delete_topic_attempt_protection():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -213,7 +213,7 @@ async def test_delete_quiz_attempt_protection():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -244,7 +244,7 @@ async def test_delete_question_attempt_protection():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -262,7 +262,7 @@ async def test_empty_quiz_cannot_be_published_directly():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -319,7 +319,7 @@ async def test_lesson_quiz_subject_mismatch_validation():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)
@@ -364,7 +364,7 @@ async def test_atomic_create_question_in_quiz():
     async def override_db():
         yield mock_session
 
-    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.TEACHER)
+    app.dependency_overrides[get_current_user] = lambda: make_user(UserRole.ADMIN)
     app.dependency_overrides[get_db] = override_db
 
     transport = ASGITransport(app=app)

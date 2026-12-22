@@ -10,13 +10,14 @@ from pydantic import BaseModel, Field
 
 from app.features.integrations.service import ai_runtime
 from app.features.auth.deps import get_current_user
-from app.features.accounts.models import User, UserRole
+from app.features.accounts.models import User
 from app.core.database import get_db
 from app.features.attempts.models import Attempt, AttemptAnswer, AttemptStatus
 from app.features.quizzes.models import QuizQuestion, Question
 from app.features.ai.explanation_context import explanation_context
 from app.features.ai.tutor import ScreenContext, build_context, HINT_REMINDER
 from app.core.rate_limit import limiter
+from app.features.teaching.access import can_review_attempt
 
 router = APIRouter(prefix="/ai", tags=["ai"])
 
@@ -122,7 +123,7 @@ async def explain_question_with_ai(
                .options(selectinload(Attempt.quiz)))).scalar_one_or_none()
     if attempt is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy bài làm.")
-    staff = current_user.role in (UserRole.ADMIN, UserRole.TEACHER)
+    staff = await can_review_attempt(db, current_user, attempt)
     if attempt.user_id != current_user.id and not staff:
         raise HTTPException(status_code=403, detail="Bạn không có quyền xem bài làm này.")
     if attempt.status == AttemptStatus.IN_PROGRESS:

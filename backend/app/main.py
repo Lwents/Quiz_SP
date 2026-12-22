@@ -30,6 +30,8 @@ from app.features.presence.router import router as presence_router
 from app.features.quizzes.questions_router import router as questions_router
 from app.features.quizzes.router import router as quizzes_router
 from app.features.stats.router import router as stats_router
+from app.features.teaching.assignments_router import router as teaching_router
+from app.features.teaching.classrooms_router import router as classrooms_router
 from app.features.ttdpt_tools.router import router as ttdpt_tools_router
 
 # Every feature exposes its HTTP routes here; order is kept from the original
@@ -54,6 +56,8 @@ FEATURE_ROUTERS = [
     exam_schedule_router,
     pins_router,
     answer_access_router,
+    teaching_router,
+    classrooms_router,
     ttdpt_tools_router,
 ]
 from app.features.attempts.lifecycle import expiry_worker

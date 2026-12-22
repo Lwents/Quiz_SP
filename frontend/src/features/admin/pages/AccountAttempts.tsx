@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { toast } from '../../../shared/stores/toastStore';
 import { apiClient } from '../../../shared/api/client';
 import { AdminDialog } from '../components/AdminDialog';
-import { dateTime, type Account } from '../adminTypes';
+import { dateTime } from '../../../shared/utils/format';
+import type { Account } from '../adminTypes';
 
 type Row = { id: string; quiz_title: string; status: string; score: number; max_score: number; percentage: number; started_at: string; submitted_at: string | null; timed: boolean; extra_minutes: number };
 export function AccountAttempts({ account, onClose }: { account: Account; onClose: () => void }) {

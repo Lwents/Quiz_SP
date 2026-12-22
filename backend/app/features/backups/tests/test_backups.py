@@ -71,6 +71,7 @@ EXPECTED_TABLES = {
     "quiz_questions", "attempts", "attempt_answers", "user_lesson_progress", "audit_logs",
     "admin_settings", "login_sessions", "announcements", "announcement_reads", "user_presence", "email_verifications",
     "subject_access", "subject_unlocks", "answer_suggestions", "answer_verifications", "exam_events", "attempt_pins", "quiz_answer_access",
+    "subject_teachers", "classrooms", "classroom_members", "classroom_assignments",
 }
 
 

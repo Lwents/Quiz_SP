@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { Subject, Topic, LessonSimple, Quiz } from '../../../shared/types';
 import { toast } from '../../../shared/stores/toastStore';
+import { useAuthStore } from '../../../shared/stores/authStore';
 import { CoursePasswordModal } from '../components/CoursePasswordModal';
 import {
   Plus,
@@ -33,6 +34,7 @@ export const SubjectManagementPage: React.FC = () => {
 
   // Modal create/edit subject
   const [showSubjectModal, setShowSubjectModal] = useState(false);
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
   const [editingSubject, setEditingSubject] = useState<Subject | null>(null);
   const [subjectName, setSubjectName] = useState('');
   const [subjectCode, setSubjectCode] = useState('');
@@ -435,7 +437,7 @@ export const SubjectManagementPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        {isAdmin && <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => handleOpenSubjectModal()}
@@ -443,7 +445,7 @@ export const SubjectManagementPage: React.FC = () => {
           >
             <Plus className="w-4 h-4" /> Thêm môn học mới
           </button>
-        </div>
+        </div>}
       </div>
 
       {/* Navigation tabs for Teacher */}
@@ -467,14 +469,14 @@ export const SubjectManagementPage: React.FC = () => {
         <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
           <BookOpen className="w-12 h-12 text-slate-300 mx-auto mb-3" />
           <h3 className="text-base font-semibold text-slate-800">Chưa có môn học nào</h3>
-          <p className="text-sm text-slate-500 mt-1 mb-4">Hãy tạo môn học đầu tiên để bắt đầu xây dựng bài kiểm tra và bài giảng</p>
-          <button
+          <p className="text-sm text-slate-500 mt-1 mb-4">{isAdmin ? 'Hãy tạo môn học đầu tiên để bắt đầu xây dựng bài kiểm tra và bài giảng' : 'Bạn chưa được giao môn nào. Hãy nhờ quản trị viên giao môn.'}</p>
+          {isAdmin && <button
             type="button"
             onClick={() => handleOpenSubjectModal()}
             className="px-4 py-2 bg-blue-600 text-white font-semibold text-sm rounded-xl cursor-pointer"
           >
             + Tạo môn học ngay
-          </button>
+          </button>}
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -525,7 +527,7 @@ export const SubjectManagementPage: React.FC = () => {
                       >
                         {sub.is_locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
                       </button>
-                      <button
+                      {isAdmin && <><button
                         type="button"
                         onClick={() => handleOpenSubjectModal(sub)}
                         className="p-1.5 text-slate-400 hover:text-amber-600 rounded-lg hover:bg-slate-100 cursor-pointer"
@@ -540,7 +542,7 @@ export const SubjectManagementPage: React.FC = () => {
                         title="Xóa môn học"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </button></>}
                     </div>
                   </div>
 

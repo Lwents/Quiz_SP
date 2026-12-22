@@ -50,7 +50,7 @@ def test_notice_and_account_inputs_reject_invalid_data():
     with pytest.raises(ValueError):
         NoticeInput(title="   ", message="message")
     with pytest.raises(ValueError):
-        NewAccount(full_name="Test", email="audit@example.com", password="test1234", role="TEACHER")
+        NewAccount(full_name="Test", email="audit@example.com", password="test1234", role="OWNER")
 
 
 def result(value):

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiClient } from "../../../shared/api/client";
 import { API_BASE_URL } from "../../../shared/api/urls";
-import { dateTime } from "../adminTypes";
+import { dateTime } from "../../../shared/utils/format";
 type Snapshot = {
   total: number;
   updated_at: string;

@@ -2,8 +2,9 @@
 
 A course (subject) is locked when it has a SubjectAccess row. Students must unlock it
 once with the password; the unlock is stored per user and bound to the current
-password hash. Teachers and admins always have access. Every content endpoint calls
-these helpers, so hiding things in the UI is never the only protection.
+password hash. A student in an active class of the course needs no password. Admins
+open everything, teachers only the courses assigned to them. Every content endpoint
+calls these helpers, so hiding things in the UI is never the only protection.
 """
 
 import hmac
@@ -17,15 +18,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.security import password_fingerprint
 from app.features.courses.models import SubjectAccess, SubjectUnlock
 from app.features.quizzes.models import Quiz
-from app.features.courses.models import Subject, Topic
+from app.features.courses.models import Subject
 from app.features.accounts.models import User, UserRole
+from app.features.teaching.access import class_subject_ids, ensure_manages_subject, managed_subject_ids, quiz_subject_id
 
 MIN_COURSE_PASSWORD_LENGTH = 6
 MAX_COURSE_PASSWORD_BYTES = 72  # bcrypt limit
 
 
-def is_staff(user: User) -> bool:
-    return user.role in (UserRole.TEACHER, UserRole.ADMIN)
+def is_admin(user: User) -> bool:
+    return user.role == UserRole.ADMIN
 
 
 def unlock_matches(unlock: Optional[SubjectUnlock], access: Optional[SubjectAccess]) -> bool:
@@ -41,25 +43,27 @@ async def course_access_state(db: AsyncSession, user: User, subject_ids: Iterabl
         return {}
     accesses = {row.subject_id: row for row in (await db.execute(
         select(SubjectAccess).where(SubjectAccess.subject_id.in_(ids)))).scalars().all()}
-    unlocks = {}
-    if accesses and not is_staff(user):
+    if is_admin(user):
+        return {sid: (sid in accesses, True) for sid in ids}
+    if user.role == UserRole.TEACHER:
+        managed = await managed_subject_ids(db, user)
+        return {sid: (sid in accesses, sid in managed) for sid in ids}
+    unlocks, in_class = {}, set()
+    if accesses:
         unlocks = {row.subject_id: row for row in (await db.execute(
             select(SubjectUnlock).where(SubjectUnlock.user_id == user.id,
                                         SubjectUnlock.subject_id.in_(list(accesses))))).scalars().all()}
-    state = {}
-    for sid in ids:
-        access = accesses.get(sid)
-        locked = access is not None
-        state[sid] = (locked, (not locked) or is_staff(user) or unlock_matches(unlocks.get(sid), access))
-    return state
+        in_class = await class_subject_ids(db, user)
+    return {sid: (sid in accesses, sid in in_class or unlock_matches(unlocks.get(sid), accesses.get(sid))) for sid in ids}
 
 
 async def blocked_subject_ids(db: AsyncSession, user: User) -> set:
-    """Locked subjects this user has not unlocked (always empty for staff)."""
-    if is_staff(user):
+    """Subjects whose content this user may not open (always empty for administrators)."""
+    if is_admin(user):
         return set()
-    locked_ids = (await db.execute(select(SubjectAccess.subject_id))).scalars().all()
-    state = await course_access_state(db, user, locked_ids)
+    # Only a password closes a course for students; teachers see nothing but their own courses.
+    candidates = select(Subject.id) if user.role == UserRole.TEACHER else select(SubjectAccess.subject_id)
+    state = await course_access_state(db, user, (await db.execute(candidates)).scalars().all())
     return {sid for sid, (_, has_access) in state.items() if not has_access}
 
 
@@ -76,24 +80,20 @@ def course_locked_error(subject: Optional[Subject], subject_id: uuid.UUID) -> HT
 
 
 async def ensure_subject_access(db: AsyncSession, user: User, subject_id: Optional[uuid.UUID]) -> None:
-    if subject_id is None or is_staff(user):
+    if is_admin(user):
+        return
+    if user.role == UserRole.TEACHER:
+        await ensure_manages_subject(db, user, subject_id)
+        return
+    if subject_id is None:
         return
     state = await course_access_state(db, user, [subject_id])
     if subject_id in state and not state[subject_id][1]:
         raise course_locked_error(await db.get(Subject, subject_id), subject_id)
 
 
-async def quiz_subject_id(db: AsyncSession, quiz: Quiz) -> Optional[uuid.UUID]:
-    if quiz.subject_id is not None:
-        return quiz.subject_id
-    if quiz.topic_id is not None:
-        topic = await db.get(Topic, quiz.topic_id)
-        return topic.subject_id if topic else None
-    return None
-
-
 async def ensure_quiz_access(db: AsyncSession, user: User, quiz: Quiz) -> None:
-    if is_staff(user):
+    if is_admin(user):
         return
     await ensure_subject_access(db, user, await quiz_subject_id(db, quiz))
 

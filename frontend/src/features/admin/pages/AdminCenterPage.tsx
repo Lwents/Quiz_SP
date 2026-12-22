@@ -6,6 +6,7 @@ import {
   ChartNoAxesCombined,
   Database,
   Eye,
+  GraduationCap,
   HeartPulse,
   History,
   Settings2,
@@ -22,14 +23,18 @@ import { AdminReports } from "./AdminReports";
 import { AdminOnlinePage } from "./AdminOnlinePage";
 import { AdminIntegrationsPage } from "./AdminIntegrationsPage";
 import { AnswerAccessPanel } from "../../answer-access/AnswerAccessPanel";
+import { TeacherSubjectsPanel } from "../../teaching/components/TeacherSubjectsPanel";
 import { BackupSettingsPage } from "./BackupSettingsPage";
-import { dateTime, eventNames, exportCsv } from "../adminTypes";
+import { dateTime } from "../../../shared/utils/format";
+import { exportCsv } from "../../../shared/utils/csv";
+import { eventNames } from "../adminTypes";
 import type { Event, Session, Policy, Notice } from "../adminTypes";
 import { PopupFields, EMPTY_POPUP } from "../../announcements/PopupFields";
 
 const tabs = [
   { id: "overview", name: "Tổng quan & biểu đồ", icon: ChartNoAxesCombined },
   { id: "users", name: "Quản lý tài khoản", icon: Users },
+  { id: "teachers", name: "Giáo viên & môn", icon: GraduationCap },
   { id: "active", name: "Đang hoạt động", icon: Activity },
   { id: "sessions", name: "Phiên đăng nhập", icon: Monitor },
   { id: "activity", name: "Nhật ký hoạt động", icon: History },
@@ -111,6 +116,8 @@ export function AdminCenterPage() {
             <AdminReports />
           ) : tab === "active" ? (
             <AdminOnlinePage />
+          ) : tab === "teachers" ? (
+            <TeacherSubjectsPanel />
           ) : tab === "answers" ? (
             <AnswerAccessPanel />
           ) : tab === "backup" ? (
@@ -511,6 +518,7 @@ function Operations({ tab }: { tab: string }) {
             >
               <option value="ALL">Tất cả người dùng</option>
               <option value="STUDENT">Sinh viên</option>
+              <option value="TEACHER">Giáo viên</option>
               <option value="ADMIN">Quản trị viên</option>
             </select>
             <PopupFields
@@ -577,7 +585,9 @@ function Operations({ tab }: { tab: string }) {
                     ? "Tất cả"
                     : n.audience === "ADMIN"
                       ? "Admin"
-                      : "Sinh viên"}{" "}
+                      : n.audience === "TEACHER"
+                        ? "Giáo viên"
+                        : "Sinh viên"}{" "}
                   · {dateTime(n.created_at)}
                 </p>
               </article>

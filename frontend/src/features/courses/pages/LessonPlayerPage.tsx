@@ -53,7 +53,7 @@ export const LessonPlayerPage: React.FC = () => {
   const { subjectId, lessonId } = useParams<{ subjectId: string; lessonId: string }>();
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const isAdmin = user?.role === 'ADMIN';
+  const isStaff = user?.role === 'ADMIN' || user?.role === 'TEACHER';
 
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
   const [curriculum, setCurriculum] = useState<CourseCurriculum | null>(null);
@@ -503,13 +503,13 @@ export const LessonPlayerPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* ADMIN CONTROL BAR */}
-      {isAdmin && (
+      {/* Thanh quản lý cho quản trị viên và giáo viên của môn */}
+      {isStaff && (
         <div className="bg-slate-900 text-white px-4 py-2.5 border-b border-indigo-500/30 sticky top-16 z-35 shadow-xs">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span className="font-semibold text-indigo-200">Chế độ xem trước của Quản trị viên:</span>
+              <span className="font-semibold text-indigo-200">Chế độ xem trước:</span>
               <span className="text-slate-300 hidden sm:inline">Bạn đang xem bài học này dưới góc nhìn học viên.</span>
             </div>
 

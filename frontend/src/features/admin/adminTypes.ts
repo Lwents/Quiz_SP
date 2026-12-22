@@ -54,28 +54,13 @@ export const eventNames: Record<string, string> = {
   account_created: "Tạo tài khoản",
   account_updated: "Cập nhật tài khoản",
   password_reset: "Đặt lại mật khẩu",
+  teacher_subjects_set: "Giao môn cho giáo viên",
+  classroom_created: "Tạo lớp học",
+  classroom_transferred: "Chuyển lớp cho giáo viên khác",
+  classroom_deleted: "Xóa lớp học",
   session_revoked: "Thu hồi phiên",
   policy_updated: "Thay đổi chính sách",
   notification_published: "Đăng thông báo",
   notification_removed: "Gỡ thông báo",
   logout: "Đăng xuất",
 };
-export const dateTime = (value?: string | null) =>
-  value ? new Date(value).toLocaleString("vi-VN") : "Chưa có";
-export function exportCsv(filename: string, rows: (string | number)[][]) {
-  // Neutralise spreadsheet formulas before exporting identifiers or user text.
-  const escape = (v: string | number) =>
-    `"${String(v)
-      .replace(/^(?:\s*[=+@-]|[\t\r\n])/, "'$&")
-      .replaceAll('"', '""')}"`;
-  const blob = new Blob(
-    ["\uFEFF", rows.map((row) => row.map(escape).join(",")).join("\r\n")],
-    { type: "text/csv;charset=utf-8" },
-  );
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}

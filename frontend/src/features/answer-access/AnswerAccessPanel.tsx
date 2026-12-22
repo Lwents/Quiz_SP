@@ -5,7 +5,7 @@ import { toast } from '../../shared/stores/toastStore';
 interface QuizOption { id: string; title: string }
 interface Student { id: string; email: string; full_name: string }
 
-/** Admin: choose which students may read a quiz's answers without taking it. */
+/** Staff: choose which students (teachers: of their own classes) may read a quiz's answers without taking it. */
 export function AnswerAccessPanel() {
   const [quizzes, setQuizzes] = useState<QuizOption[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
@@ -16,18 +16,24 @@ export function AnswerAccessPanel() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    Promise.all([apiClient.get('/quizzes'), apiClient.get('/answer-access/students')])
-      .then(([q, s]) => { setQuizzes(q.data); setStudents(s.data); })
-      .catch(() => toast.error('Không tải được danh sách đề hoặc học sinh.'));
+    apiClient.get('/quizzes')
+      .then((res) => setQuizzes(res.data))
+      .catch(() => toast.error('Không tải được danh sách đề.'));
   }, []);
 
   useEffect(() => {
     if (!quizId) return;
+    let current = true;
     setBusy(true);
-    apiClient.get(`/answer-access/quiz/${quizId}`)
-      .then((res) => { const ids = new Set<string>(res.data.user_ids); setPicked(ids); setSaved(ids); })
-      .catch(() => toast.error('Không tải được quyền của đề này.'))
-      .finally(() => setBusy(false));
+    Promise.all([apiClient.get('/answer-access/students', { params: { quiz_id: quizId } }), apiClient.get(`/answer-access/quiz/${quizId}`)])
+      .then(([list, grants]) => {
+        if (!current) return;
+        const ids = new Set<string>(grants.data.user_ids);
+        setStudents(list.data); setPicked(ids); setSaved(ids);
+      })
+      .catch(() => { if (current) { setStudents([]); toast.error('Không tải được quyền của đề này.'); } })
+      .finally(() => { if (current) setBusy(false); });
+    return () => { current = false; };
   }, [quizId]);
 
   const shown = useMemo(() => {

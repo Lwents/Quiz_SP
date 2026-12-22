@@ -10,6 +10,7 @@ from app.features.quizzes.models import DifficultyLevel
 from app.features.accounts.models import User, UserRole
 from app.features.quizzes.schemas import QuestionCreate, QuestionUpdate, QuestionTeacherResponse
 from app.features.auth.deps import require_role
+from app.features.teaching.access import ensure_edits_question, ensure_reads_question, visible_question_filter
 
 router = APIRouter(prefix="/questions", tags=["questions"])
 
@@ -23,6 +24,9 @@ async def list_questions(
     current_user: User = Depends(require_role(UserRole.TEACHER, UserRole.ADMIN))
 ):
     query = select(Question)
+    visible = visible_question_filter(current_user)
+    if visible is not None:
+        query = query.where(visible)
     if type:
         query = query.where(Question.type == type)
     if difficulty:
@@ -63,6 +67,7 @@ async def get_question(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "QUESTION_NOT_FOUND", "message": "Question not found"}}
         )
+    await ensure_reads_question(db, current_user, question)
     return question
 
 
@@ -79,6 +84,7 @@ async def update_question(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "QUESTION_NOT_FOUND", "message": "Question not found"}}
         )
+    await ensure_edits_question(db, current_user, question)
 
     for field, val in q_in.model_dump(exclude_unset=True).items():
         setattr(question, field, val)
@@ -100,6 +106,7 @@ async def delete_question(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={"error": {"code": "QUESTION_NOT_FOUND", "message": "Question not found"}}
         )
+    await ensure_edits_question(db, current_user, question)
 
     # Bảo vệ dữ liệu lịch sử thi: nếu câu hỏi này đã có trong lượt làm bài của học sinh thì không được xóa
     from app.features.attempts.models import AttemptAnswer

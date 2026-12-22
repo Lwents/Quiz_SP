@@ -17,6 +17,7 @@ import {
   Wrench,
   X,
   CalendarClock,
+  Users,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -50,6 +51,10 @@ export const Navbar: React.FC = () => {
   const isStaff = user?.role === 'ADMIN' || user?.role === 'TEACHER';
   const isAdmin = user?.role === 'ADMIN';
   const homePath = isStaff ? '/teacher' : '/courses';
+  // The staff menu is longer, so it needs a wider screen before it fits on one line.
+  const wideNav = isStaff
+    ? 'xl:static xl:flex xl:max-h-none xl:flex-row xl:items-center xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none'
+    : 'md:static md:flex md:max-h-none md:flex-row md:items-center md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none';
 
   const handleGuardedNav = (e: React.MouseEvent, targetPath: string) => {
     if (isInQuiz) {
@@ -89,7 +94,7 @@ export const Navbar: React.FC = () => {
 
             <nav id="main-navigation" aria-label="Điều hướng chính"
               onClick={(event) => { if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false); }}
-              className={`${mobileMenuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-slate-200 bg-white p-3 text-sm font-medium shadow-lg md:static md:flex md:max-h-none md:flex-row md:items-center md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none`}>
+              className={`${mobileMenuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-slate-200 bg-white p-3 text-sm font-medium shadow-lg ${wideNav}`}>
               {isStaff ? (
                 /* Menu quản lý dành riêng cho TEACHER & ADMIN */
                 <>
@@ -117,6 +122,19 @@ export const Navbar: React.FC = () => {
                   >
                     <Layers className="w-4 h-4" />
                     Môn học & Chủ đề
+                  </Link>
+
+                  <Link
+                    to="/teacher/classes"
+                    onClick={(e) => handleGuardedNav(e, '/teacher/classes')}
+                    className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                      location.pathname.startsWith('/teacher/classes')
+                        ? 'text-blue-600 bg-blue-50 font-semibold'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Users className="w-4 h-4" />
+                    Lớp học
                   </Link>
 
                   <Link
@@ -176,6 +194,21 @@ export const Navbar: React.FC = () => {
                     <BookOpen className="w-4 h-4" />
                     Luyện tập
                   </Link>
+
+                  {user && (
+                    <Link
+                      to="/classes"
+                      onClick={(e) => handleGuardedNav(e, '/classes')}
+                      className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 ${
+                        location.pathname.startsWith('/classes')
+                          ? 'text-blue-600 bg-blue-50 font-semibold'
+                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Users className="w-4 h-4" />
+                      Lớp của tôi
+                    </Link>
+                  )}
 
                   {user?.role === 'STUDENT' && LEARNER_TOOLS_LINK_ENABLED && (
                     <Link
@@ -267,7 +300,7 @@ export const Navbar: React.FC = () => {
               </div>
             )}
             <button type="button" aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={mobileMenuOpen} aria-controls="main-navigation"
-              onClick={() => setMobileMenuOpen((open) => !open)} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden">
+              onClick={() => setMobileMenuOpen((open) => !open)} className={`flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 ${isStaff ? 'xl:hidden' : 'md:hidden'}`}>
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>

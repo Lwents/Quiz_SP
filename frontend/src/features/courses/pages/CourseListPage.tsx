@@ -16,6 +16,7 @@ import {
 export const CourseListPage: React.FC = () => {
   const { user } = useAuthStore();
   const isAdmin = user?.role === 'ADMIN';
+  const isStaff = user?.role === 'ADMIN' || user?.role === 'TEACHER';
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [curriculums, setCurriculums] = useState<Record<string, CourseCurriculum>>({});
@@ -230,11 +231,11 @@ export const CourseListPage: React.FC = () => {
                     <FileCheck2 className="w-4 h-4" />
                   </Link>
 
-                  {isAdmin && (
+                  {isStaff && (
                     <Link
                       to="/teacher/subjects"
                       className="p-2.5 text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-xl transition border border-slate-200 bg-white"
-                      title="Quản lý môn học (Admin)"
+                      title="Quản lý môn học"
                     >
                       <Settings className="w-4 h-4" />
                     </Link>
