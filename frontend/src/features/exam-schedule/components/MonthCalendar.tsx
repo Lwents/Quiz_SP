@@ -31,7 +31,7 @@ export const MonthCalendar: React.FC<{ events: ExamEvent[]; today: string }> = (
   const [ty, tm, td] = today.split('-').map(Number);
 
   return (
-    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" aria-label="Lịch tháng">
+    <section className="min-w-0 rounded-[28px] bg-white p-4 sm:p-6" aria-label="Lịch tháng">
       {months.map(({ year, month }, index) => {
         const first = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
         const offset = (first + 6) % 7;

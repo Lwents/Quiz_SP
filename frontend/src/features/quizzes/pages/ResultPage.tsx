@@ -1,3 +1,4 @@
+import { ResultHero } from '../components/ResultHero';
 import { AIPracticeQuestion, AIPracticeData } from '../components/AIPracticeQuestion';
 import { fetchPinnedIds, setPin } from '../../pins/api';
 import { toast } from '../../../shared/stores/toastStore';
@@ -13,11 +14,9 @@ import { QuestionContent } from '../../../shared/components/QuestionContent';
 import {
   CheckCircle2,
   XCircle,
-  Clock,
-  Award,
-  RotateCcw,
   ArrowLeft,
   HelpCircle,
+  RotateCcw,
   Sparkles,
   ChevronDown,
   ChevronUp,
@@ -546,12 +545,6 @@ export const ResultPage: React.FC = () => {
     );
   }
 
-  const formatSeconds = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m} phút ${s} giây`;
-  };
-
   const reviews = result.questions_review || [];
   const hasAnswer = (answer: unknown): boolean => {
     if (answer === null || answer === undefined) return false;
@@ -582,77 +575,7 @@ export const ResultPage: React.FC = () => {
         <ArrowLeft className="w-4 h-4" /> Quay lại danh sách bài tập
       </button>
 
-      {/* Summary Score Card */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-8 shadow-xs mb-8 text-center relative overflow-hidden">
-        <div
-          className={`absolute top-0 left-0 right-0 h-3 ${
-            result.passed ? 'bg-emerald-500' : 'bg-rose-500'
-          }`}
-        ></div>
-
-        <div className="inline-flex p-4 rounded-full bg-slate-50 border border-slate-100 mb-4">
-          <Award className={`w-10 h-10 ${result.passed ? 'text-emerald-600' : 'text-rose-600'}`} />
-        </div>
-
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-1">{result.quiz_title}</h1>
-        <p className="text-slate-500 text-sm mb-6">Kết quả làm bài kiểm tra trực tuyến</p>
-
-        <div className="flex items-baseline justify-center gap-2 mb-2">
-          <span className="text-5xl sm:text-6xl font-black text-slate-900 tracking-tight">
-            {result.score}
-          </span>
-          <span className="text-2xl font-bold text-slate-400">/ {result.max_score}</span>
-        </div>
-
-        <div className="inline-block px-4 py-1.5 rounded-full text-sm font-bold bg-blue-50 text-blue-700 mb-8">
-          Đạt {result.percentage}% • {result.passed ? 'ĐẠT (PASS)' : 'CHƯA ĐẠT'}
-        </div>
-
-        {/* Breakdown Stats Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto pt-6 border-t border-slate-100">
-          <div className="bg-emerald-50/60 p-3.5 rounded-2xl border border-emerald-100">
-            <div className="flex items-center justify-center gap-1 text-emerald-700 font-bold text-lg">
-              <CheckCircle2 className="w-5 h-5" />
-              <span>{result.correct_count}</span>
-            </div>
-            <span className="text-xs text-emerald-800 font-medium">Số câu đúng</span>
-          </div>
-
-          <div className="bg-rose-50/60 p-3.5 rounded-2xl border border-rose-100">
-            <div className="flex items-center justify-center gap-1 text-rose-700 font-bold text-lg">
-              <XCircle className="w-5 h-5" />
-              <span>{result.incorrect_count}</span>
-            </div>
-            <span className="text-xs text-rose-800 font-medium">Số câu sai</span>
-          </div>
-
-          <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
-            <div className="flex items-center justify-center gap-1 text-slate-700 font-bold text-lg">
-              <HelpCircle className="w-5 h-5" />
-              <span>{result.unanswered_count}</span>
-            </div>
-            <span className="text-xs text-slate-600 font-medium">Chưa trả lời</span>
-          </div>
-
-          <div className="bg-blue-50/60 p-3.5 rounded-2xl border border-blue-100">
-            <div className="flex items-center justify-center gap-1 text-blue-700 font-bold text-lg">
-              <Clock className="w-5 h-5" />
-              <span>{formatSeconds(result.duration_seconds)}</span>
-            </div>
-            <span className="text-xs text-blue-800 font-medium">Thời gian thi</span>
-          </div>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center justify-center gap-3 mt-8">
-          <Link
-            to={`/practice/${result.quiz_id}`}
-            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition shadow-xs flex items-center gap-2 cursor-pointer"
-          >
-            <RotateCcw className="w-4 h-4" /> Làm lại bài này
-          </Link>
-        </div>
-      </div>
+      <ResultHero result={result} />
 
       {/* Detailed Review Section */}
       {reviews.length > 0 && (

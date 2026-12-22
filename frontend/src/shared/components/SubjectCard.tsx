@@ -1,0 +1,76 @@
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowRight, Lock } from 'lucide-react';
+import { growingArt } from '../motion/growArt';
+import { SubjectArt, subjectLook } from './SubjectArt';
+
+const tint = (name: string, code?: string) => ({ '--subject': subjectLook(name, code).color }) as CSSProperties;
+
+type CardProps = {
+  name: string;
+  code: string;
+  note: ReactNode;
+  /** Shows how much of the course is done. */
+  percent?: number;
+  locked?: boolean;
+  action: string;
+  /** The button. `picture` is the card itself, for growArt. */
+  onAction: (picture: HTMLElement) => void;
+  /** Tapping the rest of the card. Without it the whole card does the same as the button. */
+  onOpen?: () => void;
+  /** Small corner link, such as course settings for teachers. */
+  corner?: ReactNode;
+};
+
+/** A course as a picture card: its own drawing and colour, with the facts on a glass label. */
+export function SubjectCard({ name, code, note, percent, locked, action, onAction, onOpen, corner }: CardProps) {
+  const card = (event: React.MouseEvent) => event.currentTarget.closest<HTMLElement>('[data-subject-card]')!;
+  return (
+    <article data-subject-card className="subject-card" style={tint(name, code)}>
+      <SubjectArt name={name} code={code} className="absolute inset-0 -z-10 size-full" />
+      <button type="button" className="absolute inset-0 cursor-pointer rounded-[inherit]" aria-label={onOpen ? `Xem nhanh môn ${name}` : `${action}: ${name}`}
+        onClick={(event) => (onOpen ? onOpen() : onAction(card(event)))} />
+      {corner && <div className="absolute right-3 top-3">{corner}</div>}
+      <div className="subject-label pointer-events-none absolute inset-x-3 bottom-3 rounded-[20px] p-4">
+        <h3 className="line-clamp-2 text-lg font-bold leading-snug text-balance">{name}</h3>
+        <div className="mt-2.5 flex items-end justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-sm font-medium">{locked && <Lock className="size-4 shrink-0" />}{note}</p>
+            {percent !== undefined && (
+              <div className="mt-2 h-1.5 max-w-40 overflow-hidden rounded-full bg-white/25" role="progressbar" aria-label="Đã học" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full rounded-full bg-white" style={{ width: `${percent}%` }} />
+              </div>
+            )}
+          </div>
+          <button type="button" onClick={(event) => onAction(card(event))} className="subject-action pointer-events-auto" aria-label={`${action}: ${name}`}>
+            {action} <ArrowRight className="size-4" />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** The banner of a course page. A card's picture grows into it (see growArt). */
+export function SubjectHero({ name, code, back, children }: { name: string; code?: string; back: ReactNode; children?: ReactNode }) {
+  const [grown] = useState(growingArt);
+  return (
+    <header data-subject-hero className="subject-hero" style={tint(name, code)}>
+      <SubjectArt wide name={name} code={code} className={`subject-hero-art ${grown ? 'art-still' : ''}`} />
+      <div className="relative max-w-2xl">
+        <div className="text-sm font-semibold">{back}</div>
+        <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl">{name}</h1>
+        {children}
+      </div>
+    </header>
+  );
+}
+
+/** Placeholder cards shown while the courses load. */
+export function SubjectCardsLoading({ label }: { label: string }) {
+  return (
+    <div role="status" className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <span className="sr-only">{label}</span>
+      {[0, 1, 2].map((key) => <div key={key} className="skeleton h-[340px] rounded-[28px]" />)}
+    </div>
+  );
+}

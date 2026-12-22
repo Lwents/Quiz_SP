@@ -7,6 +7,7 @@ import { apiClient } from '../../../shared/api/client';
 import { AttemptStart } from '../../../shared/types';
 import { getQuestionRenderer } from '../../question/question-registry';
 import { QuestionContent } from '../../../shared/components/QuestionContent';
+import { Sky } from '../../../shared/components/Sky';
 import {
   Clock,
   Bookmark,
@@ -25,6 +26,9 @@ export const QuizPlayerPage: React.FC = () => {
 
   const [attempt, setAttempt] = useState<AttemptStart | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
+  /** 1: the next question comes in from the right. -1: going back. */
+  const [direction, setDirection] = useState(1);
+  const goTo = (index: number) => { setDirection(index < currentIndex ? -1 : 1); setCurrentIndex(index); };
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [markedReview, setMarkedReview] = useState<Record<string, boolean>>({});
   const [timeLeft, setTimeLeft] = useState<number>(0);
@@ -296,12 +300,17 @@ export const QuizPlayerPage: React.FC = () => {
   ).length;
   const unansweredCount = totalQuestions - answeredCount;
 
+  // The sun sets when the time is up or every question is answered, whichever comes first.
+  const timeUsed = attempt.duration_minutes > 0 ? 1 - timeLeft / (attempt.duration_minutes * 60) : 0;
+  const day = Math.max(0.08, timeUsed, (answeredCount / Math.max(1, totalQuestions)) * 0.92);
+
   const Renderer = currentQuestion ? getQuestionRenderer(currentQuestion.type) : null;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col overflow-x-clip">
+      <Sky progress={day} className="fixed inset-0" />
       {/* Top Header Bar for Quiz Player (Sticky below Navbar at top-16) */}
-      <div className="bg-white border-b border-slate-200 sticky top-16 z-30 px-4 py-3 shadow-xs">
+      <div className="sticky top-16 z-30 rounded-b-[24px] bg-(--soft-ground) px-4 pb-3 pt-2 shadow-[0_10px_24px_-18px_#0f172a80]">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
             <button
@@ -357,11 +366,11 @@ export const QuizPlayerPage: React.FC = () => {
       </div>
 
       {/* Main Workspace */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative py-6 flex-1 w-full grid grid-cols-1 md:grid-cols-12 gap-6">
         {/* Left Column: Question Area */}
         <div className="min-w-0 md:col-span-8 flex flex-col">
           {currentQuestion && (
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-8 shadow-xs min-w-0 flex-1 flex flex-col">
+            <div className="flex min-w-0 flex-1 flex-col rounded-[28px] bg-white p-5 shadow-[0_24px_50px_-30px_#0f172a99] sm:p-8">
               {/* Question Meta Bar */}
               <div className="flex flex-wrap gap-2 items-center justify-between pb-4 mb-6 border-b border-slate-100">
                 <div className="flex items-center gap-2">
@@ -387,15 +396,16 @@ export const QuizPlayerPage: React.FC = () => {
                 </button>
               </div>
 
+              <div key={currentQuestion.id} className="question-in flex-1" style={{ '--from': direction } as React.CSSProperties}>
               {/* Question Content */}
               <QuestionContent
                 content={currentQuestion.content}
                 imageUrl={currentQuestion.config?.image_url}
-                className="text-slate-900 text-base sm:text-lg font-medium leading-relaxed mb-6 sm:mb-8"
+                className="text-slate-900 text-lg sm:text-xl font-semibold leading-relaxed mb-6 sm:mb-8"
               />
 
               {/* Question Interactive Component */}
-              <div className="flex-1 mb-8">
+              <div className="mb-8">
                 {Renderer && (
                   <Renderer
                     key={currentQuestion.id}
@@ -405,14 +415,15 @@ export const QuizPlayerPage: React.FC = () => {
                   />
                 )}
               </div>
+              </div>
 
               {/* Pagination Controls */}
               <div className="flex flex-wrap gap-2 items-center justify-between pt-6 border-t border-slate-100">
                 <button
                   type="button"
                   disabled={currentIndex === 0}
-                  onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-                  className="px-3 sm:px-4 min-h-11 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-sm rounded-xl transition flex items-center gap-2 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer"
+                  onClick={() => goTo(Math.max(0, currentIndex - 1))}
+                  className="px-3 sm:px-4 min-h-12 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-sm rounded-full transition flex items-center gap-2 disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" /> Câu trước
                 </button>
@@ -420,8 +431,8 @@ export const QuizPlayerPage: React.FC = () => {
                 <button
                   type="button"
                   disabled={currentIndex === totalQuestions - 1}
-                  onClick={() => setCurrentIndex((prev) => Math.min(totalQuestions - 1, prev + 1))}
-                  className="px-3 sm:px-5 min-h-11 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition shadow-xs flex items-center gap-2 disabled:opacity-30 cursor-pointer"
+                  onClick={() => goTo(Math.min(totalQuestions - 1, currentIndex + 1))}
+                  className="px-3 sm:px-5 min-h-12 py-2 bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm rounded-full transition flex items-center gap-2 disabled:opacity-30 cursor-pointer"
                 >
                   Câu tiếp theo <ArrowRight className="w-4 h-4" />
                 </button>
@@ -432,7 +443,7 @@ export const QuizPlayerPage: React.FC = () => {
 
         {/* Right Column: Question Navigator Palette (Desktop) */}
         <div className="hidden md:block md:col-span-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs sticky top-36">
+          <div className="sticky top-36 rounded-[28px] bg-white p-6 shadow-[0_24px_50px_-30px_#0f172a99]">
             <h3 className="font-bold text-slate-900 text-sm mb-4 flex items-center justify-between">
               <span>Bảng danh sách câu hỏi</span>
               <span className="text-xs font-normal text-slate-500">{totalQuestions} câu</span>
@@ -453,12 +464,12 @@ export const QuizPlayerPage: React.FC = () => {
                   <button
                     key={q.id}
                     type="button"
-                    onClick={() => setCurrentIndex(idx)}
+                    onClick={() => goTo(idx)}
                     className={`relative py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center cursor-pointer ${
                       isCurrent
                         ? 'ring-2 ring-blue-600 ring-offset-2 bg-blue-600 text-white shadow-xs'
                         : isAnswered
-                        ? 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'
+                        ? 'bg-sky-200 text-sky-950 hover:bg-sky-300'
                         : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -478,7 +489,7 @@ export const QuizPlayerPage: React.FC = () => {
                 <span>Đang làm hiện tại</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded-md bg-blue-50 border border-blue-200"></span>
+                <span className="w-3.5 h-3.5 rounded-md bg-sky-200"></span>
                 <span>Đã trả lời ({answeredCount})</span>
               </div>
               <div className="flex items-center gap-2">
@@ -523,14 +534,14 @@ export const QuizPlayerPage: React.FC = () => {
                     key={q.id}
                     type="button"
                     onClick={() => {
-                      setCurrentIndex(idx);
+                      goTo(idx);
                       setMobileDrawerOpen(false);
                     }}
                     className={`relative py-3 rounded-xl text-xs font-bold ${
                       isCurrent
                         ? 'bg-blue-600 text-white'
                         : isAnswered
-                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                        ? 'bg-sky-200 text-sky-950'
                         : 'bg-slate-50 text-slate-600 border border-slate-200'
                     }`}
                   >

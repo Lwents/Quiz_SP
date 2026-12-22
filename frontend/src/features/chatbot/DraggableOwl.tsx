@@ -14,7 +14,8 @@ const readOffset = (): Offset => {
     const saved = JSON.parse(localStorage.getItem(POSITION_KEY) || 'null');
     if (Number.isFinite(saved?.right) && Number.isFinite(saved?.bottom)) return saved;
   } catch { /* use the default corner */ }
-  return { right: 16, bottom: 16 };
+  // On a phone the tab bar of learners sits along the bottom edge.
+  return { right: 16, bottom: window.innerWidth < 768 ? 96 : 16 };
 };
 
 /** Keep the button fully on screen, e.g. after the phone is rotated. */

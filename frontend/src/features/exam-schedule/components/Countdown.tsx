@@ -17,7 +17,7 @@ function useNow(): number {
 
 /**
  * Live countdown to the exam, ticking every second.
- * `hero` shows four big tiles (days, hours, minutes, seconds); `inline` is a one-line clock for list rows.
+ * `hero` shows four big figures (days, hours, minutes, seconds) in the colour of the text around them; `inline` is a one-line clock for list rows.
  */
 export const Countdown: React.FC<{
   date: string;
@@ -52,15 +52,15 @@ export const Countdown: React.FC<{
 
   return (
     <div role="timer" aria-label={spoken}>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="flex gap-5 sm:gap-7">
         {units.map((u) => (
-          <div key={u.label} className="rounded-xl bg-slate-100 py-2.5 text-center">
-            <div className="font-mono text-2xl font-bold tabular-nums text-slate-900 sm:text-3xl">{pad(u.value)}</div>
-            <div className="mt-0.5 text-[11px] font-medium text-slate-500">{u.label}</div>
+          <div key={u.label}>
+            <div className="text-4xl font-extrabold leading-none tracking-tight tabular-nums sm:text-5xl">{pad(u.value)}</div>
+            <div className="mt-1 text-sm font-medium">{u.label.toLowerCase()}</div>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-xs text-slate-500">{caption}</p>
+      <p className="mt-2 text-sm font-medium">{caption}</p>
     </div>
   );
 };

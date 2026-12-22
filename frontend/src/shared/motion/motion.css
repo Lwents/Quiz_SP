@@ -22,7 +22,7 @@
 .morphing .stagger > *, .morphing .roll-strip { animation-play-state: paused; }
 
 /* ---- Rolling figures ---- */
-.roll { font-variant-numeric: tabular-nums; }
+.roll { line-height: 1.2em; font-variant-numeric: tabular-nums; }
 .roll-digit { display: inline-block; height: 1.2em; line-height: 1.2em; overflow: hidden; vertical-align: bottom; }
 .roll-strip { display: flex; flex-direction: column; translate: 0 calc(var(--digit) * -1.2em); animation: roll 900ms calc(200ms + var(--place) * 70ms) cubic-bezier(0.2, 0.75, 0.2, 1) backwards; }
 @keyframes roll { from { translate: 0 0; } }

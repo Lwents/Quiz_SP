@@ -6,14 +6,14 @@ import { errorMessage, examApi, formatDay, whenLabel, type ExamEvent, type Subje
 import { Countdown } from './Countdown';
 import { ExamRows, ReminderPicker, newRow, type DraftRow } from './ExamRows';
 
-// One accent per state: a thin stripe and a small chip, never a filled block.
-const TONE: Record<Urgency, { stripe: string; chip: string }> = {
-  done: { stripe: 'border-l-emerald-500', chip: 'bg-emerald-50 text-emerald-700' },
-  past: { stripe: 'border-l-slate-300', chip: 'bg-slate-100 text-slate-500' },
-  today: { stripe: 'border-l-red-500', chip: 'bg-red-50 text-red-700' },
-  urgent: { stripe: 'border-l-red-500', chip: 'bg-red-50 text-red-700' },
-  soon: { stripe: 'border-l-amber-500', chip: 'bg-amber-50 text-amber-700' },
-  later: { stripe: 'border-l-slate-300', chip: 'bg-slate-100 text-slate-600' },
+// One small chip per state.
+const CHIP: Record<Urgency, string> = {
+  done: 'bg-emerald-100 text-emerald-900',
+  past: 'bg-slate-100 text-slate-600',
+  today: 'bg-red-100 text-red-900',
+  urgent: 'bg-red-100 text-red-900',
+  soon: 'bg-amber-100 text-amber-900',
+  later: 'bg-slate-100 text-slate-700',
 };
 
 /** One exam as a quiet row. Details (study tip, email reminders, edit, delete) open on demand. */
@@ -27,7 +27,7 @@ export const EventCard: React.FC<{
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<DraftRow[] | null>(null);
-  const tone = TONE[event.urgency];
+  const chip = CHIP[event.urgency];
   const live = !event.studied && event.days_left >= 0;
   const meta = [formatDay(event.exam_date), event.start_time, event.room, event.exam_form].filter(Boolean).join('  ·  ');
 
@@ -64,7 +64,7 @@ export const EventCard: React.FC<{
   };
 
   return (
-    <li className={`overflow-hidden rounded-xl border border-l-4 border-slate-200 bg-white ${tone.stripe}`}>
+    <li className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="flex items-center gap-3 p-3 sm:px-4 sm:py-3.5">
         <button type="button" disabled={busy} aria-pressed={event.studied}
           aria-label={event.studied ? `Bỏ đánh dấu đã ôn xong môn ${event.subject_name}` : `Đánh dấu đã ôn xong môn ${event.subject_name}`}
@@ -80,7 +80,7 @@ export const EventCard: React.FC<{
           </span>
           <span className="hidden shrink-0 text-right sm:block">
             {live ? <Countdown date={event.exam_date} time={event.start_time} variant="inline" /> : (
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone.chip}`}>{event.studied ? 'Đã ôn xong' : whenLabel(event.days_left)}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${chip}`}>{event.studied ? 'Đã ôn xong' : whenLabel(event.days_left)}</span>
             )}
           </span>
           <ChevronDown className={`size-4 shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} aria-hidden />
@@ -91,7 +91,7 @@ export const EventCard: React.FC<{
         <div className="space-y-4 border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:pl-[3.75rem]">
           <div className="flex flex-wrap items-center gap-3 sm:hidden">
             {live ? <Countdown date={event.exam_date} time={event.start_time} variant="inline" /> : (
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${tone.chip}`}>{event.studied ? 'Đã ôn xong' : whenLabel(event.days_left)}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${chip}`}>{event.studied ? 'Đã ôn xong' : whenLabel(event.days_left)}</span>
             )}
           </div>
 

@@ -10,6 +10,7 @@ import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
 import { homePath } from './shared/auth/homePath';
 import { morphRunning, prefersReducedMotion } from './shared/motion/morph';
+import { growingArt } from './shared/motion/growArt';
 import type { UserRole } from './shared/types';
 
 // Each page is its own chunk, downloaded the first time it is opened.
@@ -167,9 +168,10 @@ const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const isNetworkLab = pathname.startsWith('/network-lab');
+  const hasTabBar = useAuthStore((state) => state.user?.role === 'STUDENT') && !pathname.startsWith('/practice/');
   // Opacity only: a transform here would move the fixed bars of a page while it fades in.
   useEffect(() => {
-    if (morphRunning() || prefersReducedMotion()) return;
+    if (morphRunning() || growingArt() || prefersReducedMotion()) return;
     mainRef.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
   }, [pathname]);
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
@@ -178,7 +180,7 @@ const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     <PopupAnnouncements />
     <ChatWidget />
     {!isNetworkLab && !isLogin && <Navbar />}
-    <main ref={mainRef} className={isNetworkLab ? '' : 'flex-1'}>{children}</main>
+    <main ref={mainRef} className={isNetworkLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>{children}</main>
   </div>;
 };
 

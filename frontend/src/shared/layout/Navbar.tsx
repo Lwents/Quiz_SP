@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { Logo } from '../components/Logo';
@@ -6,20 +6,16 @@ import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
 import { homePath } from '../auth/homePath';
 import { morphTransition } from '../motion/morph';
-import { LEARNER_TOOLS_LINK_ENABLED } from './menuFlags';
+import { STUDENT_TABS, navItems } from './navItems';
+import { StudentTabBar } from './StudentTabBar';
 import {
   BookOpen,
   LogOut,
-  Layers,
-  GraduationCap,
   UserRound,
   BarChart3,
-  Inbox,
   Menu,
   Wrench,
   X,
-  CalendarClock,
-  Users,
 } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
@@ -52,11 +48,30 @@ export const Navbar: React.FC = () => {
 
   const isTeacher = user?.role === 'TEACHER';
   const isAdmin = user?.role === 'ADMIN';
+  const isStudent = user?.role === 'STUDENT';
   const home = homePath(user?.role);
+  const items = navItems(user?.role);
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  // The pill behind the current page slides to the next one.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    const pill = pillRef.current;
+    if (!nav || !pill) return;
+    const place = () => {
+      const current = nav.querySelector<HTMLElement>('[aria-current]');
+      pill.style.opacity = current ? '1' : '0';
+      if (current) { pill.style.width = `${current.offsetWidth}px`; pill.style.transform = `translate(${current.offsetLeft}px, 0)`; }
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [location.pathname, user?.role]);
   // The teacher menu is longer, so it needs a wider screen before it fits on one line.
   const wideNav = isTeacher
-    ? 'xl:static xl:flex xl:max-h-none xl:flex-row xl:items-center xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none'
-    : 'md:static md:flex md:max-h-none md:flex-row md:items-center md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none';
+    ? 'xl:relative xl:inset-auto xl:flex xl:max-h-none xl:flex-row xl:items-center xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none'
+    : 'md:relative md:inset-auto md:flex md:max-h-none md:flex-row md:items-center md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none';
 
   const handleGuardedNav = (e: React.MouseEvent, targetPath: string) => {
     if (isInQuiz) {
@@ -98,154 +113,22 @@ export const Navbar: React.FC = () => {
               <span className="sm:hidden"><Logo size="sm" showSubtitle={false} /></span>
             </Link>
 
-            <nav id="main-navigation" data-reveal="children" aria-label="Điều hướng chính"
+            <nav ref={navRef} id="main-navigation" data-reveal="children" aria-label="Điều hướng chính"
               onClick={(event) => { if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false); }}
               className={`${mobileMenuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-slate-200 bg-white p-3 text-sm font-medium shadow-lg ${wideNav}`}>
-              {isAdmin ? (
-                /* Quản trị viên chỉ lo tài khoản và hệ thống */
-                <Link
-                  to="/admin/analytics"
-                  onClick={(e) => handleGuardedNav(e, '/admin/analytics')}
-                  className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                    location.pathname.startsWith('/admin/analytics')
-                      ? 'text-blue-600 bg-blue-50 font-semibold'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                  }`}
-                >
-                  <BarChart3 className="w-4 h-4" />
-                  Quản trị hệ thống
-                </Link>
-              ) : isTeacher ? (
-                /* Giáo viên lo nội dung môn, lớp và đề */
-                <>
-                  <Link
-                    to="/teacher"
-                    onClick={(e) => handleGuardedNav(e, '/teacher')}
-                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                      location.pathname === '/teacher' || location.pathname.startsWith('/teacher/quizzes')
-                        ? 'text-blue-600 bg-blue-50 font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <BookOpen className="w-4 h-4" />
-                    Quản lý đề thi
+              <span ref={pillRef} aria-hidden="true" className={`nav-pill absolute left-0 top-1/2 hidden h-9 -translate-y-1/2 rounded-full bg-blue-50 ${isTeacher ? 'xl:block' : 'md:block'}`} />
+              {items.map((item) => {
+                const active = item.active(location.pathname);
+                return (
+                  <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined} onClick={(event) => handleGuardedNav(event, item.to)}
+                    className={`relative flex items-center gap-2 rounded-full px-3.5 py-2 transition-colors ${active
+                      ? `bg-blue-50 font-semibold text-blue-600 ${isTeacher ? 'xl:bg-transparent' : 'md:bg-transparent'}`
+                      : 'text-slate-600 hover:text-slate-900'}`}>
+                    <item.icon className="size-4" />
+                    {item.label}
                   </Link>
-
-                  <Link
-                    to="/teacher/subjects"
-                    onClick={(e) => handleGuardedNav(e, '/teacher/subjects')}
-                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                      location.pathname.startsWith('/teacher/subjects')
-                        ? 'text-blue-600 bg-blue-50 font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <Layers className="w-4 h-4" />
-                    Môn học & Chủ đề
-                  </Link>
-
-                  <Link
-                    to="/teacher/classes"
-                    onClick={(e) => handleGuardedNav(e, '/teacher/classes')}
-                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                      location.pathname.startsWith('/teacher/classes')
-                        ? 'text-blue-600 bg-blue-50 font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <Users className="w-4 h-4" />
-                    Lớp học
-                  </Link>
-
-                  <Link
-                    to="/teacher/answer-suggestions"
-                    onClick={(e) => handleGuardedNav(e, '/teacher/answer-suggestions')}
-                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                      location.pathname.startsWith('/teacher/answer-suggestions')
-                        ? 'text-blue-600 bg-blue-50 font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <Inbox className="w-4 h-4" />
-                    Đáp án đề xuất
-                  </Link>
-                </>
-              ) : (
-                /* Menu học tập dành riêng cho STUDENT & Khách */
-                <>
-                  <Link
-                    to="/courses"
-                    onClick={(e) => handleGuardedNav(e, '/courses')}
-                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                      location.pathname.startsWith('/courses')
-                        ? 'text-blue-600 bg-blue-50 font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <GraduationCap className="w-4 h-4" />
-                    Khóa học
-                  </Link>
-
-                  <Link
-                    to="/practice"
-                    onClick={(e) => handleGuardedNav(e, '/practice')}
-                    className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                      location.pathname.startsWith('/practice')
-                        ? 'text-blue-600 bg-blue-50 font-semibold'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                    }`}
-                  >
-                    <BookOpen className="w-4 h-4" />
-                    Luyện tập
-                  </Link>
-
-                  {user && (
-                    <Link
-                      to="/classes"
-                      onClick={(e) => handleGuardedNav(e, '/classes')}
-                      className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                        location.pathname.startsWith('/classes')
-                          ? 'text-blue-600 bg-blue-50 font-semibold'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Users className="w-4 h-4" />
-                      Lớp của tôi
-                    </Link>
-                  )}
-
-                  {user?.role === 'STUDENT' && LEARNER_TOOLS_LINK_ENABLED && (
-                    <Link
-                      to="/tools"
-                      onClick={(event) => handleGuardedNav(event, '/tools')}
-                      className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                        location.pathname.startsWith('/tools')
-                          ? 'text-blue-600 bg-blue-50 font-semibold'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Wrench className="w-4 h-4" />
-                      Công cụ
-                    </Link>
-                  )}
-
-                  {user && (
-                    <Link
-                      to="/exam-schedule"
-                      onClick={(e) => handleGuardedNav(e, '/exam-schedule')}
-                      className={`px-3.5 py-2 rounded-full transition-colors flex items-center gap-2 ${
-                        location.pathname.startsWith('/exam-schedule')
-                          ? 'text-blue-600 bg-blue-50 font-semibold'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                      }`}
-                    >
-                      <CalendarClock className="w-4 h-4" />
-                      Lịch thi
-                    </Link>
-                  )}
-
-                </>
-              )}
+                );
+              })}
               {!user && <Link to="/register" className="rounded-lg px-3.5 py-3 text-blue-700 md:hidden">Đăng ký tài khoản</Link>}
             </nav>
           </div>
@@ -304,12 +187,13 @@ export const Navbar: React.FC = () => {
               </div>
             )}
             <button type="button" aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={mobileMenuOpen} aria-controls="main-navigation"
-              onClick={() => setMobileMenuOpen((open) => !open)} className={`flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 ${isTeacher ? 'xl:hidden' : 'md:hidden'}`}>
+              onClick={() => setMobileMenuOpen((open) => !open)} className={`flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 ${isStudent ? 'hidden' : isTeacher ? 'xl:hidden' : 'md:hidden'}`}>
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
       </header>
+      {isStudent && !isInQuiz && <StudentTabBar items={STUDENT_TABS} pathname={location.pathname} />}
 
       {/* Leaving Quiz Confirmation Modal */}
       {showQuizLeaveModal && (
