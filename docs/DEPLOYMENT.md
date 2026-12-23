@@ -4,7 +4,7 @@ Frontend: Cloudflare Pages project `lwent`. Backend and PostgreSQL: Docker Compo
 
 ## GitHub Actions
 
-`.github/workflows/deploy.yml` tests the backend and builds the frontend on pull requests. Pushes to `main` and manual workflow runs also deploy the backend and then publish the frontend.
+`.github/workflows/deploy.yml` runs Rust formatting, Clippy, tests, a Linux x86-64 release build and a Docker smoke test with isolated PostgreSQL, then tests and builds the frontend on pull requests. Pushes to `main` and manual workflow runs also deploy the backend and then publish the frontend.
 
 Repository variables:
 
@@ -24,7 +24,7 @@ The workflow uses Wrangler on the GitHub runner to publish the built frontend. C
 
 Keep runtime credentials in `/opt/quiz-sp/.env` with mode `0600`. Configure `POSTGRES_SERVER=db`, `POSTGRES_PORT=5432`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, a random `SECRET_KEY`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, optional `ADMIN_LOGIN_USERNAME`, and `CORS_ORIGINS` as a JSON list of allowed frontend origins.
 
-Install `scripts/deploy-backend.sh` as `/usr/local/sbin/quiz-sp-actions-deploy`, owned by root and executable only by root. Restrict the deployment key in `authorized_keys` with `restrict,command="/usr/local/sbin/quiz-sp-actions-deploy"`. The deployment helper accepts a source archive over SSH stdin, backs up PostgreSQL, updates backend source, builds Docker, and waits for health checks. It preserves `.env` and named data volumes.
+Install `scripts/deploy-backend.sh` as `/usr/local/sbin/quiz-sp-actions-deploy`, owned by root and executable only by root. Restrict the deployment key in `authorized_keys` with `restrict,command="/usr/local/sbin/quiz-sp-actions-deploy"`. The deployment helper accepts the compiled Rust executable, runtime Dockerfile, Compose manifest and TTDPT worker over SSH stdin, backs up PostgreSQL, updates the deployment files, builds Docker images, and waits for health checks. It preserves `.env` and named data volumes.
 
 ```sh
 cd /opt/quiz-sp
@@ -33,7 +33,7 @@ docker compose -f compose.production.yaml ps
 docker compose -f compose.production.yaml logs --tail 100 backend
 ```
 
-The API listens only on VPS loopback port 8000. PostgreSQL has no published host port. Configure Nginx HTTPS to proxy `/quiz/` to `http://127.0.0.1:8000/`, stripping the prefix and forwarding the original host and scheme. The API runs with root path `/quiz`; health is `/quiz/health`.
+The API listens only on VPS loopback port 8000. PostgreSQL has no published host port. Configure Nginx HTTPS to proxy `/quiz/` to `http://127.0.0.1:8000/`, stripping the prefix and forwarding the original host and scheme. The API runs with root path `/quiz`; health is `/quiz/health` and reports `"backend":"rust"`. The Compose service retains the name `backend`. SQLx runs embedded migrations during startup. Keep `SECRET_KEY` unchanged when upgrading an existing database.
 
 Database and uploaded media persist in named volumes. Never use `docker compose down --volumes` unless deliberately deleting all application data. Pre-deployment backups are stored privately under `/opt/quiz-sp/backups/`.
 

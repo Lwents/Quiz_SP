@@ -101,6 +101,17 @@ function quizOrigin(id: string) {
   return '50% 50%';
 }
 
+function submitOrigin() {
+  const buttons = document.querySelectorAll<HTMLElement>('[data-quiz-submit]');
+  for (const button of buttons) {
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    if (box.width && box.height && x > 0 && x < innerWidth && y > 0 && y < innerHeight) return x + 'px ' + y + 'px';
+  }
+  return '50% 42%';
+}
+
 const loading = () => document.querySelector('[data-page-loading], main .skeleton, main [role=status] .animate-spin');
 
 async function settled() {
@@ -166,9 +177,10 @@ export function usePageMotion() {
       setShown(location);
       return;
     }
-    const entering = way === 'forward' && quizId(location);
+    const entering = (way === 'forward' || from.pathname.startsWith('/results/')) && quizId(location);
+    const submitting = Boolean(quizId(from)) && location.pathname.startsWith('/results/');
     const leaving = way === 'back' && quizId(from);
-    const origin = entering ? quizOrigin(entering) : 'center';
+    const origin = entering ? quizOrigin(entering) : submitting ? submitOrigin() : 'center';
     const restore = async () => {
       await settled();
       if (latest.current === location) window.scrollTo(0, scrollY);
@@ -203,8 +215,8 @@ export function usePageMotion() {
     const root = document.documentElement;
     root.dataset.way = way;
     root.toggleAttribute('data-admin-swap', from.pathname === '/admin/analytics' && location.pathname === from.pathname);
-    if (entering || leaving) {
-      root.dataset.quizMotion = entering ? 'open' : 'close';
+    if (entering || leaving || submitting) {
+      root.dataset.quizMotion = entering ? 'open' : submitting ? 'submit' : 'close';
       root.style.setProperty('--quiz-origin', origin);
     } else delete root.dataset.quizMotion;
     const lessonCount = [from, location].filter((page) => page.pathname.includes('/lessons/')).length;

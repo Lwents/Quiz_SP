@@ -28,7 +28,7 @@ export function ResultHero({ result }: { result: AttemptResult }) {
             </div>
           ))}
         </dl>
-        <Link to={`/practice/${result.quiz_id}`} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-blue-700 px-6 font-bold text-white hover:bg-blue-800"><RotateCcw className="size-4" /> Làm lại</Link>
+        <Link to={`/practice/${result.quiz_id}`} data-quiz-entry={result.quiz_id} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-blue-700 px-6 font-bold text-white hover:bg-blue-800"><RotateCcw className="size-4" /> Làm lại</Link>
       </div>
     </section>
   );

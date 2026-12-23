@@ -36,3 +36,6 @@ backend/media/
 .DS_Store
 Thumbs.db
 backend/tools/ttdpt-auto/target/
+
+# Compiled production binary staged by CI
+/backend/quiz-server

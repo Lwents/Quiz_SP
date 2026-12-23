@@ -102,6 +102,18 @@ html[data-quiz-motion='close']::view-transition-old(root) {
   animation-name: quiz-expand;
   z-index: 2;
 }
+html[data-quiz-motion='submit']::view-transition-new(root) {
+  transform-origin: var(--quiz-origin);
+  animation-name: quiz-result-bloom;
+  animation-duration: 540ms;
+  animation-timing-function: cubic-bezier(.22,.9,.25,1);
+  z-index: 2;
+}
+html[data-quiz-motion='submit']::view-transition-old(root) {
+  animation-name: quiz-handin;
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(.4,0,.2,1);
+}
 html[data-quiz-motion='close']::view-transition-old(root) {
   animation-direction: reverse;
   animation-timing-function: cubic-bezier(.65,0,.7,1);
@@ -115,6 +127,15 @@ html[data-quiz-motion='open']::view-transition-old(root) { animation-direction: 
   0% { opacity: 0; transform: scale(.045); border-radius: 90px; }
   24% { opacity: 1; }
   100% { opacity: 1; transform: none; border-radius: 0; }
+}
+@keyframes quiz-result-bloom {
+  0% { opacity: 0; transform: scale(.06); border-radius: 84px; }
+  22% { opacity: 1; }
+  100% { opacity: 1; transform: none; border-radius: 0; }
+}
+@keyframes quiz-handin {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-20px) scale(.9); }
 }
 @keyframes quiz-return {
   from { opacity: .38; transform: scale(.86); }

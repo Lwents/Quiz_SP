@@ -38,5 +38,5 @@ pub fn start_workers(app: &App) {
 }
 
 async fn health(State(app): State<App>) -> Json<Value> {
-    Json(json!({"status": "ok", "project": app.settings.project_name}))
+    Json(json!({"status": "ok", "project": app.settings.project_name, "backend": "rust"}))
 }

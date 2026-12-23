@@ -126,7 +126,10 @@
 @media (width < 768px) { .has-tab-bar { padding-bottom: 92px; } }
 
 /* ---- Quiz room ---- */
-.question-in > * { animation: question-in 480ms calc(var(--step, 0) * 55ms) cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+.quiz-palette-in { transform-origin: top center; animation: quiz-panel-bloom 420ms 120ms cubic-bezier(0.22, 1.05, 0.36, 1) backwards; }
+.quiz-card-in { transform-origin: top left; animation: quiz-panel-bloom 440ms 280ms cubic-bezier(0.22, 1.05, 0.36, 1) backwards; }
+@keyframes quiz-panel-bloom { from { opacity: 0; transform: translateY(20px) scale(0.93); } }
+.question-in > * { animation: question-in 460ms calc(var(--enter-delay, 0ms) + var(--step, 0) * 65ms) cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 .question-in > :nth-child(2) { --step: 1; }
 .question-in > :nth-child(3) { --step: 2; }
 @keyframes question-in { from { opacity: 0; transform: translateX(calc(var(--from) * 56px)); } }
@@ -152,7 +155,7 @@
 .score-bar { transform-origin: 50% 100%; animation: art-bar 700ms calc(var(--i) * 50ms) cubic-bezier(0.2, 1, 0.35, 1) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .art-line, .art-bar, .art-dot, .score-bar, .ticket-in, .question-in > * { animation: none; }
+  .art-line, .art-bar, .art-dot, .score-bar, .ticket-in, .quiz-palette-in, .quiz-card-in, .question-in > * { animation: none; }
   .subject-art, .subject-card, .segmented::before, .nav-pill, .tab-bar::before, .choice, .choice-mark svg { transition: none; }
 }
 

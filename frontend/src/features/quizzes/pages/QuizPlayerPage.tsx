@@ -87,7 +87,12 @@ export const QuizPlayerPage: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   /** 1: the next question comes in from the right. -1: going back. */
   const [direction, setDirection] = useState(1);
-  const goTo = (index: number) => { setDirection(index < currentIndex ? -1 : 1); setCurrentIndex(index); };
+  const [hasNavigated, setHasNavigated] = useState(false);
+  const goTo = (index: number) => {
+    setHasNavigated(true);
+    setDirection(index < currentIndex ? -1 : 1);
+    setCurrentIndex(index);
+  };
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [markedReview, setMarkedReview] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
@@ -375,7 +380,7 @@ export const QuizPlayerPage: React.FC = () => {
         {/* Left Column: Question Area */}
         <div className="min-w-0 md:col-span-8 flex flex-col">
           {currentQuestion && (
-            <div className="flex min-w-0 flex-1 flex-col rounded-[28px] bg-white p-5 border border-slate-200 shadow-xs sm:p-8">
+            <div className="quiz-card-in flex min-w-0 flex-1 flex-col rounded-[28px] bg-white p-5 border border-slate-200 shadow-xs sm:p-8">
               {/* Question Meta Bar */}
               <div className="flex flex-wrap gap-2 items-center justify-between pb-4 mb-6 border-b border-slate-100">
                 <div className="flex items-center gap-2">
@@ -417,7 +422,11 @@ export const QuizPlayerPage: React.FC = () => {
                 </div>
               </div>
 
-              <div key={currentQuestion.id} className="question-in flex-1" style={{ '--from': direction } as React.CSSProperties}>
+              <div
+                key={currentQuestion.id}
+                className="question-in flex-1"
+                style={{ '--from': direction, '--enter-delay': hasNavigated ? '0ms' : '420ms' } as React.CSSProperties}
+              >
               {/* Question Content */}
               <QuestionContent
                 content={currentQuestion.content}
@@ -464,7 +473,7 @@ export const QuizPlayerPage: React.FC = () => {
 
         {/* Right Column: Question Navigator Palette (Desktop / iPad) */}
         <div className="hidden md:block md:col-span-4">
-          <div className="sticky top-20 rounded-[28px] bg-white p-4 lg:p-6 border border-slate-200 shadow-xs">
+          <div className="quiz-palette-in sticky top-20 rounded-[28px] bg-white p-4 lg:p-6 border border-slate-200 shadow-xs">
             <h3 className="font-bold text-slate-900 text-sm mb-4 flex items-center justify-between">
               <span>Bảng danh sách câu hỏi</span>
               <span className="text-xs font-normal text-slate-500">{totalQuestions} câu</span>
@@ -628,7 +637,7 @@ export const QuizPlayerPage: React.FC = () => {
 
       {/* Submit Confirmation Modal */}
       {showConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
@@ -657,6 +666,7 @@ export const QuizPlayerPage: React.FC = () => {
               </button>
               <button
                 type="button"
+                data-quiz-submit
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
                 className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl text-sm transition shadow-xs disabled:opacity-60 cursor-pointer"

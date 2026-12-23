@@ -5,7 +5,7 @@ Mã nguồn được chia **theo chức năng** (feature), lấy cảm hứng t�
 cạnh code. Muốn sửa "khóa học" thì mở `features/courses/` ở cả backend lẫn
 frontend, không phải đi tìm trong nhiều thư mục `api/`, `models/`, `pages/`.
 
-## Backend (`backend/app/`)
+## Backend Python cũ (`backend/app/`, lưu tham khảo)
 
 ```
 app/
@@ -81,11 +81,9 @@ PostgreSQL dùng tạm, nếu không sẽ bị bỏ qua:
 
 ## Backend Rust (`server/`)
 
-Bản viết lại của backend bằng Rust (axum, sqlx, PostgreSQL). Nó phục vụ **đúng
-các đường dẫn, kiểu dữ liệu và thông báo lỗi của bản Python**, dùng chung cơ sở
-dữ liệu, nên frontend không phải đổi gì. Website vẫn chạy bản Python cho tới khi
-chuyển `compose.production.yaml` và workflow deploy sang `server/`; trong thời
-gian đó, sửa nghiệp vụ thì sửa ở cả hai bản.
+Backend mặc định trên Docker Compose và VPS dùng Rust (axum, SQLx, PostgreSQL).
+GitHub Actions biên dịch `quiz-server` và đóng gói bằng `backend/Dockerfile`.
+Chạy local bằng `server/Dockerfile`. Cả hai tự áp dụng migration khi khởi động.
 
 ```
 server/
@@ -119,8 +117,8 @@ Phụ thuộc chỉ đi một chiều: `server` → `platform` → `domain`.
 ```bash
 cd server
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
-# Chạy cạnh bản Python, ở http://localhost:8001
-docker compose --profile rust up -d --build server
+# Chạy API ở http://localhost:8001
+docker compose up -d --build server
 ```
 
 Khi đặt sau reverse proxy: `TRUST_PROXY=true` và `ROOT_PATH=/quiz` (thay cho

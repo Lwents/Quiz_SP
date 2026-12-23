@@ -17,49 +17,7 @@ services:
       timeout: 5s
       retries: 5
 
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: quiz_sp_backend
-    restart: unless-stopped
-    environment:
-      POSTGRES_SERVER: db
-      POSTGRES_PORT: 5432
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_DB:-quiz_db}
-      SECRET_KEY: ${SECRET_KEY:?Set a random SECRET_KEY in .env}
-      PROJECT_NAME: ${PROJECT_NAME:-Quiz_SP System}
-      INTEGRATIONS_ENV_FILE: /app/private/integrations.env
-      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:5173}
-      AI_BASE_URL: ${AI_BASE_URL:-http://localhost:8000/v1}
-      AI_API_KEY: ${AI_API_KEY:-}
-      AI_MODEL: ${AI_MODEL:-ag/gemini-3.8-flash-high}
-      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
-      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
-      TTDPT_SERVICE_URL: http://ttdpt:8766
-      TTDPT_SERVICE_TOKEN: ${TTDPT_SERVICE_TOKEN:-}
-      TTDPT_AUTH_UPSTREAM: ${BACKEND_UPSTREAM:-}
-      TTDPT_VERIFICATION_USERNAME: ${TTDPT_VERIFICATION_USERNAME:-}
-      TTDPT_VERIFICATION_PASSWORD: ${TTDPT_VERIFICATION_PASSWORD:-}
-      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-admin@gmail.com}
-      ADMIN_BOOTSTRAP_PASSWORD: ${ADMIN_BOOTSTRAP_PASSWORD:-}
-    ports:
-      - "127.0.0.1:8000:8000"
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - media_data:/app/media
-      - integration_secrets:/app/private
-    networks: [default, ttdpt_network]
-    command: >
-      sh -c "python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"
-
-  # Bản backend viết bằng Rust, chạy cạnh bản Python để so sánh: docker compose --profile rust up -d --build server
   server:
-    profiles: [rust]
     build: ./server
     restart: unless-stopped
     environment:
@@ -74,7 +32,7 @@ services:
       TTDPT_AUTH_UPSTREAM: ${BACKEND_UPSTREAM:-}
       PROJECT_NAME: ${PROJECT_NAME:-Quiz_SP System}
       INTEGRATIONS_ENV_FILE: /app/private/integrations.env
-      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:5173}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:5176}
       AI_BASE_URL: ${AI_BASE_URL:-http://localhost:8000/v1}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-ag/gemini-3.8-flash-high}
@@ -119,12 +77,12 @@ services:
     container_name: quiz_sp_frontend
     restart: unless-stopped
     environment:
-      TTDPT_BACKEND: ${TTDPT_BACKEND:-backend}
-      BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://backend:8000}
+      TTDPT_BACKEND: ${TTDPT_BACKEND:-server}
+      BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://server:8000}
     ports:
-      - "5173:80"
+      - "127.0.0.1:5176:80"
     depends_on:
-      - backend
+      - server
 
 volumes:
   postgres_data:

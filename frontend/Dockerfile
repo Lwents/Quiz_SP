@@ -1,5 +1,5 @@
 # Build stage
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 
 WORKDIR /app
 
@@ -12,8 +12,8 @@ RUN npm run build
 # Production stage
 FROM nginx:alpine
 
-ENV TTDPT_BACKEND=backend
-ENV BACKEND_UPSTREAM=http://backend:8000
+ENV TTDPT_BACKEND=server
+ENV BACKEND_UPSTREAM=http://server:8000
 
 RUN rm -f /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
 

@@ -1,10 +1,9 @@
 # 🎓 Quiz_SP - Hệ Thống Luyện Tập & Trắc Nghiệm Trực Tuyến
 
 Hệ thống Website Full-stack hoàn chỉnh phục vụ thi và luyện tập trắc nghiệm trực tuyến theo đúng đặc tả kiến trúc hiện đại, type-safe và mở rộng linh hoạt:
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS v4, Lucide React, Zustand, React Router v6.
-- **Backend**: Python 3.11, FastAPI, SQLAlchemy 2.0 (Async), Pydantic v2, JWT Auth, Bcrypt.
-- **Backend Rust** (`server/`, đang chờ thay bản Python): axum, sqlx, cùng API và cơ sở dữ liệu.
-- **Database**: PostgreSQL 16 Alpine (Asyncpg driver, UUID, JSONB).
+- **Frontend** dùng React 19, TypeScript, Vite, Tailwind CSS v4, Lucide React, Zustand và React Router v7.
+- **Backend** dùng Rust trong `server/`, với axum và SQLx.
+- **Database** dùng PostgreSQL 16 Alpine (UUID, JSONB).
 - **DevOps**: Docker, Docker Compose đa container, Nginx alpine reverse proxy.
 
 > 📁 Cấu trúc mã nguồn (chia theo chức năng) và quy ước: xem [ARCHITECTURE.md](ARCHITECTURE.md).
@@ -16,6 +15,7 @@ Hệ thống Website Full-stack hoàn chỉnh phục vụ thi và luyện tập 
 Với cơ sở dữ liệu mới, đặt mật khẩu tạo quản trị viên trong file `.env` (file này được Git bỏ qua):
 
 ```dotenv
+SECRET_KEY=<khóa ngẫu nhiên ít nhất 32 ký tự>
 ADMIN_BOOTSTRAP_PASSWORD=<mật khẩu mạnh do bạn tự chọn>
 ```
 
@@ -27,9 +27,9 @@ docker compose up -d --build
 ```
 
 Sau khi khởi động thành công:
-- 🌐 **Frontend (Giao diện người dùng & Giáo viên)**: [http://localhost:5173](http://localhost:5173)
-- ⚙️ **Backend API**: [http://localhost:8000](http://localhost:8000)
-- 📖 **Swagger API Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
+- 🌐 **Frontend (Giao diện người dùng & Giáo viên)**: [http://localhost:5176](http://localhost:5176)
+- ⚙️ **Backend API**: [http://localhost:8001](http://localhost:8001)
+- **Kiểm tra Rust** tại [http://localhost:8001/health](http://localhost:8001/health)
 - 🗄️ **PostgreSQL**: `localhost:5433` (database: `quiz_db`, user: `postgres`, pass: `postgres`)
 
 ---
@@ -50,7 +50,7 @@ Các tài khoản mẫu `student@example.com`, `teacher@example.com` và `admin@
 
 Đặt `BACKEND_UPSTREAM` trong `.env` ở thư mục gốc thành URL backend HTTPS đã triển khai, gồm cả tiền tố đường dẫn nếu có, không thêm dấu `/` cuối. Ví dụ: `BACKEND_UPSTREAM=https://api.example.com/quiz`.
 
-Frontend Docker và Vite sẽ chuyển cả `/api/` và `/media/` tới backend đó. Để `VITE_API_URL` trống khi chạy local để các yêu cầu đi qua proxy. Đây là dùng chung API/database, không phải đồng bộ hai database: mọi thay đổi dữ liệu qua frontend local sẽ ghi trực tiếp lên máy chủ. Bản database local vẫn được giữ riêng; API ở cổng 8000 vẫn là backend local.
+Frontend Docker và Vite sẽ chuyển cả `/api/` và `/media/` tới backend đó. Để `VITE_API_URL` trống khi chạy local để các yêu cầu đi qua proxy. Đây là dùng chung API/database, không phải đồng bộ hai database: mọi thay đổi dữ liệu qua frontend local sẽ ghi trực tiếp lên máy chủ. Bản database local vẫn được giữ riêng; API ở cổng 8001 vẫn là backend local.
 
 Sau khi đổi cấu hình, chạy `docker compose up -d --build --no-deps frontend`, hoặc khởi động lại `npm run dev` trong thư mục `frontend`. Đăng nhập lại bằng tài khoản của website nếu phiên local cũ không còn hợp lệ. Nếu để `BACKEND_UPSTREAM` trống, Docker và Vite trở lại dùng backend local mặc định. Khi dùng chung dữ liệu, local cần kết nối Internet.
 
@@ -62,7 +62,7 @@ Sau khi đổi cấu hình, chạy `docker compose up -d --build --no-deps front
 2. Ở máy đích đã cài cùng phiên bản ứng dụng, mở trang này bằng tài khoản admin tạm thời, chọn tệp và bấm **Xem trước bản sao lưu**. Kiểm tra ngày tạo cùng số tài khoản, khóa học, câu hỏi và bài làm.
 3. Sao lưu dữ liệu hiện có ở máy đích nếu cần giữ lại. Nhập `KHOI PHUC`, bấm **Khôi phục và thay thế dữ liệu**, rồi đăng nhập lại bằng tài khoản trong bản sao lưu.
 
-Khôi phục thay thế toàn bộ dữ liệu của ứng dụng trong một giao dịch; tệp sai hoặc thao tác thất bại không làm thay đổi dữ liệu cũ. Tệp chứa cả thông tin cá nhân và mã băm mật khẩu, nên không đăng công khai. Giới hạn tệp là 50 MB. Khóa API, JWT secret, biến `.env` và tệp bên ngoài được nhúng bằng URL không được sao lưu; hãy cấu hình lại chúng trên máy đích. Máy chủ chỉ nạp dữ liệu mẫu khi cơ sở dữ liệu trống, nên khởi động lại sau khôi phục không tạo lại dữ liệu mẫu.
+Khôi phục thay thế toàn bộ dữ liệu của ứng dụng trong một giao dịch; tệp sai hoặc thao tác thất bại không làm thay đổi dữ liệu cũ. Tệp chứa cả thông tin cá nhân và mã băm mật khẩu, nên không đăng công khai. Giới hạn tệp là 50 MB. Khóa API, JWT secret, biến `.env` và tệp bên ngoài được nhúng bằng URL không được sao lưu; hãy cấu hình lại chúng trên máy đích. Máy chủ chỉ tạo quản trị viên đầu tiên khi cơ sở dữ liệu trống.
 
 ---
 
@@ -86,14 +86,11 @@ Mã Rust và hướng dẫn chạy riêng nằm tại [backend/tools/ttdpt-auto]
 docker compose --profile ttdpt up -d --build
 ```
 
-Để dùng cầu nối Rust ở local, đặt `COMPOSE_PROFILES=ttdpt,rust` và `TTDPT_BACKEND=server`
-trong `.env`, sau đó chạy `docker compose up -d --build`. Nginx và Vite chỉ chuyển
-`/api/v1/tools/ttdpt/` sang Rust (cổng 8001 trên máy). Mặc định vẫn dùng Python.
-Khởi động lại Vite sau khi đổi cấu hình.
+Nginx và Vite mặc định chuyển `/api/v1/tools/ttdpt/` đến dịch vụ Rust `server` (cổng 8001 trên máy).
 
-Khi `BACKEND_UPSTREAM` trỏ tới VPS, frontend local ở cổng `5173` chuyển các API QuizSP thông thường tới VPS. Công cụ TTDPT kiểm tra phiên đăng nhập qua API xác thực của VPS và chạy trong Docker local. Để bật công cụ trên website, cấu hình các biến trên tại VPS và dùng `compose.production.yaml`. Mật khẩu Learning2ne1 được dùng cho phiên Chrome tạm. Thư mục ảnh và dữ liệu của phiên nằm trong volume `ttdpt_results` của máy chạy công cụ.
+Khi `BACKEND_UPSTREAM` trỏ tới VPS, frontend local ở cổng `5176` chuyển các API QuizSP thông thường tới VPS. Công cụ TTDPT kiểm tra phiên đăng nhập qua API xác thực của VPS và chạy trong Docker local. Để bật công cụ trên website, cấu hình các biến trên tại VPS và dùng `compose.production.yaml`. Mật khẩu Learning2ne1 được dùng cho phiên Chrome tạm. Thư mục ảnh và dữ liệu của phiên nằm trong volume `ttdpt_results` của máy chạy công cụ.
 
-Trong **Bổ sung đáp án** của COMP228, học viên chỉ cần gửi đáp án. Công cụ dùng tài khoản Learning2ne1 đã cấu hình để tìm câu trong tối đa 20 đề. Khi Learning2ne1 chấm đúng, QuizSP thêm câu vào đề tương ứng và gửi thông báo riêng cho học viên. Khi deploy qua GitHub Actions, cấu hình các GitHub secrets `TTDPT_SERVICE_TOKEN`, `TTDPT_AI_BASE_URL`, `TTDPT_AI_API_KEY`, `TTDPT_AI_MODEL`, `TTDPT_VERIFICATION_USERNAME` và `TTDPT_VERIFICATION_PASSWORD`. Workflow chuyển chúng thành tệp môi trường riêng trên VPS.
+Trong **Bổ sung đáp án**, backend Rust hỗ trợ gửi đề xuất và duyệt thủ công. Chức năng kiểm chứng tự động của bản Python chưa có trong Rust.
 
 ---
 
@@ -102,5 +99,6 @@ Trong **Bổ sung đáp án** của COMP228, học viên chỉ cần gửi đáp
 Hệ thống đi kèm bộ kiểm thử tự động cho Scoring Engine:
 
 ```bash
-docker run --rm -e PYTHONPATH=/app quiz_sp-backend pytest -v
+cd server
+cargo test --locked
 ```

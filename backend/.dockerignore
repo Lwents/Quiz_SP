@@ -1,15 +1,2 @@
-.venv/
-venv/
-env/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.env
-.env.*
-*.env
-.private/
-*.log
-.git/
-.vscode/
-tools/
+*
+!quiz-server
