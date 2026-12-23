@@ -21,8 +21,7 @@ html[data-way] .tab-bar {
 ::view-transition-old(tab-bar) { display: none; }
 ::view-transition-new(tab-bar) { animation: none; mix-blend-mode: normal; }
 html[data-way]::view-transition-old(root), html[data-way]::view-transition-new(root) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1); animation-fill-mode: both; mix-blend-mode: normal; }
-html[data-tab-swap]::view-transition-old(root),
-html[data-tab-swap]::view-transition-new(root) { animation-duration: 270ms; }
+html[data-tab-swap] { overflow-x: clip; }
 html[data-way='forward']::view-transition-old(root) { animation-name: page-sink; }
 html[data-way='forward']::view-transition-new(root) { animation-name: page-up; }
 html[data-way='back']::view-transition-old(root) { z-index: 1; animation-name: page-down; }

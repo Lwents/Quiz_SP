@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import './claudeMotion.css';
 import { OwlMascot } from './OwlMascot';
 
 const POSITION_KEY = 'cu-position';
@@ -27,6 +28,17 @@ const clamp = (offset: Offset, size: number): Offset => ({
 interface Props {
   onOpen: () => void;
   nudge?: string | null;
+}
+
+// Seek to the start of the existing hop on hover, without interrupting a jump.
+function greet(event: React.PointerEvent<HTMLButtonElement>) {
+  if (event.pointerType !== 'mouse' || event.buttons) return;
+  for (const animation of event.currentTarget.getAnimations?.({ subtree: true }) ?? []) {
+    if (!(animation instanceof CSSAnimation) || !['claude-hop', 'claude-ground', 'claude-tuck', 'claude-cheer'].includes(animation.animationName)) continue;
+    const timing = animation.effect?.getComputedTiming();
+    if (!timing || timing.progress == null || typeof timing.duration !== 'number') continue;
+    if (timing.progress < .16 || timing.progress > .37) animation.currentTime = timing.duration * .16;
+  }
 }
 
 /** The assistant stays wherever the learner puts it. */
@@ -96,7 +108,7 @@ export const DraggableOwl: React.FC<Props> = ({ onOpen, nudge }) => {
   };
 
   return (
-    <div id="owl-trigger" className="group fixed z-[51]" style={{ right: place.right, bottom: place.bottom }}>
+    <div id="owl-trigger" data-dragging={dragging || undefined} className="group fixed z-[51]" style={{ right: place.right, bottom: place.bottom }}>
       {hidden ? (
         <button
           type="button"
@@ -121,18 +133,20 @@ export const DraggableOwl: React.FC<Props> = ({ onOpen, nudge }) => {
           <button
             type="button"
             aria-label="Mở trợ lý Claude"
+            onPointerEnter={greet}
             title="Bấm để hỏi Claude · kéo để đổi chỗ"
             {...handlers}
             className={`flex size-[72px] touch-none select-none items-center justify-center overflow-visible bg-transparent ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
           >
-            <OwlMascot className="pointer-events-none size-[72px] drop-shadow-[0_6px_10px_rgba(15,23,42,0.16)]" shadow />
+            <OwlMascot className="claude-buddy pointer-events-none overflow-visible size-[72px] drop-shadow-[0_6px_10px_rgba(15,23,42,0.16)]" shadow />
           </button>
           <button
             type="button"
             aria-label="Ẩn trợ lý Claude"
             title="Ẩn Claude"
             onClick={hide}
-            className="absolute -right-1.5 -top-1.5 flex size-6 items-center justify-center rounded-full border border-slate-200/90 bg-white/90 text-slate-500 opacity-70 shadow-sm transition-opacity hover:bg-slate-100 hover:text-slate-800 hover:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
+            style={{ right: -Math.min(16, place.right - 1) }}
+            className="absolute -top-2 flex size-6 items-center justify-center rounded-full border border-slate-200/90 bg-white/90 text-slate-500 opacity-70 shadow-sm transition-opacity hover:bg-slate-100 hover:text-slate-800 hover:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
           >
             <X className="size-3.5" />
           </button>

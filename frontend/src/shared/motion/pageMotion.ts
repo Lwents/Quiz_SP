@@ -196,11 +196,16 @@ export function usePageMotion() {
       void restore();
       return;
     }
-    if (!document.startViewTransition) {
-      // Fade the live page out before swapping it. Never mount a second quiz or duplicate its timer.
+    if (tabTap || !document.startViewTransition) {
+      // A document snapshot takes hit testing away from the tab bar. Animate
+      // only the live content so another tap can still reach the real link.
+      if (running.current) running.current.skipTransition();
+      const root = document.documentElement;
+      if (tabTap) root.setAttribute('data-tab-swap', '');
+      const slide = way === 'right' ? -1 : 1;
       const main = document.querySelector<HTMLElement>('[data-page-content]');
-      const leave = main?.animate?.([{ opacity: 1 }, { opacity: 0, transform: leaving ? 'scale(.87)' : 'none' }],
-        { duration: leaving ? 200 : tabTap ? 85 : 130, fill: 'forwards', easing: 'ease-in' });
+      const leave = main?.animate?.([{ opacity: 1 }, { opacity: 0, transform: tabTap ? 'translateX(' + (-24 * slide) + 'px)' : leaving ? 'scale(.87)' : 'none' }],
+        { duration: tabTap ? 75 : leaving ? 200 : 130, fill: 'forwards', easing: 'ease-in' });
       let enter: Animation | undefined;
       void (async () => {
         await leave?.finished.catch(() => undefined);
@@ -209,16 +214,23 @@ export function usePageMotion() {
         await restore();
         leave?.cancel();
         if (latest.current === location) enter = main?.animate?.([
-          { opacity: 0, transform: entering || leaving ? 'scale(.88)' : 'none', transformOrigin: origin },
+          { opacity: 0, transform: tabTap ? 'translateX(' + (48 * slide) + 'px)' : entering || leaving ? 'scale(.88)' : 'none', transformOrigin: origin },
           { opacity: 1, transform: 'none', transformOrigin: origin },
-        ], { duration: tabTap ? 180 : 250, easing: 'ease-out' });
+        ], { duration: tabTap ? 195 : 250, easing: tabTap ? 'cubic-bezier(.22,.8,.24,1)' : 'ease-out' });
+        if (tabTap) {
+          await enter?.finished.catch(() => undefined);
+          if (latest.current === location) root.removeAttribute('data-tab-swap');
+        }
       })();
-      return () => { leave?.cancel(); enter?.cancel(); };
+      return () => {
+        leave?.cancel();
+        enter?.cancel();
+        if (tabTap) root.removeAttribute('data-tab-swap');
+      };
     }
     let card: HTMLElement | undefined;
     const root = document.documentElement;
     root.dataset.way = way;
-    root.toggleAttribute('data-tab-swap', tabTap);
     // IntersectionObserver runs after the view-transition snapshot. Let cards
     // prepare the visible row before scroll restoration and capture.
     root.dataset.targetScroll = String(scrollY);
@@ -278,7 +290,6 @@ export function usePageMotion() {
       if (newFolder) newFolder.style.viewTransitionName = '';
       if (running.current === transition) {
         delete root.dataset.way;
-        root.removeAttribute('data-tab-swap');
         delete root.dataset.targetScroll;
         root.removeAttribute('data-admin-swap');
         delete root.dataset.quizMotion;

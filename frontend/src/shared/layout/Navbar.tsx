@@ -22,7 +22,7 @@ import {
   X,
 } from 'lucide-react';
 
-export const Navbar: React.FC = () => {
+export const Navbar: React.FC<{ prepareTab: (path: string) => void }> = ({ prepareTab }) => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
@@ -203,7 +203,7 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
       </header>
-      {isStudent && !isInQuiz && <StudentTabBar items={studentTabs(features)} pathname={location.pathname} />}
+      {isStudent && !isInQuiz && <StudentTabBar prepareTab={prepareTab} items={studentTabs(features)} pathname={location.pathname} />}
 
       {/* Leaving Quiz Confirmation Modal */}
       {showQuizLeaveModal && (

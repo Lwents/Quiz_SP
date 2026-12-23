@@ -221,13 +221,9 @@ const PageLoading: React.FC = () => (
   </div>
 );
 
-// Start only the selected tab's code and GET requests while the browser captures
-// the old page. Do not start a quiz or prefetch pages on a scroll through the feed.
-function prepareTab(event: React.PointerEvent) {
-  if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element)) return;
-  const link = event.target.closest<HTMLAnchorElement>('.tab-bar a');
-  if (!link || link.pathname === window.location.pathname) return;
-  switch (link.pathname) {
+// Warm just the chosen tab, never start an attempt.
+function prepareTab(path: string) {
+  switch (path) {
     case '/courses':
       CourseListPage.preload();
       coursesRequest.prepare();
@@ -253,12 +249,12 @@ const AppFrame: React.FC = () => {
   const isQuiz = !!useMatch('/practice/:quizId');
   const hasTabBar = useAuthStore((state) => state.user?.role === 'STUDENT') && !isQuiz;
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
-  return <div onPointerDownCapture={hasTabBar ? prepareTab : undefined} className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
+  return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     <PopupAnnouncements />
     <ChatWidget />
     <IssueReportModal />
-    {!isNetworkLab && !isLogin && !isQuiz && <Navbar />}
+    {!isNetworkLab && !isLogin && !isQuiz && <Navbar prepareTab={prepareTab} />}
     <main data-page-content data-staff={/^\/(teacher|admin)(\/|$)/.test(pathname) || undefined} className={isNetworkLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>
       <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
     </main>

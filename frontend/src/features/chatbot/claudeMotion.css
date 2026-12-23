@@ -1,0 +1,54 @@
+/* Animate the artwork, never the button or its saved position. The shadow
+   stays on the ground while the body turns and the feet tuck underneath. */
+@media (prefers-reduced-motion: no-preference) {
+  .claude-buddy .claude-body {
+    transform-origin: 36px 63px;
+    animation: claude-hop 4.8s ease-in-out infinite;
+  }
+  .claude-buddy .claude-shadow {
+    transform-origin: 36px 64px;
+    animation: claude-ground 4.8s ease-in-out infinite;
+  }
+  .claude-buddy .claude-eyes {
+    transform-origin: 33px 33px;
+    animation: claude-blink 4.1s ease-in-out infinite;
+  }
+  .claude-buddy .claude-boots { animation: claude-tuck 4.8s ease-in-out infinite; }
+  .claude-buddy .claude-sleeve { animation: claude-cheer 4.8s ease-in-out infinite; }
+  .claude-buddy .left-sleeve { transform-origin: 14px 41px; --lift: 32deg; }
+  .claude-buddy .right-sleeve { transform-origin: 52px 41px; --lift: -32deg; }
+
+  #owl-trigger[data-dragging] .claude-body { animation: claude-held .52s ease-in-out infinite alternate; }
+  #owl-trigger[data-dragging] .claude-shadow { animation: none; opacity: .35; transform: scale(.55); }
+}
+
+@keyframes claude-hop {
+  0%, 16%, 37%, 100% { transform: none; }
+  19% { transform: scale(1.12, .85); animation-timing-function: ease-out; }
+  22% { transform: translateY(-15px) perspective(240px) rotateX(-6deg) rotateY(-9deg) rotate(-3deg) scale(.94, 1.06); }
+  26% { transform: translateY(-23px) perspective(240px) rotateX(-10deg) rotateY(13deg) rotate(3deg); animation-timing-function: ease-in; }
+  32% { transform: translateY(-1px) scale(.97, 1.05); }
+  33.5% { transform: scale(1.11, .88); }
+  35.5% { transform: translateY(-2px) scale(.99, 1.02); }
+}
+@keyframes claude-ground {
+  0%, 16%, 37%, 100% { opacity: 1; transform: none; }
+  19%, 33.5% { opacity: 1; transform: scale(1.12); }
+  26% { opacity: .36; transform: scale(.5); }
+}
+@keyframes claude-cheer {
+  0%, 19%, 32%, 100% { transform: none; }
+  24%, 27% { transform: translateY(-3px) rotate(var(--lift)); }
+}
+@keyframes claude-tuck {
+  0%, 20%, 32%, 100% { transform: none; }
+  25%, 27% { transform: translateY(-3px); }
+}
+@keyframes claude-blink {
+  0%, 92%, 100% { transform: none; }
+  96% { transform: scaleY(.1); }
+}
+@keyframes claude-held {
+  from { transform: translateY(-5px) perspective(240px) rotateY(-16deg) rotate(-5deg); }
+  to { transform: translateY(-5px) perspective(240px) rotateY(16deg) rotate(5deg); }
+}
