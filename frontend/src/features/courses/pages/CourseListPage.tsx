@@ -13,16 +13,14 @@ import { CourseSheet } from '../components/CourseSheet';
 import { HomeHero } from '../components/HomeHero';
 import { isUnderWay } from '../progress';
 
-type Filter = 'all' | 'studying' | 'exam';
+type Filter = 'all' | 'studying';
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
   { value: 'studying', label: 'Đang học' },
-  { value: 'exam', label: 'Sắp thi' },
 ];
 const EMPTY: Record<Filter, string> = {
   all: 'Hệ thống đang chuẩn bị nội dung khóa học mới.',
   studying: 'Bạn chưa học dở môn nào. Mở một môn và học xong bài đầu tiên, môn đó sẽ hiện ở đây.',
-  exam: 'Không có môn nào sắp thi. Thêm lịch thi để xem môn cần ôn trước.',
 };
 
 export const CourseListPage: React.FC = () => {
@@ -69,9 +67,8 @@ export const CourseListPage: React.FC = () => {
 
   const shown = useMemo(() => {
     if (filter === 'studying') return subjects.filter((subject) => isUnderWay(courses[subject.id]));
-    if (filter === 'exam') return (exams ?? []).flatMap((exam) => subjects.find((subject) => subject.id === exam.subject_id) ?? []).filter((subject, index, all) => all.indexOf(subject) === index);
     return subjects;
-  }, [filter, subjects, courses, exams]);
+  }, [filter, subjects, courses]);
 
   const study = (subject: Subject, picture: HTMLElement | null) =>
     growArt(picture, () => { void navigate(`/courses/${subject.id}`, { state: { name: subject.name, code: subject.code } }); });
@@ -84,7 +81,7 @@ export const CourseListPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">Môn học</h2>
-        {!isTeacher && subjects.length > 0 && <Segmented label="Lọc môn học" options={showExams ? FILTERS : FILTERS.filter((option) => option.value !== 'exam')} value={filter} onChange={setFilter} />}
+        {!isTeacher && subjects.length > 0 && <Segmented label="Lọc môn học" options={FILTERS} value={filter} onChange={setFilter} />}
       </div>
 
       {loading ? (
@@ -93,7 +90,6 @@ export const CourseListPage: React.FC = () => {
         <div className="rounded-[28px] bg-white px-6 py-16 text-center">
           <BookOpen className="mx-auto mb-3 size-11 text-slate-400" />
           <p className="mx-auto max-w-md text-slate-600">{EMPTY[filter]}</p>
-          {filter === 'exam' && <Link to="/exam-schedule" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-blue-700 px-6 font-bold text-white hover:bg-blue-800">Mở lịch thi</Link>}
         </div>
       ) : (
         <div key={filter} className="stagger grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
