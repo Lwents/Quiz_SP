@@ -54,7 +54,10 @@ export const LoginPage: React.FC = () => {
         to: () => document.querySelector('[data-nav-shell]'),
         swap: () => {
           setAuth(user, access_token, refresh_token);
-          navigate(safeRequestedPath ?? homePath(user.role), { replace: true });
+          navigate(safeRequestedPath ?? homePath(user.role), {
+            replace: true,
+            state: safeRequestedPath ? { resumedAfterLogin: true } : undefined,
+          });
         },
         ready: () => !document.querySelector('.lwent-login, [data-page-loading], .skeleton'),
       });

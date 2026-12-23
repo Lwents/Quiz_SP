@@ -177,14 +177,19 @@ const StudentPracticeGuard: React.FC = () => {
 
 const RoleRoute: React.FC<{ allowedRoles: UserRole[]; roleLabel: string }> = ({ allowedRoles, roleLabel }) => {
   const { user, initialized } = useAuthStore();
+  const { pathname, search, state } = useLocation();
 
   if (!initialized) {
     return <div className="py-12 text-center text-slate-500">Đang kiểm tra quyền truy cập...</div>;
   }
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" replace state={{ from: pathname + search }} />;
   }
   if (!allowedRoles.includes(user.role)) {
+    // The sign-in may have started on a link meant for a different account.
+    if (state?.resumedAfterLogin === true) {
+      return <Navigate to={homePath(user.role)} replace />;
+    }
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
         <h1 className="text-xl font-bold text-slate-900">Bạn không có quyền vào trang này</h1>
