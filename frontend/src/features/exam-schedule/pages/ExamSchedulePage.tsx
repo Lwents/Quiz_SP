@@ -5,7 +5,7 @@ import { errorMessage, examApi, type ExamEvent, type ExamOverview, type SubjectO
 import { downloadIcs } from '../ics';
 import { AddExams } from '../components/AddExams';
 import { MonthCalendar } from '../components/MonthCalendar';
-import { ExamTicket } from '../components/ExamTicket';
+import { EmptyTicket, ExamTicket } from '../components/ExamTicket';
 import { FlapBoard } from '../components/FlapBoard';
 import { EventCard } from '../components/EventCard';
 
@@ -74,38 +74,30 @@ export const ExamSchedulePage: React.FC = () => {
           onSaved={() => { setAdding(false); void load(); }} onClose={overview.events.length ? () => setAdding(false) : undefined} />
       )}
 
-      {overview.events.length === 0 && !showAdd && (
-        <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500">Chưa có lịch thi nào. Bấm &quot;Thêm lịch thi&quot; để bắt đầu.</p>
-      )}
-
       {overview.email_available === false && overview.events.length > 0 && (
         <p className="text-sm text-amber-700">Hệ thống chưa cấu hình gửi email nên chưa gửi được thư nhắc.</p>
       )}
 
-      {picked && (
-        <>
-          <FlapBoard events={upcoming} selected={picked.id} onSelect={(event) => setPickedId(event.id)} />
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
-            <div className="min-w-0 space-y-6">
-              <ExamTicket key={picked.id} event={picked} />
-              <section className="rounded-[28px] bg-white p-4 sm:p-6" aria-label="Lịch thi sắp tới">
-                <div className="mb-4 flex items-center gap-3 text-sm">
-                  <span className="shrink-0 font-semibold text-slate-800">Đã ôn xong {studied}/{total} môn</span>
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Tiến độ ôn tập" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="h-full rounded-full bg-emerald-600 transition-[width] duration-500" style={{ width: `${percent}%` }} />
-                  </div>
-                </div>
-                <ul className="space-y-2.5">
-                  {upcoming.map((event) => (
-                    <EventCard key={event.id} event={event} subjects={subjects} emailAvailable={overview.email_available} onChange={replace} onDelete={drop} />
-                  ))}
-                </ul>
-              </section>
+      <FlapBoard events={upcoming} selected={picked?.id} onSelect={(event) => setPickedId(event.id)} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.35fr_1fr]">
+        <div className="min-w-0 space-y-6">
+          {picked ? <ExamTicket key={picked.id} event={picked} /> : <EmptyTicket onAdd={showAdd ? undefined : () => setAdding(true)} />}
+          {picked && <section className="rounded-[28px] bg-white p-4 sm:p-6" aria-label="Lịch thi sắp tới">
+            <div className="mb-4 flex items-center gap-3 text-sm">
+              <span className="shrink-0 font-semibold text-slate-800">Đã ôn xong {studied}/{total} môn</span>
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label="Tiến độ ôn tập" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full rounded-full bg-emerald-600 transition-[width] duration-500" style={{ width: `${percent}%` }} />
+              </div>
             </div>
-            <MonthCalendar events={overview.events} today={overview.today} />
-          </div>
-        </>
-      )}
+            <ul className="space-y-2.5">
+              {upcoming.map((event) => (
+                <EventCard key={event.id} event={event} subjects={subjects} emailAvailable={overview.email_available} onChange={replace} onDelete={drop} />
+              ))}
+            </ul>
+          </section>}
+        </div>
+        <MonthCalendar events={overview.events} today={overview.today} />
+      </div>
 
       {past.length > 0 && (
         <section>

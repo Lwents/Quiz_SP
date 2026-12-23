@@ -14,7 +14,9 @@ const LAST_FLIP_MS = 170;
 type Cell = { x: number; y: number; letter: string; queue: string[]; start: number; delay: number };
 type Column = { title: string; size: number; text: (event: ExamEvent) => string };
 
-const left = (days: number) => (days === 0 ? 'HÔM NAY' : `${days} NGÀY`);
+const left = (days: number) => (days < 0 ? '' : days === 0 ? 'HÔM NAY' : `${days} NGÀY`);
+/** What the board says while no exam is ahead. */
+const NOTHING_AHEAD = { id: '', exam_date: '------------', subject_name: 'Chưa có lịch thi', days_left: -1 } as ExamEvent;
 /** Whole words only: a name that is cut in the middle of a word is hard to read. */
 const fit = (name: string, size: number) => {
   const text = name.normalize('NFC').toUpperCase();
@@ -33,7 +35,7 @@ const columns = (narrow: boolean): Column[] => {
 export function FlapBoard({ events, selected, onSelect }: { events: ExamEvent[]; selected?: string; onSelect: (event: ExamEvent) => void }) {
   const frame = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const rows = events.slice(0, MAX_ROWS);
+  const rows = events.length ? events.slice(0, MAX_ROWS) : [NOTHING_AHEAD];
   // Only a change of what is written turns the letters again.
   const content = JSON.stringify(rows.map((event) => [event.id, event.exam_date, event.start_time, event.subject_name, event.room, event.days_left]));
   const latest = useRef(rows);
@@ -161,7 +163,7 @@ export function FlapBoard({ events, selected, onSelect }: { events: ExamEvent[];
       <div ref={frame} className="relative" style={{ minHeight: HEAD + rows.length * 40 }}>
         <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 size-full" />
         <ul>
-          {rows.map((event, index) => (
+          {events.length === 0 ? <li className="sr-only">Chưa có lịch thi sắp tới</li> : rows.map((event, index) => (
             <li key={event.id}>
               <button type="button" aria-pressed={index === active} onClick={() => onSelect(event)} className="absolute -inset-x-2 cursor-pointer rounded-lg"
                 style={{ top: `calc(${HEAD - 4}px + ${index} * var(--line, 44px))`, height: 'var(--line, 44px)' }}>

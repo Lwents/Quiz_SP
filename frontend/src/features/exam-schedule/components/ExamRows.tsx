@@ -10,6 +10,9 @@ export const newRow = (draft?: Partial<ExamDraft>): DraftRow => ({
   exam_date: '', start_time: null, room: null, exam_form: null, ...draft,
 });
 
+/** A complete date before today; the year is what people most often mistype. */
+const isPast = (date: string) => date >= '2000' && date < new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+
 const input = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100';
 const label = 'mb-1 block text-xs font-semibold text-slate-500';
 
@@ -54,7 +57,8 @@ export const ExamRows: React.FC<{
             </div>
             <div className="sm:col-span-2">
               <label className={label} htmlFor={`${row.key}-date`}>Ngày thi</label>
-              <input id={`${row.key}-date`} type="date" className={input} value={row.exam_date} onChange={(e) => patch(row.key, { exam_date: e.target.value })} />
+              <input id={`${row.key}-date`} type="date" className={input} value={row.exam_date} onChange={(e) => patch(row.key, { exam_date: e.target.value })} aria-describedby={isPast(row.exam_date) ? `${row.key}-past` : undefined} />
+              {isPast(row.exam_date) && <p id={`${row.key}-past`} role="alert" className="mt-1 text-xs font-semibold text-amber-700">Ngày này đã qua. Bạn xem lại năm nhé.</p>}
             </div>
             <div className="sm:col-span-1">
               <label className={label} htmlFor={`${row.key}-time`}>Giờ</label>

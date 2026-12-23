@@ -1,7 +1,26 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CalendarPlus } from 'lucide-react';
 import { formatDay, type ExamEvent } from '../api';
 import { Countdown } from './Countdown';
+
+/** Shown in place of the ticket while no exam is ahead. */
+export function EmptyTicket({ onAdd }: { onAdd?: () => void }) {
+  return (
+    <section aria-label="Chưa có môn sắp thi" className="ticket-in drop-shadow-[0_18px_22px_#0f172a2e]">
+      <div className="ticket ticket-exam flex flex-col rounded-[20px] bg-[#ffc93d] text-[#0f1930] sm:flex-row">
+        <div className="min-w-0 flex-1 p-5 sm:p-7">
+          <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-balance">Chưa có môn nào sắp thi</h2>
+          <p className="mt-1.5 font-medium">Thêm ngày thi để xem đếm ngược và số câu nên ôn mỗi ngày.</p>
+          {onAdd && <button type="button" onClick={onAdd} className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[#0f1930] px-5 font-bold text-white hover:bg-black"><CalendarPlus className="size-4" /> Thêm ngày thi</button>}
+        </div>
+        <div className="flex items-center justify-between gap-4 border-t-2 border-dashed border-[#0f1930]/35 px-5 py-4 sm:w-[180px] sm:flex-col sm:justify-center sm:border-l-2 sm:border-t-0 sm:text-center">
+          <span className="font-semibold">Còn</span>
+          <span className="text-3xl font-extrabold leading-tight tracking-tight">? ngày</span>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /** The exam picked on the board, as a ticket with a live countdown. */
 export function ExamTicket({ event }: { event: ExamEvent }) {
