@@ -43,10 +43,10 @@ export const PopupCard: React.FC<{
   }, []);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4"
+    <div className="animate-in fade-in fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4"
       onKeyDown={(e) => { if (e.key === 'Escape' && !zoomed) onClose(hideForever); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="popup-title"
-        className="relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        className="animate-in fade-in zoom-in-95 relative flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         <button ref={closeButton} type="button" onClick={() => onClose(hideForever)} aria-label="Đóng thông báo"
           className="absolute right-3 top-3 z-10 flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:bg-slate-100 hover:text-slate-900">
           <X className="size-5" />

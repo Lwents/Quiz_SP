@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 export function ChartCard({
   title,
@@ -36,7 +36,7 @@ export function BarChart({
           </div>
           <div className="h-3 rounded-full bg-slate-100">
             <div
-              className={`h-3 rounded-full ${color}`}
+              className={`admin-bar h-3 rounded-full ${color}`}
               style={{ width: `${(v.value / max) * 100}%` }}
             />
           </div>
@@ -56,6 +56,7 @@ export function TimelineChart({
   data: { date: string; value: number }[];
   label: string;
 }) {
+  const gradient = useId();
   const actualMax = Math.max(0, ...data.map((d) => d.value));
   const max = Math.max(1, actualMax);
   const points = data
@@ -80,7 +81,17 @@ export function TimelineChart({
         className="h-40 w-full sm:h-48"
       >
         <line x1="20" y1="160" x2="680" y2="160" stroke="#cbd5e1" />
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="#3979f5" stopOpacity=".24" />
+            <stop offset="1" stopColor="#3979f5" stopOpacity=".02" />
+          </linearGradient>
+        </defs>
+        {data.length > 1 && <polygon points={`20,160 ${points} 680,160`} fill={`url(#${gradient})`} />}
         <polyline
+          className="admin-line"
+          pathLength="1"
+          strokeLinejoin="round"
           points={points}
           fill="none"
           stroke="#2563eb"

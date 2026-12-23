@@ -34,14 +34,9 @@ fn canonical(value: &Value) -> String {
 }
 
 pub fn summary(tables: &[Table], created_at: &str, checksum: &str, counts: &[(String, usize)]) -> Value {
-    let names: Vec<&str> = tables.iter().map(|t| t.name.as_str()).collect();
-    let complete = names.iter().collect::<HashSet<_>>()
-        == counts
-            .iter()
-            .map(|(n, _)| n.as_str())
-            .collect::<Vec<_>>()
-            .iter()
-            .collect();
+    let names: Vec<&str> = counts.iter().map(|(name, _)| name.as_str()).collect();
+    let included: HashSet<_> = names.iter().copied().collect();
+    let complete = tables.len() == included.len() && tables.iter().all(|t| included.contains(t.name.as_str()));
     json!({
         "format": FORMAT, "version": VERSION, "created_at": created_at, "checksum": checksum,
         "counts": counts.iter().map(|(name, n)| (name.clone(), json!(n))).collect::<Map<_, _>>(),
@@ -169,12 +164,12 @@ pub fn parse(tables: &[Table], raw: &[u8]) -> Result<Backup, String> {
         .filter(|name| !contents.contains_key(*name))
         .collect();
     missing.sort_unstable();
-    let rows = check_rows(tables, contents)?;
-    let counts: Vec<(String, usize)> = tables
+    // Count only tables in the file. Restore initializes missing legacy tables separately.
+    let counts: Vec<_> = tables
         .iter()
-        .zip(&rows)
-        .map(|(t, rows)| (t.name.clone(), rows.len()))
+        .filter_map(|t| Some((t.name.clone(), contents.get(&t.name)?.as_array()?.len())))
         .collect();
+    let rows = check_rows(tables, contents)?;
     let mut summary = summary(tables, created_at, checksum, &counts);
     summary["initialized_missing_tables"] = json!(missing);
     Ok(Backup { rows, summary })
@@ -330,15 +325,35 @@ mod tests {
         );
         let backup = check(data).expect("valid");
         assert_eq!(backup.rows[1][0]["type"], "FILL_BLANK");
+        assert_eq!(backup.rows[2][0]["exam_date"], "2026-12-30");
         assert_eq!(backup.summary["total_rows"], 3);
         assert_eq!(backup.summary["database_complete"], true);
         assert_eq!(backup.summary["created_at"], "2026-12-22T01:02:03.500000+00:00");
     }
 
     #[test]
+    fn fractional_points_keep_their_checksum() {
+        let mut data = contents();
+        let points = 10.0 / 11.0;
+        data.insert(
+            "questions".into(),
+            json!([{"id": ADMIN, "type": "fill_blank", "points": points}]),
+        );
+        let backup = check(data).expect("exported points must pass preview");
+        assert_eq!(backup.rows[1][0]["points"].as_f64(), Some(points));
+    }
+
+    #[test]
     fn old_backups_start_new_tables_empty() {
         let backup = check(contents()).expect("valid");
         assert_eq!(backup.summary["initialized_missing_tables"], json!(["exam_events"]));
+        assert!(backup.rows[2].is_empty());
+        assert_eq!(backup.summary["database_complete"], false);
+        assert!(backup.summary["counts"].get("exam_events").is_none());
+        assert_eq!(
+            backup.summary["included_tables"].as_array().expect("names").len(),
+            ORIGINAL_TABLES.len()
+        );
     }
 
     #[test]

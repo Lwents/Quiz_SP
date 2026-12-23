@@ -1,3 +1,5 @@
+import { Fold } from '../../../shared/components/Fold';
+import { useDialogClose } from '../../../shared/motion/useDialogClose';
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiClient } from "../../../shared/api/client";
@@ -46,7 +48,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
   const [adminPassword, setAdminPassword] = useState('');
   const [confirmationError, setConfirmationError] = useState('');
   const [pendingChange, setPendingChange] = useState<{ user: Account; changes: { role?: string; is_active?: boolean }; unlockLogin?: boolean; title: string; description: string } | null>(null);
-  const closeConfirmation = () => { setPendingChange(null); setResetUser(null); setAdminPassword(''); setConfirmationError(''); setPassword(''); setConfirmation(''); };
+  const { dialog, close: closeConfirmation } = useDialogClose(() => { setPendingChange(null); setResetUser(null); setAdminPassword(''); setConfirmationError(''); setPassword(''); setConfirmation(''); });
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -119,15 +121,15 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
               <Link className={button} to="/admin/analytics?tab=no-access">
                 Tài khoản chưa có quyền truy cập
               </Link>
-              <button className={button} onClick={() => setCreating(!creating)}>
-                {creating ? "Đóng form" : "+ Tạo tài khoản"}
+              <button className="staff-primary" aria-expanded={creating} onClick={() => setCreating(!creating)}>
+                {creating ? "Đóng" : "+ Tạo tài khoản"}
               </button>
             </>
           )}
         </div>
       </header>
       {historyUser && <AccountAttempts key={historyUser.id} account={historyUser} onClose={() => setHistoryUser(null)} />}
-      {creating && (
+      <Fold open={creating}>
         <form
           className="grid gap-3 rounded-2xl border bg-white p-5 sm:grid-cols-2"
           onSubmit={(e) => {
@@ -188,7 +190,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
             Tạo tài khoản
           </button>
         </form>
-      )}
+      </Fold>
       <section className="rounded-2xl border bg-white p-4">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row">
           <input
@@ -327,7 +329,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
           </button>
         </div>
       </section>
-      {pendingChange && <AdminDialog title={pendingChange.title} busy={busy} onClose={closeConfirmation}>
+      {pendingChange && <AdminDialog dialogRef={dialog} title={pendingChange.title} busy={busy} onClose={closeConfirmation}>
         <form className="space-y-4" onSubmit={(event) => {
           event.preventDefault(); setConfirmationError('');
           void mutate(async () => {
@@ -336,7 +338,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
             } else {
               await apiClient.patch(`/users/admin/${pendingChange.user.id}`, { ...pendingChange.changes, admin_password: adminPassword });
             }
-            closeConfirmation();
+            await closeConfirmation();
           });
         }}>
           <ShieldCheck className="h-10 w-10 rounded-xl bg-blue-50 p-2 text-blue-600" />
@@ -351,7 +353,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
         </form>
       </AdminDialog>}
       {resetUser && (
-        <AdminDialog title="Đặt lại mật khẩu" busy={busy} onClose={closeConfirmation}>
+        <AdminDialog dialogRef={dialog} title="Đặt lại mật khẩu" busy={busy} onClose={closeConfirmation}>
           <form
             className="space-y-4"
             onSubmit={(e) => {
@@ -365,10 +367,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
                   password,
                   admin_password: adminPassword,
                 });
-                setResetUser(null);
-                setPassword("");
-                setConfirmation("");
-                setAdminPassword(''); setConfirmationError('');
+                await closeConfirmation();
               });
             }}
           >

@@ -6,6 +6,7 @@ from sqlalchemy import select, func, and_
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
+from app.features.courses.models import Subject
 from app.features.quizzes.models import Quiz, QuizStatus
 from app.features.quizzes.models import Question
 from app.features.attempts.models import Attempt, AttemptStatus
@@ -14,10 +15,43 @@ from app.features.admin.models import AuditLog
 from app.features.auth.models import EmailVerification
 from app.features.auth.deps import get_current_user, require_role
 from app.features.teaching.access import (
-    managed_quiz_filter, reviewable_attempt_filter, taught_students, visible_question_filter,
+    QUIZ_SUBJECT, managed_quiz_filter, reviewable_attempt_filter, taught_students, visible_question_filter,
 )
 
 router = APIRouter(prefix="/stats", tags=["stats"])
+
+
+async def _learning(db: AsyncSession, start_day: datetime, days: int):
+    """Aggregate student submissions using the same criteria as /admin/reports."""
+    total = await db.scalar(select(func.count(Quiz.id)))
+    created_day = func.date(func.timezone("UTC", Quiz.created_at))
+    created = dict((await db.execute(
+        select(created_day, func.count()).select_from(Quiz)
+        .where(Quiz.created_at >= start_day).group_by(created_day)
+    )).all())
+    submitted_day = func.date(func.timezone("UTC", Attempt.submitted_at))
+    rows = await db.execute(
+        select(submitted_day, Subject.name, func.count()).select_from(Attempt)
+        .join(User, User.id == Attempt.user_id)
+        .outerjoin(Quiz, Quiz.id == Attempt.quiz_id)
+        .outerjoin(Subject, Subject.id == QUIZ_SUBJECT)
+        .where(User.role == UserRole.STUDENT, Attempt.submitted_at >= start_day,
+               Attempt.status.in_([AttemptStatus.SUBMITTED, AttemptStatus.GRADED]))
+        .group_by(submitted_day, Subject.name)
+    )
+    by_day, by_subject = Counter(), Counter()
+    for day, name, count in rows:
+        by_day[day] += count
+        if name is not None:
+            by_subject[name] += count
+    ranked = sorted(by_subject.items(), key=lambda pair: (-pair[1], pair[0]))
+    period = (start_day.date() + timedelta(days=i) for i in range(days))
+    return {
+        "total_quizzes": total,
+        "daily": [{"date": day.isoformat(), "new_quizzes": created.get(day, 0),
+                   "submissions": by_day[day]} for day in period],
+        "subjects": [{"name": name, "count": count} for name, count in ranked[:5]],
+    }
 
 
 @router.get("/admin/overview")
@@ -105,6 +139,7 @@ async def get_admin_overview(
 
     return {
         "period_days": days,
+        "learning": await _learning(db, start_day, days),
         "users": {
             "total": total_users,
             "active": active_users,

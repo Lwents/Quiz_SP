@@ -28,6 +28,9 @@ pub struct Settings {
     pub ai_base_url: String,
     pub ai_api_key: String,
     pub ai_model: String,
+    pub ttdpt_service_url: String,
+    pub ttdpt_service_token: String,
+    pub ttdpt_auth_upstream: String,
     pub smtp: SmtpDefaults,
     pub integrations_env_file: String,
 }
@@ -108,6 +111,9 @@ impl Settings {
             ai_base_url: text("AI_BASE_URL", "http://localhost:8000/v1"),
             ai_api_key: text("AI_API_KEY", ""),
             ai_model: text("AI_MODEL", "ag/gemini-3.8-flash-high"),
+            ttdpt_service_url: text("TTDPT_SERVICE_URL", "").trim_end_matches('/').to_owned(),
+            ttdpt_service_token: text("TTDPT_SERVICE_TOKEN", ""),
+            ttdpt_auth_upstream: text("TTDPT_AUTH_UPSTREAM", ""),
             smtp: SmtpDefaults {
                 host: text("SMTP_HOST", ""),
                 port: parsed("SMTP_PORT", 465)?,

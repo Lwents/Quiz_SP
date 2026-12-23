@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { RollingNumber } from '../../../shared/components/RollingNumber';
-import { Sky } from '../../../shared/components/Sky';
 import type { AttemptResult } from '../../../shared/types';
 
 const duration = (seconds: number) => `${Math.floor(seconds / 60)} phút ${seconds % 60} giây`;
 
-/** The score over a landscape: the more answers are right, the higher the sun climbs. The sky is mirrored to keep it off the text. */
 export function ResultHero({ result }: { result: AttemptResult }) {
   const facts = [
     { label: 'Câu đúng', value: result.correct_count, dot: 'bg-emerald-600' },
@@ -16,8 +14,7 @@ export function ResultHero({ result }: { result: AttemptResult }) {
   ];
   return (
     <section className="mb-10 overflow-hidden rounded-[28px] bg-white shadow-[0_24px_50px_-34px_#0f172a99]">
-      <div className="relative isolate px-6 pb-24 pt-8 text-[#12304a] sm:px-10 sm:pb-28 sm:pt-10">
-        <Sky progress={0.05 + (result.percentage / 100) * 0.4} className="absolute inset-0 -z-10 -scale-x-100" />
+      <div className="themed rings px-6 py-8 sm:px-10 sm:py-10">
         <h1 className="max-w-xl text-xl font-bold leading-snug text-balance sm:text-2xl">{result.quiz_title}</h1>
         <p className="mt-5 text-7xl font-extrabold leading-none tracking-tighter sm:text-8xl"><RollingNumber value={result.score} /><span className="text-3xl font-bold tracking-tight sm:text-4xl"> / {result.max_score}</span></p>
         <p className="mt-4 text-lg font-bold">{result.passed ? 'Đạt' : 'Chưa đạt'}, đúng {result.percentage}%</p>

@@ -111,8 +111,8 @@ Phụ thuộc chỉ đi một chiều: `server` → `platform` → `domain`.
 - Kiểu dữ liệu vào khai báo bằng `Payload`; sai thì tự trả lỗi 422 giống Pydantic.
 - Thay đổi bảng: thêm file `migrations/000N_<tên>.sql`. Sao lưu tự nhận bảng mới;
   bảng không còn dùng thì ghi vào `backups/catalog.rs`.
-- Công cụ TTDPT và phần tự kiểm chứng đáp án trên Learning2ne1 **không** có trong bản
-  Rust: server trả lời như khi công cụ chưa được cấu hình. Trang `/docs` cũng không có.
+- API TTDPT trong `features/tools` kết nối với dịch vụ riêng `ttdpt`. Chức năng tự
+  kiểm chứng trong Bổ sung đáp án và trang `/docs` vẫn chỉ có ở bản Python.
 
 ### Chạy và kiểm tra
 

@@ -17,7 +17,7 @@ export function ScoreChart({ attempts }: { attempts: AttemptSummary[] }) {
       <ol className="relative flex h-[180px] items-end gap-1.5 sm:gap-3">
         {bars.map((attempt, index) => (
           <li key={attempt.attempt_id} className="group relative flex h-full min-w-0 flex-1 items-end justify-center">
-            <Link to={`/results/${attempt.attempt_id}`} aria-label={`${attempt.quiz_title}: ${attempt.percentage}%`} className="absolute inset-0 z-10 rounded-lg" />
+            <Link state={{ returnTo: '/dashboard' }} to={`/results/${attempt.attempt_id}`} aria-label={`${attempt.quiz_title}: ${attempt.percentage}%`} className="absolute inset-0 z-10 rounded-lg" />
             <i className="score-bar w-full max-w-9 rounded-t bg-blue-600 transition-colors group-hover:bg-blue-800" style={{ height: `max(3px, ${attempt.percentage}%)`, '--i': index } as React.CSSProperties} />
             <div role="tooltip" className={`pointer-events-none absolute bottom-full z-20 mb-2 hidden w-56 rounded-xl bg-slate-900 p-3 text-sm text-white shadow-lg group-focus-within:block group-hover:block ${index < bars.length / 2 ? 'left-0' : 'right-0'}`}>
               <b className="block text-lg">{attempt.percentage}%</b>{attempt.quiz_title}<span className="mt-1 block text-slate-300">{dayOf(attempt.submitted_at)}</span>

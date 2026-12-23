@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useEffect, useRef } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation } from 'react-router-dom';
+import React, { Suspense, lazy, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation, useMatch } from 'react-router-dom';
 import { Navbar } from './shared/layout/Navbar';
 import { PresenceTracker } from './features/presence/PresenceTracker';
 import { ToastContainer } from './shared/components/Toast';
@@ -10,8 +10,8 @@ import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
 import { useFeature, useFeatureStore, type FeatureId } from './shared/stores/featureStore';
 import { homePath } from './shared/auth/homePath';
-import { morphRunning, prefersReducedMotion } from './shared/motion/morph';
-import { growingArt } from './shared/motion/growArt';
+import { usePageMotion } from './shared/motion/pageMotion';
+import { watchExits } from './shared/motion/exitMotion';
 import type { UserRole } from './shared/types';
 
 // Each page is its own chunk, downloaded the first time it is opened.
@@ -48,47 +48,49 @@ const PageTitleHandler: React.FC = () => {
   useEffect(() => {
     const path = location.pathname;
     if (path.startsWith('/verify-email')) {
-      document.title = 'Xác minh email | Lwent Pro';
+      document.title = 'Xác minh email | Lwent';
     } else if (path.startsWith('/exam-schedule')) {
-      document.title = 'Lịch thi | Lwent Pro';
+      document.title = 'Lịch thi | Lwent';
     } else if (path.startsWith('/login')) {
-      document.title = 'Đăng nhập | Lwent Pro';
+      document.title = 'Đăng nhập | Lwent';
     } else if (path.startsWith('/register')) {
-      document.title = 'Đăng ký | Lwent Pro';
+      document.title = 'Đăng ký | Lwent';
     } else if (path.startsWith('/courses/') && path.includes('/lessons/')) {
-      document.title = 'Bài giảng | Lwent Pro';
+      document.title = 'Bài giảng | Lwent';
     } else if (path.startsWith('/courses/')) {
-      document.title = 'Chi tiết khóa học | Lwent Pro';
+      document.title = 'Chi tiết khóa học | Lwent';
     } else if (path.startsWith('/network-lab')) {
-      document.title = 'RouterSim | Lwent Pro';
+      document.title = 'RouterSim | Lwent';
     } else if (path === '/tools/ttdpt') {
-      document.title = 'Công cụ TTDPT | Lwent Pro';
+      document.title = 'Công cụ TTDPT | Lwent';
     } else if (path === '/tools') {
-      document.title = 'Công cụ theo môn | Lwent Pro';
+      document.title = 'Công cụ theo môn | Lwent';
     } else if (path.startsWith('/courses')) {
-      document.title = 'Khóa học môn học | Lwent Pro';
+      document.title = 'Khóa học môn học | Lwent';
     } else if (path.includes('/preview')) {
-      document.title = 'Xem trước đề thi | Lwent Pro';
+      document.title = 'Xem trước đề thi | Lwent';
     } else if (path.startsWith('/practice/')) {
-      document.title = 'Làm bài thi | Lwent Pro';
+      document.title = 'Làm bài thi | Lwent';
     } else if (path.startsWith('/practice')) {
-      document.title = 'Luyện tập & Đề thi | Lwent Pro';
+      document.title = 'Luyện tập & Đề thi | Lwent';
     } else if (path.startsWith('/classes')) {
-      document.title = 'Lớp của tôi | Lwent Pro';
+      document.title = 'Lớp của tôi | Lwent';
     } else if (path.startsWith('/teacher/classes')) {
-      document.title = 'Lớp học | Lwent Pro';
+      document.title = 'Lớp học | Lwent';
     } else if (path.startsWith('/teacher/subjects')) {
-      document.title = 'Quản lý môn học | Lwent Pro';
+      document.title = 'Quản lý môn học | Lwent';
     } else if (path.startsWith('/teacher')) {
-      document.title = 'Quản trị đề thi | Lwent Pro';
+      document.title = 'Quản trị đề thi | Lwent';
     } else if (path.startsWith('/admin/analytics')) {
-      document.title = 'Quản trị hệ thống | Lwent Pro';
-    } else if (path.startsWith('/dashboard') || path.startsWith('/profile')) {
-      document.title = 'Tiến độ & Thống kê | Lwent Pro';
+      document.title = 'Quản trị hệ thống | Lwent';
+    } else if (path.startsWith('/dashboard')) {
+      document.title = 'Lịch sử làm bài | Lwent';
+    } else if (path.startsWith('/profile')) {
+      document.title = 'Hồ sơ | Lwent';
     } else if (path.startsWith('/results')) {
-      document.title = 'Kết quả thi | Lwent Pro';
+      document.title = 'Kết quả thi | Lwent';
     } else {
-      document.title = 'Lwent Pro';
+      document.title = 'Lwent';
     }
   }, [location]);
 
@@ -180,30 +182,32 @@ const PageLoading: React.FC = () => (
   </div>
 );
 
-const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const AppFrame: React.FC = () => {
   const { pathname } = useLocation();
-  const mainRef = useRef<HTMLElement>(null);
   const isNetworkLab = pathname.startsWith('/network-lab');
-  const hasTabBar = useAuthStore((state) => state.user?.role === 'STUDENT') && !pathname.startsWith('/practice/');
-  // Opacity only: a transform here would move the fixed bars of a page while it fades in.
-  useEffect(() => {
-    if (morphRunning() || growingArt() || prefersReducedMotion()) return;
-    mainRef.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-  }, [pathname]);
+  const isQuiz = !!useMatch('/practice/:quizId');
+  const hasTabBar = useAuthStore((state) => state.user?.role === 'STUDENT') && !isQuiz;
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
   return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     <PopupAnnouncements />
     <ChatWidget />
-    {!isNetworkLab && !isLogin && <Navbar />}
-    <main ref={mainRef} className={isNetworkLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>{children}</main>
+    {!isNetworkLab && !isLogin && !isQuiz && <Navbar />}
+    <main data-page-content data-staff={/^\/(teacher|admin)(\/|$)/.test(pathname) || undefined} className={isNetworkLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>
+      <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
+    </main>
   </div>;
 };
+
+/** The routes, drawn one step behind the address so that the page being left can be animated out. */
+const Pages: React.FC<{ children: React.ReactNode }> = ({ children }) => <Routes location={usePageMotion()}>{children}</Routes>;
 
 export const App: React.FC = () => {
   const { initAuth } = useAuthStore();
   const userId = useAuthStore((state) => state.user?.id);
   const loadFeatures = useFeatureStore((state) => state.load);
+
+  useEffect(watchExits, []);
 
   // Ask again when the learner comes back to the tab, so a change by an administrator reaches open pages.
   useEffect(() => {
@@ -236,9 +240,8 @@ export const App: React.FC = () => {
     <BrowserRouter>
       <PresenceTracker />
       <PageTitleHandler />
-      <AppFrame>
-          <Suspense fallback={<PageLoading />}>
-          <Routes>
+      <Pages>
+          <Route element={<AppFrame />}>
             <Route path="/" element={<RootRedirect />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -290,9 +293,8 @@ export const App: React.FC = () => {
               <Route path="/settings/backup" element={<Navigate to="/admin/analytics?tab=backup" replace />} />
             </Route>
             <Route path="*" element={<RootRedirect />} />
-          </Routes>
-          </Suspense>
-      </AppFrame>
+          </Route>
+      </Pages>
     </BrowserRouter>
   );
 };

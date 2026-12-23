@@ -30,7 +30,7 @@ export function QuizTicket({ quiz, subjectName, subjectCode, inProgress, canSeeA
         </div>
         <div className={`flex w-28 shrink-0 flex-col items-center justify-between border-l-2 border-dashed p-3 sm:w-[148px] sm:p-4 text-center ${inProgress ? 'border-amber-600/50 bg-amber-300 text-amber-950' : 'border-white/50 bg-(--subject) text-white'}`}>
           <p className="my-auto"><span className="block text-5xl font-extrabold leading-none tracking-tighter">{quiz.question_count ?? 0}</span><span className="text-sm font-semibold">câu</span></p>
-          <button type="button" onClick={() => onStart(inProgress)} aria-label={`${inProgress ? 'Làm tiếp' : 'Làm bài'}: ${quiz.title}`}
+          <button data-quiz-entry={quiz.id} type="button" onClick={() => onStart(inProgress)} aria-label={`${inProgress ? 'Làm tiếp' : 'Làm bài'}: ${quiz.title}`}
             className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-sm font-bold ${inProgress ? 'bg-amber-950 text-white' : 'bg-white text-slate-900'}`}>
             {inProgress ? <><Play className="size-4 fill-current max-sm:hidden" /> Làm tiếp</> : <>Làm bài <ArrowRight className="size-4 max-sm:hidden" /></>}
           </button>

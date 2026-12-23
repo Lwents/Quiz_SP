@@ -1,0 +1,490 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  color: #12203b;
+  background: #f6f8fc;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+select,
+a {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid #1760f2;
+  outline-offset: 3px;
+}
+[tabindex='-1']:focus {
+  outline: 0;
+}
+.skip {
+  position: fixed;
+  top: -90px;
+  left: 6px;
+  padding: 15px;
+  background: white;
+  z-index: 50;
+}
+.skip:focus {
+  top: 6px;
+}
+.wrap {
+  width: 94%;
+  max-width: 1400px;
+  margin: auto;
+}
+.mast {
+  background: white;
+  border-bottom: 1px solid #dfe6f1;
+}
+.mast .wrap,
+.logo,
+.quick,
+.control,
+.heart,
+.bar,
+.device,
+.device button,
+.actions,
+.side,
+.filters,
+.caption h2 a,
+.full,
+.open span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.mast .wrap {
+  min-height: 78px;
+  padding-block: 12px;
+  flex-wrap: wrap;
+}
+.logo {
+  font-weight: 800;
+  font-size: 23px;
+  letter-spacing: -1px;
+  gap: 6px;
+}
+.logo img {
+  width: 40px;
+  margin-right: 4px;
+}
+.logo b {
+  background: linear-gradient(100deg, #1557ff, #8221ff);
+  color: white;
+  padding: 3px 8px;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  border-radius: 7px;
+}
+.label {
+  border-left: 1px solid #dce2ef;
+  margin-left: 12px;
+  padding-left: 20px;
+  color: #596880;
+  font-size: 14px;
+}
+.quick {
+  margin-left: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.control,
+.heart,
+.side select,
+.full {
+  background: white;
+  border: 1px solid #dce4f0;
+  min-height: 44px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 16px;
+  justify-content: center;
+  white-space: nowrap;
+}
+.heart,
+.actions a {
+  padding: 0;
+  width: 44px;
+  flex-shrink: 0;
+}
+.wrap :is(.control, .heart, .filters button, .device button, .full):hover {
+  background: #e8efff;
+  color: #1449c4;
+}
+.heart[aria-pressed='true'],
+.quick button[aria-pressed='true'] {
+  color: #c22c53;
+  background: #fff1f4;
+  border-color: #ffd2e0;
+}
+.heart[aria-pressed='true'] svg,
+.quick button[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.wrap :is(.heart, .control, .device, .full, .open, .caption) svg {
+  width: 18px;
+  height: 18px;
+}
+.intro {
+  padding: 42px 0 22px;
+}
+.wrap h1,
+.caption h2 {
+  margin: 0;
+  letter-spacing: -0.045em;
+  line-height: 1.24;
+  font-weight: 800;
+}
+.intro h1 {
+  font-size: clamp(34px, 4vw, 50px);
+}
+.intro p,
+.caption p,
+.hint,
+footer.wrap {
+  color: #53647f;
+  line-height: 1.65;
+  margin: 9px 0 0;
+}
+.filters {
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  gap: 5px;
+}
+.filters button,
+.device button {
+  min-height: 44px;
+  border-radius: 24px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4b5c75;
+}
+.wrap .filters [aria-pressed='true'] {
+  background: #14254a;
+  color: white;
+}
+.filters span {
+  margin-left: auto;
+  font-size: 14px;
+  color: #566681;
+}
+.grid,
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+.card,
+.stage {
+  border-radius: 23px;
+  border: 1px solid #dfe6f1;
+  background: white;
+  box-shadow: 0 6px 16px #19366506;
+}
+.card {
+  padding: 10px;
+  transition:
+    box-shadow 0.22s,
+    border-color 0.22s;
+}
+.card.selected {
+  outline: 2px solid #195eff;
+}
+.card:hover {
+  box-shadow: 0 10px 26px #1c305612;
+  border-color: #bcc9dd;
+}
+.frame {
+  position: relative;
+  padding: 4%;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--color) 13%, white);
+  overflow: hidden;
+}
+.stage {
+  margin: auto;
+  max-width: 1122px;
+  overflow: hidden;
+}
+.stage > div {
+  margin: auto;
+}
+.thumb {
+  aspect-ratio: 1120/766;
+  border: 0;
+  box-shadow: 0 5px 16px #1d32551a;
+  border-radius: 10px;
+}
+.mobile {
+  max-width: 392px;
+}
+.open {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end;
+}
+.open:focus-visible {
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+.open span {
+  margin: 16px;
+  padding: 10px 15px;
+  background: #12203b;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 30px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.open:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+.caption {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 19px 14px 13px;
+}
+.caption h2 {
+  font-size: 21px;
+}
+.caption h2 b {
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color) 9%, white);
+  color: var(--color);
+  font-size: 15px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 9px;
+}
+.caption p,
+.hint,
+footer.wrap {
+  font-size: 14px;
+}
+footer.wrap {
+  margin: 40px auto 24px;
+  text-align: center;
+}
+.bar {
+  padding-top: 25px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.bar h1 {
+  font-size: 24px;
+  margin-right: auto;
+}
+.device {
+  background: #e7ecf5;
+  border-radius: 15px;
+  padding: 4px;
+  gap: 0;
+}
+.device button {
+  min-height: 38px;
+  border-radius: 11px;
+  padding: 0 12px;
+}
+.device button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 2px 4px #132a5315;
+  color: #134fc2;
+}
+.control.pick {
+  background: #1456ed;
+  color: #fff;
+  border-color: transparent;
+}
+.control.pick:hover {
+  background: #103dad;
+  color: white;
+}
+.control.pick[aria-pressed='true'],
+.selection {
+  color: #05604c;
+  background: #ddf7ed;
+  border-color: #ade4d0;
+}
+.hint {
+  margin: 16px 0 20px;
+}
+.side {
+  margin-bottom: 14px;
+}
+.side select {
+  flex: 1;
+  min-width: 0;
+}
+.full {
+  width: fit-content;
+  margin: 15px auto;
+}
+.empty {
+  display: grid;
+  place-items: center;
+  padding: 70px 0;
+}
+@media (min-width: 1650px) {
+  .wrap:has(.grid),
+  .mast:has(+ .wrap .grid) .wrap {
+    max-width: 1650px;
+  }
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 970px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .grid {
+    gap: 14px;
+  }
+  .bar h1 {
+    min-width: 55%;
+  }
+  .label {
+    display: none;
+  }
+  .caption {
+    padding: 14px 6px 8px;
+  }
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .wrap {
+    width: 94%;
+  }
+  .intro {
+    padding: 27px 4px 15px;
+  }
+  .intro p {
+    font-size: 14px;
+  }
+  .filters {
+    gap: 3px;
+    margin-bottom: 15px;
+  }
+  .filters button {
+    font-size: 13px;
+    padding: 0 11px;
+    min-height: 40px;
+  }
+  .filters span {
+    display: none;
+  }
+  .logo {
+    font-size: 18px;
+    gap: 4px;
+  }
+  .logo b {
+    font-size: 10px;
+    padding: 3px 5px;
+  }
+  .logo img {
+    width: 30px;
+  }
+  .quick {
+    gap: 5px;
+  }
+  .quick span {
+    display: none;
+  }
+  .control,
+  .device button,
+  .side select {
+    font-size: 13px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+  .bar {
+    padding-top: 15px;
+    gap: 10px;
+  }
+  .bar h1 {
+    font-size: 20px;
+    min-width: 0;
+  }
+  .device {
+    margin-right: auto;
+  }
+  .caption h2 {
+    font-size: 19px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .hint {
+    font-size: 13px;
+  }
+  .side {
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main,
+  .detail,
+  .profile > .cols,
+  .profile > .art {
+    animation: enter 0.28s ease-out both;
+  }
+  .card .thumb {
+    transition: transform 0.25s ease-out;
+  }
+  .frame:has(.open:hover) .thumb {
+    transform: scale(1.025);
+  }
+  @keyframes enter {
+    from {
+      opacity: 0.2;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Keep tall designs inside the gallery crop without shrinking the other cards. */
+.thumb :is(.d7, .d15, .d18) {
+  padding-block: 16px;
+  gap: 14px;
+}
+.thumb :is(.d7, .d15) .stack {
+  gap: 12px;
+}
+.thumb .d7 .chart > div {
+  height: 108px;
+}
+.thumb .d18 .starlight {
+  padding-block: 18px;
+}

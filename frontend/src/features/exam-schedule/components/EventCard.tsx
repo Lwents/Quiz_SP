@@ -1,3 +1,4 @@
+import { Fold } from '../../../shared/components/Fold';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, ChevronDown, Circle, Mail, Pencil, Trash2 } from 'lucide-react';
@@ -87,7 +88,7 @@ export const EventCard: React.FC<{
         </button>
       </div>
 
-      {open && (
+      <Fold open={open}>
         <div className="space-y-4 border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:pl-[3.75rem]">
           <div className="flex flex-wrap items-center gap-3 sm:hidden">
             {live ? <Countdown date={event.exam_date} time={event.start_time} variant="inline" /> : (
@@ -136,7 +137,7 @@ export const EventCard: React.FC<{
             </div>
           )}
         </div>
-      )}
+      </Fold>
     </li>
   );
 };

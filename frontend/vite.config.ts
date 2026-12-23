@@ -4,7 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, path.resolve(__dirname, '..'), 'BACKEND_');
+  const env = loadEnv(mode, path.resolve(__dirname, '..'), ['BACKEND_', 'TTDPT_BACKEND']);
+  const toolPort = (process.env.TTDPT_BACKEND || env.TTDPT_BACKEND) === 'server' ? 8001 : 8000;
   const upstream = new URL(process.env.BACKEND_UPSTREAM || env.BACKEND_UPSTREAM || 'http://localhost:8000');
   const prefix = upstream.pathname.replace(/\/$/, '');
   const backendProxy: ProxyOptions = {
@@ -33,7 +34,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       host: true,
       proxy: {
-        '/api/v1/tools/ttdpt/': { target: 'http://127.0.0.1:8000', changeOrigin: true },
+        '/api/v1/tools/ttdpt/': { target: `http://127.0.0.1:${toolPort}`, changeOrigin: true },
         '/api': backendProxy,
         '/media': backendProxy,
       },

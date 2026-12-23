@@ -119,8 +119,8 @@ export const ChatWidget: React.FC = () => {
   }
 
   return (
-    <section aria-label="Trò chuyện với Cú" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-      className="fixed inset-x-2 bottom-2 z-50 flex h-[min(36rem,calc(100vh-1rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96">
+    <section data-exit data-return-to="owl-trigger" aria-label="Trò chuyện với Cú" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+      className="animate-in fade-in zoom-in-95 origin-bottom-right fixed inset-x-2 bottom-2 z-50 flex h-[min(36rem,calc(100vh-1rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96">
       <header className="flex items-center gap-3 border-b border-slate-100 bg-blue-50 px-4 py-3">
         <OwlMascot className="size-11" thinking={busy} />
         <div className="min-w-0 flex-1">

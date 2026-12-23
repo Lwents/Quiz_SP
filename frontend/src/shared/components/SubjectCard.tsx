@@ -1,9 +1,7 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ArrowRight, Lock } from 'lucide-react';
 import { growingArt } from '../motion/growArt';
-import { SubjectArt, subjectLook } from './SubjectArt';
-
-const tint = (name: string, code?: string) => ({ '--subject': subjectLook(name, code).color }) as CSSProperties;
+import { SubjectArt, subjectStyle } from './SubjectArt';
 
 type CardProps = {
   name: string;
@@ -25,12 +23,12 @@ type CardProps = {
 export function SubjectCard({ name, code, note, percent, locked, action, onAction, onOpen, corner }: CardProps) {
   const card = (event: React.MouseEvent) => event.currentTarget.closest<HTMLElement>('[data-subject-card]')!;
   return (
-    <article data-subject-card className="subject-card" style={tint(name, code)}>
-      <SubjectArt name={name} code={code} className="absolute inset-0 -z-10 size-full" />
+    <article data-subject-card={code || name} className="subject-card" style={subjectStyle(name, code)}>
+      <SubjectArt name={name} code={code} className="-z-10 size-full min-h-0" />
       <button type="button" className="absolute inset-0 cursor-pointer rounded-[inherit]" aria-label={onOpen ? `Xem nhanh môn ${name}` : `${action}: ${name}`}
         onClick={(event) => (onOpen ? onOpen() : onAction(card(event)))} />
       {corner && <div className="absolute right-3 top-3">{corner}</div>}
-      <div className="subject-label pointer-events-none absolute inset-x-3 bottom-3 rounded-[20px] p-4">
+      <div className="subject-label pointer-events-none relative mx-3 mb-3 rounded-[20px] p-4">
         <h3 className="line-clamp-2 text-lg font-bold leading-snug text-balance">{name}</h3>
         <div className="mt-2.5 flex items-end justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -54,7 +52,7 @@ export function SubjectCard({ name, code, note, percent, locked, action, onActio
 export function SubjectHero({ name, code, back, children }: { name: string; code?: string; back: ReactNode; children?: ReactNode }) {
   const [grown] = useState(growingArt);
   return (
-    <header data-subject-hero className="subject-hero" style={tint(name, code)}>
+    <header data-subject-hero={code || name} className="subject-hero" style={subjectStyle(name, code)}>
       <SubjectArt wide name={name} code={code} className={`subject-hero-art ${grown ? 'art-still' : ''}`} />
       <div className="relative max-w-2xl">
         <div className="text-sm font-semibold">{back}</div>

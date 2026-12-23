@@ -1,3 +1,4 @@
+import { subjectStyle } from '../../../shared/components/SubjectArt';
 import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../components/ConfirmStartQuizModal";
 import { useNavigate } from "react-router-dom";
 import React, { useState, useEffect } from 'react';
@@ -7,6 +8,7 @@ import { toast } from '../../../shared/stores/toastStore';
 import { Quiz, Subject } from '../../../shared/types';
 import { SubjectCard, SubjectCardsLoading, SubjectHero } from '../../../shared/components/SubjectCard';
 import { growArt } from '../../../shared/motion/growArt';
+import { PageHead } from '../../banners/PageHead';
 import { QuizTicket } from '../components/QuizTicket';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { useFeature } from '../../../shared/stores/featureStore';
@@ -37,13 +39,21 @@ export const QuizListPage: React.FC = () => {
     setQuizModalOpen(true);
   };
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const selectedSubject = searchParams.get('subject') || '';
+
+  const openQuiz = (qid: string) => {
+    const returnTo = selectedSubject ? `/practice?subject=${encodeURIComponent(selectedSubject)}` : '/practice';
+    navigate(`/practice/${qid}`, { state: { returnTo } });
+  };
+
   const handleRestart = async () => {
     if (!selectedQuizForConfirm) return;
     const qid = selectedQuizForConfirm.id;
     try {
       await apiClient.delete(`/attempts/quiz/${qid}/in-progress`);
       setQuizModalOpen(false);
-      navigate(`/practice/${qid}`);
+      openQuiz(qid);
     } catch {
       toast.error('Không xóa được bài cũ. Hãy thử lại.');
     }
@@ -53,12 +63,9 @@ export const QuizListPage: React.FC = () => {
     if (selectedQuizForConfirm) {
       const qid = selectedQuizForConfirm.id;
       setQuizModalOpen(false);
-      navigate(`/practice/${qid}`);
+      openQuiz(qid);
     }
   };
-  const [searchParams, setSearchParams] = useSearchParams();
-  const subjectParam = searchParams.get('subject') || '';
-
   const [allQuizzes, setAllQuizzes] = useState<Quiz[]>([]);
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -71,13 +78,7 @@ export const QuizListPage: React.FC = () => {
   const showExams = useFeature('exam_schedule');
   const showSuggestions = useFeature('answer_suggestions');
 
-  const [selectedSubject, setSelectedSubject] = useState<string>(subjectParam);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('');
-
-  // Sync state with URL params
-  useEffect(() => {
-    setSelectedSubject(subjectParam);
-  }, [subjectParam]);
 
   // Initial fetch of all quizzes, subjects, and active in-progress attempts
   useEffect(() => {
@@ -138,7 +139,6 @@ export const QuizListPage: React.FC = () => {
   };
 
   const handleSelectSubject = (subId: string) => {
-    setSelectedSubject(subId);
     if (subId) {
       setSearchParams({ subject: subId });
     } else {
@@ -147,7 +147,6 @@ export const QuizListPage: React.FC = () => {
   };
 
   const handleBackToSubjects = () => {
-    setSelectedSubject('');
     setSearchParams({});
   };
 
@@ -171,20 +170,19 @@ export const QuizListPage: React.FC = () => {
   // Inside a subject only its own unfinished quiz is offered.
   const inProgressQuiz = allQuizzes.find((q) => activeQuizIds.includes(q.id) && (!selectedSubject || q.subject_id === selectedSubject));
 
+  const pendingSubjectId = selectedQuizForConfirm && allQuizzes.find((quiz) => quiz.id === selectedQuizForConfirm.id)?.subject_id;
+  const themeSubject = activeSubjectObj ?? subjects.find((subject) => subject.id === pendingSubjectId);
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="subject-theme max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"
+      style={themeSubject && subjectStyle(themeSubject.name, themeSubject.code)}>
       {!selectedSubject && (
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Luyện tập</h1>
-            <p className="mt-2 text-slate-600">Chọn môn để xem các đề trắc nghiệm.</p>
-          </div>
+        <PageHead title="Luyện tập" about="Chọn môn để xem các đề trắc nghiệm.">
           {user?.role === 'STUDENT' && showTools && (
             <Link to="/tools" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-blue-700 hover:text-blue-900">
               <Wrench className="size-4" /> Công cụ theo môn
             </Link>
           )}
-        </div>
+        </PageHead>
       )}
 
       {inProgressQuiz && (
@@ -239,7 +237,7 @@ export const QuizListPage: React.FC = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Tìm kiếm bài tập theo tên..."
-                  className="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  className="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-(--subject) bg-white"
                 />
               </div>
 
@@ -247,7 +245,7 @@ export const QuizListPage: React.FC = () => {
                 <select
                   value={selectedDifficulty}
                   onChange={(e) => setSelectedDifficulty(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-(--subject) bg-white"
                 >
                   <option value="">Tất cả độ khó</option>
                   <option value="EASY">Dễ</option>
@@ -259,7 +257,7 @@ export const QuizListPage: React.FC = () => {
               <div className="sm:col-span-1">
                 <button
                   type="submit"
-                  className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-xl transition shadow-xs flex items-center justify-center cursor-pointer"
+                  className="w-full py-2 bg-(--subject) hover:bg-(--subject-dark) text-white font-semibold text-sm rounded-xl transition shadow-xs flex items-center justify-center cursor-pointer"
                 >
                   Lọc
                 </button>

@@ -1,3 +1,5 @@
+export const formatCount = (value: number) => value.toLocaleString("vi-VN");
+
 export type Account = {
   id: string;
   full_name: string;

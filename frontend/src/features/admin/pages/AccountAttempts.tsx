@@ -1,3 +1,4 @@
+import { useDialogClose } from '../../../shared/motion/useDialogClose';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ClockPlus } from 'lucide-react';
 import { toast } from '../../../shared/stores/toastStore';
@@ -16,6 +17,7 @@ export function AccountAttempts({ account, onClose }: { account: Account; onClos
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const [selectedAttempt, setSelectedAttempt] = useState<Row | null>(null);
+  const { dialog, close: closeExtension } = useDialogClose(() => setSelectedAttempt(null));
   const [minutesInput, setMinutesInput] = useState('5');
   const [extensionError, setExtensionError] = useState('');
   const [extending, setExtending] = useState(false);
@@ -48,7 +50,7 @@ export function AccountAttempts({ account, onClose }: { account: Account; onClos
         items: current.items.map((row) =>
           row.id === attemptId ? { ...row, extra_minutes: response.data.extra_minutes } : row),
       });
-      setSelectedAttempt(null);
+      await closeExtension();
       toast.success(`Đã cộng thêm ${minutes} phút.`);
     } catch (error: any) {
       const detail = error.response?.data?.detail;
@@ -84,7 +86,7 @@ export function AccountAttempts({ account, onClose }: { account: Account; onClos
       <div className="flex justify-end gap-3"><button disabled={page === 0} onClick={() => setPage((n) => n - 1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">Trước</button><span className="py-2">Trang {page + 1}</span><button disabled={(page + 1) * 20 >= (data?.total ?? 0)} onClick={() => setPage((n) => n + 1)} className="rounded-lg border px-3 py-2 disabled:opacity-40">Sau</button></div>
     </>}
     {selectedAttempt && (
-      <AdminDialog title="Gia hạn thời gian làm bài" busy={extending} onClose={() => setSelectedAttempt(null)}>
+      <AdminDialog dialogRef={dialog} title="Gia hạn thời gian làm bài" busy={extending} onClose={closeExtension}>
         <form onSubmit={extendAttempt} noValidate className="space-y-5">
           <header className="flex items-start gap-3">
             <div className="shrink-0 rounded-xl bg-blue-50 p-2.5 text-blue-600">
@@ -127,7 +129,7 @@ export function AccountAttempts({ account, onClose }: { account: Account; onClos
             {extensionError && <p role="alert" className="mt-2 text-sm text-red-700">{extensionError}</p>}
           </div>
           <footer className="flex justify-end gap-2">
-            <button type="button" disabled={extending} onClick={() => setSelectedAttempt(null)}
+            <button type="button" disabled={extending} onClick={closeExtension}
               className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium disabled:opacity-50">Hủy</button>
             <button type="submit" disabled={extending}
               className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">

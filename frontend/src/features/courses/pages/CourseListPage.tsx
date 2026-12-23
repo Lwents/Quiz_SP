@@ -9,7 +9,6 @@ import { useFeature } from '../../../shared/stores/featureStore';
 import type { CourseCurriculum, Subject } from '../../../shared/types';
 import { USUAL_BANNER } from '../../banners/catalog';
 import { toBannerCourses } from '../../banners/progress';
-import { PageScene } from '../../banners/PageScene';
 import { useBannerStore } from '../../banners/store';
 import { WelcomeBanner } from '../../banners/WelcomeBanner';
 import { examApi, type ExamEvent } from '../../exam-schedule/api';
@@ -78,8 +77,6 @@ export const CourseListPage: React.FC = () => {
     growArt(picture, () => { void navigate(`/courses/${subject.id}`, { state: { name: subject.name, code: subject.code } }); });
 
   return (
-    <>
-    {shownBanner && <PageScene banner={shownBanner} />}
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <WelcomeBanner banner={shownBanner} name={user?.full_name} courses={bannerCourses}
         exam={exams === null || loading ? undefined : exams.find((exam) => !exam.studied)}
@@ -87,7 +84,7 @@ export const CourseListPage: React.FC = () => {
         onPick={(id) => setOpened(subjects.find((subject) => subject.id === id) ?? null)} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="page-heading text-2xl font-extrabold tracking-tight text-slate-900">Môn học</h2>
+        <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">Môn học</h2>
         {!isTeacher && subjects.length > 0 && <Segmented label="Lọc môn học" options={FILTERS} value={filter} onChange={setFilter} />}
       </div>
 
@@ -118,6 +115,5 @@ export const CourseListPage: React.FC = () => {
       <CourseSheet subject={opened} course={opened ? courses[opened.id] : undefined} onClose={() => setOpened(null)}
         onStudy={study} onPractice={(subject) => void navigate(`/practice?subject=${subject.id}`)} />
     </div>
-    </>
   );
 };

@@ -1,3 +1,6 @@
+import { Fold } from '../../../shared/components/Fold';
+import { SubjectArt, subjectStyle } from '../../../shared/components/SubjectArt';
+import { PageHead } from '../../banners/PageHead';
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
@@ -10,7 +13,6 @@ import {
   Trash2,
   Edit3,
   FolderPlus,
-  ArrowLeft,
   Layers,
   X,
   GripVertical,
@@ -356,39 +358,11 @@ export const SubjectManagementPage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-200">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/teacher"
-            className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg cursor-pointer"
-            title="Về trang quản trị đề thi"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Quản lý Môn học & Chủ đề (Courses & Topics)</h1>
-            <p className="text-sm text-slate-500 mt-0.5">Chia chủ đề, soạn bài học và đặt mật khẩu cho môn bạn phụ trách</p>
-          </div>
+      <PageHead title="Môn học & chủ đề" about="Sắp xếp chương, soạn bài và quản lý quyền truy cập từng môn.">
+        <div className="staff-actions">
+          <Link to="/teacher"><BookOpen size={17} /> Đề thi</Link>
         </div>
-
-      </div>
-
-      {/* Navigation tabs for Teacher */}
-      <div className="flex items-center gap-2 border-b border-slate-200 text-sm font-semibold">
-        <Link
-          to="/teacher"
-          className="px-4 py-2.5 text-slate-500 hover:text-slate-800 transition flex items-center gap-2"
-        >
-          <BookOpen className="w-4 h-4" /> Quản lý Đề thi (Quizzes)
-        </Link>
-        <Link
-          to="/teacher/subjects"
-          className="px-4 py-2.5 text-blue-600 border-b-2 border-blue-600 font-bold transition flex items-center gap-2"
-        >
-          <Layers className="w-4 h-4" /> Quản lý Môn học & Chủ đề (Subjects)
-        </Link>
-      </div>
+      </PageHead>
 
       {/* Subjects Grid */}
       {subjects.length === 0 ? (
@@ -398,7 +372,7 @@ export const SubjectManagementPage: React.FC = () => {
           <p className="text-sm text-slate-500 mt-1 mb-4">Bạn chưa được giao môn nào. Hãy nhờ quản trị viên giao môn.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="stagger grid grid-cols-1 lg:grid-cols-2 gap-6">
           {subjects.map((sub) => {
             const topics = pendingOrders[sub.id] || topicsMap[sub.id] || [];
             const hasChanges = Boolean(pendingOrders[sub.id]);
@@ -408,14 +382,18 @@ export const SubjectManagementPage: React.FC = () => {
             return (
               <div
                 key={sub.id}
-                className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between space-y-5"
+                className="staff-subject bg-white p-4 sm:p-6 flex flex-col space-y-5"
+                style={subjectStyle(sub.name, sub.code)}
               >
                 <div>
-                  {/* Subject Header */}
-                  <div className="flex items-start justify-between gap-3 mb-2">
+                  <div className="staff-subject-art">
+                    <SubjectArt name={sub.name} code={sub.code} />
+                    <h2>{sub.name}</h2>
+                  </div>
+                  <div className="flex flex-wrap items-start justify-between gap-3 mb-2">
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-bold font-mono px-2.5 py-0.5 rounded bg-blue-100 text-blue-700">
+                        <span className="staff-course-code">
                           {sub.code}
                         </span>
                         <span className="text-xs text-slate-400 font-medium">{topics.length} chủ đề</span>
@@ -425,7 +403,7 @@ export const SubjectManagementPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <h3 className="text-lg font-bold text-slate-900">{sub.name}</h3>
+
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -458,7 +436,7 @@ export const SubjectManagementPage: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                          <Layers className="w-3.5 h-3.5 text-blue-600" /> Các chủ đề / chương học:
+                          <Layers className="w-3.5 h-3.5 text-blue-600" /> Chủ đề
                         </span>
                         {topics.length > 1 && (
                           <span className="text-[11px] text-slate-400 block mt-0.5">
@@ -505,7 +483,7 @@ export const SubjectManagementPage: React.FC = () => {
                     </div>
 
                     {/* Inline Add Topic Box */}
-                    {isAddingTopic && (
+                    <Fold open={isAddingTopic}>
                       <div className="p-3 bg-blue-50/50 border border-blue-200 rounded-xl space-y-2 mt-2">
                         <input
                           type="text"
@@ -539,7 +517,7 @@ export const SubjectManagementPage: React.FC = () => {
                           </button>
                         </div>
                       </div>
-                    )}
+                    </Fold>
 
                     {/* Topic List Drag & Drop */}
                     {topics.length === 0 ? (
@@ -668,8 +646,7 @@ export const SubjectManagementPage: React.FC = () => {
                 </div>
 
                 {/* Quick Link: Tạo đề thi cho môn này */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-xs text-slate-400">Tạo đề thi gán môn này</span>
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-end">
                   <Link
                     to={`/teacher/quizzes/new?subject_id=${sub.id}`}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-xs rounded-xl transition cursor-pointer"
@@ -697,8 +674,8 @@ export const SubjectManagementPage: React.FC = () => {
 
       {/* Modal Chỉnh sửa Chủ đề */}
       {showEditTopicModal && editingTopic && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4">
+        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="animate-in fade-in zoom-in-95 bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="text-lg font-bold text-slate-900">Chỉnh sửa chủ đề</h3>
               <button
@@ -760,8 +737,8 @@ export const SubjectManagementPage: React.FC = () => {
 
       {/* Modal Quản lý Bài học & Gắn đề thi (Course Lessons & Quizzes) */}
       {activeTopicForLessons && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="animate-in fade-in zoom-in-95 bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div>

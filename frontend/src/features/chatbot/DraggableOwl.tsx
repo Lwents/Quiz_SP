@@ -75,7 +75,7 @@ export const DraggableOwl: React.FC<Props> = ({ onOpen, nudge }) => {
   const handlers = { onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: () => { drag.current = null; setDragging(false); } };
 
   return (
-    <div className="fixed z-40" style={{ right: place.right, bottom: place.bottom }}>
+    <div id="owl-trigger" className="fixed z-40" style={{ right: place.right, bottom: place.bottom }}>
       {hidden ? (
         <button type="button" aria-label="Hiện lại trợ lý Cú" title="Hiện lại Cú (kéo để đổi chỗ)" {...handlers}
           className={`flex size-9 touch-none select-none items-center justify-center rounded-full border border-blue-100 bg-white/70 opacity-60 shadow ${dragging ? 'cursor-grabbing' : 'cursor-grab'} hover:opacity-100`}>

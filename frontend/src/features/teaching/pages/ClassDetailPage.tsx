@@ -106,12 +106,12 @@ export function ClassDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+      <header className="page-head themed rings">
         <div className="flex min-w-0 items-start gap-3">
           <Link to="/teacher/classes" aria-label="Về danh sách lớp" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><ArrowLeft className="h-5 w-5" /></Link>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-blue-700">{room.subject.name}</p>
-            <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900">{room.name}</h1>
+            <h1 className="break-words text-3xl font-extrabold tracking-tight">{room.name}</h1>
             {room.description && <p className="mt-1 text-sm text-slate-500">{room.description}</p>}
             {room.is_archived && <p className="mt-2 text-sm font-semibold text-amber-700">Lớp đã lưu trữ: học viên không còn thấy lớp này.</p>}
           </div>

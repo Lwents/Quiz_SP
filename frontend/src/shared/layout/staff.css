@@ -1,0 +1,171 @@
+/* Shared with the student pages: PageHead, soft surfaces and subject illustrations. */
+[data-staff] {
+  min-width: 0;
+  --staff-border: #e1e8f3;
+  --staff-shadow: 0 12px 30px -22px #1b396d52;
+}
+[data-staff] :where(button:not(:disabled), summary) { cursor: pointer; }
+[data-staff] :where(a, button, input, select, textarea):focus-visible { outline: 3px solid #357be8; outline-offset: 3px; }
+[data-staff] :is(.rounded-2xl.bg-white.border, .admin-tools, .staff-subject, .staff-class, .teacher-exams) {
+  border: 1px solid var(--staff-border);
+  border-radius: 24px;
+  box-shadow: var(--staff-shadow);
+}
+[data-staff] :is(button, a):is(.rounded-lg, .rounded-xl):not([role=tab]) { border-radius: 16px; }
+[data-staff] :is(input, select, textarea, button, a, article).border:not([class*="border-"]) { border-color: #d7e1f0; }
+[data-staff] :is(input, textarea, select).rounded-lg { border-radius: 13px; }
+[data-staff] .page-head h1 { overflow-wrap: anywhere; }
+[data-staff] .page-head :is(button, a) { border-radius: 999px; }
+[data-staff] .route-fold:not([data-open=true]) { margin-block: 0; }
+.staff-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.staff-actions > *, .staff-primary, .staff-back {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 10px 18px; border-radius: 999px;
+  color: #1d4381; font-size: 14px; font-weight: 700; background: #fff;
+  box-shadow: 0 4px 14px -8px #1c499650;
+}
+.staff-back { border: 1px solid #d9e5fa; }
+.staff-primary { background: #1758ef; color: white; }
+.staff-primary:not(:disabled):hover { background: #1044c2; }
+.staff-primary:disabled { opacity: .55; }
+
+.staff-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+.staff-metrics > * {
+  --ink: #1d55c9;
+  display: flex; flex-direction: column; gap: 9px;
+  background: color-mix(in srgb, var(--ink) 6%, white);
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, white);
+  padding: clamp(14px, 1.4vw, 21px);
+  border-radius: 22px;
+}
+.staff-metrics > :nth-child(2) { --ink: #067864; }
+.staff-metrics > :nth-child(3) { --ink: #7443be; }
+.staff-metrics > :nth-child(4) { --ink: #ad481c; }
+.metric-icon, .exam-folder-arrow {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  flex-shrink: 0; color: var(--ink); background: white; box-shadow: 0 3px 10px #18304f0b;
+}
+.staff-metrics a:hover { border-color: var(--ink); }
+.exam-folder, .staff-subject-art {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 28px;
+  background: radial-gradient(ellipse at 70% 20%, #ffffff21, transparent 65%), var(--subject);
+  color: white; text-align: left;
+}
+.exam-folder {
+  display: flex; flex-direction: column; padding: 12px;
+  box-shadow: 0 15px 22px -15px color-mix(in srgb, var(--subject) 70%, black);
+}
+.exam-folder-art { display: block; height: 148px; width: 100%; }
+.exam-folder-art svg { height: 100%; width: 100%; }
+.exam-folder-label {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex: 1; width: 100%; padding: 15px 17px;
+  border-radius: 19px; background: #090f2b38; border: 1px solid #ffffff38;
+}
+.exam-folder-arrow { color: var(--subject); }
+.teacher-exams { overflow: hidden; }
+.teacher-exams > div:first-child { background: var(--subject); color: white; }
+.staff-subject, .staff-class { min-width: 0; }
+.staff-subject-art { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; margin-bottom: 18px; border-radius: 18px; }
+.staff-subject-art svg { width: 34%; order: 1; flex-shrink: 0; }
+.staff-subject-art h2 { font-size: 20px; font-weight: 800; line-height: 1.35; text-wrap: balance; }
+.staff-course-code { color: var(--subject); padding: 4px 10px; font-size: 12px; font-weight: 750; border-radius: 10px; background: color-mix(in srgb, var(--subject) 9%, white); }
+.staff-class { display: block; padding: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--subject) 8%, white), white 90%); }
+.staff-class > :first-child { color: var(--subject); }
+.staff-class h2 { font-size: 22px; }
+.staff-tabs { margin-top: 22px; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 5px; background: #f0f4fa; border-radius: 22px; }
+.staff-tabs button { font-size: 14px; font-weight: 650; padding: 10px 16px; border-radius: 18px; color: #51647d; }
+.staff-tabs [aria-pressed=true] { background: white; color: #143f9f; box-shadow: 0 2px 8px #0f172a18; }
+
+.admin-layout { display: grid; grid-template-columns: 235px minmax(0,1fr); gap: 26px; }
+.admin-content, .admin-layout > aside { min-width: 0; }
+.admin-tools {
+  position: sticky; top: 80px; max-height: calc(100dvh - 96px); overflow: auto;
+  display: flex; flex-direction: column; gap: 3px; padding: 10px;
+  background: white; scrollbar-width: thin;
+}
+.admin-tools button {
+  display: flex; gap: 10px; align-items: center; color: #465b76; text-align: left;
+  font-size: 14px; font-weight: 650; min-height: 43px; padding: 10px 12px; border-radius: 15px;
+}
+.admin-tools button:hover { background: #f5f8fd; }
+.admin-tools [aria-current=page] { color: #1651cf; background: #eaf2ff; font-weight: 750; }
+.admin-tools button:is(:nth-child(5), :nth-child(10)) { margin-top: 11px; }
+.admin-select { display: none; }
+.admin-content h2 { letter-spacing: -.025em; font-weight: 800; }
+.admin-content :where(section, article, form, header, div) { min-width: 0; }
+.admin-content :where(p, h2, h3, span) { overflow-wrap: anywhere; }
+.admin-content :where(table) { font-variant-numeric: tabular-nums; }
+.admin-content :where(tbody tr:hover) { background: #f6f9ff; }
+.admin-content .border:not([class*="border-"]) { border-color: var(--staff-border); }
+.admin-content summary { color: #2356bb; font-weight: 650; }
+
+@media (max-width: 1199px) {
+  .admin-content .staff-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 1023px) {
+  .admin-layout { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .admin-tools { display: none; }
+  .admin-select { display: block; width: 100%; padding: 12px 16px; border-radius: 16px; background: #edf4ff; color: #174cbc; font-weight: 700; }
+}
+@media (max-width: 767px) {
+  .staff-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+  .staff-metrics > * { padding: 14px; gap: 6px; }
+  .staff-metrics > * > div { flex-wrap: wrap; }
+  .staff-metrics span.text-sm { font-size: 13px; }
+  .metric-icon { width: 29px; height: 29px; }
+  .staff-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .staff-actions > * { padding-inline: 14px; }
+  .admin-content :is(section, form).p-5 { padding: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-staff] :where(a,button,input,select,textarea) { transition: background-color .18s, color .18s, border-color .18s, box-shadow .18s, scale .18s, translate .22s; }
+  .admin-tools button:hover { translate: 2px 0; }
+  .admin-bar { transform-origin: left; animation: staff-bar .6s ease-out; }
+  .admin-line { stroke-dasharray: 1; animation: staff-line .8s ease-out; }
+  @keyframes staff-bar { from { transform: scaleX(0); } }
+  @keyframes staff-line { from { stroke-dashoffset: 1; } }
+  @media (hover: hover) {
+    .exam-folder:hover, .staff-class:hover, .staff-metrics a:hover, .staff-actions > :not(:disabled):hover { translate: 0 -3px; }
+    .exam-folder:hover .subject-art { transform: scale(1.06); }
+    .exam-folder-arrow { transition: transform .32s; }
+    .exam-folder:hover .exam-folder-arrow { transform: rotate(45deg); }
+  }
+}
+
+/* Only the admin panel changes when moving between tools. */
+html[data-admin-swap] .admin-content { view-transition-name: admin-panel; }
+html[data-admin-swap]::view-transition-old(root), html[data-admin-swap]::view-transition-new(root) {
+  animation: none;
+}
+html[data-admin-swap]::view-transition-old(root) { opacity: 0; }
+html[data-admin-swap]::view-transition-group(admin-panel) { animation-duration: .26s; }
+html[data-admin-swap]::view-transition-old(admin-panel) { animation: admin-leave .18s ease-in both; }
+html[data-admin-swap]::view-transition-new(admin-panel) { animation: admin-enter .3s cubic-bezier(.22,.8,.26,1) both; }
+html[data-admin-swap][data-way=right] { --admin-slide: -22px; }
+@keyframes admin-enter { from { opacity: 0; transform: translateX(var(--admin-slide,22px)); } }
+@keyframes admin-leave { to { opacity: 0; transform: translateX(calc(-1 * var(--admin-slide,22px))); } }
+
+@media (max-width: 639px) {
+  .staff-metrics > * { position: relative; padding: 13px; }
+  .staff-metrics > * > div { flex-direction: column; align-items: start; gap: 8px; }
+  .staff-metrics > a > div > svg { position: absolute; top: 16px; right: 14px; }
+  .admin-content .staff-metrics > * > div { min-height: 60px; }
+  .staff-metrics span.text-sm { line-height: 1.3; }
+}
+@media (max-width: 979px) {
+  .teacher-exams :is(table,tbody) { display: block; min-width: 0; }
+  .teacher-exams colgroup { display: none; }
+  .teacher-exams thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .teacher-exams tbody tr {
+    display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; padding: 18px;
+  }
+  .teacher-exams td { padding: 0; min-width: 0; overflow-wrap: anywhere; }
+  .teacher-exams td:nth-child(-n+2) { grid-column: 1/-1; }
+  .teacher-exams td:first-child { font-size: 16px; }
+  .teacher-exams td:nth-child(4) { font-size: 14px; }
+  .teacher-exams td:last-child > div { gap: 0; }
+  [data-staff] { padding-bottom: 80px; }
+  .teacher-exams td:last-child :is(button,a) { padding: 12px; color: #425675; }
+  .teacher-exams td:last-child button { color: #c52944; }
+}

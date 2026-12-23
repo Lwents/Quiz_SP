@@ -33,15 +33,15 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className={frame}>
-      <header className="rings flex flex-wrap items-end justify-between gap-x-12 gap-y-7 rounded-[28px] bg-blue-700 px-6 py-8 text-white sm:px-10 sm:py-10" style={{ '--rings-size': '760px', '--rings-x': '-210px' } as React.CSSProperties}>
+      <header className="rings flex flex-wrap items-end justify-between gap-x-12 gap-y-7 rounded-[28px] themed px-6 py-8 sm:px-10 sm:py-10" style={{ '--rings-size': '760px', '--rings-x': '-210px' } as React.CSSProperties}>
         <div>
-          <h1 className="text-lg font-bold">Lịch sử làm bài</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Lịch sử làm bài</h1>
           <p className="mt-3 text-7xl font-extrabold leading-none tracking-tighter sm:text-8xl"><RollingNumber value={stats.average_percentage} />%</p>
-          <p className="mt-3 text-lg text-blue-100">số điểm đạt được, tính trên mọi lần nộp bài</p>
+          <p className="mt-3 text-lg opacity-85">Điểm trung bình các lần nộp bài</p>
         </div>
-        <dl className="flex flex-wrap gap-x-10 gap-y-4 pb-1">
+        <dl className="flex flex-wrap gap-x-5 gap-y-4 pb-1 sm:gap-x-10">
           {[['Lần nộp bài', stats.total_attempts], ['Đề khác nhau', stats.unique_quizzes_completed], ['Thời gian làm', hours > 0 ? `${hours} giờ ${minutes} phút` : `${minutes} phút`]].map(([label, value]) => (
-            <div key={label}><dt className="text-sm text-blue-100">{label}</dt><dd className="mt-1 text-2xl font-extrabold">{value}</dd></div>
+            <div key={label}><dt className="text-sm opacity-85">{label}</dt><dd className="mt-1 text-xl font-extrabold sm:text-2xl">{value}</dd></div>
           ))}
         </dl>
       </header>
@@ -63,12 +63,14 @@ export const DashboardPage: React.FC = () => {
               <tbody className="divide-y divide-slate-100 tabular-nums">
                 {history.map((attempt) => (
                   <tr key={attempt.attempt_id} className="text-slate-700">
-                    <td className="py-3.5 pr-4 font-semibold text-slate-900">{attempt.quiz_title}</td>
+                    <td className="py-3.5 pr-4 font-semibold text-slate-900">{attempt.quiz_title}
+                      <span className="mt-1 block text-xs font-medium text-slate-500 sm:hidden">{dayOf(attempt.submitted_at)}</span>
+                    </td>
                     <td className="hidden whitespace-nowrap px-4 sm:table-cell">{dayOf(attempt.submitted_at)}</td>
                     <td className="hidden whitespace-nowrap px-4 md:table-cell">{attempt.score} / {attempt.max_score}</td>
                     <td className="px-4"><span className={`rounded-full px-2.5 py-1 text-sm font-bold ${scoreTone(attempt.percentage)}`}>{attempt.percentage}%</span></td>
                     <td className="hidden whitespace-nowrap px-4 md:table-cell">{clock(attempt.duration_seconds)}</td>
-                    <td className="pl-4 text-right"><Link to={`/results/${attempt.attempt_id}`} aria-label={`Xem bài ${attempt.quiz_title}`} className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap font-bold text-blue-700 hover:text-blue-900">Xem <ArrowRight className="size-4" /></Link></td>
+                    <td className="pl-4 text-right"><Link state={{ returnTo: '/dashboard' }} to={`/results/${attempt.attempt_id}`} aria-label={`Xem bài ${attempt.quiz_title}`} className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap font-bold text-blue-700 hover:text-blue-900">Xem <ArrowRight className="size-4" /></Link></td>
                   </tr>
                 ))}
               </tbody>

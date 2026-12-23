@@ -1,0 +1,219 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useLocation, type Location } from 'react-router-dom';
+import { morphRunning, prefersReducedMotion } from './morph';
+import { growingArt } from './growArt';
+
+/**
+ * Moving between pages goes both ways: going deeper brings the new page up over the old one, coming
+ * back plays it in reverse, and pages side by side slide past each other. The browser animates
+ * pictures of the two pages (view transitions), so the pages themselves stay where they are.
+ */
+type Way = 'forward' | 'back' | 'left' | 'right';
+
+/** Longest wait for the next page's code and data before it is shown as it is. */
+const WAIT_MS = 700;
+const TEACHER_MENU = ['/teacher', '/teacher/subjects', '/teacher/classes', '/teacher/answer-suggestions'];
+const MENU = ['/courses', '/practice', '/exam-schedule', '/dashboard', '/profile'];
+
+/** What counts as another page: the address, and the parts of the query that swap the whole view. */
+const pageOf = ({ pathname, search }: Location) => {
+  const path = pathname.replace(/\/$/, '');
+  // The profile owns its tab transitions. Keep the header and current scroll position in place.
+  if (path === '/profile') return path;
+  const query = new URLSearchParams(search);
+  return `${path}|${query.get('subject') ?? ''}|${query.get('tab') ?? ''}`;
+};
+
+/** How far in a page is: lists, then what was picked from them, then work on it. */
+function depth({ pathname, search }: Location) {
+  if (TEACHER_MENU.includes(pathname)) return new URLSearchParams(search).has('subject') ? 2 : 1;
+  if (pathname.startsWith('/teacher/')) return pathname.endsWith('/preview') ? 3 : 2;
+  if (pathname.startsWith('/results') || pathname.startsWith('/answers/')) return 5;
+  if (/^\/practice\/./.test(pathname)) return 4;
+  const parts = pathname.split('/').filter(Boolean).length;
+  if (pathname.startsWith('/courses')) return parts >= 4 ? 3 : parts;
+  if (pathname === '/tools' || pathname === '/answers-needed') return 2;
+  return parts + (new URLSearchParams(search).has('subject') ? 1 : 0);
+}
+
+/** Place from left to right among pages of the same depth. */
+function order({ pathname }: Location) {
+  if (TEACHER_MENU.includes(pathname)) return TEACHER_MENU.indexOf(pathname);
+  return MENU.findIndex((start) => pathname.startsWith(start));
+}
+
+function wayBetween(from: Location, to: Location, wentBack: boolean): Way {
+  if (from.pathname === '/admin/analytics' && to.pathname === from.pathname) {
+    const items = [...document.querySelectorAll<HTMLOptionElement>('.admin-select option')].map(item => item.value);
+    const rank = (page: Location) => items.indexOf(new URLSearchParams(page.search).get('tab') ?? 'overview');
+    return rank(to) < rank(from) ? 'right' : 'left';
+  }
+  if (from.pathname.includes('/lessons/') && to.pathname.includes('/lessons/')) {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.lesson-outline nav a')];
+    const current = links.findIndex((item) => item.pathname === from.pathname);
+    const next = links.findIndex((item) => item.pathname === to.pathname);
+    if (current >= 0 && next >= 0) return next < current ? 'right' : 'left';
+  }
+  if (depth(to) < depth(from)) return 'back';
+  if (depth(to) > depth(from)) return 'forward';
+  if (order(to) === order(from)) return wentBack ? 'right' : 'left';
+  return order(to) < order(from) ? 'right' : 'left';
+}
+
+const quizId = (page: Location) => page.pathname.match(/^\/practice\/([^/]+)\/?$/)?.[1];
+
+// Anchor the room to the same quiz in practice, a course route, or a lesson outline.
+function quizOrigin(id: string) {
+  const buttons = document.querySelectorAll<HTMLElement>('[data-quiz-entry]');
+  for (const button of buttons) {
+    if (button.dataset.quizEntry !== id) continue;
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    if (box.width && box.height && x > 0 && x < innerWidth && y > 0 && y < innerHeight) return x + 'px ' + y + 'px';
+  }
+  return '50% 50%';
+}
+
+const loading = () => document.querySelector('[data-page-loading], main .skeleton, main [role=status] .animate-spin');
+
+async function settled() {
+  const deadline = performance.now() + WAIT_MS;
+  do {
+    await new Promise((resolve) => { window.setTimeout(resolve, 16); });
+  } while (loading() && performance.now() < deadline);
+}
+
+const historyIndex = () => (window.history.state as { idx?: number } | null)?.idx ?? 0;
+
+/** The location the routes should draw: it follows the address once the old page has been pictured. */
+export function usePageMotion() {
+  const location = useLocation();
+  const [shown, setShown] = useState(location);
+  const latest = useRef(location);
+  const drawn = useRef(shown);
+  useLayoutEffect(() => { latest.current = location; drawn.current = shown; }, [location, shown]);
+  const index = useRef(historyIndex());
+  const scrolls = useRef(new Map<string, number>());
+  const running = useRef<ViewTransition | null>(null);
+
+  useLayoutEffect(() => {
+    const previous = history.scrollRestoration;
+    history.scrollRestoration = 'manual';
+    return () => { history.scrollRestoration = previous; };
+  }, []);
+
+  useLayoutEffect(() => {
+    const from = drawn.current;
+    if (location === from) return;
+    const wentBack = historyIndex() < index.current;
+    index.current = historyIndex();
+    if (pageOf(from) === pageOf(location)) { setShown(location); return; }
+    const way = wayBetween(from, location, wentBack);
+    const scrollY = way === 'back' || wentBack ? scrolls.current.get(pageOf(location)) ?? 0 : 0;
+    scrolls.current.set(pageOf(from), window.scrollY);
+    // Signing in and opening a course have their own transitions.
+    if (morphRunning() || growingArt()) {
+      setShown(location);
+      return;
+    }
+    const entering = way === 'forward' && quizId(location);
+    const leaving = way === 'back' && quizId(from);
+    const origin = entering ? quizOrigin(entering) : 'center';
+    const restore = async () => {
+      await settled();
+      if (latest.current === location) window.scrollTo(0, scrollY);
+    };
+    if (prefersReducedMotion() || document.hidden) {
+      setShown(location);
+      void restore();
+      return;
+    }
+    if (!document.startViewTransition) {
+      // Fade the live page out before swapping it. Never mount a second quiz or duplicate its timer.
+      const main = document.querySelector<HTMLElement>('[data-page-content]');
+      const leave = main?.animate?.([{ opacity: 1 }, { opacity: 0, transform: leaving ? 'scale(.87)' : 'none' }],
+        { duration: leaving ? 200 : 130, fill: 'forwards', easing: 'ease-in' });
+      let enter: Animation | undefined;
+      void (async () => {
+        await leave?.finished.catch(() => undefined);
+        if (latest.current !== location) return;
+        flushSync(() => setShown(location));
+        await restore();
+        leave?.cancel();
+        if (latest.current === location) enter = main?.animate?.([
+          { opacity: 0, transform: entering || leaving ? 'scale(.88)' : 'none', transformOrigin: origin },
+          { opacity: 1, transform: 'none', transformOrigin: origin },
+        ], { duration: 250, easing: 'ease-out' });
+      })();
+      return () => { leave?.cancel(); enter?.cancel(); };
+    }
+    // Leaving a course: its banner shrinks back into the card it grew from.
+    const shrink = way === 'back' && document.querySelector<HTMLElement>('[data-subject-hero]')?.dataset.subjectHero;
+    let card: HTMLElement | undefined;
+    const root = document.documentElement;
+    root.dataset.way = way;
+    root.toggleAttribute('data-admin-swap', from.pathname === '/admin/analytics' && location.pathname === from.pathname);
+    if (entering || leaving) {
+      root.dataset.quizMotion = entering ? 'open' : 'close';
+      root.style.setProperty('--quiz-origin', origin);
+    } else delete root.dataset.quizMotion;
+    const lessonCount = [from, location].filter((page) => page.pathname.includes('/lessons/')).length;
+    if (lessonCount && from.pathname.startsWith('/courses/') && location.pathname.startsWith('/courses/')) {
+      root.dataset.reader = lessonCount === 2 ? 'turn' : 'open';
+    } else delete root.dataset.reader;
+    const folder = from.pathname === '/teacher' && location.pathname === '/teacher'
+      ? new URLSearchParams(location.search).get('subject') ?? new URLSearchParams(from.search).get('subject') : null;
+    const markFolder = () => {
+      if (!folder) return;
+      const target = [...document.querySelectorAll<HTMLElement>('[data-exam-folder]')]
+        .find(item => item.dataset.examFolder === folder);
+      if (!target) return;
+      // Stop the card cascade at its resting position for the return snapshot.
+      for (const motion of target.getAnimations()) {
+        if (motion instanceof CSSAnimation && motion.animationName === 'motion-rise') motion.finish();
+      }
+      target.style.viewTransitionName = 'exam-folder';
+      return target;
+    };
+    const oldFolder = markFolder();
+    let newFolder: HTMLElement | undefined;
+    const transition = document.startViewTransition(async () => {
+      if (latest.current !== location) return;
+      flushSync(() => setShown(location));
+      await restore();
+      if (latest.current !== location) return;
+      newFolder = markFolder();
+      if (leaving) {
+        // Measure the resting position, after the list's entrance stagger.
+        document.querySelectorAll('main .stagger > *').forEach(card => {
+          for (const motion of card.getAnimations()) {
+            if (motion instanceof CSSAnimation && motion.animationName === 'motion-rise') motion.finish();
+          }
+        });
+        root.style.setProperty('--quiz-origin', quizOrigin(leaving));
+      }
+      if (shrink && !document.querySelector('[data-subject-hero]')) {
+        card = Array.from(document.querySelectorAll<HTMLElement>('[data-subject-card]')).find((item) => item.dataset.subjectCard === shrink);
+        if (card) card.style.viewTransitionName = 'subject-art';
+      }
+    });
+    running.current = transition;
+    transition.ready.catch(() => undefined);
+    transition.finished.catch(() => undefined).finally(() => {
+      if (card) card.style.viewTransitionName = '';
+      if (oldFolder) oldFolder.style.viewTransitionName = '';
+      if (newFolder) newFolder.style.viewTransitionName = '';
+      if (running.current === transition) {
+        delete root.dataset.way;
+        root.removeAttribute('data-admin-swap');
+        delete root.dataset.quizMotion;
+        root.style.removeProperty('--quiz-origin');
+        delete root.dataset.reader;
+      }
+    });
+  }, [location]);
+
+  return shown;
+}

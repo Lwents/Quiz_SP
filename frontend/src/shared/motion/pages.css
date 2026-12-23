@@ -1,0 +1,132 @@
+/* Page transitions, ways out for panels, and the header every learner page shares. */
+
+/* ---- From page to page (see pageMotion.ts) ---- */
+html[data-way] [data-app-nav] { view-transition-name: app-nav; }
+html[data-way] .tab-bar { view-transition-name: tab-bar; }
+::view-transition-group(app-nav), ::view-transition-group(tab-bar) { z-index: 5; }
+html[data-way]::view-transition-old(root), html[data-way]::view-transition-new(root) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1); animation-fill-mode: both; mix-blend-mode: normal; }
+html[data-way='forward']::view-transition-old(root) { animation-name: page-sink; }
+html[data-way='forward']::view-transition-new(root) { animation-name: page-up; }
+html[data-way='back']::view-transition-old(root) { z-index: 1; animation-name: page-down; }
+html[data-way='back']::view-transition-new(root) { animation-name: page-surface; }
+html[data-way='left']::view-transition-old(root) { animation-name: page-to-left; }
+html[data-way='left']::view-transition-new(root) { animation-name: page-from-right; }
+html[data-way='right']::view-transition-old(root) { animation-name: page-to-right; }
+html[data-way='right']::view-transition-new(root) { animation-name: page-from-left; }
+@keyframes page-up { from { opacity: 0; transform: translateY(70px) scale(0.97); } }
+@keyframes page-down { to { opacity: 0; transform: translateY(70px) scale(0.97); } }
+@keyframes page-sink { to { opacity: 0; transform: scale(0.94); } }
+@keyframes page-surface { from { opacity: 0; transform: scale(0.94); } }
+@keyframes page-from-right { from { opacity: 0; transform: translateX(64px); } }
+@keyframes page-from-left { from { opacity: 0; transform: translateX(-64px); } }
+@keyframes page-to-left { to { opacity: 0; transform: translateX(-64px); } }
+@keyframes page-to-right { to { opacity: 0; transform: translateX(64px); } }
+
+/* ---- Ways out (see exitMotion.ts) ---- */
+.exit-ghost { pointer-events: none !important; animation: exit-fade 200ms ease-in forwards !important; }
+.exit-ghost * { animation: none !important; }
+.exit-ghost.animate-in:not(.inset-0):not(.return-to-trigger) { animation-name: exit-pop !important; }
+.exit-ghost.slide-in-from-left { animation-name: exit-left !important; }
+.exit-ghost > .animate-in { animation: exit-pop 200ms ease-in forwards !important; }
+.exit-ghost > .slide-in-from-left { animation-name: exit-left !important; }
+.exit-ghost > .slide-in-from-right { animation-name: exit-right !important; }
+@keyframes exit-fade { to { opacity: 0; } }
+@keyframes exit-pop { to { opacity: 0; transform: translateY(10px) scale(0.95); } }
+@keyframes exit-left { to { transform: translateX(-100%); } }
+@keyframes exit-right { to { transform: translateX(100%); } }
+
+/* ---- Chapters of a course fold both ways ---- */
+.route-fold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 340ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms; }
+.route-fold[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+.route-fold > * { min-height: 0; overflow: clip; overflow-clip-margin: 16px; }
+
+/* ---- Page headers stay independent of the course list greeting ---- */
+.themed { background: linear-gradient(110deg, #f5f9ff, #dfebff); color: #132c56; box-shadow: 0 12px 28px -20px #0f172a73, inset 0 0 0 1px #0f172a14; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; border-radius: 28px; padding: 26px clamp(20px, 4vw, 40px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fold { transition: none; }
+}
+
+/* The illustration travels between the course banner and the reader's cover. */
+html[data-reader='open'] :is(.subject-hero, .lesson-cover) .subject-art { view-transition-name: course-illustration; }
+html[data-reader='open']::view-transition-group(course-illustration) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(.3,.9,.25,1);
+  z-index: 2;
+}
+html[data-reader='open'] .subject-hero .subject-art *, .lesson-cover .subject-art * { animation: none; }
+html[data-reader='turn'] .lesson-outline { view-transition-name: lesson-outline; }
+html[data-reader='turn'] .lesson-cover { view-transition-name: none; }
+html[data-reader='turn']::view-transition-group(lesson-outline) { animation-duration: 300ms; }
+html[data-reader='turn']::view-transition-old(root),
+html[data-reader='turn']::view-transition-new(root) { animation-duration: 310ms; }
+
+/* A menu or a chat window folds back to the control that opened it. */
+.exit-ghost.return-to-trigger {
+  transform-origin: center;
+  animation: return-to-trigger 360ms cubic-bezier(.38,0,.28,1) forwards !important;
+}
+@keyframes return-to-trigger {
+  from { opacity: 1; transform: none; }
+  65% { opacity: .95; }
+  to { opacity: 0; transform: translate(var(--return-x), var(--return-y)) scale(.035); }
+}
+
+/* Capture the page behind the confirmation, then reverse the same path on exit. */
+html[data-quiz-motion] [data-quiz-overlay] { visibility: hidden; }
+html[data-quiz-motion]::view-transition-old(root),
+html[data-quiz-motion]::view-transition-new(root) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(.23,.78,.25,1);
+}
+html[data-quiz-motion='open']::view-transition-new(root),
+html[data-quiz-motion='close']::view-transition-old(root) {
+  transform-origin: var(--quiz-origin);
+  animation-name: quiz-expand;
+  z-index: 2;
+}
+html[data-quiz-motion='close']::view-transition-old(root) {
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(.65,0,.7,1);
+}
+html[data-quiz-motion='open']::view-transition-old(root),
+html[data-quiz-motion='close']::view-transition-new(root) {
+  animation-name: quiz-return;
+}
+html[data-quiz-motion='open']::view-transition-old(root) { animation-direction: reverse; }
+@keyframes quiz-expand {
+  0% { opacity: 0; transform: scale(.045); border-radius: 90px; }
+  24% { opacity: 1; }
+  100% { opacity: 1; transform: none; border-radius: 0; }
+}
+@keyframes quiz-return {
+  from { opacity: .38; transform: scale(.86); }
+  to { opacity: 1; transform: none; }
+}
+
+[data-dialog-motion][data-closing] { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #main-navigation { transition: opacity .18s, translate .22s ease-out, visibility .22s; }
+  [data-dialog-motion] { transition: transform .24s cubic-bezier(.22,.8,.26,1), opacity .18s; }
+  [data-dialog-motion]::backdrop { transition: opacity .18s; }
+  [data-dialog-motion][data-closing] { opacity: 0; transform: translateY(8px) scale(.96); transition-duration: .17s; }
+  [data-dialog-motion][data-closing]::backdrop { opacity: 0; }
+  @starting-style {
+    [data-dialog-motion][open] { opacity: 0; transform: translateY(12px) scale(.94); }
+    [data-dialog-motion][open]::backdrop { opacity: 0; }
+  }
+}
+
+@starting-style {
+  .form-fold[data-open=true] { grid-template-rows: 0fr; opacity: 0; }
+}
+::view-transition-group(exam-folder) {
+  animation-duration: .45s;
+  animation-timing-function: cubic-bezier(.22,.8,.26,1);
+  z-index: 2;
+}
+::view-transition-image-pair(exam-folder) { overflow: hidden; border-radius: 24px; }
+::view-transition-old(exam-folder), ::view-transition-new(exam-folder) {
+  height: 100%; width: 100%; object-fit: cover; object-position: top;
+}

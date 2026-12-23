@@ -56,7 +56,7 @@ def _build_summary(created_at: str, checksum: str, counts: dict[str, int]) -> di
         "checksum": checksum,
         "counts": counts,
         "total_rows": sum(counts.values()),
-        "included_tables": list(TABLES),
+        "included_tables": list(counts),
         "database_complete": set(counts) == set(TABLES),
         "content_groups": BACKUP_CONTENTS,
         # Lessons store their authored content in the database. Media fields are
@@ -215,7 +215,7 @@ def parse_backup(raw: bytes) -> tuple[dict, dict]:
         summary = _build_summary(
             data["created_at"],
             data["checksum"],
-            {name: len(rows) for name, rows in parsed.items()},
+            {name: len(parsed[name]) for name in TABLES if name in data["tables"]},
         )
         summary["initialized_missing_tables"] = sorted(set(TABLES) - set(data["tables"]))
         return parsed, summary

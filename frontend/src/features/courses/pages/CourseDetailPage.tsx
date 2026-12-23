@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, FileCheck2, Network, Settings } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
-import { subjectLook } from '../../../shared/components/SubjectArt';
+import { subjectLook, subjectStyle } from '../../../shared/components/SubjectArt';
 import { SubjectHero } from '../../../shared/components/SubjectCard';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import type { CourseCurriculum } from '../../../shared/types';
@@ -56,7 +56,8 @@ export const CourseDetailPage: React.FC = () => {
   const action = 'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-6 font-bold transition-transform hover:-translate-y-0.5';
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6">
+    <div className="subject-theme mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-6"
+      style={subjectStyle(course?.subject_name ?? hint?.name ?? '', course?.subject_code ?? hint?.code)}>
       {/* One banner for both states: replacing it would cut the growing picture short. */}
       {course || hint?.name ? (
         <SubjectHero name={course?.subject_name ?? hint?.name ?? ''} code={course?.subject_code ?? hint?.code} back={backLink}>
@@ -91,7 +92,7 @@ export const CourseDetailPage: React.FC = () => {
       )}
 
       <ConfirmStartQuizModal isOpen={!!quiz} onClose={() => setQuiz(null)} quiz={quiz}
-        onConfirm={() => { if (quiz) void navigate(`/practice/${quiz.id}`); }} />
+        onConfirm={() => { if (quiz) void navigate(`/practice/${quiz.id}`, { state: { returnTo: `/courses/${subjectId}` } }); }} />
     </div>
   );
 };

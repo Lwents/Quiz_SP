@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useDialogClose } from '../motion/useDialogClose';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Maximize2, Minus, Plus, X } from 'lucide-react';
 import { resolveMediaUrl } from '../api/urls';
@@ -13,7 +14,7 @@ interface QuestionContentProps {
 const MARKDOWN_IMAGE = /!\[([^\]]*)\]\(((?:https?:\/\/|\/media\/)[^\s)]+)\)/g;
 
 export const ImageViewer: React.FC<{ src: string; alt: string; onClose: () => void }> = ({ src, alt, onClose }) => {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const { dialog, close } = useDialogClose(onClose);
   const [zoom, setZoom] = useState(1);
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -22,7 +23,7 @@ export const ImageViewer: React.FC<{ src: string; alt: string; onClose: () => vo
     return () => { document.body.style.overflow = previousOverflow; };
   }, []);
   return createPortal(
-    <dialog ref={dialog} aria-label="Xem ảnh câu hỏi" onCancel={onClose} onClose={onClose}
+    <dialog ref={dialog} aria-label="Xem ảnh câu hỏi" onCancel={event => { event.preventDefault(); void close(); }} data-dialog-motion
       className="fixed inset-0 m-auto h-dvh max-h-dvh w-screen max-w-full border-0 bg-slate-950 p-0 text-white backdrop:bg-black/80">
       <div className="flex h-full min-w-0 flex-col">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
@@ -31,7 +32,7 @@ export const ImageViewer: React.FC<{ src: string; alt: string; onClose: () => vo
             <button type="button" aria-label="Thu nhỏ ảnh" disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/15 disabled:opacity-30"><Minus className="h-5 w-5" /></button>
             <span aria-live="polite" className="w-12 text-center text-xs">{zoom * 100}%</span>
             <button type="button" aria-label="Phóng to ảnh" disabled={zoom >= 4} onClick={() => setZoom((z) => Math.min(4, z + 0.5))} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/15 disabled:opacity-30"><Plus className="h-5 w-5" /></button>
-            <button type="button" aria-label="Đóng ảnh" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/15"><X className="h-6 w-6" /></button>
+            <button type="button" aria-label="Đóng ảnh" onClick={close} className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-white/15"><X className="h-6 w-6" /></button>
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-3">

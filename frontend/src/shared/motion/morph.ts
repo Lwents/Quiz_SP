@@ -105,7 +105,7 @@ export async function morphTransition({ swap, ready, from, to }: MorphOptions): 
   const body = document.createElement('div');
   body.className = 'morph-shape soft-raised';
   const logo = new Image();
-  logo.src = '/logo.svg';
+  logo.src = '/logo.svg?v=3';
   logo.alt = '';
   body.append(logo);
   overlay.append(body);

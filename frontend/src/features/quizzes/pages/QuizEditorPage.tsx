@@ -201,17 +201,17 @@ export const QuizEditorPage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
+      <div className="page-head themed rings">
+        <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
-            onClick={() => navigate('/teacher')}
+            onClick={() => navigate('/teacher')} aria-label="Về quản lý đề thi"
             className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg cursor-pointer"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight break-words">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight break-words">
               {isNew ? 'Soạn đề thi mới' : `Chỉnh sửa: ${title}`}
             </h1>
             <p className="text-xs text-slate-500 mt-0.5">Thiết lập môn học, thông số bài thi, thêm và sắp xếp câu hỏi</p>
@@ -241,7 +241,7 @@ export const QuizEditorPage: React.FC = () => {
 
       {/* Quiz Settings Card */}
       <div className="bg-white min-w-0 rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5">
-        <h2 className="text-base font-bold text-slate-900 pb-3 border-b border-slate-100">1. Thông tin chung & Phân môn</h2>
+        <h2 className="text-base font-bold text-slate-900 pb-3 border-b border-slate-100">1. Thông tin đề thi</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
@@ -261,7 +261,7 @@ export const QuizEditorPage: React.FC = () => {
           <div>
             <div className="flex flex-wrap gap-2 items-center justify-between mb-1.5">
               <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">
-                Môn học (Subject)
+                Môn học
               </label>
               <Link
                 to="/teacher/subjects"
@@ -289,7 +289,7 @@ export const QuizEditorPage: React.FC = () => {
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">
-              Chủ đề / Chương (Topic)
+              Chủ đề / Chương
             </label>
             <select
               value={topicId}
@@ -359,15 +359,15 @@ export const QuizEditorPage: React.FC = () => {
               onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
               className="min-w-0 w-full px-4 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             >
-              <option value="EASY">Dễ (Easy)</option>
-              <option value="MEDIUM">Trung bình (Medium)</option>
-              <option value="HARD">Nâng cao (Hard)</option>
+              <option value="EASY">Dễ</option>
+              <option value="MEDIUM">Trung bình</option>
+              <option value="HARD">Nâng cao</option>
             </select>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1.5 uppercase tracking-wider">
-              Số lần làm bài tối đa (Max attempts)
+              Số lần làm bài tối đa
             </label>
             <input
               type="number"
@@ -388,8 +388,8 @@ export const QuizEditorPage: React.FC = () => {
               onChange={(e) => setStatus(e.target.value as QuizStatus)}
               className="min-w-0 w-full px-4 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white font-semibold text-blue-700"
             >
-              <option value="DRAFT">Bản nháp (DRAFT - Học sinh chưa thấy)</option>
-              <option value="PUBLISHED">Xuất bản (PUBLISHED - Cho phép học sinh làm)</option>
+              <option value="DRAFT">Bản nháp · Chỉ giáo viên thấy</option>
+              <option value="PUBLISHED">Xuất bản · Học viên có thể làm bài</option>
               <option value="ARCHIVED">Lưu trữ (ARCHIVED)</option>
             </select>
           </div>
@@ -606,8 +606,8 @@ const QuestionModal: React.FC<QuestionModalProps> = ({ initialData, onClose, onS
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-      <div className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
+    <div className="animate-in fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+      <div className="animate-in fade-in zoom-in-95 bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto space-y-5">
         <div className="flex flex-wrap gap-2 items-center justify-between pb-3 border-b border-slate-100">
           <h3 className="text-lg font-bold text-slate-900">
             {initialData.id.startsWith('new_') ? 'Thêm câu hỏi mới' : 'Chỉnh sửa câu hỏi'}

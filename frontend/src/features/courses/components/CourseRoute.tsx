@@ -27,7 +27,7 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
       if (train.current) train.current.style.transform = `translateY(${y - 17}px)`;
     }, { stiffness: 22, damping: 9 });
     const drive = () => {
-      const stops = [...line.querySelectorAll<HTMLElement>('[data-stop]')];
+      const stops = [...line.querySelectorAll<HTMLElement>('[data-stop]')].filter((item) => !item.closest('[data-open="false"]'));
       // A closed chapter hides its lessons; the train then waits at the chapter.
       const stop = stops.find((item) => item.dataset.stop === 'next') ?? stops.find((item) => item.dataset.stop === 'next-topic') ?? stops.at(-1);
       if (!stop) return;
@@ -60,8 +60,8 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
             <ChevronDown className={`size-5 shrink-0 text-slate-500 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
           </button>
         </div>
-        {open && (
-          <ul className="animate-in fade-in mt-2 space-y-1.5 duration-300">
+        <div className="route-fold" data-open={open} inert={!open}>
+          <ul className="mt-2 space-y-1.5">
             {topic.slide_url && (
               <li className="pl-14 sm:pl-16">
                 <a href={resolveMediaUrl(topic.slide_url)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-slate-700 hover:text-slate-950"><FileText className="size-4 text-(--subject)" /> Slide bài giảng (PDF)</a>
@@ -91,7 +91,7 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
             })}
             {quizzes.map((quiz) => (
               <li key={quiz.id}>
-                <button type="button" onClick={() => onQuiz(quiz)} className="group flex w-full cursor-pointer items-center gap-3 text-left sm:gap-5">
+                <button data-quiz-entry={quiz.id} type="button" onClick={() => onQuiz(quiz)} className="group flex w-full cursor-pointer items-center gap-3 text-left sm:gap-5">
                   <span className="grid w-11 shrink-0 place-items-center"><i data-stop="quiz" className="relative z-10 grid size-8 place-items-center rounded-lg bg-(--subject) text-white"><FileCheck2 className="size-4" /></i></span>
                   <span className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl px-4 py-2.5 transition-colors group-hover:bg-white">
                     <span className="min-w-0 flex-1">
@@ -104,7 +104,7 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
               </li>
             ))}
           </ul>
-        )}
+        </div>
       </li>
     );
   };

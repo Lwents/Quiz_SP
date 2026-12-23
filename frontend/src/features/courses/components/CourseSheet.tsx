@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, FileCheck2 } from 'lucide-react';
 import { Sheet } from '../../../shared/components/Sheet';
-import { SubjectArt, subjectLook } from '../../../shared/components/SubjectArt';
+import { SubjectArt, subjectLook, subjectStyle } from '../../../shared/components/SubjectArt';
 import type { CourseCurriculum, Subject } from '../../../shared/types';
 import { nextLesson } from '../progress';
 
@@ -23,7 +23,7 @@ export function CourseSheet({ subject, course, onClose, onStudy, onPractice }: {
 
   return (
     <Sheet open={!!subject} onClose={onClose} label={item.name}
-      top={<div ref={art} className="relative h-44 overflow-hidden sm:h-52" style={{ background: subjectLook(item.name, item.code).color }}><SubjectArt wide name={item.name} code={item.code} className="absolute left-1/2 top-0 h-full w-[340px] -translate-x-1/2 overflow-visible" /></div>}>
+      top={<div ref={art} className="subject-cover relative h-44 overflow-hidden sm:h-52" style={{ backgroundColor: subjectLook(item.name, item.code).color }}><SubjectArt wide name={item.name} code={item.code} className="absolute inset-0 size-full" /></div>}>
       <h2 className="text-2xl font-extrabold leading-tight tracking-tight text-balance text-slate-900">{item.name}</h2>
       {item.description && <p className="mt-2 text-slate-600">{item.description}</p>}
       {plan && plan.topics.length > 0 && (
@@ -42,12 +42,12 @@ export function CourseSheet({ subject, course, onClose, onStudy, onPractice }: {
           })}
         </ul>
       )}
-      <div className="sticky bottom-0 mt-auto flex flex-wrap gap-3 bg-white pt-3">
-        <button type="button" onClick={() => onStudy(item, art.current)} className="inline-flex min-h-13 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-blue-700 px-6 font-bold text-white hover:bg-blue-800">
+      <div style={subjectStyle(item.name, item.code)} className="subject-theme sticky bottom-0 mt-auto flex flex-wrap gap-3 bg-white pt-3">
+        <button type="button" onClick={() => onStudy(item, art.current)} className="inline-flex min-h-13 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-(--subject) px-6 font-bold text-white hover:bg-(--subject-dark)">
           {lesson && plan && plan.completed_lessons > 0 ? 'Học tiếp' : 'Vào học'} <ArrowRight className="size-5" />
         </button>
         {!!plan?.total_quizzes && (
-          <button type="button" onClick={() => onPractice(item)} className="inline-flex min-h-13 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-slate-100 px-6 font-bold text-slate-800 hover:bg-slate-200">
+          <button type="button" onClick={() => onPractice(item)} className="inline-flex min-h-13 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-(--subject-soft) px-6 font-bold text-(--subject-dark) hover:bg-(--subject-line)">
             <FileCheck2 className="size-5" /> Luyện {plan.total_quizzes} đề
           </button>
         )}

@@ -12,13 +12,16 @@
 @keyframes art-dot { from { transform: scale(0.4); opacity: 0; } }
 
 .subject-card {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   isolation: isolate;
   height: 340px;
   overflow: hidden;
   border-radius: 28px;
   color: #fff;
-  background: var(--subject);
+  background-color: var(--subject);
   box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--subject) 80%, black);
   transition: transform 350ms cubic-bezier(0.3, 1.3, 0.5, 1), box-shadow 350ms;
 }
@@ -47,7 +50,7 @@
 .subject-action svg { transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (hover: hover) {
   .subject-card:hover { transform: translateY(-4px); box-shadow: 0 26px 40px -22px color-mix(in srgb, var(--subject) 80%, black); }
-  .subject-card:hover .subject-art { transform: scale(1.06); }
+  .subject-card:hover .subject-art { transform: scale(1.04); }
   .subject-action:hover svg { transform: translateX(3px); }
 }
 
@@ -56,7 +59,7 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: 28px;
-  background: var(--subject);
+  background-color: var(--subject);
   padding: clamp(22px, 4vw, 40px);
   color: #fff;
   view-transition-name: subject-art;
@@ -148,4 +151,107 @@
 @media (prefers-reduced-motion: reduce) {
   .art-line, .art-bar, .art-dot, .score-bar, .ticket-in, .question-in > * { animation: none; }
   .subject-art, .subject-card, .segmented::before, .nav-pill, .tab-bar::before, .choice, .choice-mark svg { transition: none; }
+}
+
+/* Light behind the illustration and a darker base for the course label. */
+.subject-card, .subject-cover {
+  background-image:
+    radial-gradient(ellipse 62% 68% at 50% 30%, #fff5, transparent),
+    linear-gradient(150deg, #ffffff15, transparent 45%, #06103255);
+}
+.subject-hero {
+  background-image: radial-gradient(ellipse 35% 95% at 80% 45%, #fff3, transparent);
+}
+.subject-card > .subject-art { grid-area: 1 / 1; }
+.subject-card > .subject-label { grid-area: 2 / 1; }
+.scene-object { filter: drop-shadow(0 5px 4px #0919373b); }
+@media (prefers-reduced-motion: no-preference) {
+  .scene-main, .scene-rack, .scene-left, .scene-right, .scene-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: scene-pop 660ms cubic-bezier(.22, 1.45, .36, 1) backwards;
+  }
+  .scene-left { --from: 52px; --tilt: 22deg; animation-delay: 200ms; }
+  .scene-right { --from: -52px; --tilt: -22deg; animation-delay: 290ms; }
+  .scene-star { animation-duration: 480ms; }
+  .scene-wire { stroke-dasharray: 1; animation: art-line 850ms 150ms backwards; }
+  .scene-beam { transform-origin: 150px 34px; animation: scene-balance 1150ms ease-out both; }
+  .scene-clap { transform-origin: 80px 58px; animation: scene-clap 950ms 120ms both; }
+  .subject-card:nth-child(3n+2) .scene-main { animation-delay: 85ms; }
+  .subject-card:nth-child(3n) .scene-main { animation-delay: 160ms; }
+  .subject-card:is(:hover,:focus-within) .scene-object { transform: translateY(-2px); }
+  .scene-object { transition: transform 350ms ease-out; }
+}
+@keyframes scene-pop {
+  from { opacity: 0; transform: translate(var(--from, 0px), 15px) rotate(var(--tilt, -6deg)) scale(.36); }
+}
+@keyframes scene-balance {
+  0% { opacity: 0; transform: scale(.3) rotate(-15deg); }
+  40% { transform: rotate(7deg); }
+  65% { transform: rotate(-4deg); }
+  83% { transform: rotate(1.6deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes scene-clap {
+  0%, 58% { transform: rotate(-10deg); }
+  38% { transform: rotate(-15deg); }
+  65% { transform: rotate(0); }
+  100% { transform: rotate(-10deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: scene-blink 560ms 480ms;
+  }
+  .scene-packet { animation: scene-flight 850ms 180ms cubic-bezier(.25,.85,.3,1.08) backwards; }
+}
+@keyframes scene-blink {
+  0%, 35%, 70%, 100% { transform: scaleY(1); }
+  18%, 54% { transform: scaleY(.1); }
+}
+@keyframes scene-flight {
+  from { opacity: 0; transform: translate(-132px, 79px) scale(.6); }
+  45% { opacity: 1; transform: translate(-54px, 39px); }
+}
+
+/* Derive secondary surfaces from the same accent as the subject card. */
+.subject-theme {
+  --subject: #1d4ed8;
+  --subject-dark: color-mix(in srgb, var(--subject) 76%, #091427);
+  --subject-soft: color-mix(in srgb, var(--subject) 7%, white);
+  --subject-line: color-mix(in srgb, var(--subject) 20%, white);
+}
+.subject-theme :is(a, button):focus-visible { outline: 3px solid var(--subject); outline-offset: 3px; }
+
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: 16px 16px 40px;
+}
+@media (min-width: 640px) {
+  .lesson-layout { padding: 24px; gap: 24px; }
+}
+@media (min-width: 1024px) {
+  .lesson-layout { grid-template-columns: minmax(300px, 28%) minmax(0, 1fr); padding: 24px 32px 40px; }
+}
+.lesson-cover {
+  view-transition-name: subject-art;
+  background-image: radial-gradient(ellipse 54% 110% at 90% 45%, #fff3, transparent);
+}
+.lesson-cover a:focus-visible { outline-color: white; }
+.lesson-outline, .lesson-paper { box-shadow: 0 10px 28px -20px #1e3a8a33; }
+.lesson-outline nav { scrollbar-width: thin; scrollbar-color: var(--subject-line) transparent; }
+.lesson-text { line-height: 1.8; overflow-wrap: anywhere; }
+.lesson-text > :first-child { margin-top: 0; }
+.lesson-text > h2 { scroll-margin-top: 90px; }
+.lesson-text > p { line-height: 1.8; }
+@media (min-width: 768px) {
+  .subject-hero > div { width: 61%; }
+  .subject-hero-art { width: 42%; mask-image: none; }
 }

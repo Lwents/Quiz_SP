@@ -1,3 +1,4 @@
+import { PageHead } from "../../banners/PageHead";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -74,38 +75,34 @@ export function AdminCenterPage() {
   useEffect(() => {
     if (legacyConfiguration) setParams({ tab: "security", section: requestedTab! }, { replace: true });
   }, [legacyConfiguration, requestedTab, setParams]);
-  return (
-    <div className="mx-auto max-w-[1600px] px-3 py-5 sm:px-6">
-      <header className="mb-5">
-        <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-          Lwent Pro · Admin
-        </p>
-        <h1 className="mt-1 text-2xl font-black text-slate-900">
-          Trung tâm quản trị
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Tài khoản, hoạt động và vận hành hệ thống.
-        </p>
-      </header>
-      <div className="flex flex-col gap-5 lg:flex-row">
-        <aside className="lg:w-60 lg:shrink-0">
-          <nav
-            aria-label="Công cụ quản trị"
-            className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 lg:sticky lg:top-20 lg:flex-col"
+  const tools = (
+    <aside>
+      {tab === "overview" && <h2>Công cụ quản trị</h2>}
+      <select className="admin-select" aria-label="Chọn công cụ quản trị"
+        value={tab} onChange={e => setParams({ tab: e.target.value })}>
+        {tab === 'no-access' && <option value="no-access">Chưa có quyền truy cập</option>}
+        {tabs.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+      </select>
+      <nav aria-label="Công cụ quản trị" className="admin-tools">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setParams({ tab: t.id })}
+            aria-current={activeNav === t.id ? "page" : undefined}
           >
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => setParams({ tab: t.id })}
-                className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-semibold ${activeNav === t.id ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50"}`}
-              >
-                <t.icon size={17} />
-                {t.name}
-              </button>
-            ))}
-          </nav>
-        </aside>
-        <main className="min-w-0 flex-1">
+            <t.icon size={17} />
+            {t.name}
+          </button>
+        ))}
+      </nav>
+    </aside>
+  );
+  return (
+    <div className={tab === "overview" ? "admin-home" : "mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8"}>
+      {tab !== "overview" && <PageHead title="Trung tâm quản trị" about="Quản lý tài khoản, môn học và hoạt động của hệ thống." />}
+      <div className="admin-layout">
+        {tab !== "overview" && tools}
+        <div className="admin-content">
           {tab === "overview" ? (
             <AdminAnalyticsPage />
           ) : tab === "users" ? (
@@ -145,7 +142,8 @@ export function AdminCenterPage() {
           ) : (
             <Operations key={tab} tab={tab} />
           )}
-        </main>
+        </div>
+        {tab === "overview" && tools}
       </div>
     </div>
   );

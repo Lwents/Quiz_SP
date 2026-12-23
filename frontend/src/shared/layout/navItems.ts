@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { BarChart3, BookOpen, CalendarClock, GraduationCap, Inbox, Layers, Users, Wrench } from 'lucide-react';
+import { Activity, LayoutDashboard, Settings2, BookOpen, CalendarClock, GraduationCap, Inbox, Layers, Users, Wrench } from 'lucide-react';
 import type { UserRole } from '../types';
 import type { FeatureId, LearnerFeatures } from '../stores/featureStore';
 import { LEARNER_TOOLS_LINK_ENABLED } from './menuFlags';
@@ -10,7 +10,7 @@ export type NavItem = {
   /** Shorter name for the tab bar on phones. */
   short?: string;
   icon: LucideIcon;
-  active: (pathname: string) => boolean;
+  active: (pathname: string, search?: string) => boolean;
   /** Left out while an administrator hides this feature. */
   feature?: FeatureId;
 };
@@ -22,7 +22,18 @@ const TEACHER: NavItem[] = [
   item('/teacher/classes', 'Lớp học', Users),
   item('/teacher/answer-suggestions', 'Đáp án đề xuất', Inbox),
 ];
-const ADMIN: NavItem[] = [item('/admin/analytics', 'Quản trị hệ thống', BarChart3)];
+const adminSections = [
+  { label: 'Tổng quan', icon: LayoutDashboard, tabs: ['overview'] },
+  { label: 'Tài khoản', icon: Users, tabs: ['users', 'no-access'] },
+  { label: 'Môn học', icon: GraduationCap, tabs: ['teachers'] },
+  { label: 'Hoạt động', icon: Activity, tabs: ['activity', 'active', 'sessions', 'reports'] },
+  { label: 'Hệ thống', icon: Settings2, tabs: ['health', 'security', 'features', 'backup', 'notices', 'ai', 'email'] },
+];
+const ADMIN: NavItem[] = adminSections.map(({ label, icon, tabs }) => ({
+  label, icon,
+  to: '/admin/analytics' + (tabs[0] === 'overview' ? '' : '?tab=' + tabs[0]),
+  active: (path, search) => path === '/admin/analytics' && tabs.includes(new URLSearchParams(search).get('tab') || 'overview'),
+}));
 const STUDENT_TABS: NavItem[] = [
   item('/courses', 'Khóa học', GraduationCap),
   item('/practice', 'Luyện tập', BookOpen),

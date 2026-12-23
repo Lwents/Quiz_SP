@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useFeatureStore } from '../stores/featureStore';
 import { Logo } from '../components/Logo';
+import './navbar.css';
 import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
 import { homePath } from '../auth/homePath';
@@ -23,23 +24,29 @@ export const Navbar: React.FC = () => {
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
+  const [menu, setMenu] = useState<{ page: typeof location; name: 'account' | 'navigation' } | null>(null);
+  const activeMenu = menu?.page === location ? menu.name : null;
+  const accountOpen = activeMenu === 'account';
+  const mobileMenuOpen = activeMenu === 'navigation';
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { setMobileMenuOpen(false); setAccountOpen(false); }, [location.pathname]);
+  const navRef = useRef<HTMLElement>(null);
+  const navButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (!accountOpen) return;
+    if (!activeMenu) return;
+    const panel = activeMenu === 'account' ? accountRef.current : navRef.current;
+    const trigger = activeMenu === 'account' ? accountButtonRef.current : navButtonRef.current;
     const closeOutside = (event: PointerEvent) => {
-      if (!accountRef.current?.contains(event.target as Node)) setAccountOpen(false);
+      const target = event.target as Node;
+      if (!panel?.contains(target) && !trigger?.contains(target)) setMenu(null);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setAccountOpen(false); accountButtonRef.current?.focus(); }
+      if (event.key === 'Escape') { setMenu(null); trigger?.focus(); }
     };
     document.addEventListener('pointerdown', closeOutside);
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('pointerdown', closeOutside); document.removeEventListener('keydown', escape); };
-  }, [accountOpen]);
+  }, [activeMenu]);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   // Guard navigation when user is taking a quiz
@@ -53,7 +60,6 @@ export const Navbar: React.FC = () => {
   const home = homePath(user?.role);
   const features = useFeatureStore((state) => state.features);
   const items = navItems(user?.role, features);
-  const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   // The pill behind the current page slides to the next one.
   useLayoutEffect(() => {
@@ -69,11 +75,11 @@ export const Navbar: React.FC = () => {
     const observer = new ResizeObserver(place);
     observer.observe(nav);
     return () => observer.disconnect();
-  }, [location.pathname, user?.role, features]);
-  // The teacher menu is longer, so it needs a wider screen before it fits on one line.
-  const wideNav = isTeacher
-    ? 'xl:relative xl:inset-auto xl:flex xl:max-h-none xl:flex-row xl:items-center xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none'
-    : 'md:relative md:inset-auto md:flex md:max-h-none md:flex-row md:items-center md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none';
+  }, [location.pathname, location.search, user?.role, features]);
+  const longMenu = isTeacher || isAdmin;
+  const wideNav = longMenu
+    ? 'xl:visible xl:opacity-100 xl:translate-y-0 xl:relative xl:inset-auto xl:flex xl:max-h-none xl:flex-row xl:items-center xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none'
+    : 'md:visible md:opacity-100 md:translate-y-0 md:relative md:inset-auto md:flex md:max-h-none md:flex-row md:items-center md:overflow-visible md:border-0 md:bg-transparent md:p-0 md:shadow-none';
 
   const handleGuardedNav = (e: React.MouseEvent, targetPath: string) => {
     if (isInQuiz) {
@@ -103,28 +109,27 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 bg-(--soft-ground) px-2 py-1.5 sm:px-6 lg:px-8">
-        <div data-nav-shell className="soft-raised mx-auto flex h-full max-w-7xl items-center justify-between rounded-full px-3 sm:px-5">
+      <header data-app-nav className="pointer-events-none sticky top-0 z-40 h-16 px-2 py-1.5 sm:px-6 lg:px-8">
+        <div data-nav-shell className="pointer-events-auto mx-auto flex h-full max-w-7xl items-center justify-between rounded-full px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-4 lg:gap-8">
             <Link data-reveal
               to={home}
               onClick={(e) => handleGuardedNav(e, home)}
-              className="hover:opacity-90 transition-opacity"
+              className="lwent-brand inline-flex shrink-0 items-center rounded-xl"
             >
-              <span className="hidden sm:block"><Logo size="md" showSubtitle={true} /></span>
-              <span className="sm:hidden"><Logo size="sm" showSubtitle={false} /></span>
+              <Logo />
             </Link>
 
-            <nav ref={navRef} id="main-navigation" data-reveal="children" aria-label="Điều hướng chính"
-              onClick={(event) => { if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false); }}
-              className={`${mobileMenuOpen ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-slate-200 bg-white p-3 text-sm font-medium shadow-lg ${wideNav}`}>
-              <span ref={pillRef} aria-hidden="true" className={`nav-pill absolute left-0 top-1/2 hidden h-9 -translate-y-1/2 rounded-full bg-blue-50 ${isTeacher ? 'xl:block' : 'md:block'}`} />
+            <nav ref={navRef} id="main-navigation" data-compact={!longMenu || undefined} data-reveal="children" aria-label="Điều hướng chính"
+              onClick={(event) => { if ((event.target as HTMLElement).closest('a')) setMenu(null); }}
+              className={`flex ${mobileMenuOpen ? '' : 'invisible opacity-0 -translate-y-2'} absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] flex-col gap-1 overflow-y-auto border-b border-slate-200 bg-white p-3 text-sm font-medium shadow-lg ${wideNav}`}>
+              <span ref={pillRef} aria-hidden="true" className={`nav-pill absolute left-0 top-1/2 hidden h-9 -translate-y-1/2 rounded-full bg-blue-50 ${longMenu ? 'xl:block' : 'md:block'}`} />
               {items.map((item) => {
-                const active = item.active(location.pathname);
+                const active = item.active(location.pathname, location.search);
                 return (
                   <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined} onClick={(event) => handleGuardedNav(event, item.to)}
                     className={`relative flex items-center gap-2 rounded-full px-3.5 py-2 transition-colors ${active
-                      ? `bg-blue-50 font-semibold text-blue-600 ${isTeacher ? 'xl:bg-transparent' : 'md:bg-transparent'}`
+                      ? `bg-blue-50 font-semibold text-blue-600 ${longMenu ? 'xl:bg-transparent' : 'md:bg-transparent'}`
                       : 'text-slate-600 hover:text-slate-900'}`}>
                     <item.icon className="size-4" />
                     {item.label}
@@ -141,14 +146,14 @@ export const Navbar: React.FC = () => {
                 <NotificationInbox />
                 <div ref={accountRef} className="relative">
                 <button
-                  type="button" ref={accountButtonRef}
+                  type="button" id="account-trigger" ref={accountButtonRef}
                   aria-label="Mở menu tài khoản" aria-expanded={accountOpen} aria-controls="account-dropdown"
-                  onClick={() => setAccountOpen((open) => !open)}
+                  onClick={() => setMenu(accountOpen ? null : { page: location, name: 'account' })}
                   className="flex items-center gap-2.5 p-1 -m-1 rounded-xl hover:bg-slate-100 transition group cursor-pointer"
                   title="Menu tài khoản"
                 >
-                  <div className="hidden sm:flex flex-col text-right">
-                    <span className="text-sm font-semibold text-slate-800 group-hover:text-blue-600 transition-colors">
+                  <div className={`hidden flex-col text-right ${isStudent ? 'lg:flex' : 'sm:flex'}`}>
+                    <span className="max-w-44 truncate text-sm font-semibold text-slate-800 group-hover:text-blue-600 transition-colors">
                       {user.full_name}
                     </span>
                     <span className="text-xs text-slate-500 font-medium">
@@ -163,12 +168,12 @@ export const Navbar: React.FC = () => {
                     )}
                   </div>
                 </button>
-                {accountOpen && <div id="account-dropdown" className="animate-in fade-in zoom-in-95 duration-150 origin-top-right absolute right-0 top-full mt-3 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
+                {accountOpen && <div id="account-dropdown" data-return-to="account-trigger" className="animate-in fade-in zoom-in-95 duration-150 origin-top-right absolute right-0 top-full mt-3 w-60 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
                   <div className="border-b border-slate-100 px-3 py-2 text-sm"><p className="font-semibold truncate">{user.full_name}</p><p className="truncate text-xs text-slate-500">{user.email}</p></div>
-                  <Link to="/profile" onClick={(event) => { setAccountOpen(false); handleGuardedNav(event, '/profile'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4" />Hồ sơ & cài đặt</Link>
-                  {user.role === 'STUDENT' && <Link to="/dashboard" onClick={(event) => { setAccountOpen(false); handleGuardedNav(event, '/dashboard'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><BarChart3 className="h-4 w-4" />Lịch sử làm bài</Link>}
-                  {isAdmin && <Link to="/tools/ttdpt" onClick={(event) => { setAccountOpen(false); handleGuardedNav(event, '/tools/ttdpt'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><Wrench className="h-4 w-4" />Công cụ TTDPT</Link>}
-                  <button type="button" onClick={() => { setAccountOpen(false); setShowLogoutConfirm(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-sm text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Đăng xuất</button>
+                  <Link to="/profile" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/profile'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4" />Hồ sơ & cài đặt</Link>
+                  {user.role === 'STUDENT' && <Link to="/dashboard" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/dashboard'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><BarChart3 className="h-4 w-4" />Lịch sử làm bài</Link>}
+                  {isAdmin && <Link to="/tools/ttdpt" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/tools/ttdpt'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><Wrench className="h-4 w-4" />Công cụ TTDPT</Link>}
+                  <button type="button" onClick={() => { setMenu(null); setShowLogoutConfirm(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-sm text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Đăng xuất</button>
                 </div>}
                 </div>
               </div>
@@ -188,8 +193,8 @@ export const Navbar: React.FC = () => {
                 </Link>
               </div>
             )}
-            <button type="button" aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={mobileMenuOpen} aria-controls="main-navigation"
-              onClick={() => setMobileMenuOpen((open) => !open)} className={`flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 ${isStudent ? 'hidden' : isTeacher ? 'xl:hidden' : 'md:hidden'}`}>
+            <button ref={navButtonRef} type="button" aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu'} aria-expanded={mobileMenuOpen} aria-controls="main-navigation"
+              onClick={() => setMenu(mobileMenuOpen ? null : { page: location, name: 'navigation' })} className={`flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 ${isStudent ? 'hidden' : longMenu ? 'xl:hidden' : 'md:hidden'}`}>
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>

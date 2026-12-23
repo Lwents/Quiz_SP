@@ -1,3 +1,6 @@
+import { Fold } from '../../../shared/components/Fold';
+import { subjectStyle } from '../../../shared/components/SubjectArt';
+import { PageHead } from '../../banners/PageHead';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -54,20 +57,16 @@ export function ClassListPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
-      <header className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Lớp học</h1>
-          <p className="mt-1 text-sm text-slate-500">Thêm học viên, giao đề và xem điểm của lớp</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+      <PageHead title="Lớp học" about="Thêm học viên, giao đề và theo dõi điểm của từng lớp.">
+        <div className="staff-actions">
           <Link to="/teacher/answer-access" className={secondaryButton}><Eye className="h-4 w-4" /> Quyền xem đáp án</Link>
-          <button type="button" className={primaryButton} disabled={!subjects.length} onClick={() => setCreating(!creating)}>
-            <Plus className="h-4 w-4" /> {creating ? 'Đóng' : 'Tạo lớp'}
+          <button type="button" className="staff-primary" aria-expanded={creating} disabled={!subjects.length} onClick={() => setCreating(!creating)}>
+            <Plus className={`h-4 w-4 transition-transform motion-reduce:transition-none ${creating ? "rotate-45" : ""}`} /> {creating ? 'Đóng' : 'Tạo lớp'}
           </button>
         </div>
-      </header>
+      </PageHead>
 
-      {creating && (
+      <Fold open={creating}>
         <form onSubmit={create} className={`${panel} grid gap-4 sm:grid-cols-2`}>
           <label className="text-sm font-semibold text-slate-700">Tên lớp
             <input className={`${field} mt-1 font-normal`} required maxLength={160} placeholder="Ví dụ: K72 CNTT, nhóm 2" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -83,7 +82,7 @@ export function ClassListPage() {
           </label>
           <div className="sm:col-span-2"><button className={primaryButton} disabled={busy}>{busy ? 'Đang tạo…' : 'Tạo lớp'}</button></div>
         </form>
-      )}
+      </Fold>
 
       {failed ? (
         <div role="alert" className={`${panel} flex items-center justify-between gap-3 text-amber-900`}>
@@ -103,9 +102,9 @@ export function ClassListPage() {
           {shown.length === 0 ? (
             <p className={`${panel} py-12 text-center text-sm text-slate-500`}>Chưa có lớp nào. Bấm "Tạo lớp" để bắt đầu.</p>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div key={String(showArchived)} className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((c) => (
-                <Link key={c.id} to={`/teacher/classes/${c.id}`} className="block rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-300 hover:bg-blue-50/40">
+                <Link key={c.id} to={`/teacher/classes/${c.id}`} style={subjectStyle(c.subject.name)} className="staff-class">
                   <p className="text-xs font-semibold text-blue-700">{c.subject.name}</p>
                   <h2 className="mt-1 truncate font-bold text-slate-900">{c.name}</h2>
                   {c.teacher?.id !== me && <p className="mt-1 text-xs font-semibold text-amber-700">Lớp đang thiếu giáo viên</p>}

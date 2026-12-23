@@ -1,3 +1,4 @@
+import { PageHead } from '../../banners/PageHead';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { HelpCircle, Send, CheckCircle2, Clock, XCircle, ChevronDown } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
@@ -142,13 +143,12 @@ export const OpenQuestionsPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <header className="mb-6">
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900"><HelpCircle className="h-7 w-7 text-blue-600" />Câu hỏi cần bổ sung đáp án</h1>
-        <p className="mt-2 text-sm text-slate-600">
+      <div className="mb-6">
+        <PageHead title={<><HelpCircle className="size-8 shrink-0" />Câu hỏi cần bổ sung đáp án</>} about={<>
           Những câu dưới đây chưa có đáp án đã kiểm chứng. Bạn có thể đọc đề, xem các đáp án đã bị chấm sai, và gửi đáp án nếu biết.
           {hasAutomatic ? ' Công cụ sẽ thử đáp án trên Learning2ne1 nếu câu hỗ trợ kiểm chứng tự động.' : ' Giáo viên sẽ kiểm tra lại trước khi đưa vào đề.'}
-        </p>
-      </header>
+        </>} />
+      </div>
       {groups === null && <p className="text-slate-500">Đang tải…</p>}
       {groups !== null && total === 0 && <p className="rounded-2xl border border-slate-200 bg-white p-6 text-slate-600">Hiện không có câu nào cần bổ sung đáp án.</p>}
       <div className="space-y-4">

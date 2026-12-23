@@ -1,3 +1,5 @@
+import { Fold } from '../../../shared/components/Fold';
+import { PageHead } from '../../banners/PageHead';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarPlus, ChevronDown, Download } from 'lucide-react';
 import { toast } from '../../../shared/stores/toastStore';
@@ -52,27 +54,23 @@ export const ExamSchedulePage: React.FC = () => {
 
   return (
     <div className={`stagger ${frame}`}>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Lịch thi</h1>
-          <p className="mt-1 text-sm text-slate-500">Theo dõi ngày thi, đánh dấu môn đã ôn xong và nhận nhắc qua email.</p>
-        </div>
+      <PageHead title="Lịch thi" about="Theo dõi ngày thi, đánh dấu môn đã ôn xong và nhận nhắc qua email.">
         <div className="flex items-center gap-2">
           {upcoming.length > 0 && (
-            <button type="button" onClick={() => downloadIcs(upcoming)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100" title="Tải file .ics để thêm vào Google Calendar hoặc lịch điện thoại">
+            <button type="button" onClick={() => downloadIcs(upcoming)} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/90 px-4 text-sm font-medium text-slate-700 hover:bg-white" title="Tải file .ics để thêm vào Google Calendar hoặc lịch điện thoại">
               <Download className="size-4" /> <span className="hidden sm:inline">Xuất .ics</span>
             </button>
           )}
-          <button type="button" onClick={() => setAdding(!showAdd)} className="inline-flex items-center gap-2 min-h-11 cursor-pointer rounded-full bg-blue-700 px-5 text-sm font-bold text-white hover:bg-blue-800">
+          <button type="button" aria-expanded={showAdd} onClick={() => setAdding(!showAdd)} className="inline-flex items-center gap-2 min-h-11 cursor-pointer rounded-full bg-blue-700 px-5 text-sm font-bold text-white hover:bg-blue-800">
             <CalendarPlus className="size-4" /> Thêm lịch thi
           </button>
         </div>
-      </header>
+      </PageHead>
 
-      {showAdd && (
+      <Fold open={showAdd}>
         <AddExams subjects={subjects} aiAvailable={overview.ai_available} emailAvailable={overview.email_available}
           onSaved={() => { setAdding(false); void load(); }} onClose={overview.events.length ? () => setAdding(false) : undefined} />
-      )}
+      </Fold>
 
       {overview.email_available === false && overview.events.length > 0 && (
         <p className="text-sm text-amber-700">Hệ thống chưa cấu hình gửi email nên chưa gửi được thư nhắc.</p>
@@ -104,11 +102,11 @@ export const ExamSchedulePage: React.FC = () => {
           <button type="button" onClick={() => setShowPast(!showPast)} aria-expanded={showPast} className="flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-800">
             <ChevronDown className={`size-4 transition ${showPast ? 'rotate-180' : ''}`} /> Đã qua ({past.length})
           </button>
-          {showPast && (
+          <Fold open={showPast}>
             <ul className="mt-3 space-y-2.5">
               {past.map((event) => <EventCard key={event.id} event={event} subjects={subjects} emailAvailable={overview.email_available} onChange={replace} onDelete={drop} />)}
             </ul>
-          )}
+          </Fold>
         </section>
       )}
     </div>

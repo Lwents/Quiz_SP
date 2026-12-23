@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { apiClient } from "../../../shared/api/client";
 import { toast } from "../../../shared/stores/toastStore";
 import { ChartCard, TimelineChart, BarChart } from "../components/AdminCharts";
@@ -12,11 +13,12 @@ type Report = {
   scores: { label: string; count: number }[];
 };
 export function AdminReports() {
-  const [days, setDays] = useState(30);
+  const [params] = useSearchParams();
+  const requested = Number(params.get("days"));
+  const [days, setDays] = useState([7, 30, 90].includes(requested) ? requested : 30);
   const [data, setData] = useState<Report | null>(null);
   useEffect(() => {
     let active = true;
-    setData(null);
     apiClient
       .get<Report>("/admin/reports", { params: { days } })
       .then((r) => {
@@ -38,7 +40,7 @@ export function AdminReports() {
             aria-label="Kỳ báo cáo"
             className="rounded-lg border bg-white p-2 text-sm"
             value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
+            onChange={(e) => { setData(null); setDays(Number(e.target.value)); }}
           >
             {[7, 30, 90].map((n) => (
               <option key={n} value={n}>

@@ -9,13 +9,9 @@ export interface ActivityDay {
 
 interface ActivityHeatmapProps {
   activities: ActivityDay[];
-  totalActivities: number;
 }
 
-export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
-  activities,
-  totalActivities,
-}) => {
+export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({ activities }) => {
   // Map date string to count
   const activityMap = useMemo(() => {
     const map = new Map<string, { count: number; quizzes: number; lessons: number }>();
@@ -119,12 +115,7 @@ export const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
     <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 space-y-4 overflow-hidden">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span>Bản đồ hoạt động học tập</span>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
-              {totalActivities} hoạt động trong năm qua
-            </span>
-          </h3>
+          <h3 className="text-base font-bold text-slate-900">Bản đồ hoạt động học tập</h3>
           <p className="text-xs text-slate-500 mt-0.5">
             Ghi nhận các lượt làm bài trắc nghiệm và hoàn thành bài giảng lý thuyết
           </p>

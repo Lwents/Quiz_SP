@@ -110,9 +110,9 @@ export const QuizPreviewPage: React.FC = () => {
   const currentVal = currentQ ? previewAnswers[currentQ.id] : undefined;
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-slate-50 flex flex-col">
+    <div className="min-h-[calc(100vh-64px)] bg-white flex flex-col">
       {/* Top Staff Preview Banner */}
-      <div className="bg-amber-500 text-slate-950 px-4 py-2.5 border-b border-amber-600/30 text-xs font-semibold shadow-xs">
+      <div className="mx-auto w-[calc(100%-2rem)] max-w-7xl my-3 rounded-2xl bg-amber-100 text-amber-950 px-5 py-3 text-sm font-semibold">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-center sm:text-left">
             <Eye className="w-4 h-4 text-slate-950 shrink-0" />
@@ -135,7 +135,7 @@ export const QuizPreviewPage: React.FC = () => {
       </div>
 
       {/* Main Bar */}
-      <header className="bg-white border-b border-slate-200 sticky top-16 z-20 shadow-xs">
+      <header className="soft-raised mx-auto w-[calc(100%-2rem)] max-w-7xl rounded-3xl sticky top-16 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -335,7 +335,7 @@ export const QuizPreviewPage: React.FC = () => {
       {/* Mobile Drawer */}
       {mobileDrawerOpen && (
         <div className="fixed inset-0 z-50 flex bg-slate-900/50 backdrop-blur-xs lg:hidden">
-          <div className="bg-white w-72 max-w-[80vw] h-full p-6 shadow-xl flex flex-col">
+          <div className="animate-in slide-in-from-left bg-white w-72 max-w-[80vw] h-full p-6 shadow-xl flex flex-col">
             <div className="flex flex-wrap gap-2 items-center justify-between pb-4 border-b border-slate-100">
               <h3 className="font-bold text-slate-900 text-sm">Danh sách câu hỏi</h3>
               <button

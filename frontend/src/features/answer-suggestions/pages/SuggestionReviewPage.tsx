@@ -1,3 +1,4 @@
+import { PageHead } from '../../banners/PageHead';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Check, X, Inbox } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
@@ -46,22 +47,17 @@ export const SuggestionReviewPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <h1 className="text-2xl font-bold text-slate-900">Đáp án học viên đề xuất</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Học viên gửi đáp án cho các câu chưa có đáp án đã kiểm chứng. Hãy tự kiểm tra lại (ví dụ trên learning2ne1) rồi
-        <strong> Duyệt</strong> để ghi đáp án vào câu hỏi, hoặc <strong>Bỏ</strong>. Câu đã có đáp án vẫn nằm trong đề nháp cho tới khi bạn chuyển nó sang đề xuất bản.
-      </p>
-      <div role="tablist" className="mt-5 flex flex-wrap gap-2">
+      <PageHead title="Đáp án đề xuất" about="Kiểm tra đáp án học viên gửi trước khi duyệt. Câu đã duyệt vẫn ở đề nháp cho đến khi bạn đưa vào đề đã xuất bản." />
+      <div role="group" aria-label="Trạng thái đề xuất" className="staff-tabs">
         {TABS.map((t) => (
-          <button key={t.label} role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}
-            className={`rounded-lg px-3.5 py-2 text-sm font-medium ${tab === t.key ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'}`}>{t.label}</button>
+          <button key={t.label} type="button" aria-pressed={tab === t.key} onClick={() => setTab(t.key)}>{t.label}</button>
         ))}
       </div>
       {items === null && <p className="mt-6 text-slate-500">Đang tải…</p>}
       {items !== null && items.length === 0 && (
-        <p className="mt-6 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"><Inbox className="h-5 w-5" />Không có đề xuất nào.</p>
+        <p className="settings-panel-enter mt-6 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white p-6 text-slate-600"><Inbox className="h-5 w-5" />Không có đề xuất nào.</p>
       )}
-      <div className="mt-5 space-y-4">
+      <div key={tab} className="stagger mt-5 space-y-4">
         {(items || []).map((s) => (
           <article key={s.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">

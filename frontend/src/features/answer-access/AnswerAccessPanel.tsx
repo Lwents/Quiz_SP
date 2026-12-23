@@ -59,8 +59,8 @@ export function AnswerAccessPanel() {
   return (
     <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
       <div>
-        <h2 className="text-lg font-bold text-slate-900">Quyền xem đáp án</h2>
-        <p className="text-sm text-slate-500">Học sinh được tick sẽ thấy nút "Xem đáp án" ở đề đó và đọc đáp án mà không cần làm bài. Có thể bỏ tick bất cứ lúc nào.</p>
+        <h2 className="text-lg font-bold text-slate-900">Chọn đề thi</h2>
+        <p className="text-sm text-slate-500">Bỏ chọn học viên để thu hồi quyền xem đáp án.</p>
       </div>
       <select value={quizId} onChange={(e) => setQuizId(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
         <option value="">— Chọn đề —</option>

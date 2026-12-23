@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ExamClock } from './ExamClock';
 
 /** Exam time as an absolute instant. Exams are scheduled in Vietnam time whatever the browser's time zone is. */
 export const examInstant = (isoDate: string, time: string | null): number =>
@@ -17,7 +18,7 @@ function useNow(): number {
 
 /**
  * Live countdown to the exam, ticking every second.
- * `hero` shows four big figures (days, hours, minutes, seconds) in the colour of the text around them; `inline` is a one-line clock for list rows.
+ * The ticket offers a choice of clock faces. List rows stay compact.
  */
 export const Countdown: React.FC<{
   date: string;
@@ -31,7 +32,7 @@ export const Countdown: React.FC<{
     return <span className={variant === 'hero' ? 'text-xl font-bold text-red-600' : 'text-sm font-semibold text-red-600'} role="timer">{time ? 'Đã đến giờ thi' : 'Hôm nay là ngày thi'}</span>;
   }
 
-  const total = Math.floor(diff / 1000);
+  const total = Math.ceil(diff / 1000);
   const units = [
     { label: 'Ngày', value: Math.floor(total / 86400) },
     { label: 'Giờ', value: Math.floor((total % 86400) / 3600) },
@@ -39,7 +40,7 @@ export const Countdown: React.FC<{
     { label: 'Giây', value: total % 60 },
   ];
   const caption = time ? `đến giờ thi ${time}` : 'đến ngày thi';
-  const spoken = `Còn ${units[0].value} ngày ${units[1].value} giờ ${units[2].value} phút ${caption}`;
+  const spoken = `Còn ${units[0].value} ngày ${units[1].value} giờ ${units[2].value} phút ${units[3].value} giây ${caption}`;
 
   if (variant === 'inline') {
     return (
@@ -50,17 +51,5 @@ export const Countdown: React.FC<{
     );
   }
 
-  return (
-    <div role="timer" aria-label={spoken}>
-      <div className="flex gap-5 sm:gap-7">
-        {units.map((u) => (
-          <div key={u.label}>
-            <div className="text-4xl font-extrabold leading-none tracking-tight tabular-nums sm:text-5xl">{pad(u.value)}</div>
-            <div className="mt-1 text-sm font-medium">{u.label.toLowerCase()}</div>
-          </div>
-        ))}
-      </div>
-      <p className="mt-2 text-sm font-medium">{caption}</p>
-    </div>
-  );
+  return <ExamClock units={units} spoken={spoken} />;
 };

@@ -69,6 +69,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_DB: ${POSTGRES_DB:-quiz_db}
       SECRET_KEY: ${SECRET_KEY:?Set a random SECRET_KEY in .env}
+      TTDPT_SERVICE_URL: http://ttdpt:8766
+      TTDPT_SERVICE_TOKEN: ${TTDPT_SERVICE_TOKEN:-}
+      TTDPT_AUTH_UPSTREAM: ${BACKEND_UPSTREAM:-}
       PROJECT_NAME: ${PROJECT_NAME:-Quiz_SP System}
       INTEGRATIONS_ENV_FILE: /app/private/integrations.env
       PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:5173}
@@ -87,6 +90,7 @@ services:
     volumes:
       - media_data:/app/media
       - integration_secrets:/app/private
+    networks: [default, ttdpt_network]
     mem_limit: 256m
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
@@ -115,6 +119,7 @@ services:
     container_name: quiz_sp_frontend
     restart: unless-stopped
     environment:
+      TTDPT_BACKEND: ${TTDPT_BACKEND:-backend}
       BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://backend:8000}
     ports:
       - "5173:80"

@@ -140,6 +140,9 @@ def test_old_backup_initializes_new_operational_tables():
     parsed, summary = parse_backup(_json_bytes(backup))
     assert parsed["login_sessions"] == []
     assert "admin_settings" in summary["initialized_missing_tables"]
+    assert summary["database_complete"] is False
+    assert set(summary["included_tables"]) == set(backup["tables"])
+    assert set(summary["counts"]) == set(backup["tables"])
 
 
 def test_modified_backup_is_rejected():

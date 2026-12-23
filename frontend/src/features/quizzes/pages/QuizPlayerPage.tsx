@@ -1,13 +1,12 @@
 import { toast } from '../../../shared/stores/toastStore';
 ﻿import React, { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useScreenStore } from '../../chatbot/screenStore';
 import { fetchPinnedIds, setPin } from '../../pins/api';
 import { apiClient } from '../../../shared/api/client';
 import { AttemptStart } from '../../../shared/types';
 import { getQuestionRenderer } from '../../question/question-registry';
 import { QuestionContent } from '../../../shared/components/QuestionContent';
-import { Sky } from '../../../shared/components/Sky';
 import {
   Clock,
   Bookmark,
@@ -23,6 +22,10 @@ import {
 export const QuizPlayerPage: React.FC = () => {
   const { quizId } = useParams<{ quizId: string }>();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const origin = state?.returnTo;
+  const returnTo = typeof origin === 'string' && /^\/(practice(\?subject=[^/]+)?|courses\/[\w-]+(?:\/lessons\/[\w-]+)?)$/.test(origin)
+    ? origin : '/practice';
 
   const [attempt, setAttempt] = useState<AttemptStart | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -101,7 +104,7 @@ export const QuizPlayerPage: React.FC = () => {
       }
     } catch (err: any) {
       toast.error(err.response?.data?.detail?.error?.message || 'Không thể bắt đầu bài làm');
-      navigate('/practice');
+      navigate(returnTo, { replace: true });
     } finally {
       setLoading(false);
     }
@@ -177,11 +180,11 @@ export const QuizPlayerPage: React.FC = () => {
 
   // 5. Intercept browser back button & page unload
   useEffect(() => {
-    window.history.pushState({ inQuiz: true }, '');
+    if (!window.history.state?.inQuiz) window.history.pushState({ ...window.history.state, inQuiz: true }, '');
 
     const handlePopState = (e: PopStateEvent) => {
       e.preventDefault();
-      window.history.pushState({ inQuiz: true }, '');
+      window.history.pushState({ ...window.history.state, inQuiz: true }, '');
       setShowExitModal(true);
     };
 
@@ -246,7 +249,7 @@ export const QuizPlayerPage: React.FC = () => {
       await Promise.all(saves);
     }
     setShowExitModal(false);
-    navigate('/practice');
+    navigate(returnTo, { replace: true });
   };
 
   // 8. Submit
@@ -283,7 +286,7 @@ export const QuizPlayerPage: React.FC = () => {
 
   if (loading || !attempt) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div data-page-loading className="min-h-screen flex items-center justify-center bg-white">
         <div className="text-center space-y-3">
           <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
           <p className="text-sm font-medium text-slate-600">Đang tải đề thi và tiến độ làm bài...</p>
@@ -300,34 +303,24 @@ export const QuizPlayerPage: React.FC = () => {
   ).length;
   const unansweredCount = totalQuestions - answeredCount;
 
-  // The sun sets when the time is up or every question is answered, whichever comes first.
-  const timeUsed = attempt.duration_minutes > 0 ? 1 - timeLeft / (attempt.duration_minutes * 60) : 0;
-  const day = Math.max(0.08, timeUsed, (answeredCount / Math.max(1, totalQuestions)) * 0.92);
-
   const Renderer = currentQuestion ? getQuestionRenderer(currentQuestion.type) : null;
 
   return (
-    <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col overflow-x-clip">
-      <Sky progress={day} className="fixed inset-0" />
-      {/* Top Header Bar for Quiz Player (Sticky below Navbar at top-16) */}
-      <div className="sticky top-16 z-30 rounded-b-[24px] bg-(--soft-ground) px-4 pb-3 pt-2 shadow-[0_10px_24px_-18px_#0f172a80]">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
-          <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setShowExitModal(true)}
-              className="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
-              title="Quay lại danh sách bài thi"
-            >
-              <ArrowLeft className="w-4 h-4" />
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip">
+      <header className="sticky top-0 z-30 mx-auto w-full max-w-7xl bg-white px-4 pt-2 sm:px-6 lg:px-8">
+        <div className="flex min-h-14 items-center justify-between gap-1 rounded-[20px] border border-slate-200 bg-white px-2 py-1.5 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+            <button type="button" onClick={() => setShowExitModal(true)} title="Rời bài thi" aria-label="Rời bài thi"
+              className="flex size-9 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full text-sm font-semibold text-slate-700 hover:bg-slate-100 sm:w-auto sm:px-3">
+              <ArrowLeft className="size-4" />
               <span className="hidden sm:inline">Rời bài thi</span>
             </button>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight line-clamp-1"><span className="sm:hidden">Làm bài</span><span className="hidden sm:inline">Bài làm trắc nghiệm</span></h1>
-              <span className="text-xs text-slate-500"><span className="hidden sm:inline">Đã trả lời </span>{answeredCount} / {totalQuestions} câu</span>
-            </div>
+            <h1 className="whitespace-nowrap border-l border-slate-200 pl-2 text-sm font-bold tabular-nums text-slate-900 sm:pl-4">
+              <span className="sr-only">Bài làm trắc nghiệm. </span>
+              <span className="sr-only font-medium text-slate-500 sm:not-sr-only sm:mr-2">Đã trả lời </span>
+              {answeredCount}/{totalQuestions}<span className="hidden sm:inline"> câu</span>
+            </h1>
           </div>
-
           <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             {attempt.duration_minutes > 0 && (
               <div
@@ -347,7 +340,7 @@ export const QuizPlayerPage: React.FC = () => {
               type="button"
               onClick={() => setShowConfirmModal(true)}
               aria-label="Nộp bài"
-              className="px-2 sm:px-4 min-h-11 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition shadow-xs flex items-center gap-2 cursor-pointer"
+              className="px-3 sm:px-4 min-h-10 bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold rounded-full transition-colors flex items-center gap-2 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               <span className="hidden sm:inline">Nộp bài</span>
@@ -363,14 +356,14 @@ export const QuizPlayerPage: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
       {/* Main Workspace */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative py-6 flex-1 w-full grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative pt-4 pb-6 flex-1 w-full grid grid-cols-1 md:grid-cols-12 gap-6">
         {/* Left Column: Question Area */}
         <div className="min-w-0 md:col-span-8 flex flex-col">
           {currentQuestion && (
-            <div className="flex min-w-0 flex-1 flex-col rounded-[28px] bg-white p-5 shadow-[0_24px_50px_-30px_#0f172a99] sm:p-8">
+            <div className="flex min-w-0 flex-1 flex-col rounded-[28px] bg-white p-5 border border-slate-200 shadow-xs sm:p-8">
               {/* Question Meta Bar */}
               <div className="flex flex-wrap gap-2 items-center justify-between pb-4 mb-6 border-b border-slate-100">
                 <div className="flex items-center gap-2">
@@ -443,7 +436,7 @@ export const QuizPlayerPage: React.FC = () => {
 
         {/* Right Column: Question Navigator Palette (Desktop) */}
         <div className="hidden md:block md:col-span-4">
-          <div className="sticky top-36 rounded-[28px] bg-white p-6 shadow-[0_24px_50px_-30px_#0f172a99]">
+          <div className="sticky top-20 rounded-[28px] bg-white p-6 border border-slate-200 shadow-xs">
             <h3 className="font-bold text-slate-900 text-sm mb-4 flex items-center justify-between">
               <span>Bảng danh sách câu hỏi</span>
               <span className="text-xs font-normal text-slate-500">{totalQuestions} câu</span>
@@ -517,7 +510,7 @@ export const QuizPlayerPage: React.FC = () => {
       {mobileDrawerOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs" onClick={() => setMobileDrawerOpen(false)}></div>
-          <div className="relative ml-auto w-80 max-w-full bg-white h-dvh p-6 flex flex-col shadow-2xl">
+          <div className="animate-in slide-in-from-right relative ml-auto w-80 max-w-full bg-white h-dvh p-6 flex flex-col shadow-2xl">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
               <h3 className="font-bold text-slate-900">Danh sách câu hỏi</h3>
               <button type="button" aria-label="Đóng danh sách câu hỏi" onClick={() => setMobileDrawerOpen(false)} className="p-2.5 text-slate-500">
@@ -567,7 +560,7 @@ export const QuizPlayerPage: React.FC = () => {
 
       {/* Exit Confirmation Modal */}
       {showExitModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+        <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
               <BookOpen className="w-6 h-6" />

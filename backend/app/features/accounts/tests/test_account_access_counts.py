@@ -17,6 +17,9 @@ async def test_counts_and_filters_exclude_locked_and_unverified_accounts():
     from app.core.database import Base
     from app.features.auth.models import EmailVerification
     from app.features.accounts.models import User, UserRole
+    from app.features.courses.models import Subject, Topic
+    from app.features.quizzes.models import Quiz
+    from app.features.attempts.models import Attempt, AttemptStatus
 
     engine = create_async_engine(os.environ['TEST_POSTGRES_URL'])
     sessions = async_sessionmaker(engine, expire_on_commit=False)
@@ -47,10 +50,31 @@ async def test_counts_and_filters_exclude_locked_and_unverified_accounts():
             db.add_all([verification(verified, verified=True),
                         verification(pending, verified=False),
                         verification(locked_pending, verified=False)])
+            subject = Subject(code="NET", name="Mạng máy tính")
+            topic = Topic(subject=subject, name="Wi-Fi")
+            scoped = Quiz(title="Wi-Fi", slug="wifi", topic=topic)
+            unassigned = Quiz(title="Khác", slug="other")
+            db.add_all([scoped, unassigned])
+            await db.flush()
+            for actor, quiz, status, age in [
+                (verified, scoped, AttemptStatus.GRADED, 1),
+                (legacy, unassigned, AttemptStatus.SUBMITTED, 1),
+                (admin, scoped, AttemptStatus.GRADED, 1),
+                (verified, scoped, AttemptStatus.IN_PROGRESS, 1),
+                (legacy, scoped, AttemptStatus.GRADED, 20),
+            ]:
+                db.add(Attempt(user_id=actor.id, quiz_id=quiz.id, status=status,
+                               submitted_at=now - timedelta(days=age)))
             await db.commit()
 
         async with sessions() as db:
             overview = await stats.get_admin_overview(days=14, db=db, current_user=admin)
+            learning = overview['learning']
+            assert learning['total_quizzes'] == 2
+            assert len(learning['daily']) == 14
+            assert sum(day['new_quizzes'] for day in learning['daily']) == 2
+            assert sum(day['submissions'] for day in learning['daily']) == 2
+            assert learning['subjects'] == [{'name': subject.name, 'count': 1}]
             totals = overview['users']
             assert totals['total'] == 6
             assert totals['active'] == 3            # admin, verified, legacy

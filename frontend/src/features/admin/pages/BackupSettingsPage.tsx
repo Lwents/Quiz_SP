@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { Download, FileJson, Upload, AlertTriangle, Database, CheckCircle2 } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
@@ -14,12 +15,19 @@ type BackupSummary = {
   total_rows: number;
   included_tables: string[];
   database_complete: boolean;
+  initialized_missing_tables?: string[];
   content_groups: Record<string, string[]>;
   external_files_included: boolean;
 };
 
 const tableLabels: Record<string, string> = {
   users: 'Tài khoản',
+  user_preferences: 'Tùy chọn tài khoản',
+  subject_teachers: 'Giảng viên phụ trách',
+  classrooms: 'Lớp học',
+  classroom_members: 'Thành viên lớp',
+  classroom_assignments: 'Bài tập được giao',
+  exam_events: 'Lịch thi',
   subjects: 'Môn học',
   topics: 'Chủ đề',
   lessons: 'Bài học',
@@ -59,6 +67,8 @@ export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
 
   const downloadBackup = async () => {
     setBusy('export');
+    setLastExport(null);
+    let stage = 'tạo bản sao lưu';
     try {
       const response = await apiClient.get('/backups/export', { responseType: 'blob' });
       const disposition = response.headers['content-disposition'] as string | undefined;
@@ -68,12 +78,13 @@ export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
 
       // Do not announce or download a backup until the server has read it back,
       // verified its checksum, schema, references and row counts.
+      stage = 'kiểm tra bản sao lưu';
       const verifyForm = new FormData();
       verifyForm.append('file', exportedFile);
       const verification = await apiClient.post<BackupSummary>('/backups/preview', verifyForm, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      if (!verification.data.database_complete) {
+      if (!verification.data.database_complete || verification.data.initialized_missing_tables?.length) {
         throw new Error('Bản sao lưu không chứa đủ dữ liệu cơ sở dữ liệu');
       }
 
@@ -88,7 +99,16 @@ export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
       setLastExport(verification.data);
       toast.success(`Đã sao lưu và kiểm tra ${verification.data.total_rows} bản ghi`);
     } catch (error) {
-      toast.error(errorMessage(error, 'Không thể tạo bản sao lưu'));
+      const response = isAxiosError(error) ? error.response : undefined;
+      const status = response ? ` (HTTP ${response.status})` : '';
+      let data = response?.data;
+      // The export endpoint returns a Blob even when the server sends a JSON error.
+      if (data instanceof Blob && data.type.includes('json')) {
+        data = await data.text().then(JSON.parse).catch(() => null);
+      }
+      const detail = typeof data?.detail === 'string' ? data.detail : data?.detail?.error?.message;
+      const reason = detail || (!isAxiosError(error) && error instanceof Error ? error.message : '');
+      toast.error(`Không thể ${stage}${status}.${reason ? ' ' + reason : ''}`);
     } finally {
       setBusy(null);
     }
@@ -106,7 +126,7 @@ export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setPreview(response.data);
-      toast.success('Tệp sao lưu hợp lệ');
+      if (response.data.database_complete) toast.success('Tệp sao lưu hợp lệ');
     } catch (error) {
       toast.error(errorMessage(error, 'Không thể đọc tệp sao lưu'));
     } finally {
@@ -189,7 +209,7 @@ export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
         <p className="text-sm text-slate-600">Chọn tệp từ máy cũ, kiểm tra nội dung rồi xác nhận khôi phục trên máy này. Dữ liệu hiện có ở máy này sẽ được thay thế hoàn toàn.</p>
         <label className="block space-y-2 text-sm font-medium text-slate-700">
           <span>Tệp sao lưu (.json, tối đa 50 MB)</span>
-          <input type="file" accept=".json,application/json" className="block w-full rounded-lg border border-slate-300 p-2"
+          <input type="file" disabled={busy !== null} accept=".json,application/json" className="block w-full rounded-lg border border-slate-300 p-2"
             onChange={(event) => {
               setFile(event.target.files?.[0] ?? null);
               setPreview(null);
@@ -204,8 +224,22 @@ export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
 
         {preview && (
           <div className="border-t border-slate-200 pt-5 space-y-4">
-            <h3 className="font-semibold text-slate-900 flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-green-600" /> Bản sao lưu hợp lệ</h3>
-            <p className="text-sm text-slate-600">Tạo lúc {new Date(preview.created_at).toLocaleString('vi-VN')} · Phiên bản {preview.version} · {preview.total_rows} bản ghi</p>
+            {preview.initialized_missing_tables?.length ? (
+              <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+                <h3 className="font-semibold flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 shrink-0" /> Tệp thiếu {preview.initialized_missing_tables.length} bảng
+                </h3>
+                <p className="mt-2 text-sm">
+                  Khi khôi phục, dữ liệu hiện có trong các bảng này sẽ bị xóa và các bảng sẽ để trống.
+                </p>
+                <p className="mt-1 text-sm font-medium">
+                  {preview.initialized_missing_tables.map(name => tableLabels[name] ?? name).join(' · ')}
+                </p>
+              </div>
+            ) : (
+              <h3 className="font-semibold text-slate-900 flex items-center gap-2"><CheckCircle2 className="w-5 h-5 text-green-600" /> Bản sao lưu hợp lệ</h3>
+            )}
+            <p className="text-sm text-slate-600">Tạo lúc {new Date(preview.created_at).toLocaleString('vi-VN')} · Phiên bản {preview.version} · {preview.included_tables.length} bảng · {preview.total_rows} bản ghi</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
               {Object.entries(preview.counts).map(([name, count]) => (
                 <div key={name} className="rounded-lg bg-slate-50 px-3 py-2 border border-slate-200">

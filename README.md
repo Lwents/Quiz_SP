@@ -86,6 +86,11 @@ Mã Rust và hướng dẫn chạy riêng nằm tại [backend/tools/ttdpt-auto]
 docker compose --profile ttdpt up -d --build
 ```
 
+Để dùng cầu nối Rust ở local, đặt `COMPOSE_PROFILES=ttdpt,rust` và `TTDPT_BACKEND=server`
+trong `.env`, sau đó chạy `docker compose up -d --build`. Nginx và Vite chỉ chuyển
+`/api/v1/tools/ttdpt/` sang Rust (cổng 8001 trên máy). Mặc định vẫn dùng Python.
+Khởi động lại Vite sau khi đổi cấu hình.
+
 Khi `BACKEND_UPSTREAM` trỏ tới VPS, frontend local ở cổng `5173` chuyển các API QuizSP thông thường tới VPS. Công cụ TTDPT kiểm tra phiên đăng nhập qua API xác thực của VPS và chạy trong Docker local. Để bật công cụ trên website, cấu hình các biến trên tại VPS và dùng `compose.production.yaml`. Mật khẩu Learning2ne1 được dùng cho phiên Chrome tạm. Thư mục ảnh và dữ liệu của phiên nằm trong volume `ttdpt_results` của máy chạy công cụ.
 
 Trong **Bổ sung đáp án** của COMP228, học viên chỉ cần gửi đáp án. Công cụ dùng tài khoản Learning2ne1 đã cấu hình để tìm câu trong tối đa 20 đề. Khi Learning2ne1 chấm đúng, QuizSP thêm câu vào đề tương ứng và gửi thông báo riêng cho học viên. Khi deploy qua GitHub Actions, cấu hình các GitHub secrets `TTDPT_SERVICE_TOKEN`, `TTDPT_AI_BASE_URL`, `TTDPT_AI_API_KEY`, `TTDPT_AI_MODEL`, `TTDPT_VERIFICATION_USERNAME` và `TTDPT_VERIFICATION_PASSWORD`. Workflow chuyển chúng thành tệp môi trường riêng trên VPS.

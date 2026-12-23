@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<defs>
+<linearGradient id="light" x2="30%" y2="100%">
+<stop stop-color="#fff" stop-opacity=".64"/>
+<stop offset="1" stop-color="#fff" stop-opacity="0"/>
+</linearGradient>
+</defs>
+<path fill="#b6d9ff" d="M0 0h120v120H0z"/>
+<path fill="url(#light)" d="M0 0h120v120H0z"/>
+<ellipse cx="60" cy="125" rx="41" ry="33" fill="#205bd9"/>
+<path fill="#fff" d="m43 98 17 19 17-19"/>
+<g>
+<rect x="14" y="57" width="92" height="21" rx="9" fill="#205bd9"/>
+<rect x="20" y="34" width="80" height="66" rx="26" fill="#fff" stroke="#205bd9" stroke-width="2"/>
+<rect x="28" y="48" width="64" height="42" rx="16" fill="#122040"/>
+<path d="M45 62v8m30-8v8m-20 7q5 6 10 0" stroke="#7fffe8" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M36 75h5m38 0h5" stroke="#fd9caa" stroke-width="3" stroke-linecap="round"/>
+<g>
+<path fill="#213467" d="M34 25h52v14q-21 11-52 0z"/>
+<path fill="#205bd9" d="m60 9 44 14-44 15-44-15z"/>
+<path d="m60 22 33 5v15" stroke="#ffbe2a" stroke-width="3" fill="none"/>
+<circle fill="#ffa800" cx="93" cy="43" r="4"/>
+</g>
+</g>
+</svg>

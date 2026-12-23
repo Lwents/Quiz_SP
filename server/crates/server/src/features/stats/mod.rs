@@ -16,7 +16,9 @@ use uuid::Uuid;
 
 use crate::features::admin::first_day;
 use crate::features::auth::session::{Admin, CurrentUser, Teacher};
-use crate::features::teaching::access::{managed_quiz, reviewable_attempt, taught_student, visible_question};
+use crate::features::teaching::access::{
+    QUIZ_SUBJECT, managed_quiz, reviewable_attempt, taught_student, visible_question,
+};
 
 pub fn routes() -> Router<App> {
     Router::new()
@@ -40,6 +42,50 @@ struct Accounts {
     pending: i64,
     students: i64,
     admins: i64,
+}
+
+/// Count student submissions just as in /admin/reports. Keep unassigned quizzes in daily totals.
+async fn learning(db: &mut sqlx::PgConnection, period: &[NaiveDate]) -> sqlx::Result<Value> {
+    let total: i64 = sqlx::query_scalar("SELECT count(*) FROM quizzes")
+        .fetch_one(&mut *db)
+        .await?;
+    let created: Vec<(NaiveDate, i64)> = sqlx::query_as(
+        "SELECT (created_at AT TIME ZONE 'UTC')::date, count(*) FROM quizzes
+         WHERE created_at >= $1::timestamp AT TIME ZONE 'UTC' GROUP BY 1",
+    )
+    .bind(period[0])
+    .fetch_all(&mut *db)
+    .await?;
+    let created: HashMap<_, _> = created.into_iter().collect();
+    let submissions: Vec<(NaiveDate, Option<String>, i64)> = sqlx::query_as(&format!(
+        "SELECT (a.submitted_at AT TIME ZONE 'UTC')::date, s.name, count(*)
+         FROM attempts a JOIN users u ON u.id = a.user_id
+         LEFT JOIN quizzes q ON q.id = a.quiz_id LEFT JOIN subjects s ON s.id = {QUIZ_SUBJECT}
+         WHERE u.role = 'STUDENT' AND a.status IN ('SUBMITTED', 'GRADED')
+           AND a.submitted_at >= $1::timestamp AT TIME ZONE 'UTC' GROUP BY 1, 2"
+    ))
+    .bind(period[0])
+    .fetch_all(db)
+    .await?;
+    let mut by_day = HashMap::<NaiveDate, i64>::new();
+    let mut by_subject = HashMap::<String, i64>::new();
+    for (day, subject, count) in submissions {
+        *by_day.entry(day).or_default() += count;
+        if let Some(name) = subject {
+            *by_subject.entry(name).or_default() += count;
+        }
+    }
+    let mut subjects: Vec<_> = by_subject.into_iter().collect();
+    subjects.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    let subjects: Vec<_> = subjects
+        .into_iter()
+        .take(5)
+        .map(|(name, count)| json!({"name":name,"count":count}))
+        .collect();
+    let daily: Vec<_> = period.iter().map(|day| json!({
+        "date":day,"new_quizzes":created.get(day).copied().unwrap_or(0),"submissions":by_day.get(day).copied().unwrap_or(0)
+    })).collect();
+    Ok(json!({"total_quizzes":total,"daily":daily,"subjects":subjects}))
 }
 
 async fn admin(State(app): State<App>, _: Admin, Query(Period(days)): Query<Period>) -> ApiResult<Json<Value>> {
@@ -113,9 +159,10 @@ async fn admin(State(app): State<App>, _: Admin, Query(Period(days)): Query<Peri
     .fetch_all(&mut *db)
     .await?;
     let event = |(id, user_id, email, name, action, at): Event| json!({"id": id, "user_id": user_id, "email": email, "full_name": name, "action": action, "occurred_at": iso_or_null(at)});
+    let learning = learning(&mut db, &period).await?;
     let no_access = accounts.locked + accounts.pending;
     Ok(Json(json!({
-        "period_days": days,
+        "period_days": days, "learning": learning,
         "users": {
             "total": accounts.total, "active": accounts.total - no_access, "inactive": accounts.locked,
             "pending_verification": accounts.pending, "no_access": no_access, "new_in_period": new_users,

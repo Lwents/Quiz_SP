@@ -6,7 +6,6 @@ const WAIT_MS = 1200;
 
 let running = false;
 export const growingArt = () => running;
-
 /**
  * Opens a course: its picture grows out of the card and becomes the banner of the next page.
  * The next page marks that banner with data-subject-hero (see SubjectHero).
