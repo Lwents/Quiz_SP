@@ -18,6 +18,7 @@
   position: relative;
   isolation: isolate;
   height: 340px;
+  content-visibility: auto;
   overflow: hidden;
   border-radius: 28px;
   color: #fff;

@@ -14,7 +14,7 @@ import { WelcomeBanner } from '../../banners/WelcomeBanner';
 import { examApi, type ExamEvent } from '../../exam-schedule/api';
 import { CourseSheet } from '../components/CourseSheet';
 import { setCachedCurriculum } from '../lessonCache';
-import { loadCourses } from '../loadCourses';
+import { coursesRequest } from '../loadCourses';
 import { isUnderWay } from '../progress';
 
 type Filter = 'all' | 'studying';
@@ -45,7 +45,7 @@ export const CourseListPage: React.FC = () => {
 
   useEffect(() => {
     let alive = true;
-    loadCourses()
+    coursesRequest.take()
       .then((loaded) => {
         if (!alive) return;
         loaded.courses.forEach((course) => setCachedCurriculum(user?.id, course));
@@ -58,7 +58,7 @@ export const CourseListPage: React.FC = () => {
   }, [user?.id]);
 
   useEffect(() => {
-    if (user?.role !== 'STUDENT' || !showExams) { setExams([]); return; }
+    if (user?.role !== 'STUDENT' || !showExams) return;
     let alive = true;
     examApi.overview()
       .then((overview) => { if (alive) setExams(overview.events.filter((event) => event.days_left >= 0)); })
@@ -81,7 +81,7 @@ export const CourseListPage: React.FC = () => {
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <WelcomeBanner banner={shownBanner} name={user?.full_name} courses={bannerCourses}
-        exam={exams === null || loading ? undefined : exams.find((exam) => !exam.studied)}
+        exam={isTeacher || !showExams || exams === null || loading ? undefined : exams.find((exam) => !exam.studied)}
         note={isTeacher ? 'Các môn đang mở trên hệ thống, đúng như học viên nhìn thấy.' : undefined}
         onPick={(id) => setOpened(subjects.find((subject) => subject.id === id) ?? null)} />
 

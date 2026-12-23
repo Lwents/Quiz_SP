@@ -3,7 +3,7 @@ import { PageHead } from '../../banners/PageHead';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarPlus, ChevronDown, Download } from 'lucide-react';
 import { toast } from '../../../shared/stores/toastStore';
-import { errorMessage, examApi, type ExamEvent, type ExamOverview, type SubjectOption } from '../api';
+import { errorMessage, examApi, scheduleRequest, subjectsRequest, type ExamEvent, type ExamOverview, type SubjectOption } from '../api';
 import { downloadIcs } from '../ics';
 import { AddExams } from '../components/AddExams';
 import { MonthCalendar } from '../components/MonthCalendar';
@@ -24,15 +24,20 @@ export const ExamSchedulePage: React.FC = () => {
       setOverview(await examApi.overview());
     } catch (err) {
       toast.error(errorMessage(err, 'Không tải được lịch thi.'));
-    } finally {
-      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void load();
-    examApi.subjects().then(setSubjects).catch(() => setSubjects([]));
-  }, [load]);
+    let active = true;
+    scheduleRequest.take()
+      .then(data => { if (active) setOverview(data); })
+      .catch(err => { if (active) toast.error(errorMessage(err, 'Không tải được lịch thi.')); })
+      .finally(() => { if (active) setLoading(false); });
+    subjectsRequest.take()
+      .then(data => { if (active) setSubjects(data); })
+      .catch(() => { /* The form also accepts a typed subject. */ });
+    return () => { active = false; };
+  }, []);
 
   const replace = (event: ExamEvent) => { void load(); setOverview((o) => (o ? { ...o, events: o.events.map((e) => (e.id === event.id ? event : e)) } : o)); };
   const drop = (id: string) => { void load(); setOverview((o) => (o ? { ...o, events: o.events.filter((e) => e.id !== id) } : o)); };

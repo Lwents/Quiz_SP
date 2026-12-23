@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type Ref } from 'react';
 import { ChevronDown, CircleDashed, Clock3, FlipVertical2, Hourglass, Timer } from 'lucide-react';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import './examClock.css';
@@ -129,7 +129,7 @@ function Face({ style, units }: { style: Style; units: Unit[] }) {
   ));
 }
 
-export function ExamClock({ units, spoken }: { units: Unit[]; spoken: string }) {
+export function ExamClock({ units, spoken, timerRef }: { units: Unit[]; spoken: string; timerRef: Ref<HTMLDivElement> }) {
   const storageKey = useAuthStore(state => 'exam-clock:' + state.user?.id);
   const [style, setStyle] = useState<Style>(() => savedStyle(storageKey));
   const choose = (next: Style) => {
@@ -145,7 +145,7 @@ export function ExamClock({ units, spoken }: { units: Unit[]; spoken: string }) 
           {styles.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
         </select>
       </label>
-      <div role="timer" aria-label={spoken}>
+      <div ref={timerRef} role="timer" aria-label={spoken}>
         <div aria-hidden="true" key={style} className={`exam-face exam-face-${style}`}>
           <Face style={style} units={units} />
         </div>

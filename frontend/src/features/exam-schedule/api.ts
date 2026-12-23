@@ -1,3 +1,4 @@
+import { tabRequest } from '../../shared/api/tabRequest';
 import { apiClient } from '../../shared/api/client';
 
 export type Urgency = 'done' | 'past' | 'today' | 'urgent' | 'soon' | 'later';
@@ -87,3 +88,6 @@ export function whenLabel(days: number): string {
   if (days === 1) return 'Ngày mai';
   return `Còn ${days} ngày`;
 }
+
+export const scheduleRequest = tabRequest(examApi.overview);
+export const subjectsRequest = tabRequest(examApi.subjects);

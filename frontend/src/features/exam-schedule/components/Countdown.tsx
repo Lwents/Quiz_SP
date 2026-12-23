@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
+import { watchVisibility } from '../../../shared/motion/watchVisibility';
 import { ExamClock } from './ExamClock';
 
 /** Exam time as an absolute instant. Exams are scheduled in Vietnam time whatever the browser's time zone is. */
@@ -6,15 +7,6 @@ export const examInstant = (isoDate: string, time: string | null): number =>
   new Date(`${isoDate}T${time ?? '00:00'}:00+07:00`).getTime();
 
 const pad = (n: number) => String(n).padStart(2, '0');
-
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
 
 /**
  * Live countdown to the exam, ticking every second.
@@ -25,8 +17,27 @@ export const Countdown: React.FC<{
   time: string | null;
   variant?: 'hero' | 'inline';
 }> = ({ date, time, variant = 'inline' }) => {
-  const now = useNow();
-  const diff = examInstant(date, time) - now;
+  const deadline = examInstant(date, time);
+  const [now, setNow] = useState(Date.now);
+  // Only the visible clock needs ticks. Always catch up from wall time on return.
+  const timerRef = useCallback((element: HTMLElement | null) => {
+    if (!element) return;
+    let timer: number | undefined;
+    const tick = () => {
+      const current = Date.now();
+      setNow(current);
+      if (current < deadline) timer = window.setTimeout(tick, 1000);
+    };
+    const stop = watchVisibility(element, visible => {
+      window.clearTimeout(timer);
+      if (visible) tick();
+    });
+    return () => {
+      stop();
+      window.clearTimeout(timer);
+    };
+  }, [deadline]);
+  const diff = deadline - now;
 
   if (diff <= 0) {
     return <span className={variant === 'hero' ? 'text-xl font-bold text-red-600' : 'text-sm font-semibold text-red-600'} role="timer">{time ? 'Đã đến giờ thi' : 'Hôm nay là ngày thi'}</span>;
@@ -44,12 +55,12 @@ export const Countdown: React.FC<{
 
   if (variant === 'inline') {
     return (
-      <span className="inline-flex flex-col items-end leading-tight" role="timer" aria-label={spoken}>
+      <span ref={timerRef} className="inline-flex flex-col items-end leading-tight" role="timer" aria-label={spoken}>
         <span className="font-mono text-sm font-semibold tabular-nums text-slate-900">{units[0].value}n {pad(units[1].value)}:{pad(units[2].value)}:{pad(units[3].value)}</span>
         <span className="text-xs text-slate-400">{caption}</span>
       </span>
     );
   }
 
-  return <ExamClock units={units} spoken={spoken} />;
+  return <ExamClock timerRef={timerRef} units={units} spoken={spoken} />;
 };

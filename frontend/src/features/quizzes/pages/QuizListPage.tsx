@@ -9,6 +9,7 @@ import { Quiz, Subject } from '../../../shared/types';
 import { SubjectCard, SubjectCardsLoading, SubjectHero } from '../../../shared/components/SubjectCard';
 import { growArt } from '../../../shared/motion/growArt';
 import { PageHead } from '../../banners/PageHead';
+import { quizRequest } from '../quizListRequest';
 import { QuizTicket } from '../components/QuizTicket';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { useFeature } from '../../../shared/stores/featureStore';
@@ -82,28 +83,19 @@ export const QuizListPage: React.FC = () => {
 
   // Initial fetch of all quizzes, subjects, and active in-progress attempts
   useEffect(() => {
-    fetchInitialData();
+    let active = true;
+    quizRequest.take()
+      .then(([quizzes, subjects, attempts, answers]) => {
+        if (!active) return;
+        setAllQuizzes(quizzes.data);
+        setSubjects(subjects.data);
+        setActiveQuizIds(attempts.data || []);
+        setAnswerQuizIds(answers.data?.quiz_ids || []);
+      })
+      .catch(err => console.error('Error fetching initial data:', err))
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
-
-  const fetchInitialData = async () => {
-    setLoading(true);
-    try {
-      const [quizzesRes, subjectsRes, activeRes, answerRes] = await Promise.all([
-        apiClient.get('/quizzes'),
-        apiClient.get('/subjects'),
-        apiClient.get('/attempts/my-active').catch(() => ({ data: [] })),
-        apiClient.get('/answer-access/mine').catch(() => ({ data: { quiz_ids: [] } })),
-      ]);
-      setAllQuizzes(quizzesRes.data);
-      setSubjects(subjectsRes.data);
-      setActiveQuizIds(activeRes.data || []);
-      setAnswerQuizIds(answerRes.data?.quiz_ids || []);
-    } catch (err) {
-      console.error('Error fetching initial data:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { watchVisibility } from '../../shared/motion/watchVisibility';
 
 /** A phone or an old computer with few processors or little memory. */
 const weak = () => (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
@@ -18,7 +19,9 @@ export function useCalmMotion<T extends HTMLElement>(most: number, onWeak: numbe
     const kinds = new Map<string, Animation[]>();
     for (const animation of loops) {
       const kind = (animation as CSSAnimation).animationName;
-      kinds.set(kind, [...(kinds.get(kind) ?? []), animation]);
+      const group = kinds.get(kind);
+      if (group) group.push(animation);
+      else kinds.set(kind, [animation]);
     }
     const queues = [...kinds].sort(([a], [b]) => Number(/tail|eyes/.test(b)) - Number(/tail|eyes/.test(a)))
       // The golden ratio picks members far apart from each other.
@@ -28,9 +31,13 @@ export function useCalmMotion<T extends HTMLElement>(most: number, onWeak: numbe
 
     const moving = ordered.slice(0, weak() ? onWeak : most);
     ordered.slice(moving.length).forEach((animation) => animation.pause());
-    const watcher = new IntersectionObserver(([entry]) => moving.forEach((animation) => (entry.isIntersecting ? animation.play() : animation.pause())));
-    watcher.observe(box);
-    return () => watcher.disconnect();
+    if (!moving.length) return;
+    return watchVisibility(box, visible => {
+      for (const animation of moving) {
+        if (!visible) animation.pause();
+        else if (animation.playState === 'paused') animation.play();
+      }
+    });
   }, [most, onWeak, redrawn]);
   return ref;
 }

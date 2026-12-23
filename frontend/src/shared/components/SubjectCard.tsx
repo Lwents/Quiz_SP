@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ArrowRight, Lock } from 'lucide-react';
+import { useNearViewport } from '../motion/useNearViewport';
 import { growingArt } from '../motion/growArt';
 import { SubjectArt, subjectStyle } from './SubjectArt';
 
@@ -21,10 +22,11 @@ type CardProps = {
 
 /** A course as a picture card: its own drawing and colour, with the facts on a glass label. */
 export function SubjectCard({ name, code, note, percent, locked, action, onAction, onOpen, corner }: CardProps) {
+  const { ref, draw } = useNearViewport<HTMLElement>();
   const card = (event: React.MouseEvent) => event.currentTarget.closest<HTMLElement>('[data-subject-card]')!;
   return (
-    <article data-subject-card={code || name} className="subject-card" style={subjectStyle(name, code)}>
-      <SubjectArt name={name} code={code} className="-z-10 size-full min-h-0" />
+    <article ref={ref} data-subject-card={code || name} className="subject-card" style={subjectStyle(name, code)}>
+      {draw && <SubjectArt name={name} code={code} className="-z-10 size-full min-h-0" />}
       <button type="button" className="absolute inset-0 cursor-pointer rounded-[inherit]" aria-label={onOpen ? `Xem nhanh môn ${name}` : `${action}: ${name}`}
         onClick={(event) => (onOpen ? onOpen() : onAction(card(event)))} />
       {corner && <div className="absolute right-3 top-3">{corner}</div>}

@@ -1,3 +1,4 @@
+import { tabRequest } from '../../shared/api/tabRequest';
 import { apiClient } from '../../shared/api/client';
 import type { CourseCurriculum, Subject } from '../../shared/types';
 
@@ -10,3 +11,5 @@ export async function loadCourses(): Promise<{ subjects: Subject[]; courses: Cou
   }));
   return { subjects, courses: courses.filter((course) => course !== null) };
 }
+
+export const coursesRequest = tabRequest(loadCourses);

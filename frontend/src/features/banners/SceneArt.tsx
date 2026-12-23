@@ -1,11 +1,11 @@
 import './banners.css';
-import { useId, useMemo, type CSSProperties } from 'react';
+import { memo, useId, useMemo, type CSSProperties } from 'react';
 import { reseed } from './draw';
 import type { Progress } from './progress';
 import type { Scene } from './scenes/types';
 
 /** The picture of a banner. Decoration: the text beside it and the course cards hold the same facts. */
-export function SceneArt({ scene, progress }: { scene: Scene; progress: Progress }) {
+export const SceneArt = memo(function SceneArt({ scene, progress }: { scene: Scene; progress: Progress }) {
   // Several banners can be on one page, so names inside the drawing must differ.
   const prefix = useId().replace(/[^\w-]/g, '');
   const drawing = useMemo(() => {
@@ -18,4 +18,4 @@ export function SceneArt({ scene, progress }: { scene: Scene; progress: Progress
       <svg viewBox="0 0 1216 320" focusable="false" dangerouslySetInnerHTML={{ __html: drawing }} />
     </div>
   );
-}
+});

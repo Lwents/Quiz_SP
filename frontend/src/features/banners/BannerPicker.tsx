@@ -1,6 +1,7 @@
 import './banners.css';
 import { useEffect, useMemo, type CSSProperties, type KeyboardEvent } from 'react';
 import { Check } from 'lucide-react';
+import { useNearViewport } from '../../shared/motion/useNearViewport';
 import { toast } from '../../shared/stores/toastStore';
 import { BANNERS, SCENES, USUAL_BANNER, type BannerId } from './catalog';
 import { SAMPLE_COURSES, toProgress } from './progress';
@@ -11,8 +12,15 @@ import { StudyCity } from './StudyCity';
 const SAMPLE = toProgress(SAMPLE_COURSES);
 
 function Thumb({ id }: { id: BannerId }) {
-  if (id === 'city') return <span className="banner-thumb block"><span className="city-sky block" data-hour="day"><StudyCity courses={SAMPLE_COURSES} /></span></span>;
-  return <span className="banner-thumb block" style={{ '--background': SCENES[id].background } as CSSProperties}><SceneArt scene={SCENES[id]} progress={SAMPLE} /></span>;
+  const { ref, draw } = useNearViewport<HTMLSpanElement>();
+  const style = id === 'city' ? undefined : { '--background': SCENES[id].background } as CSSProperties;
+  return (
+    <span ref={ref} className="banner-thumb block" style={style}>
+      {draw && (id === 'city'
+        ? <span className="city-sky block" data-hour="day"><StudyCity courses={SAMPLE_COURSES} /></span>
+        : <SceneArt scene={SCENES[id]} progress={SAMPLE} />)}
+    </span>
+  );
 }
 
 /** Lets a learner choose the banner of the course page. A click saves at once. */

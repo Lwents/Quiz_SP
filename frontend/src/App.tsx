@@ -1,5 +1,8 @@
 import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation, useMatch } from 'react-router-dom';
+import { coursesRequest } from './features/courses/loadCourses';
+import { scheduleRequest, subjectsRequest } from './features/exam-schedule/api';
+import { quizRequest } from './features/quizzes/quizListRequest';
 import { Navbar } from './shared/layout/Navbar';
 import { PresenceTracker } from './features/presence/PresenceTracker';
 import { ToastContainer } from './shared/components/Toast';
@@ -21,25 +24,33 @@ function loadPage(load: () => Promise<{ default: React.ComponentType }>) {
   let ready: React.ComponentType | undefined;
   let pending: ReturnType<typeof load> | undefined;
 
-  return function Page() {
+  const resolve = () => pending ??= load().then(module => {
+    ready = module.default;
+    return module;
+  }).catch(error => {
+    pending = undefined;
+    throw error;
+  });
+
+  function Page() {
     const [Component, setComponent] = React.useState(() => ready);
     const [failure, setFailure] = React.useState<{ cause: unknown }>();
     useEffect(() => {
       if (Component) return;
       let active = true;
-      pending ??= load();
-      pending.then(module => {
-        ready = module.default;
+      resolve().then(module => {
         if (active) setComponent(() => module.default);
       }, cause => {
-        pending = undefined;
         if (active) setFailure({ cause });
       });
       return () => { active = false; };
     }, [Component]);
     if (failure) throw failure.cause;
     return Component ? <Component /> : <PageLoading />;
-  };
+  }
+  return Object.assign(Page, {
+    preload: () => { void resolve().catch(() => { /* retry on mount */ }); },
+  });
 }
 
 // Each page is its own chunk, downloaded the first time it is opened.
@@ -210,13 +221,36 @@ const PageLoading: React.FC = () => (
   </div>
 );
 
+// Start only the selected tab's code and GET requests while the browser captures
+// the old page. Do not start a quiz or prefetch pages on a scroll through the feed.
+function prepareTab(event: React.PointerEvent) {
+  if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element)) return;
+  const link = event.target.closest<HTMLAnchorElement>('.tab-bar a');
+  if (!link || link.pathname === window.location.pathname) return;
+  switch (link.pathname) {
+    case '/courses':
+      CourseListPage.preload();
+      coursesRequest.prepare();
+      break;
+    case '/practice':
+      QuizListPage.preload();
+      quizRequest.prepare();
+      break;
+    case '/exam-schedule':
+      ExamSchedulePage.preload();
+      scheduleRequest.prepare();
+      subjectsRequest.prepare();
+      break;
+  }
+}
+
 const AppFrame: React.FC = () => {
   const { pathname } = useLocation();
   const isNetworkLab = pathname.startsWith('/network-lab');
   const isQuiz = !!useMatch('/practice/:quizId');
   const hasTabBar = useAuthStore((state) => state.user?.role === 'STUDENT') && !isQuiz;
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
-  return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
+  return <div onPointerDownCapture={hasTabBar ? prepareTab : undefined} className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     <PopupAnnouncements />
     <ChatWidget />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Bell, Check, Clock3, Inbox, Maximize2, RefreshCw, X } from 'lucide-react';
 import { LinkedText } from '../components/LinkedText';
@@ -94,6 +95,7 @@ export function NotificationInbox() {
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [reload, setReload] = useState(0);
+  const [mounted, setMounted] = useState(false);
   const [onlyUnread, setOnlyUnread] = useState(false);
   useEffect(() => {
     let active = true;
@@ -129,6 +131,7 @@ export function NotificationInbox() {
     if (animations.length) await Promise.allSettled(animations.map(animation => animation.finished));
     panel.close();
     panel.removeAttribute('data-closing');
+    setMounted(false);
   };
 
   return (
@@ -137,7 +140,11 @@ export function NotificationInbox() {
         ref={bell} className="inbox-trigger" onClick={() => {
           const panel = dialog.current;
           if (!panel || panel.open) return;
-          setOnlyUnread(false);
+          // Mount before showModal so focus and the bell animation use the full list.
+          flushSync(() => {
+            setOnlyUnread(false);
+            setMounted(true);
+          });
           panel.showModal();
           // Measure at full size, then start the transition at the bell before first paint.
           if (bell.current) {
@@ -173,7 +180,7 @@ export function NotificationInbox() {
               </div>
             )}
           </header>
-          <div className="inbox-list" key={String(onlyUnread)}>
+          {mounted && <div className="inbox-list" key={String(onlyUnread)}>
             {failed && <div className="inbox-error" role="alert">
               Chưa tải được thông báo.
               <button type="button" onClick={() => { setFailed(false); setReload(n => n + 1); }}><RefreshCw size={15} /> Thử lại</button>
@@ -186,7 +193,7 @@ export function NotificationInbox() {
               <Notice key={m.id} message={m} close={close}
                 onRead={() => setMessages(prev => prev?.map(n => n.id === m.id ? { ...n, read: true } : n) ?? null)} />
             ))}
-          </div>
+          </div>}
         </div>
       </dialog>
     </>

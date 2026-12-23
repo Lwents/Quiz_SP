@@ -214,6 +214,9 @@ export function usePageMotion() {
     let card: HTMLElement | undefined;
     const root = document.documentElement;
     root.dataset.way = way;
+    // IntersectionObserver runs after the view-transition snapshot. Let cards
+    // prepare the visible row before scroll restoration and capture.
+    root.dataset.targetScroll = String(scrollY);
     root.toggleAttribute('data-admin-swap', from.pathname === '/admin/analytics' && location.pathname === from.pathname);
     if (entering || leaving || submitting) {
       root.dataset.quizMotion = entering ? 'open' : submitting ? 'submit' : 'close';
@@ -270,6 +273,7 @@ export function usePageMotion() {
       if (newFolder) newFolder.style.viewTransitionName = '';
       if (running.current === transition) {
         delete root.dataset.way;
+        delete root.dataset.targetScroll;
         root.removeAttribute('data-admin-swap');
         delete root.dataset.quizMotion;
         root.style.removeProperty('--quiz-origin');
