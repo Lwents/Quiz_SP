@@ -60,6 +60,7 @@ export const eventNames: Record<string, string> = {
   classroom_deleted: "Xóa lớp học",
   session_revoked: "Thu hồi phiên",
   policy_updated: "Thay đổi chính sách",
+  features_updated: "Bật tắt chức năng",
   notification_published: "Đăng thông báo",
   notification_removed: "Gỡ thông báo",
   logout: "Đăng xuất",

@@ -8,6 +8,7 @@ import { ChatWidget } from './features/chatbot/ChatWidget';
 import { toast } from './shared/stores/toastStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
+import { useFeature, useFeatureStore, type FeatureId } from './shared/stores/featureStore';
 import { homePath } from './shared/auth/homePath';
 import { morphRunning, prefersReducedMotion } from './shared/motion/morph';
 import { growingArt } from './shared/motion/growArt';
@@ -157,6 +158,21 @@ const RoleRoute: React.FC<{ allowedRoles: UserRole[]; roleLabel: string }> = ({ 
   return <Outlet />;
 };
 
+/** A page that an administrator can hide from learners. */
+const FeatureRoute: React.FC<{ feature: FeatureId }> = ({ feature }) => {
+  const shown = useFeature(feature);
+  const settled = useFeatureStore((state) => state.settled);
+  if (shown) return <Outlet />;
+  if (!settled) return <PageLoading />;
+  return (
+    <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+      <h1 className="text-xl font-bold text-slate-900">Trang này đang tạm ẩn</h1>
+      <p className="text-slate-600">Quản trị viên chưa mở chức năng này cho học viên.</p>
+      <Link to="/courses" className="inline-block rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Về Khóa học</Link>
+    </div>
+  );
+};
+
 const PageLoading: React.FC = () => (
   <div className="flex items-center justify-center py-24" role="status" aria-live="polite" data-page-loading>
     <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
@@ -186,6 +202,17 @@ const AppFrame: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 export const App: React.FC = () => {
   const { initAuth } = useAuthStore();
+  const userId = useAuthStore((state) => state.user?.id);
+  const loadFeatures = useFeatureStore((state) => state.load);
+
+  // Ask again when the learner comes back to the tab, so a change by an administrator reaches open pages.
+  useEffect(() => {
+    if (!userId) return;
+    void loadFeatures();
+    const refresh = () => { if (!document.hidden) void loadFeatures(); };
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, [userId, loadFeatures]);
 
   useEffect(() => {
     initAuth();
@@ -219,8 +246,10 @@ export const App: React.FC = () => {
             <Route element={<RequireLogin />}>
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/network-lab" element={<RouterSimPage />} />
-              <Route path="/tools" element={<ToolsPage />} />
-              <Route path="/tools/ttdpt" element={<TtdptToolsPage />} />
+              <Route element={<FeatureRoute feature="tools" />}>
+                <Route path="/tools" element={<ToolsPage />} />
+                <Route path="/tools/ttdpt" element={<TtdptToolsPage />} />
+              </Route>
               {/* Learning pages: administrators run the system and have no part in the courses. */}
               <Route element={<RoleRoute allowedRoles={['STUDENT', 'TEACHER']} roleLabel="học viên và giáo viên" />}>
                 <Route path="/courses" element={<CourseListPage />} />
@@ -232,9 +261,15 @@ export const App: React.FC = () => {
                 </Route>
                 <Route path="/answers/:quizId" element={<QuizAnswersPage />} />
                 <Route path="/results/:attemptId" element={<ResultPage />} />
-                <Route path="/answers-needed" element={<OpenQuestionsPage />} />
-                <Route path="/classes" element={<MyClassesPage />} />
-                <Route path="/exam-schedule" element={<ExamSchedulePage />} />
+                <Route element={<FeatureRoute feature="answer_suggestions" />}>
+                  <Route path="/answers-needed" element={<OpenQuestionsPage />} />
+                </Route>
+                <Route element={<FeatureRoute feature="classes" />}>
+                  <Route path="/classes" element={<MyClassesPage />} />
+                </Route>
+                <Route element={<FeatureRoute feature="exam_schedule" />}>
+                  <Route path="/exam-schedule" element={<ExamSchedulePage />} />
+                </Route>
                 <Route path="/dashboard" element={<DashboardPage />} />
               </Route>
             </Route>

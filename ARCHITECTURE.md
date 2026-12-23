@@ -42,6 +42,7 @@ Mỗi feature dùng cùng một bộ tên file:
 | `backups` | Sao lưu / khôi phục dữ liệu |
 | `media` | Tải ảnh câu hỏi |
 | `presence` | Ai đang online |
+| `switches` | Bật tắt từng chức năng của học viên; thêm chức năng mới thì khai báo ở đây, `switches.rs` và `shared/stores/featureStore.ts` |
 | `integrations` | Cấu hình AI / SMTP |
 
 Test liên quan nhiều feature cùng lúc (phân quyền, ranh giới bảo mật) nằm ở

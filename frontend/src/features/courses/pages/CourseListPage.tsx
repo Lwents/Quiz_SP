@@ -6,6 +6,7 @@ import { Segmented } from '../../../shared/components/Segmented';
 import { SubjectCard, SubjectCardsLoading } from '../../../shared/components/SubjectCard';
 import { growArt } from '../../../shared/motion/growArt';
 import { useAuthStore } from '../../../shared/stores/authStore';
+import { useFeature } from '../../../shared/stores/featureStore';
 import type { CourseCurriculum, Subject } from '../../../shared/types';
 import { examApi, type ExamEvent } from '../../exam-schedule/api';
 import { CourseSheet } from '../components/CourseSheet';
@@ -28,6 +29,7 @@ export const CourseListPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const isTeacher = user?.role === 'TEACHER';
+  const showExams = useFeature('exam_schedule');
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [courses, setCourses] = useState<Record<string, CourseCurriculum>>({});
   const [exams, setExams] = useState<ExamEvent[] | null>(null);
@@ -57,13 +59,13 @@ export const CourseListPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (user?.role !== 'STUDENT') { setExams([]); return; }
+    if (user?.role !== 'STUDENT' || !showExams) { setExams([]); return; }
     let alive = true;
     examApi.overview()
       .then((overview) => { if (alive) setExams(overview.events.filter((event) => event.days_left >= 0)); })
       .catch(() => { if (alive) setExams([]); });
     return () => { alive = false; };
-  }, [user?.role]);
+  }, [user?.role, showExams]);
 
   const shown = useMemo(() => {
     if (filter === 'studying') return subjects.filter((subject) => isUnderWay(courses[subject.id]));
@@ -82,7 +84,7 @@ export const CourseListPage: React.FC = () => {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">Môn học</h2>
-        {!isTeacher && subjects.length > 0 && <Segmented label="Lọc môn học" options={FILTERS} value={filter} onChange={setFilter} />}
+        {!isTeacher && subjects.length > 0 && <Segmented label="Lọc môn học" options={showExams ? FILTERS : FILTERS.filter((option) => option.value !== 'exam')} value={filter} onChange={setFilter} />}
       </div>
 
       {loading ? (

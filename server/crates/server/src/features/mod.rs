@@ -17,6 +17,7 @@ pub mod pins;
 pub mod presence;
 pub mod quizzes;
 pub mod stats;
+pub mod switches;
 pub mod teaching;
 pub mod tools;
 
@@ -44,4 +45,5 @@ pub fn routes() -> Router<App> {
         .merge(answer_access::routes())
         .merge(teaching::routes())
         .merge(tools::routes())
+        .merge(switches::routes())
 }

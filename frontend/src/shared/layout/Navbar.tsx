@@ -1,12 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
+import { useFeatureStore } from '../stores/featureStore';
 import { Logo } from '../components/Logo';
 import { NotificationInbox } from './NotificationInbox';
 import { apiClient } from '../api/client';
 import { homePath } from '../auth/homePath';
 import { morphTransition } from '../motion/morph';
-import { STUDENT_TABS, navItems } from './navItems';
+import { navItems, studentTabs } from './navItems';
 import { StudentTabBar } from './StudentTabBar';
 import {
   BookOpen,
@@ -50,7 +51,8 @@ export const Navbar: React.FC = () => {
   const isAdmin = user?.role === 'ADMIN';
   const isStudent = user?.role === 'STUDENT';
   const home = homePath(user?.role);
-  const items = navItems(user?.role);
+  const features = useFeatureStore((state) => state.features);
+  const items = navItems(user?.role, features);
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   // The pill behind the current page slides to the next one.
@@ -67,7 +69,7 @@ export const Navbar: React.FC = () => {
     const observer = new ResizeObserver(place);
     observer.observe(nav);
     return () => observer.disconnect();
-  }, [location.pathname, user?.role]);
+  }, [location.pathname, user?.role, features]);
   // The teacher menu is longer, so it needs a wider screen before it fits on one line.
   const wideNav = isTeacher
     ? 'xl:relative xl:inset-auto xl:flex xl:max-h-none xl:flex-row xl:items-center xl:overflow-visible xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none'
@@ -193,7 +195,7 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
       </header>
-      {isStudent && !isInQuiz && <StudentTabBar items={STUDENT_TABS} pathname={location.pathname} />}
+      {isStudent && !isInQuiz && <StudentTabBar items={studentTabs(features)} pathname={location.pathname} />}
 
       {/* Leaving Quiz Confirmation Modal */}
       {showQuizLeaveModal && (

@@ -4,6 +4,7 @@ import { Send, Trash2, X } from 'lucide-react';
 import { apiClient } from '../../shared/api/client';
 import { MarkdownAnswer } from '../../shared/components/MarkdownAnswer';
 import { useAuthStore } from '../../shared/stores/authStore';
+import { useFeature } from '../../shared/stores/featureStore';
 import { DraggableOwl } from './DraggableOwl';
 import { OwlMascot } from './OwlMascot';
 import { useScreenStore } from './screenStore';
@@ -42,6 +43,7 @@ function recent(messages: Message[]): Array<{ role: string; content: string }> {
 
 export const ChatWidget: React.FC = () => {
   const userId = useAuthStore((state) => state.user?.id);
+  const enabled = useFeature('chatbot');
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -66,7 +68,7 @@ export const ChatWidget: React.FC = () => {
     question_id: onQuiz ? quiz?.questionId ?? null : null,
     lesson_id: lessonId ?? null,
   };
-  const hidden = !userId || QUIET.test(pathname) || (onQuiz && (!quiz || quiz.timed));
+  const hidden = !userId || !enabled || QUIET.test(pathname) || (onQuiz && (!quiz || quiz.timed));
 
   // Conversations belong to the signed-in account and last for this visit only.
   useEffect(() => {

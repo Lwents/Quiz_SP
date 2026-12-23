@@ -9,6 +9,7 @@ import {
   HeartPulse,
   History,
   Settings2,
+  ToggleRight,
   ShieldCheck,
   Users,
   Monitor,
@@ -21,6 +22,7 @@ import { AdminAccounts } from "./AdminAccounts";
 import { AdminReports } from "./AdminReports";
 import { AdminOnlinePage } from "./AdminOnlinePage";
 import { AdminIntegrationsPage } from "./AdminIntegrationsPage";
+import { FeatureSwitches } from "../components/FeatureSwitches";
 import { StaffingPanel } from "../../teaching/components/StaffingPanel";
 import { BackupSettingsPage } from "./BackupSettingsPage";
 import { dateTime } from "../../../shared/utils/format";
@@ -33,6 +35,7 @@ const tabs = [
   { id: "overview", name: "Tổng quan & biểu đồ", icon: ChartNoAxesCombined },
   { id: "users", name: "Quản lý tài khoản", icon: Users },
   { id: "teachers", name: "Môn học & giáo viên", icon: GraduationCap },
+  { id: "features", name: "Bật tắt chức năng", icon: ToggleRight },
   { id: "active", name: "Đang hoạt động", icon: Activity },
   { id: "sessions", name: "Phiên đăng nhập", icon: Monitor },
   { id: "activity", name: "Nhật ký hoạt động", icon: History },
@@ -115,6 +118,8 @@ export function AdminCenterPage() {
             <AdminOnlinePage />
           ) : tab === "teachers" ? (
             <StaffingPanel />
+          ) : tab === "features" ? (
+            <FeatureSwitches />
           ) : tab === "backup" ? (
             <BackupSettingsPage embedded />
           ) : tab === "security" ? (

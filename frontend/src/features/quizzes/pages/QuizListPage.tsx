@@ -9,6 +9,7 @@ import { SubjectCard, SubjectCardsLoading, SubjectHero } from '../../../shared/c
 import { growArt } from '../../../shared/motion/growArt';
 import { QuizTicket } from '../components/QuizTicket';
 import { useAuthStore } from '../../../shared/stores/authStore';
+import { useFeature } from '../../../shared/stores/featureStore';
 import {
   Search,
   BookOpen,
@@ -17,7 +18,6 @@ import {
   Wrench,
 } from 'lucide-react';
 import { AnswerSuggestionsBanner } from '../../answer-suggestions/components/AnswerSuggestionsBanner';
-import { LEARNER_ANSWER_SUGGESTIONS_ENABLED } from '../../answer-suggestions/flags';
 import { ExamBanner } from '../../exam-schedule/components/ExamBanner';
 
 export const QuizListPage: React.FC = () => {
@@ -67,6 +67,9 @@ export const QuizListPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const { user } = useAuthStore();
+  const showTools = useFeature('tools');
+  const showExams = useFeature('exam_schedule');
+  const showSuggestions = useFeature('answer_suggestions');
 
   const [selectedSubject, setSelectedSubject] = useState<string>(subjectParam);
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('');
@@ -175,7 +178,7 @@ export const QuizListPage: React.FC = () => {
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Luyện tập</h1>
             <p className="mt-2 text-slate-600">Chọn môn để xem các đề trắc nghiệm.</p>
           </div>
-          {user?.role === 'STUDENT' && (
+          {user?.role === 'STUDENT' && showTools && (
             <Link to="/tools" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-blue-700 hover:text-blue-900">
               <Wrench className="size-4" /> Công cụ theo môn
             </Link>
@@ -289,8 +292,8 @@ export const QuizListPage: React.FC = () => {
       )}
 
       {/* Reminders come after the quizzes: useful, but not why the page was opened. */}
-      {user && <ExamBanner />}
-      {user && LEARNER_ANSWER_SUGGESTIONS_ENABLED && <AnswerSuggestionsBanner subjectName={selectedSubject ? activeSubjectObj?.name : undefined} />}
+      {user && showExams && <ExamBanner />}
+      {user && showSuggestions && <AnswerSuggestionsBanner subjectName={selectedSubject ? activeSubjectObj?.name : undefined} />}
 
       {/* Modal Xác nhận làm bài thi */}
       <ConfirmStartQuizModal
