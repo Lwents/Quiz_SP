@@ -54,7 +54,7 @@ export function BannerPicker() {
       </section>
       <section>
         <h2 className="text-xl font-extrabold tracking-tight text-slate-900" id="banner-choices">Chọn khung chào</h2>
-        <p className="mt-1 text-slate-600">Bấm vào một mẫu là đổi ngay trên trang Khóa học. Hình nhỏ vẽ lúc học được khoảng một nửa.</p>
+        <p className="mt-1 text-slate-600">Bấm vào một mẫu là đổi ngay khung chào và nền của trang Khóa học. Hình nhỏ vẽ lúc học được khoảng một nửa.</p>
         <div role="radiogroup" aria-labelledby="banner-choices" onKeyDown={onKeyDown} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {BANNERS.map(({ id, name: title, about }, index) => (
             <button key={id} type="button" role="radio" aria-checked={banner === id} tabIndex={banner === id || (!banner && index === 0) ? 0 : -1} onClick={() => void pick(id)} className="banner-choice">

@@ -1,0 +1,26 @@
+/* The scene behind the course page: fixed to the window, under everything, and still enough to read over. */
+.page-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(var(--soft-ground) 8%, var(--low)); }
+.page-land { position: absolute; inset: auto 0 0; width: 100%; height: min(24vh, 220px); }
+
+.page-bit { position: absolute; width: calc(12px * var(--s)); height: calc(12px * var(--s)); font-style: normal; color: var(--c); opacity: 0.75; }
+.page-bit-star { width: calc(3px * var(--s)); height: calc(3px * var(--s)); border-radius: 50%; background: var(--c); }
+.page-bit-dot { border-radius: 50%; background: var(--c); opacity: 0.35; }
+.page-bit-petal { height: calc(9px * var(--s)); border-radius: 100% 0; background: var(--c); }
+.page-bit-leaf { border-radius: 100% 0; background: var(--c); }
+.page-bit-bubble { width: calc(18px * var(--s)); height: calc(18px * var(--s)); border: 2px solid var(--c); border-radius: 50%; opacity: 0.4; }
+.page-bit-square { width: calc(22px * var(--s)); height: calc(22px * var(--s)); border-radius: 6px; background: var(--c); opacity: 0.22; }
+.page-bit-ring { width: calc(46px * var(--s)); height: calc(46px * var(--s)); border: 6px solid var(--c); border-radius: 50%; opacity: 0.2; }
+.page-bit-note { width: auto; height: auto; font-size: calc(28px * var(--s)); line-height: 1; opacity: 0.45; }
+.page-bit-lantern { width: calc(16px * var(--s)); height: calc(22px * var(--s)); border-radius: 45% 45% 20% 20%; background: linear-gradient(#ffe28a, #ff8a3c); box-shadow: 0 0 18px 6px #ffb34755; opacity: 0.85; }
+.page-bit-cloud { width: calc(92px * var(--s)); height: calc(24px * var(--s)); border-radius: 20px; background: var(--c); opacity: 0.7; }
+.page-bit-cloud::before { content: ''; position: absolute; left: 24%; bottom: 35%; width: 42%; height: 115%; border-radius: 50% 50% 30% 30%; background: var(--c); }
+
+.page-twinkle { animation: page-twinkle 2.4s calc(var(--i) * -0.37s) ease-in-out infinite alternate; }
+@keyframes page-twinkle { from { opacity: 0.2; } }
+.page-float { animation: page-float 7s calc(var(--i) * -0.9s) ease-in-out infinite alternate; }
+@keyframes page-float { to { transform: translate(18px, -16px) rotate(8deg); } }
+.page-rise { animation: page-rise 14s calc(var(--i) * -1.7s) linear infinite; }
+@keyframes page-rise { from { transform: translateY(12vh); opacity: 0; } 20%, 80% { opacity: 0.7; } to { transform: translateY(-24vh); opacity: 0; } }
+.page-fall { animation: page-fall 12s calc(var(--i) * -1.3s) linear infinite; }
+@keyframes page-fall { from { transform: translate(0, -12vh) rotate(0); opacity: 0; } 20%, 80% { opacity: 0.8; } to { transform: translate(-40px, 26vh) rotate(260deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .page-bit { animation: none; } }
