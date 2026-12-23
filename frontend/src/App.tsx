@@ -236,6 +236,9 @@ function prepareTab(event: React.PointerEvent) {
       QuizListPage.preload();
       quizRequest.prepare();
       break;
+    case '/classes':
+      MyClassesPage.preload();
+      break;
     case '/exam-schedule':
       ExamSchedulePage.preload();
       scheduleRequest.prepare();

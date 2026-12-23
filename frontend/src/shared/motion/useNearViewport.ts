@@ -11,13 +11,17 @@ export function useNearViewport<T extends HTMLElement>() {
     const element = ref.current;
     if (!element || draw) return;
     const margin = 150;
-    const box = element.getBoundingClientRect();
-    const root = document.documentElement;
-    const target = Number(root.dataset.targetScroll ?? window.scrollY);
-    const offset = Math.min(target, Math.max(0, root.scrollHeight - window.innerHeight)) - window.scrollY;
-    if (box.bottom >= offset - margin && box.top <= offset + window.innerHeight + margin) {
-      setDraw(true);
-      return;
+    // A tab's new page stays live during its slide. Let the browser report the
+    // visible rows together instead of forcing layout as the data arrives.
+    if (!document.documentElement.hasAttribute('data-tab-swap')) {
+      const box = element.getBoundingClientRect();
+      const root = document.documentElement;
+      const target = Number(root.dataset.targetScroll ?? window.scrollY);
+      const offset = Math.min(target, Math.max(0, root.scrollHeight - window.innerHeight)) - window.scrollY;
+      if (box.bottom >= offset - margin && box.top <= offset + window.innerHeight + margin) {
+        setDraw(true);
+        return;
+      }
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) setDraw(true);

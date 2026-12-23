@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useLocation, type Location } from 'react-router-dom';
+import { useLocation, useNavigationType, type Location } from 'react-router-dom';
 import { morphRunning, prefersReducedMotion } from './morph';
 import { growingArt } from './growArt';
 
@@ -14,7 +14,7 @@ type Way = 'forward' | 'back' | 'left' | 'right';
 /** Longest wait for the next page's code and data before it is shown as it is. */
 const WAIT_MS = 700;
 const TEACHER_MENU = ['/teacher', '/teacher/subjects', '/teacher/classes', '/teacher/answer-suggestions'];
-const MENU = ['/courses', '/practice', '/exam-schedule', '/dashboard', '/profile'];
+const MENU = ['/courses', '/practice', '/classes', '/exam-schedule', '/dashboard', '/profile'];
 
 /** What counts as another page: the address, and the parts of the query that swap the whole view. */
 const pageOf = ({ pathname, search }: Location) => {
@@ -126,6 +126,7 @@ const historyIndex = () => (window.history.state as { idx?: number } | null)?.id
 /** The location the routes should draw: it follows the address once the old page has been pictured. */
 export function usePageMotion() {
   const location = useLocation();
+  const navigation = useNavigationType();
   const [shown, setShown] = useState(location);
   const latest = useRef(location);
   const drawn = useRef(shown);
@@ -147,7 +148,12 @@ export function usePageMotion() {
     index.current = historyIndex();
     if (pageOf(from) === pageOf(location)) { setShown(location); return; }
     const way = wayBetween(from, location, wentBack);
-    const scrollY = way === 'back' || wentBack ? scrolls.current.get(pageOf(location)) ?? 0 : 0;
+    // Leaving a course: its banner shrinks back into the card it grew from.
+    const shrink = way === 'back' && document.querySelector<HTMLElement>('[data-subject-hero]')?.dataset.subjectHero;
+    // Let the destination fill in during the slide between tabs. Returning an
+    // illustration to its card still needs the card's position, as does history.
+    const tabTap = !shrink && navigation !== 'POP' && location.state?.fromStudentTab === true;
+    const scrollY = !tabTap && (way === 'back' || wentBack) ? scrolls.current.get(pageOf(location)) ?? 0 : 0;
     scrolls.current.set(pageOf(from), window.scrollY);
     // Turning between lessons of the same course animates only the lesson paper on the GPU,
     // avoiding a full-page View Transition freeze and cross-process PDF iframe snapshotting.
@@ -182,7 +188,7 @@ export function usePageMotion() {
     const leaving = way === 'back' && quizId(from);
     const origin = entering ? quizOrigin(entering) : submitting ? submitOrigin() : 'center';
     const restore = async () => {
-      await settled();
+      if (!tabTap) await settled();
       if (latest.current === location) window.scrollTo(0, scrollY);
     };
     if (prefersReducedMotion() || document.hidden) {
@@ -194,7 +200,7 @@ export function usePageMotion() {
       // Fade the live page out before swapping it. Never mount a second quiz or duplicate its timer.
       const main = document.querySelector<HTMLElement>('[data-page-content]');
       const leave = main?.animate?.([{ opacity: 1 }, { opacity: 0, transform: leaving ? 'scale(.87)' : 'none' }],
-        { duration: leaving ? 200 : 130, fill: 'forwards', easing: 'ease-in' });
+        { duration: leaving ? 200 : tabTap ? 85 : 130, fill: 'forwards', easing: 'ease-in' });
       let enter: Animation | undefined;
       void (async () => {
         await leave?.finished.catch(() => undefined);
@@ -205,15 +211,14 @@ export function usePageMotion() {
         if (latest.current === location) enter = main?.animate?.([
           { opacity: 0, transform: entering || leaving ? 'scale(.88)' : 'none', transformOrigin: origin },
           { opacity: 1, transform: 'none', transformOrigin: origin },
-        ], { duration: 250, easing: 'ease-out' });
+        ], { duration: tabTap ? 180 : 250, easing: 'ease-out' });
       })();
       return () => { leave?.cancel(); enter?.cancel(); };
     }
-    // Leaving a course: its banner shrinks back into the card it grew from.
-    const shrink = way === 'back' && document.querySelector<HTMLElement>('[data-subject-hero]')?.dataset.subjectHero;
     let card: HTMLElement | undefined;
     const root = document.documentElement;
     root.dataset.way = way;
+    root.toggleAttribute('data-tab-swap', tabTap);
     // IntersectionObserver runs after the view-transition snapshot. Let cards
     // prepare the visible row before scroll restoration and capture.
     root.dataset.targetScroll = String(scrollY);
@@ -273,6 +278,7 @@ export function usePageMotion() {
       if (newFolder) newFolder.style.viewTransitionName = '';
       if (running.current === transition) {
         delete root.dataset.way;
+        root.removeAttribute('data-tab-swap');
         delete root.dataset.targetScroll;
         root.removeAttribute('data-admin-swap');
         delete root.dataset.quizMotion;
@@ -280,7 +286,7 @@ export function usePageMotion() {
         delete root.dataset.reader;
       }
     });
-  }, [location]);
+  }, [location, navigation]);
 
   return shown;
 }
