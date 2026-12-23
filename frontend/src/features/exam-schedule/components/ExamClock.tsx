@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { CircleDashed, Clock3, FlipVertical2, Hourglass, Timer } from 'lucide-react';
+import { ChevronDown, CircleDashed, Clock3, FlipVertical2, Hourglass, Timer } from 'lucide-react';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import './examClock.css';
 
 const styles = [
-  { id: 'hands', name: 'Kim', title: 'Đồng hồ kim 24 giờ', icon: Clock3 },
-  { id: 'rings', name: 'Vòng', title: 'Vòng tròn', icon: CircleDashed },
-  { id: 'flip', name: 'Lật', title: 'Đồng hồ số lật', icon: FlipVertical2 },
-  { id: 'digital', name: 'Số', title: 'Đồng hồ điện tử', icon: Timer },
-  { id: 'sand', name: 'Cát', title: 'Đồng hồ cát', icon: Hourglass },
+  { id: 'hands', name: 'Kim 24 giờ', title: 'Đồng hồ kim 24 giờ', icon: Clock3 },
+  { id: 'rings', name: 'Vòng tròn', title: 'Vòng tròn', icon: CircleDashed },
+  { id: 'flip', name: 'Số lật', title: 'Đồng hồ số lật', icon: FlipVertical2 },
+  { id: 'digital', name: 'Điện tử', title: 'Đồng hồ điện tử', icon: Timer },
+  { id: 'sand', name: 'Đồng hồ cát', title: 'Đồng hồ cát', icon: Hourglass },
 ] as const;
 
 type Style = typeof styles[number]['id'];
@@ -28,11 +28,11 @@ function Dial({ hours, minutes, seconds }: { hours: number; minutes: number; sec
   const minute = minutes + seconds / 60;
   return (
     <svg className="exam-dial" viewBox="0 0 120 120" fill="none">
-      <circle cx="60" cy="60" r="59" fill="#101f39" />
-      <circle cx="60" cy="60" r="55" stroke="#54627a" />
+      <circle cx="60" cy="60" r="59" fill="#122344" stroke="#fffcf1" strokeWidth="2" />
+      <circle cx="60" cy="60" r="55" stroke="#516588" />
       {Array.from({ length: 60 }, (_, i) => (
         <path key={i} d={i % 5 ? 'M60 9v2' : 'M60 9v5'} transform={`rotate(${i * 6} 60 60)`}
-          stroke={i % 5 ? '#73829b' : '#fff'} strokeWidth={i % 5 ? 1 : 2} strokeLinecap="round" />
+          stroke={i % 5 ? '#899bbb' : '#ffe2a0'} strokeWidth={i % 5 ? 1 : 2} strokeLinecap="round" />
       ))}
       <g fill="#e1e9fe" fontSize="10" fontWeight="700" textAnchor="middle">
         <text x="60" y="26">00</text><text x="98" y="64">06</text>
@@ -108,9 +108,12 @@ function Face({ style, units }: { style: Style; units: Unit[] }) {
           ? <Dial hours={hours} minutes={minutes} seconds={seconds} />
           : <SandGlass seconds={seconds} />}
         <div className="exam-readout">
-          <span>Còn {days} ngày</span>
-          <strong>{pad(hours)}:{pad(minutes)}:{pad(seconds)}</strong>
-          <small>Giờ · Phút · Giây</small>
+          <span>{days ? `Còn ${days} ngày` : 'Còn lại'}</span>
+          <div className="exam-digits">
+            {units.slice(1).map(({ label, value }) => (
+              <div key={label}><strong>{pad(value)}</strong><small>{label}</small></div>
+            ))}
+          </div>
         </div>
       </>
     );
@@ -133,15 +136,15 @@ export function ExamClock({ units, spoken }: { units: Unit[]; spoken: string }) 
     setStyle(next);
     try { localStorage.setItem(storageKey, next); } catch { /* Keep the selection for this view. */ }
   };
+  const { icon: Icon, name } = styles.find(item => item.id === style)!;
   return (
     <div className="exam-clock">
-      <div role="group" aria-label="Kiểu đồng hồ đếm ngược" className="exam-clock-picker">
-        {styles.map(({ id, name, title, icon: Icon }) => (
-          <button type="button" key={id} title={title} aria-label={title} aria-pressed={id === style} onClick={() => choose(id)}>
-            <Icon size={17} aria-hidden="true" />{name}
-          </button>
-        ))}
-      </div>
+      <label className="exam-clock-picker">
+        <Icon size={17} aria-hidden /> <span>{name}</span> <ChevronDown size={15} aria-hidden />
+        <select aria-label="Kiểu đồng hồ đếm ngược" value={style} onChange={event => choose(event.target.value as Style)}>
+          {styles.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+        </select>
+      </label>
       <div role="timer" aria-label={spoken}>
         <div aria-hidden="true" key={style} className={`exam-face exam-face-${style}`}>
           <Face style={style} units={units} />

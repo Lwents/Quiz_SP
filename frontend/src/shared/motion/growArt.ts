@@ -21,6 +21,12 @@ export function growArt(picture: HTMLElement | null | undefined, change: () => v
     while (!document.querySelector('[data-subject-hero]') && performance.now() < deadline) {
       await new Promise((resolve) => { window.setTimeout(resolve, 16); });
     }
+    // A course can already have its picture while the outline is still loading.
+    // Give local data a short chance to replace the placeholder before taking the snapshot.
+    const outlineDeadline = Math.min(deadline, performance.now() + 70);
+    while (document.querySelector('[data-subject-hero] [role="status"]') && performance.now() < outlineDeadline) {
+      await new Promise((resolve) => { window.setTimeout(resolve, 8); });
+    }
     window.scrollTo(0, 0);
   });
   transition.ready.catch(() => undefined);

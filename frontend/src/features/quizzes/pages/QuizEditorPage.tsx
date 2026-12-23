@@ -1,6 +1,7 @@
 import { toast } from '../../../shared/stores/toastStore';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { resolveMediaUrl } from '../../../shared/api/urls';
 import { apiClient } from '../../../shared/api/client';
 import { Quiz, BaseQuestion, QuestionType, DifficultyLevel, QuizStatus, Subject, Topic } from '../../../shared/types';
 import { getQuestionEditor } from '../../question/question-editor-registry';
@@ -579,7 +580,9 @@ const QuestionModal: React.FC<QuestionModalProps> = ({ initialData, onClose, onS
       const response = await apiClient.post('/media/question-images', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      setQuestionImageUrl(response.data.url);
+      // Keep the image portable when a quiz is moved between installations.
+      const { filename, url } = response.data;
+      setQuestionImageUrl(filename ? '/media/question-images/' + encodeURIComponent(filename) : url);
       toast.success('Đã tải ảnh lên máy chủ local.');
     } catch (error: any) {
       toast.error(error.response?.data?.detail || 'Không thể tải ảnh lên. Chỉ nhận JPG, PNG, GIF, WEBP tối đa 8 MB.');
@@ -691,7 +694,11 @@ const QuestionModal: React.FC<QuestionModalProps> = ({ initialData, onClose, onS
             <p className="text-xs text-slate-500">Tải ảnh chụp câu gốc lên local hoặc dán URL ảnh. Ảnh local sẽ được ưu tiên hiển thị thay cho ảnh Markdown cũ.</p>
             <div className="flex flex-col sm:flex-row gap-2">
               <input
-                type="url"
+                type="text"
+                inputMode="url"
+                aria-label="Đường dẫn ảnh câu hỏi"
+                pattern="(?:https?://|/media/question-images/).+"
+                title="Dùng đường dẫn https://, http:// hoặc /media/question-images/"
                 value={imageUrl}
                 onChange={(event) => setQuestionImageUrl(event.target.value)}
                 placeholder="https://..."
@@ -711,7 +718,7 @@ const QuestionModal: React.FC<QuestionModalProps> = ({ initialData, onClose, onS
             </div>
             {imageUrl && (
               <img
-                src={imageUrl}
+                src={resolveMediaUrl(imageUrl) || undefined}
                 alt="Xem trước ảnh câu hỏi"
                 className="max-h-56 max-w-full rounded-lg border border-slate-200 bg-white object-contain"
               />

@@ -11,21 +11,39 @@ export function Sheet({ open, onClose, label, top, children }: { open: boolean; 
   const panel = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const spring = useRef<Spring>(null);
+  const followDrag = useRef(false);
   const drag = useRef<{ from: number; y: number; time: number; speed: number } | null>(null);
 
   useEffect(() => {
     let wanted = false;
     const motion = createSpring((shown) => {
       if (panel.current) panel.current.style.transform = `translateY(${Math.max(-0.03, 1 - shown) * 104}%)`;
-      if (shade.current) shade.current.style.opacity = String(Math.min(1, Math.max(0, shown)));
-      if (!wanted && shown < 0.01) { motion.stop(); if (dialog.current?.open) dialog.current.close(); }
+      // Follow the panel during a drag and its spring-back, never during the initial entrance.
+      if (wanted && followDrag.current && shade.current) {
+        shade.current.style.setProperty('--drag-opacity', String(Math.max(0, Math.min(1, shown))));
+        if (!drag.current && shown >= 1) followDrag.current = false;
+      }
+      if (!wanted && shown < 0.01) {
+        motion.stop();
+        // A quick swipe can finish before the stationary backdrop has faded.
+        const current = dialog.current;
+        const fades = shade.current?.getAnimations() ?? [];
+        void Promise.allSettled(fades.map(fade => fade.finished)).then(() => {
+          if (!wanted && current?.open && current === dialog.current) current.close();
+        });
+      }
     }, { stiffness: 210, damping: 25 });
     spring.current = { ...motion, to: (goal, push) => { wanted = goal > 0; motion.to(goal, push); } };
     return () => motion.stop();
   }, []);
 
   useEffect(() => {
-    if (open && !dialog.current?.open) dialog.current?.showModal();
+    followDrag.current = false;
+    drag.current = null;
+    if (open) {
+      shade.current?.style.removeProperty('--drag-opacity');
+      if (!dialog.current?.open) dialog.current?.showModal();
+    }
     if (open || dialog.current?.open) spring.current?.to(open ? 1 : 0);
   }, [open]);
 
@@ -41,7 +59,7 @@ export function Sheet({ open, onClose, label, top, children }: { open: boolean; 
 
   return (
     <dialog ref={dialog} aria-label={label} onCancel={(event) => { event.preventDefault(); onClose(); }} className="sheet">
-      <div ref={shade} className="absolute inset-0 bg-slate-950/45" onClick={onClose} />
+      <div ref={shade} aria-hidden="true" data-open={open} className="sheet-shade fixed inset-0 bg-slate-950/45" onClick={onClose} />
       <div ref={panel} className="sheet-panel">
         <div className="relative shrink-0 cursor-grab touch-none active:cursor-grabbing"
           onPointerDown={(event) => {
@@ -56,6 +74,7 @@ export function Sheet({ open, onClose, label, top, children }: { open: boolean; 
             move.speed = (event.clientY - move.y) / Math.max(1, event.timeStamp - move.time);
             move.y = event.clientY;
             move.time = event.timeStamp;
+            followDrag.current = true;
             spring.current?.set(1 - (distance > 0 ? distance : distance * 0.12) / panel.current.offsetHeight);
           }}
           onPointerUp={release} onPointerCancel={release}>

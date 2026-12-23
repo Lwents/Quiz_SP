@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet, Link, useLocation, useMatch } from 'react-router-dom';
 import { Navbar } from './shared/layout/Navbar';
 import { PresenceTracker } from './features/presence/PresenceTracker';
@@ -14,33 +14,60 @@ import { usePageMotion } from './shared/motion/pageMotion';
 import { watchExits } from './shared/motion/exitMotion';
 import type { UserRole } from './shared/types';
 
+// Resolve route modules directly during a view transition. The existing placeholder
+// remains visible while a module is pending, without delaying the new page after it resolves.
+function loadPage(load: () => Promise<{ default: React.ComponentType }>) {
+  let ready: React.ComponentType | undefined;
+  let pending: ReturnType<typeof load> | undefined;
+
+  return function Page() {
+    const [Component, setComponent] = React.useState(() => ready);
+    const [failure, setFailure] = React.useState<{ cause: unknown }>();
+    useEffect(() => {
+      if (Component) return;
+      let active = true;
+      pending ??= load();
+      pending.then(module => {
+        ready = module.default;
+        if (active) setComponent(() => module.default);
+      }, cause => {
+        pending = undefined;
+        if (active) setFailure({ cause });
+      });
+      return () => { active = false; };
+    }, [Component]);
+    if (failure) throw failure.cause;
+    return Component ? <Component /> : <PageLoading />;
+  };
+}
+
 // Each page is its own chunk, downloaded the first time it is opened.
-const RegisterPage = lazy(() => import('./features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
-const VerifyEmailPage = lazy(() => import('./features/auth/pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
-const ExamSchedulePage = lazy(() => import('./features/exam-schedule/pages/ExamSchedulePage').then((m) => ({ default: m.ExamSchedulePage })));
-const QuizListPage = lazy(() => import('./features/quizzes/pages/QuizListPage').then((m) => ({ default: m.QuizListPage })));
-const QuizPlayerPage = lazy(() => import('./features/quizzes/pages/QuizPlayerPage').then((m) => ({ default: m.QuizPlayerPage })));
-const ResultPage = lazy(() => import('./features/quizzes/pages/ResultPage').then((m) => ({ default: m.ResultPage })));
-const DashboardPage = lazy(() => import('./features/dashboard/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
-const ProfilePage = lazy(() => import('./features/accounts/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
-const TeacherDashboardPage = lazy(() => import('./features/dashboard/pages/TeacherDashboardPage').then((m) => ({ default: m.TeacherDashboardPage })));
-const SubjectManagementPage = lazy(() => import('./features/courses/pages/SubjectManagementPage').then((m) => ({ default: m.SubjectManagementPage })));
-const QuizEditorPage = lazy(() => import('./features/quizzes/pages/QuizEditorPage').then((m) => ({ default: m.QuizEditorPage })));
-const QuizAnswersPage = lazy(() => import('./features/answer-access/QuizAnswersPage').then((m) => ({ default: m.QuizAnswersPage })));
-const QuizPreviewPage = lazy(() => import('./features/quizzes/pages/QuizPreviewPage').then((m) => ({ default: m.QuizPreviewPage })));
-const CourseListPage = lazy(() => import('./features/courses/pages/CourseListPage').then((m) => ({ default: m.CourseListPage })));
-const CourseDetailPage = lazy(() => import('./features/courses/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage })));
-const LessonPlayerPage = lazy(() => import('./features/courses/pages/LessonPlayerPage').then((m) => ({ default: m.LessonPlayerPage })));
-const RouterSimPage = lazy(() => import('./features/network-lab/pages/RouterSimPage').then((m) => ({ default: m.RouterSimPage })));
-const TtdptToolsPage = lazy(() => import('./features/ttdpt-tools/pages/TtdptToolsPage').then((m) => ({ default: m.TtdptToolsPage })));
-const ToolsPage = lazy(() => import('./features/ttdpt-tools/pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
-const OpenQuestionsPage = lazy(() => import('./features/answer-suggestions/pages/OpenQuestionsPage').then((m) => ({ default: m.OpenQuestionsPage })));
-const SuggestionReviewPage = lazy(() => import('./features/answer-suggestions/pages/SuggestionReviewPage').then((m) => ({ default: m.SuggestionReviewPage })));
-const ClassListPage = lazy(() => import('./features/teaching/pages/ClassListPage').then((m) => ({ default: m.ClassListPage })));
-const ClassDetailPage = lazy(() => import('./features/teaching/pages/ClassDetailPage').then((m) => ({ default: m.ClassDetailPage })));
-const MyClassesPage = lazy(() => import('./features/teaching/pages/MyClassesPage').then((m) => ({ default: m.MyClassesPage })));
-const AnswerAccessPage = lazy(() => import('./features/answer-access/AnswerAccessPage').then((m) => ({ default: m.AnswerAccessPage })));
-const AdminCenterPage = lazy(() => import('./features/admin/pages/AdminCenterPage').then((m) => ({ default: m.AdminCenterPage })));
+const RegisterPage = loadPage(() => import('./features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const VerifyEmailPage = loadPage(() => import('./features/auth/pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
+const ExamSchedulePage = loadPage(() => import('./features/exam-schedule/pages/ExamSchedulePage').then((m) => ({ default: m.ExamSchedulePage })));
+const QuizListPage = loadPage(() => import('./features/quizzes/pages/QuizListPage').then((m) => ({ default: m.QuizListPage })));
+const QuizPlayerPage = loadPage(() => import('./features/quizzes/pages/QuizPlayerPage').then((m) => ({ default: m.QuizPlayerPage })));
+const ResultPage = loadPage(() => import('./features/quizzes/pages/ResultPage').then((m) => ({ default: m.ResultPage })));
+const DashboardPage = loadPage(() => import('./features/dashboard/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const ProfilePage = loadPage(() => import('./features/accounts/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const TeacherDashboardPage = loadPage(() => import('./features/dashboard/pages/TeacherDashboardPage').then((m) => ({ default: m.TeacherDashboardPage })));
+const SubjectManagementPage = loadPage(() => import('./features/courses/pages/SubjectManagementPage').then((m) => ({ default: m.SubjectManagementPage })));
+const QuizEditorPage = loadPage(() => import('./features/quizzes/pages/QuizEditorPage').then((m) => ({ default: m.QuizEditorPage })));
+const QuizAnswersPage = loadPage(() => import('./features/answer-access/QuizAnswersPage').then((m) => ({ default: m.QuizAnswersPage })));
+const QuizPreviewPage = loadPage(() => import('./features/quizzes/pages/QuizPreviewPage').then((m) => ({ default: m.QuizPreviewPage })));
+const CourseListPage = loadPage(() => import('./features/courses/pages/CourseListPage').then((m) => ({ default: m.CourseListPage })));
+const CourseDetailPage = loadPage(() => import('./features/courses/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage })));
+const LessonPlayerPage = loadPage(() => import('./features/courses/pages/LessonPlayerPage').then((m) => ({ default: m.LessonPlayerPage })));
+const RouterSimPage = loadPage(() => import('./features/network-lab/pages/RouterSimPage').then((m) => ({ default: m.RouterSimPage })));
+const TtdptToolsPage = loadPage(() => import('./features/ttdpt-tools/pages/TtdptToolsPage').then((m) => ({ default: m.TtdptToolsPage })));
+const ToolsPage = loadPage(() => import('./features/ttdpt-tools/pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
+const OpenQuestionsPage = loadPage(() => import('./features/answer-suggestions/pages/OpenQuestionsPage').then((m) => ({ default: m.OpenQuestionsPage })));
+const SuggestionReviewPage = loadPage(() => import('./features/answer-suggestions/pages/SuggestionReviewPage').then((m) => ({ default: m.SuggestionReviewPage })));
+const ClassListPage = loadPage(() => import('./features/teaching/pages/ClassListPage').then((m) => ({ default: m.ClassListPage })));
+const ClassDetailPage = loadPage(() => import('./features/teaching/pages/ClassDetailPage').then((m) => ({ default: m.ClassDetailPage })));
+const MyClassesPage = loadPage(() => import('./features/teaching/pages/MyClassesPage').then((m) => ({ default: m.MyClassesPage })));
+const AnswerAccessPage = loadPage(() => import('./features/answer-access/AnswerAccessPage').then((m) => ({ default: m.AnswerAccessPage })));
+const AdminCenterPage = loadPage(() => import('./features/admin/pages/AdminCenterPage').then((m) => ({ default: m.AdminCenterPage })));
 
 const PageTitleHandler: React.FC = () => {
   const location = useLocation();
