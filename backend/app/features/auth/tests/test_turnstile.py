@@ -1,4 +1,4 @@
-"""Turnstile is off without keys, and blocks sign-in/sign-up requests without a valid token once configured."""
+"""Turnstile is off without keys, and blocks sign-up requests without a valid token once configured."""
 from unittest.mock import AsyncMock
 
 import httpx
@@ -50,7 +50,7 @@ async def test_cloudflare_outage_does_not_let_requests_through(monkeypatch):
     assert await code_of("token") == (503, "TURNSTILE_UNAVAILABLE")
 
 
-@pytest.mark.parametrize("path", ["/auth/login", "/auth/register"])
-def test_public_forms_are_protected(path):
+@pytest.mark.parametrize("path,protected", [("/auth/register", True), ("/auth/login", False)])
+def test_only_sign_up_asks_for_the_human_check(path, protected):
     route = next(r for r in auth.router.routes if r.path == path)
-    assert turnstile.require_turnstile in [d.dependency for d in route.dependencies]
+    assert (turnstile.require_turnstile in [d.dependency for d in route.dependencies]) is protected

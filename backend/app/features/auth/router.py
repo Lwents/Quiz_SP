@@ -77,7 +77,7 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
     return db_user
 
 
-@router.post("/login", response_model=Token, dependencies=[Depends(limit_auth_requests), Depends(require_turnstile)])
+@router.post("/login", response_model=Token, dependencies=[Depends(limit_auth_requests)])
 async def login(login_data: LoginRequest, db: AsyncSession = Depends(get_db)):
     identifier = login_data.email.strip()
     if settings.ADMIN_LOGIN_USERNAME and identifier.casefold() == settings.ADMIN_LOGIN_USERNAME.casefold():

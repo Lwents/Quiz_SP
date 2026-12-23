@@ -166,7 +166,7 @@ async fn recent_events(db: &mut PgConnection, email: &str, action: &str, minutes
     .await
 }
 
-async fn login(State(app): State<App>, _: Limited, _: Human, Body(form): Body<Credentials>) -> ApiResult<Json<Value>> {
+async fn login(State(app): State<App>, _: Limited, Body(form): Body<Credentials>) -> ApiResult<Json<Value>> {
     let settings = &app.settings;
     let mut identifier = form.email.trim().to_lowercase();
     if !settings.admin_login_username.is_empty() && identifier == settings.admin_login_username.to_lowercase() {

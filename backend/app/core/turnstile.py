@@ -1,4 +1,4 @@
-"""Cloudflare Turnstile: human check for the public sign-in and sign-up forms.
+"""Cloudflare Turnstile: human check for the public sign-up form.
 
 Disabled until both TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are configured.
 """

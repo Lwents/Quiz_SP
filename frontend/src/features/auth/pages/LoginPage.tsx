@@ -9,14 +9,12 @@ import { authErrorMessage } from '../../../shared/api/authErrors';
 import { AlertCircle, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import LoginAvatar from '../../../shared/components/LoginAvatar';
 import './login.css';
-import { useTurnstile } from '../../../shared/components/useTurnstile';
 import { vietnameseValidity, clearVietnameseValidity } from './validation';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { setAuth } = useAuthStore();
-  const turnstile = useTurnstile();
   const [angry, setAngry] = useState(false);
   const [welcome, setWelcome] = useState(false);
   const [activeField, setActiveField] = useState<'email' | 'password' | null>(null);
@@ -40,13 +38,13 @@ export const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || turnstile.pending) return;
+    if (loading) return;
     setError(null);
     setAngry(false);
     setLoading(true);
 
     try {
-      const res = await apiClient.post('/auth/login', { email: email.trim().toLowerCase(), password }, { timeout: 20000, headers: turnstile.headers });
+      const res = await apiClient.post('/auth/login', { email: email.trim().toLowerCase(), password }, { timeout: 20000 });
       const { access_token, refresh_token, user } = res.data;
       const requestedPath = (location.state as { from?: string } | null)?.from;
       const safeRequestedPath = requestedPath?.startsWith('/') && !requestedPath.startsWith('//') && !requestedPath.startsWith('/login') ? requestedPath : null;
@@ -72,7 +70,6 @@ export const LoginPage: React.FC = () => {
       setError(message);
       toast.error(message);
     } finally {
-      turnstile.reset();
       setLoading(false);
     }
   };
@@ -109,8 +106,7 @@ export const LoginPage: React.FC = () => {
             </button>
           </div>
         </div>
-        {turnstile.widget}
-        <button type="submit" disabled={loading || turnstile.pending} className="login-submit">
+        <button type="submit" disabled={loading} className="login-submit">
           {welcome ? 'Chào mừng bạn!' : loading ? <><span className="login-spinner" aria-hidden="true" />Đang đăng nhập…</> : <>Đăng nhập <ArrowRight size={18} /></>}
         </button>
         <p className="login-register">Chưa có tài khoản? <Link to="/register">Đăng ký ngay</Link></p>

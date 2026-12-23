@@ -1,4 +1,4 @@
-//! Cloudflare Turnstile: human check for sign-in and sign-up. Off until both keys are set.
+//! Cloudflare Turnstile: human check for sign-up. Off until both keys are set.
 
 use axum::extract::FromRequestParts;
 use axum::http::request::Parts;
