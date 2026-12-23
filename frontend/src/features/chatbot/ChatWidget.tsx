@@ -1,15 +1,42 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
-import { Send, Trash2, X } from 'lucide-react';
+import { Send, Sparkles, Trash2, X } from 'lucide-react';
 import { apiClient } from '../../shared/api/client';
-import { MarkdownAnswer } from '../../shared/components/MarkdownAnswer';
 import { useAuthStore } from '../../shared/stores/authStore';
 import { useFeature } from '../../shared/stores/featureStore';
+import { AssistantReplyContent } from './ChatCards';
 import { DraggableOwl } from './DraggableOwl';
 import { OwlMascot } from './OwlMascot';
 import { useScreenStore } from './screenStore';
 
-interface Message { role: 'user' | 'assistant'; content: string; error?: boolean }
+interface Message { role: 'user' | 'assistant'; content: string; error?: boolean; quote?: string }
+
+const ChatMessageBubble = React.memo(function ChatMessageBubble({
+  message,
+  onNavigate,
+}: {
+  message: Message;
+  onNavigate?: () => void;
+}) {
+  return (
+    <div className={message.role === 'user' ? 'flex justify-end' : 'flex items-start gap-2'}>
+      {message.role === 'assistant' && <OwlMascot className="mt-0.5 size-7 shrink-0" />}
+      <div className={`max-w-[88%] break-words rounded-2xl px-3 py-2 text-sm ${message.role === 'user' ? 'whitespace-pre-wrap rounded-br-sm bg-blue-600 text-white' : message.error ? 'rounded-tl-sm border border-amber-200 bg-amber-50 text-amber-900' : 'min-w-0 rounded-tl-sm border border-slate-200 bg-white text-slate-800'}`}>
+        {message.role === 'user' && message.quote && (
+          <p className="mb-1.5 line-clamp-3 rounded-lg bg-white/15 px-2 py-1 text-xs italic text-blue-50">
+            “{message.quote}”
+          </p>
+        )}
+        {message.role === 'assistant' && !message.error ? (
+          <AssistantReplyContent content={message.content} onNavigate={onNavigate} />
+        ) : (
+          message.content
+        )}
+      </div>
+    </div>
+  );
+});
 
 /** No assistant while signing in, previewing a quiz, or inside the network lab (it has its own tutor). */
 const QUIET = /^\/(login|register|verify-email|network-lab|teacher\/quizzes\/[^/]+\/preview)/;
@@ -22,8 +49,8 @@ const MODES: Record<Mode, { status: string; greeting: string; suggestions: strin
     suggestions: ['Mình sai ở đâu?', 'Giải thích vì sao đáp án như vậy', 'Cho mình một câu tương tự để thử lại'] },
   lesson: { status: 'Đang học cùng bạn bài này', greeting: 'Mình đang đọc cùng bạn bài này. Chỗ nào chưa rõ cứ hỏi.',
     suggestions: ['Tóm tắt ý chính của bài', 'Giải thích bằng ví dụ dễ hiểu', 'Hỏi mình 3 câu để tự kiểm tra'] },
-  general: { status: 'Hỏi bài, lên kế hoạch ôn tập', greeting: 'Chào bạn, mình là Cú. Bạn đang vướng bài nào?',
-    suggestions: ['Mình nên ôn môn nào trước?', 'Lập kế hoạch ôn thi theo lịch của mình', 'Giải thích mã Hamming thật dễ hiểu'] },
+  general: { status: 'Hỏi bài, lên kế hoạch ôn tập', greeting: 'Chào bạn, mình là Claude. Bạn đang vướng bài nào?',
+    suggestions: ['Mình đang yếu phần nào, nên ôn gì trước?', 'Lập kế hoạch ôn thi theo lịch của mình', 'Hỏi mình 2 câu trắc nghiệm để tự kiểm tra'] },
 };
 
 /** The server accepts at most 12 messages and 8000 characters, so only the recent part of the chat is sent. */
@@ -41,6 +68,91 @@ function recent(messages: Message[]): Array<{ role: string; content: string }> {
   return out;
 }
 
+const SelectionAskPill: React.FC<{ active: boolean; onAsk: (text: string) => void }> = ({ active, onAsk }) => {
+  const [pill, setPill] = useState<{ text: string; left: number; top: number; below: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!active) {
+      setPill(null);
+      return;
+    }
+    let timer = 0;
+
+    const readSelection = () => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+        setPill(null);
+        return;
+      }
+      const range = sel.getRangeAt(0);
+      const node = range.commonAncestorContainer;
+      const el = node instanceof HTMLElement ? node : node.parentElement;
+      if (!el || !el.closest('main') || el.closest('input, textarea, [contenteditable="true"], dialog, [data-claude-chat]')) {
+        setPill(null);
+        return;
+      }
+      const text = sel.toString().replace(/\s+/g, ' ').trim();
+      if (text.length < 3 || text.length > 1200) {
+        setPill(null);
+        return;
+      }
+      const rect = range.getBoundingClientRect();
+      if (!rect.width && !rect.height) {
+        setPill(null);
+        return;
+      }
+      const left = Math.min(Math.max(104, rect.left + rect.width / 2), window.innerWidth - 104);
+      const below = rect.top < 112;
+      const top = below ? Math.min(window.innerHeight - 24, rect.bottom + 10) : rect.top - 10;
+      setPill({ text, left, top, below });
+    };
+
+    const scheduleRead = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(readSelection, 70);
+    };
+    const clear = () => {
+      window.clearTimeout(timer);
+      setPill(null);
+    };
+
+    document.addEventListener('mouseup', scheduleRead);
+    document.addEventListener('touchend', scheduleRead);
+    document.addEventListener('keyup', scheduleRead);
+    document.addEventListener('selectionchange', scheduleRead);
+    window.addEventListener('scroll', clear, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('mouseup', scheduleRead);
+      document.removeEventListener('touchend', scheduleRead);
+      document.removeEventListener('keyup', scheduleRead);
+      document.removeEventListener('selectionchange', scheduleRead);
+      window.removeEventListener('scroll', clear);
+    };
+  }, [active]);
+
+  if (!pill) return null;
+
+  return createPortal(
+    <button
+      type="button"
+      onPointerDown={(e) => e.preventDefault()}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={() => {
+        onAsk(pill.text);
+        window.getSelection()?.removeAllRanges();
+        setPill(null);
+      }}
+      style={{ left: pill.left, top: pill.top }}
+      className={`animate-in fade-in zoom-in-95 fixed z-[60] flex -translate-x-1/2 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#D97757] px-3.5 py-2 text-xs font-bold text-white shadow-xl ring-2 ring-white/95 hover:bg-[#c56546] ${pill.below ? '' : '-translate-y-full'}`}
+    >
+      <Sparkles className="size-3.5" />
+      Hỏi Claude đoạn này
+    </button>,
+    document.body,
+  );
+};
+
 export const ChatWidget: React.FC = () => {
   const userId = useAuthStore((state) => state.user?.id);
   const enabled = useFeature('chatbot');
@@ -52,6 +164,8 @@ export const ChatWidget: React.FC = () => {
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const quiz = useScreenStore((state) => state.quiz);
+  const askRequest = useScreenStore((state) => state.askRequest);
+  const clearAsk = useScreenStore((state) => state.clearAsk);
   const [nudge, setNudge] = useState(false);
 
   // Where the learner is. Each question and lesson keeps its own conversation.
@@ -87,13 +201,18 @@ export const ChatWidget: React.FC = () => {
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [messages, busy, open]);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
 
-  if (hidden) return null;
+  const sendRef = useRef<(question: string, selectedText?: string) => Promise<void>>(async () => {});
 
-  const send = async (question: string) => {
+  const handleCardNavigate = useCallback(() => {
+    if (window.innerWidth < 640) setOpen(false);
+  }, []);
+
+  const send = async (question: string, selectedText?: string) => {
     const content = question.trim();
     if (!content || busy) return;
     const askedAt = storage;
-    const next: Message[] = [...messages, { role: 'user', content }];
+    const quote = selectedText?.trim().slice(0, 1200);
+    const next: Message[] = [...messages, { role: 'user', content, ...(quote ? { quote } : {}) }];
     // If the learner moves on before the reply arrives, keep it with the question it belongs to.
     const deliver = (reply: Message) => {
       const all = [...next, reply];
@@ -104,7 +223,8 @@ export const ChatWidget: React.FC = () => {
     setText('');
     setBusy(true);
     try {
-      const res = await apiClient.post('/ai/chat', { messages: recent(next), screen }, { timeout: 90000 });
+      const payloadScreen = quote ? { ...screen, selected_text: quote } : screen;
+      const res = await apiClient.post('/ai/chat', { messages: recent(next), screen: payloadScreen }, { timeout: 90000 });
       deliver({ role: 'assistant', content: res.data.answer });
     } catch (err: any) {
       const detail = err?.response?.data?.detail;
@@ -113,18 +233,41 @@ export const ChatWidget: React.FC = () => {
       setBusy(false);
     }
   };
+  sendRef.current = send;
+
+  // Handle "Hỏi Claude đoạn này" triggered from highlighted lesson text.
+  useEffect(() => {
+    if (!askRequest || hidden) return;
+    setOpen(true);
+    clearAsk();
+    void sendRef.current(askRequest.prompt, askRequest.selectedText);
+  }, [askRequest, hidden, clearAsk]);
+
+  const askSelectedText = useCallback((selectedText: string) => {
+    setOpen(true);
+    void sendRef.current('Giải thích giúp mình đoạn này nhé:', selectedText);
+  }, []);
+
+  if (hidden) return null;
 
   if (!open) {
-    return <DraggableOwl onOpen={() => setOpen(true)} nudge={nudge ? `Cần một gợi ý cho câu ${quiz?.number} không?` : null} />;
+    return (
+      <>
+        <SelectionAskPill active={!hidden} onAsk={askSelectedText} />
+        <DraggableOwl onOpen={() => setOpen(true)} nudge={nudge ? `Cần một gợi ý cho câu ${quiz?.number} không?` : null} />
+      </>
+    );
   }
 
   return (
-    <section data-exit data-return-to="owl-trigger" aria-label="Trò chuyện với Cú" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+    <>
+    <SelectionAskPill active={!hidden} onAsk={askSelectedText} />
+    <section data-claude-chat data-exit data-return-to="owl-trigger" aria-label="Trò chuyện với Claude" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
       className="animate-in fade-in zoom-in-95 origin-bottom-right fixed inset-x-2 bottom-2 z-50 flex h-[min(36rem,calc(100vh-1rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96">
       <header className="flex items-center gap-3 border-b border-slate-100 bg-blue-50 px-4 py-3">
         <OwlMascot className="size-11" thinking={busy} />
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-bold text-slate-900">Cú · Trợ lý học tập</h2>
+          <h2 className="text-sm font-bold text-slate-900">Claude · Trợ lý học tập</h2>
           <p className="truncate text-xs text-slate-500">{busy ? 'Đang suy nghĩ…' : onQuiz && quiz ? `Câu ${quiz.number} · ${MODES.hint.status}` : MODES[mode].status}</p>
         </div>
         {messages.length > 0 && (
@@ -147,12 +290,7 @@ export const ChatWidget: React.FC = () => {
           </div>
         )}
         {messages.map((m, i) => (
-          <div key={i} className={m.role === 'user' ? 'flex justify-end' : 'flex items-start gap-2'}>
-            {m.role === 'assistant' && <OwlMascot className="mt-0.5 size-7 shrink-0" />}
-            <div className={`max-w-[85%] break-words rounded-2xl px-3 py-2 text-sm ${m.role === 'user' ? 'whitespace-pre-wrap rounded-br-sm bg-blue-600 text-white' : m.error ? 'rounded-tl-sm border border-amber-200 bg-amber-50 text-amber-900' : 'min-w-0 rounded-tl-sm border border-slate-200 bg-white text-slate-800'}`}>
-              {m.role === 'assistant' && !m.error ? <MarkdownAnswer content={m.content} /> : m.content}
-            </div>
-          </div>
+          <ChatMessageBubble key={i} message={m} onNavigate={handleCardNavigate} />
         ))}
         {busy && (
           <div className="flex items-center gap-2">
@@ -167,7 +305,7 @@ export const ChatWidget: React.FC = () => {
 
       <form className="border-t border-slate-100 p-3" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
         <div className="flex items-end gap-2">
-          <textarea ref={input} rows={1} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} aria-label="Câu hỏi cho Cú"
+          <textarea ref={input} rows={1} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} aria-label="Câu hỏi cho Claude"
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(text); } }}
             placeholder="Nhập câu hỏi…" className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
           <button type="submit" disabled={busy || !text.trim()} aria-label="Gửi" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40"><Send className="size-4" /></button>
@@ -175,5 +313,6 @@ export const ChatWidget: React.FC = () => {
         <p className="mt-1.5 text-center text-[11px] text-slate-400">AI có thể trả lời sai, hãy kiểm tra lại thông tin quan trọng.</p>
       </form>
     </section>
+    </>
   );
 };

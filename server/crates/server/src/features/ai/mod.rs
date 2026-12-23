@@ -326,12 +326,12 @@ async fn chat(
     let ask = Ask {
         model: server.model.clone(),
         messages: messages.into(),
-        temperature: Some(0.5),
-        max_tokens: Some(1500),
+        temperature: Some(0.4),
+        max_tokens: Some(4096),
         seconds: 60,
     };
     let answer = server.chat(&app.http, ask).await.map_err(|error| match error {
-        AiError::Timeout => ApiError::new(504, "Cú nghĩ hơi lâu. Bạn thử gửi lại nhé."),
+        AiError::Timeout => ApiError::new(504, "Claude nghĩ hơi lâu. Bạn thử gửi lại nhé."),
         _ => ApiError::new(502, "Trợ lý AI đang bận. Bạn thử lại sau ít phút."),
     })?;
     // Some proxies start every reply with their own "[Lwent]" tag.

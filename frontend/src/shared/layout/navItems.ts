@@ -27,7 +27,7 @@ const adminSections = [
   { label: 'Tài khoản', icon: Users, tabs: ['users', 'no-access'] },
   { label: 'Môn học', icon: GraduationCap, tabs: ['teachers'] },
   { label: 'Hoạt động', icon: Activity, tabs: ['activity', 'active', 'sessions', 'reports'] },
-  { label: 'Hệ thống', icon: Settings2, tabs: ['health', 'security', 'features', 'backup', 'notices', 'ai', 'email'] },
+  { label: 'Hệ thống', icon: Settings2, tabs: ['health', 'security', 'features', 'backup', 'notices', 'issues', 'ai', 'email'] },
 ];
 const ADMIN: NavItem[] = adminSections.map(({ label, icon, tabs }) => ({
   label, icon,

@@ -1,7 +1,7 @@
 import { subjectStyle } from '../../../shared/components/SubjectArt';
 import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../components/ConfirmStartQuizModal";
 import { useNavigate } from "react-router-dom";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useDeferredValue } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { toast } from '../../../shared/stores/toastStore';
@@ -67,12 +67,12 @@ export const QuizListPage: React.FC = () => {
     }
   };
   const [allQuizzes, setAllQuizzes] = useState<Quiz[]>([]);
-  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [activeQuizIds, setActiveQuizIds] = useState<string[]>([]);
   const [answerQuizIds, setAnswerQuizIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
   const { user } = useAuthStore();
   const showTools = useFeature('tools');
   const showExams = useFeature('exam_schedule');
@@ -95,7 +95,6 @@ export const QuizListPage: React.FC = () => {
         apiClient.get('/answer-access/mine').catch(() => ({ data: { quiz_ids: [] } })),
       ]);
       setAllQuizzes(quizzesRes.data);
-      setQuizzes(quizzesRes.data);
       setSubjects(subjectsRes.data);
       setActiveQuizIds(activeRes.data || []);
       setAnswerQuizIds(answerRes.data?.quiz_ids || []);
@@ -106,36 +105,8 @@ export const QuizListPage: React.FC = () => {
     }
   };
 
-  // Fetch filtered quizzes when subject or difficulty changes
-  useEffect(() => {
-    if (selectedSubject) {
-      fetchFilteredQuizzes();
-    }
-  }, [selectedSubject, selectedDifficulty]);
-
-  const fetchFilteredQuizzes = async () => {
-    if (!selectedSubject) return;
-    try {
-      const [res, activeRes] = await Promise.all([
-        apiClient.get('/quizzes', {
-          params: {
-            subject_id: selectedSubject,
-            difficulty: selectedDifficulty || undefined,
-            search: search || undefined,
-          },
-        }),
-        apiClient.get('/attempts/my-active').catch(() => ({ data: [] })),
-      ]);
-      setQuizzes(res.data);
-      setActiveQuizIds(activeRes.data || []);
-    } catch (err) {
-      console.error('Error fetching quizzes:', err);
-    }
-  };
-
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchFilteredQuizzes();
   };
 
   const handleSelectSubject = (subId: string) => {
@@ -147,25 +118,37 @@ export const QuizListPage: React.FC = () => {
   };
 
   const handleBackToSubjects = () => {
+    setSearch('');
+    setSelectedDifficulty('');
     setSearchParams({});
   };
 
   // Count quizzes per subject
-  const quizCountBySubject: Record<string, number> = {};
-  allQuizzes.forEach((q) => {
-    if (q.subject_id) {
-      quizCountBySubject[q.subject_id] = (quizCountBySubject[q.subject_id] || 0) + 1;
-    }
-  });
+  const quizCountBySubject = useMemo(() => {
+    const counts: Record<string, number> = {};
+    allQuizzes.forEach((q) => {
+      if (q.subject_id) counts[q.subject_id] = (counts[q.subject_id] || 0) + 1;
+    });
+    return counts;
+  }, [allQuizzes]);
 
   // Only subjects that already have quizzes are listed; a locked course stays visible so it can be
   // unlocked, and the subject opened via ?subject= is kept.
-  const visibleSubjects = subjects.filter(
+  const visibleSubjects = useMemo(() => subjects.filter(
     (s) => s.has_access === false || s.id === selectedSubject || (quizCountBySubject[s.id] || 0) > 0,
-  );
+  ), [subjects, selectedSubject, quizCountBySubject]);
 
-  // The list of the previous course may still be on screen while this one loads.
-  const shownQuizzes = quizzes.filter((q) => q.subject_id === selectedSubject);
+  // Filter already-loaded quizzes locally so opening a subject or toggling difficulty is instant (0ms).
+  const shownQuizzes = useMemo(() => {
+    if (!selectedSubject) return [];
+    const term = deferredSearch.trim().toLowerCase();
+    return allQuizzes.filter((q) => {
+      if (q.subject_id !== selectedSubject) return false;
+      if (selectedDifficulty && q.difficulty !== selectedDifficulty) return false;
+      if (term && !q.title.toLowerCase().includes(term) && !(q.description || '').toLowerCase().includes(term)) return false;
+      return true;
+    });
+  }, [allQuizzes, selectedSubject, selectedDifficulty, deferredSearch]);
   const activeSubjectObj = subjects.find((s) => s.id === selectedSubject);
   // Inside a subject only its own unfinished quiz is offered.
   const inProgressQuiz = allQuizzes.find((q) => activeQuizIds.includes(q.id) && (!selectedSubject || q.subject_id === selectedSubject));

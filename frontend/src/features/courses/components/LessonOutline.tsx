@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, ChevronDown, FileCheck2, List } from 'lucide-react';
 import { SubjectArt } from '../../../shared/components/SubjectArt';
@@ -9,11 +9,19 @@ type Props = {
   course: CourseCurriculum;
   lessonId: string;
   onQuiz: (quiz: CourseTopic['quizzes'][number]) => void;
+  onPrefetch?: (lessonId: string) => void;
 };
 
-function Chapters({ course, lessonId, onQuiz, close, visible = true }: Props & { close?: () => void; visible?: boolean }) {
+function Chapters({ course, lessonId, onQuiz, onPrefetch, close, visible = true }: Props & { close?: () => void; visible?: boolean }) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const list = useRef<HTMLElement>(null);
+
+  // Ensure the chapter holding the newly selected lesson opens without remounting the list.
+  useEffect(() => {
+    const activeTopic = course.topics.find((topic) => topic.lessons.some((item) => item.id === lessonId));
+    if (!activeTopic) return;
+    setExpanded((prev) => (prev[activeTopic.id] === false ? { ...prev, [activeTopic.id]: true } : prev));
+  }, [course.topics, lessonId]);
 
   useLayoutEffect(() => {
     if (!visible) return;
@@ -57,6 +65,8 @@ function Chapters({ course, lessonId, onQuiz, close, visible = true }: Props & {
                   const active = item.id === lessonId;
                   return (
                     <Link key={item.id} to={`/courses/${course.subject_id}/lessons/${item.id}`} onClick={close}
+                      onPointerEnter={() => onPrefetch?.(item.id)}
+                      onFocus={() => onPrefetch?.(item.id)}
                       aria-current={active ? 'page' : undefined}
                       className={`flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-semibold leading-relaxed transition-colors ${active
                         ? 'bg-(--subject) text-white' : 'text-slate-600 hover:bg-(--subject-soft) hover:text-(--subject-dark)'}`}>
@@ -82,9 +92,14 @@ function Chapters({ course, lessonId, onQuiz, close, visible = true }: Props & {
   );
 }
 
-export function LessonOutline(props: Props) {
-  const { course, lessonId } = props;
+export const LessonOutline = React.memo(function LessonOutline(props: Props) {
+  const { course } = props;
   const [show, setShow] = useState(false);
+  const [mountedSheet, setMountedSheet] = useState(false);
+  const openSheet = () => {
+    setMountedSheet(true);
+    setShow(true);
+  };
   const title = course.subject_name;
   const code = course.subject_code;
   return (
@@ -109,18 +124,18 @@ export function LessonOutline(props: Props) {
             <div className="h-full rounded-full bg-(--subject) motion-safe:transition-[width]" style={{ width: `${course.progress_percent}%` }} />
           </div>
         </div>
-        <button type="button" onClick={() => setShow(true)} aria-label="Mở danh sách bài học"
+        <button type="button" onClick={openSheet} aria-label="Mở danh sách bài học"
           className="flex min-h-10 items-center gap-2 rounded-full bg-(--subject-soft) px-3 text-xs font-bold text-(--subject-dark) lg:hidden">
           <List className="size-4" /> Mục lục
         </button>
       </div>
       <div className="hidden min-h-0 flex-1 flex-col lg:flex">
-        <Chapters {...props} key={lessonId} />
+        <Chapters {...props} />
       </div>
       <Sheet open={show} onClose={() => setShow(false)} label="Mục lục"
         top={<h2 className="bg-(--subject) px-6 py-5 text-lg font-bold text-white">Mục lục</h2>}>
-        <Chapters {...props} key={lessonId} visible={show} close={() => setShow(false)} />
+        {mountedSheet && <Chapters {...props} visible={show} close={() => setShow(false)} />}
       </Sheet>
     </aside>
   );
-}
+});

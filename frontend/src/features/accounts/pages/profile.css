@@ -1,8 +1,8 @@
 .account-sheet {
-  --account-green: #16645a;
+  --account-green: #1d4ed8;
   --account-muted: #576880;
   --account-line: #dfe6ef;
-  --account-soft: #ecf4f2;
+  --account-soft: #eff6ff;
   width: min(1122px, 100% - 48px);
   margin: 28px auto 44px;
   padding: 32px 44px;
@@ -128,7 +128,7 @@
 .account-form input:focus, .avatar-link input:focus {
   outline: none;
   border-color: var(--account-green);
-  box-shadow: 0 0 0 3px #16645a1a;
+  box-shadow: 0 0 0 3px #1d4ed81f;
 }
 .account-action { background: var(--account-green); color: white; padding: 12px 18px; }
 .account-form .account-action { align-self: flex-end; margin-top: 8px; }

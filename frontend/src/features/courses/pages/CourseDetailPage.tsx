@@ -9,6 +9,7 @@ import type { CourseCurriculum } from '../../../shared/types';
 import { ConfirmStartQuizModal, type ConfirmQuizInfo } from '../../quizzes/components/ConfirmStartQuizModal';
 import { CourseRoute } from '../components/CourseRoute';
 import { CourseUnlockPanel, courseLockedInfo } from '../components/CourseUnlockPanel';
+import { setCachedCurriculum } from '../lessonCache';
 import { nextLesson } from '../progress';
 
 const backLink = <Link to="/courses" className="inline-flex min-h-11 items-center gap-2 text-white/90 hover:text-white"><ArrowLeft className="size-4" /> Tất cả môn học</Link>;
@@ -18,6 +19,7 @@ export const CourseDetailPage: React.FC = () => {
   const navigate = useNavigate();
   // The list passes the name along, so the banner is there before the course has loaded.
   const hint = useLocation().state as { name?: string; code?: string } | null;
+  const userId = useAuthStore((state) => state.user?.id);
   const isTeacher = useAuthStore((state) => state.user?.role === 'TEACHER');
   const [course, setCourse] = useState<CourseCurriculum | null>(null);
   const [loading, setLoading] = useState(true);
@@ -28,7 +30,9 @@ export const CourseDetailPage: React.FC = () => {
     setLoading(true);
     setLocked(null);
     try {
-      setCourse((await apiClient.get<CourseCurriculum>(`/lessons/subject/${subjectId}`)).data);
+      const { data } = await apiClient.get<CourseCurriculum>(`/lessons/subject/${subjectId}`);
+      setCachedCurriculum(userId, data);
+      setCourse(data);
     } catch (error) {
       setCourse(null);
       const lock = courseLockedInfo(error);
@@ -36,7 +40,7 @@ export const CourseDetailPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [subjectId]);
+  }, [subjectId, userId]);
   useEffect(() => { void load(); }, [load]);
 
   if (locked && subjectId) return <CourseUnlockPanel subjectId={subjectId} subjectName={locked.subjectName} onUnlocked={load} />;

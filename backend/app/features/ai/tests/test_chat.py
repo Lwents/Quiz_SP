@@ -55,7 +55,7 @@ async def test_chat_adds_the_owl_instructions_and_returns_the_answer(monkeypatch
     result = await ai.chat(ask("Mã Hamming là gì?"), user(), None)
     assert result.answer == "Chào bạn!"
     sent = captured["json"]["messages"]
-    assert sent[0]["role"] == "system" and "Cú" in sent[0]["content"] and "CHẾ ĐỘ GỢI Ý" in sent[0]["content"]
+    assert sent[0]["role"] == "system" and "Claude" in sent[0]["content"] and "CHẾ ĐỘ GỢI Ý" in sent[0]["content"]
     assert result.mode == "hint"
     assert sent[-1] == {"role": "user", "content": "Mã Hamming là gì?"}
     assert captured["headers"]["Authorization"] == "Bearer k"

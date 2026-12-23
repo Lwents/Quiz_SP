@@ -29,7 +29,7 @@
 }
 .city-sky[data-hour='night'] .city-orb { width: 46px; height: 46px; background: radial-gradient(circle at 34% 38%, #cdd6ef 0 5px, transparent 6px), radial-gradient(circle at 64% 62%, #cdd6ef 0 7px, transparent 8px), radial-gradient(circle at 66% 26%, #cdd6ef 0 3px, transparent 4px), #eef2ff; box-shadow: 0 0 0 14px #eef2ff12, 0 0 60px 16px #b9c8ff38; }
 /* On narrow screens the text fills the sky, so the orb stays low behind the roofs. */
-@media (max-width: 1023px) {
+@media (width < 1024px) {
   .city-sky .city-orb, .city-sky[data-hour='night'] .city-orb { top: auto; bottom: calc(142px - (var(--at) - 0.5) * (var(--at) - 0.5) * 110px); left: calc(58% + var(--at) * 26%); width: 36px; height: 36px; }
   .city-cloud { display: none; }
 }

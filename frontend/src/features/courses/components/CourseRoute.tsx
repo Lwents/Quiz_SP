@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, FileCheck2, FileText, Video } from 'lucide-react';
 import { resolveMediaUrl } from '../../../shared/api/urls';
+import { useAuthStore } from '../../../shared/stores/authStore';
 import { createSpring } from '../../../shared/motion/spring';
 import type { CourseCurriculum, CourseTopic } from '../../../shared/types';
 import type { ConfirmQuizInfo } from '../../quizzes/components/ConfirmStartQuizModal';
+import { prefetchLesson } from '../lessonCache';
 import { nextLesson } from '../progress';
 
 /**
@@ -12,6 +14,7 @@ import { nextLesson } from '../progress';
  * the end of their chapter. The train waits at the next lesson and the travelled part is solid.
  */
 export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculum; color: string; onQuiz: (quiz: ConfirmQuizInfo) => void }) {
+  const userId = useAuthStore((state) => state.user?.id);
   const list = useRef<HTMLOListElement>(null);
   const travelled = useRef<HTMLDivElement>(null);
   const train = useRef<HTMLDivElement>(null);
@@ -26,6 +29,7 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
       if (travelled.current) travelled.current.style.height = `${Math.max(0, y)}px`;
       if (train.current) train.current.style.transform = `translateY(${y - 17}px)`;
     }, { stiffness: 22, damping: 9 });
+    let frame = 0;
     const drive = () => {
       const stops = [...line.querySelectorAll<HTMLElement>('[data-stop]')].filter((item) => !item.closest('[data-open="false"]'));
       // A closed chapter hides its lessons; the train then waits at the chapter.
@@ -34,9 +38,20 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
       const box = stop.getBoundingClientRect();
       motion.to(box.top + box.height / 2 - line.getBoundingClientRect().top);
     };
-    const observer = new ResizeObserver(drive);
+    const scheduleDrive = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        drive();
+      });
+    };
+    const observer = new ResizeObserver(scheduleDrive);
     observer.observe(line);
-    return () => { observer.disconnect(); motion.stop(); };
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      observer.disconnect();
+      motion.stop();
+    };
   }, [course, closed]);
 
   const topicRow = (topic: CourseTopic, index: number) => {
@@ -71,7 +86,12 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
               const current = lesson.id === next?.id;
               return (
                 <li key={lesson.id}>
-                  <Link to={`/courses/${course.subject_id}/lessons/${lesson.id}`} className="group flex items-center gap-3 sm:gap-5">
+                  <Link
+                    to={`/courses/${course.subject_id}/lessons/${lesson.id}`}
+                    onPointerEnter={() => prefetchLesson(userId, lesson.id)}
+                    onFocus={() => prefetchLesson(userId, lesson.id)}
+                    className="group flex items-center gap-3 sm:gap-5"
+                  >
                     <span className="grid w-11 shrink-0 place-items-center">
                       <i data-stop={current ? 'next' : 'lesson'} className={`relative z-10 grid size-6 place-items-center rounded-full border-4 border-(--subject) transition-transform duration-300 group-hover:scale-125 ${lesson.is_completed ? 'bg-(--subject) text-white' : 'bg-white'}`}>
                         {lesson.is_completed && <Check className="size-3" strokeWidth={5} />}

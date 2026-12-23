@@ -8,7 +8,33 @@ export interface QuizScreen {
   timed: boolean;
 }
 
-export const useScreenStore = create<{ quiz: QuizScreen | null; setQuiz: (quiz: QuizScreen | null) => void }>((set) => ({
+export interface AskClaudeRequest {
+  id: number;
+  prompt: string;
+  selectedText?: string;
+}
+
+interface ScreenState {
+  quiz: QuizScreen | null;
+  setQuiz: (quiz: QuizScreen | null) => void;
+  askRequest: AskClaudeRequest | null;
+  askClaude: (prompt: string, selectedText?: string) => void;
+  clearAsk: () => void;
+}
+
+let askSeq = 1;
+
+export const useScreenStore = create<ScreenState>((set) => ({
   quiz: null,
   setQuiz: (quiz) => set({ quiz }),
+  askRequest: null,
+  askClaude: (prompt, selectedText) =>
+    set({
+      askRequest: {
+        id: askSeq++,
+        prompt,
+        selectedText: selectedText?.trim() || undefined,
+      },
+    }),
+  clearAsk: () => set({ askRequest: null }),
 }));

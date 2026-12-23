@@ -21,6 +21,7 @@ from app.features.backups.router import router as backups_router
 from app.features.courses.lessons_router import router as lessons_router
 from app.features.exam_schedule.router import router as exam_schedule_router
 from app.features.exam_schedule.reminders import reminder_worker
+from app.features.issue_reports.router import router as issue_reports_router
 from app.features.pins.router import router as pins_router
 from app.features.answer_access.router import router as answer_access_router
 from app.features.courses.subjects_router import router as subjects_router
@@ -56,6 +57,7 @@ FEATURE_ROUTERS = [
     integrations_router,
     answer_suggestions_router,
     exam_schedule_router,
+    issue_reports_router,
     pins_router,
     answer_access_router,
     teaching_router,

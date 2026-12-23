@@ -13,6 +13,7 @@ import { useBannerStore } from '../../banners/store';
 import { WelcomeBanner } from '../../banners/WelcomeBanner';
 import { examApi, type ExamEvent } from '../../exam-schedule/api';
 import { CourseSheet } from '../components/CourseSheet';
+import { setCachedCurriculum } from '../lessonCache';
 import { loadCourses } from '../loadCourses';
 import { isUnderWay } from '../progress';
 
@@ -47,13 +48,14 @@ export const CourseListPage: React.FC = () => {
     loadCourses()
       .then((loaded) => {
         if (!alive) return;
+        loaded.courses.forEach((course) => setCachedCurriculum(user?.id, course));
         setSubjects(loaded.subjects);
         setCourses(Object.fromEntries(loaded.courses.map((course) => [course.subject_id, course])));
       })
       .catch((error) => console.error('Error fetching subjects:', error))
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, []);
+  }, [user?.id]);
 
   useEffect(() => {
     if (user?.role !== 'STUDENT' || !showExams) { setExams([]); return; }

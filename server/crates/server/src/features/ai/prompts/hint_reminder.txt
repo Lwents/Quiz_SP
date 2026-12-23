@@ -1,1 +1,1 @@
-Nhắc lại chế độ gợi ý: không mượn chữ của các phương án, không mô tả hay so sánh các phương án, và chỉ hỏi đúng một câu mở (không đưa sẵn hai khả năng).
+Nhắc nhanh: giải thích rõ khái niệm/công thức nền tảng (có thể lấy ví dụ số liệu khác) để học viên tự suy ra được, nhưng không nói thẳng đáp án/kết quả cuối cùng của câu hỏi này. Viết đầy đủ câu, không bỏ lửng.

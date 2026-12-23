@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useFeatureStore } from '../stores/featureStore';
+import { useIssueReportStore } from '../stores/issueReportStore';
 import { Logo } from '../components/Logo';
 import './navbar.css';
 import { NotificationInbox } from './NotificationInbox';
@@ -12,6 +13,7 @@ import { navItems, studentTabs } from './navItems';
 import { StudentTabBar } from './StudentTabBar';
 import {
   BookOpen,
+  Flag,
   LogOut,
   UserRound,
   BarChart3,
@@ -173,6 +175,7 @@ export const Navbar: React.FC = () => {
                   <Link to="/profile" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/profile'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4" />Hồ sơ & cài đặt</Link>
                   {user.role === 'STUDENT' && <Link to="/dashboard" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/dashboard'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><BarChart3 className="h-4 w-4" />Lịch sử làm bài</Link>}
                   {isAdmin && <Link to="/tools/ttdpt" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/tools/ttdpt'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><Wrench className="h-4 w-4" />Công cụ TTDPT</Link>}
+                  <button type="button" onClick={() => { setMenu(null); useIssueReportStore.getState().openReport(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><Flag className="h-4 w-4" />Báo lỗi / Góp ý</button>
                   <button type="button" onClick={() => { setMenu(null); setShowLogoutConfirm(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-sm text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Đăng xuất</button>
                 </div>}
                 </div>

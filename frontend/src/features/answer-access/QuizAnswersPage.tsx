@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, Search, ShieldAlert } from 'lucide-react';
 import { apiClient } from '../../shared/api/client';
@@ -21,6 +21,7 @@ export const QuizAnswersPage: React.FC = () => {
   const [sheet, setSheet] = useState<AnswerSheet | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
 
   useEffect(() => {
     setSheet(null);
@@ -32,9 +33,9 @@ export const QuizAnswersPage: React.FC = () => {
   }, [quizId]);
 
   const shown = useMemo(() => {
-    const words = search.trim().toLowerCase();
+    const words = deferredSearch.trim().toLowerCase();
     return (sheet?.questions || []).map((q, index) => ({ q, index })).filter(({ q }) => !words || q.content.toLowerCase().includes(words));
-  }, [sheet, search]);
+  }, [sheet, deferredSearch]);
 
   if (error) {
     return (

@@ -1,5 +1,6 @@
 import { toast } from '../../../shared/stores/toastStore';
-﻿import React, { useState, useEffect, useRef } from 'react';
+import { useIssueReportStore } from '../../../shared/stores/issueReportStore';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useScreenStore } from '../../chatbot/screenStore';
 import { fetchPinnedIds, setPin } from '../../pins/api';
@@ -10,6 +11,7 @@ import { QuestionContent } from '../../../shared/components/QuestionContent';
 import {
   Clock,
   Bookmark,
+  Flag,
   ArrowLeft,
   ArrowRight,
   Menu,
@@ -18,6 +20,60 @@ import {
   Send,
   BookOpen,
 } from 'lucide-react';
+
+const formatTime = (secs: number) => {
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+};
+
+/** Self-contained wall-clock timer so ticking every second never re-renders the question and answer tree. */
+const QuizCountdown: React.FC<{
+  startedAt: string;
+  durationMinutes: number;
+  onExpire: () => void;
+}> = React.memo(({ startedAt, durationMinutes, onExpire }) => {
+  const onExpireRef = useRef(onExpire);
+  onExpireRef.current = onExpire;
+  const lastAutoSubmitAt = useRef(0);
+
+  const computeRemaining = () => {
+    const endTimeMs = new Date(startedAt).getTime() + durationMinutes * 60 * 1000;
+    return Math.max(0, Math.ceil((endTimeMs - Date.now()) / 1000));
+  };
+
+  const [timeLeft, setTimeLeft] = useState<number>(computeRemaining);
+
+  useEffect(() => {
+    const endTimeMs = new Date(startedAt).getTime() + durationMinutes * 60 * 1000;
+    const tick = () => {
+      const nowMs = Date.now();
+      const remainingSec = Math.max(0, Math.ceil((endTimeMs - nowMs) / 1000));
+      setTimeLeft(remainingSec);
+      if (remainingSec <= 0 && nowMs - lastAutoSubmitAt.current >= 5000) {
+        lastAutoSubmitAt.current = nowMs;
+        onExpireRef.current();
+      }
+    };
+    tick();
+    const timerInterval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timerInterval);
+  }, [startedAt, durationMinutes]);
+
+  return (
+    <div
+      className={`flex shrink-0 items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl font-mono text-sm font-bold border ${
+        timeLeft < 300
+          ? 'bg-red-50 text-red-600 border-red-200 animate-pulse'
+          : 'bg-slate-100 text-slate-700 border-slate-200'
+      }`}
+      title="Thời gian làm bài đếm liên tục và không tạm dừng"
+    >
+      <Clock className="w-4 h-4" />
+      <span>{formatTime(timeLeft)}</span>
+    </div>
+  );
+});
 
 export const QuizPlayerPage: React.FC = () => {
   const { quizId } = useParams<{ quizId: string }>();
@@ -34,7 +90,6 @@ export const QuizPlayerPage: React.FC = () => {
   const goTo = (index: number) => { setDirection(index < currentIndex ? -1 : 1); setCurrentIndex(index); };
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [markedReview, setMarkedReview] = useState<Record<string, boolean>>({});
-  const [timeLeft, setTimeLeft] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -44,7 +99,6 @@ export const QuizPlayerPage: React.FC = () => {
   const debounceTimers = useRef<Record<string, any>>({});
   const pendingSaves = useRef<Record<string, any>>({});
   const submitInFlight = useRef(false);
-  const lastAutoSubmitAt = useRef(0);
   const activeSecondsRef = useRef<number>(0);
 
   // 1. Khởi tạo / khôi phục attempt
@@ -93,15 +147,9 @@ export const QuizPlayerPage: React.FC = () => {
 
       setAttempt(data);
 
-      // Setup active duration and timer based on true wall-clock time
+      // Setup active duration based on true wall-clock time
       const elapsed = statusRes.data.duration_seconds || 0;
       activeSecondsRef.current = elapsed;
-
-      if (data.duration_minutes > 0) {
-        const totalSec = data.duration_minutes * 60;
-        const remaining = Math.max(0, totalSec - elapsed);
-        setTimeLeft(remaining);
-      }
     } catch (err: any) {
       toast.error(err.response?.data?.detail?.error?.message || 'Không thể bắt đầu bài làm');
       navigate(returnTo, { replace: true });
@@ -152,30 +200,6 @@ export const QuizPlayerPage: React.FC = () => {
       }
     }, 1000);
     return () => clearInterval(interval);
-  }, [attempt]);
-
-  // 4. Countdown Timer using wall-clock timestamp (KHÔNG BAO GIỜ TẠM DỪNG DÙ CHUYỂN TAB HAY THU NHỎ TRÌNH DUYỆT)
-  useEffect(() => {
-    if (!attempt || !attempt.duration_minutes || attempt.duration_minutes <= 0) return;
-
-    const startTimeMs = new Date(attempt.started_at).getTime();
-    const totalSec = attempt.duration_minutes * 60;
-    const endTimeMs = startTimeMs + totalSec * 1000;
-
-    const tick = () => {
-      const nowMs = Date.now();
-      const remainingSec = Math.max(0, Math.ceil((endTimeMs - nowMs) / 1000));
-      setTimeLeft(remainingSec);
-
-      if (remainingSec <= 0 && nowMs - lastAutoSubmitAt.current >= 5000) {
-        lastAutoSubmitAt.current = nowMs;
-        void handleSubmit(true);
-      }
-    };
-
-    tick();
-    const timerInterval = setInterval(tick, 1000);
-    return () => clearInterval(timerInterval);
   }, [attempt]);
 
   // 5. Intercept browser back button & page unload
@@ -278,12 +302,6 @@ export const QuizPlayerPage: React.FC = () => {
     }
   };
 
-  const formatTime = (secs: number) => {
-    const m = Math.floor(secs / 60);
-    const s = secs % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-  };
-
   if (loading || !attempt) {
     return (
       <div data-page-loading className="min-h-screen flex items-center justify-center bg-white">
@@ -323,17 +341,11 @@ export const QuizPlayerPage: React.FC = () => {
           </div>
           <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             {attempt.duration_minutes > 0 && (
-              <div
-                className={`flex shrink-0 items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl font-mono text-sm font-bold border ${
-                  timeLeft < 300
-                    ? 'bg-red-50 text-red-600 border-red-200 animate-pulse'
-                    : 'bg-slate-100 text-slate-700 border-slate-200'
-                }`}
-                title="Thời gian làm bài đếm liên tục và không tạm dừng"
-              >
-                <Clock className="w-4 h-4" />
-                <span>{formatTime(timeLeft)}</span>
-              </div>
+              <QuizCountdown
+                startedAt={attempt.started_at}
+                durationMinutes={attempt.duration_minutes}
+                onExpire={() => void handleSubmit(true)}
+              />
             )}
 
             <button
@@ -375,18 +387,34 @@ export const QuizPlayerPage: React.FC = () => {
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => toggleReview(currentQuestion.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                    markedReview[currentQuestion.id]
-                      ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  <Bookmark className={`w-3.5 h-3.5 ${markedReview[currentQuestion.id] ? 'fill-amber-600' : ''}`} />
-                  {markedReview[currentQuestion.id] ? 'Đã ghim xem lại' : 'Ghim xem lại'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => useIssueReportStore.getState().openReport({
+                      category: 'wrong_answer',
+                      contextLabel: `Câu ${currentIndex + 1}/${totalQuestions}`,
+                      questionId: currentQuestion.id,
+                      quizId: attempt.quiz_id,
+                    })}
+                    title="Báo lỗi câu hỏi này"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-700"
+                  >
+                    <Flag className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Báo lỗi</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleReview(currentQuestion.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      markedReview[currentQuestion.id]
+                        ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    <Bookmark className={`w-3.5 h-3.5 ${markedReview[currentQuestion.id] ? 'fill-amber-600' : ''}`} />
+                    {markedReview[currentQuestion.id] ? 'Đã ghim xem lại' : 'Ghim xem lại'}
+                  </button>
+                </div>
               </div>
 
               <div key={currentQuestion.id} className="question-in flex-1" style={{ '--from': direction } as React.CSSProperties}>
@@ -434,16 +462,16 @@ export const QuizPlayerPage: React.FC = () => {
           )}
         </div>
 
-        {/* Right Column: Question Navigator Palette (Desktop) */}
+        {/* Right Column: Question Navigator Palette (Desktop / iPad) */}
         <div className="hidden md:block md:col-span-4">
-          <div className="sticky top-20 rounded-[28px] bg-white p-6 border border-slate-200 shadow-xs">
+          <div className="sticky top-20 rounded-[28px] bg-white p-4 lg:p-6 border border-slate-200 shadow-xs">
             <h3 className="font-bold text-slate-900 text-sm mb-4 flex items-center justify-between">
               <span>Bảng danh sách câu hỏi</span>
               <span className="text-xs font-normal text-slate-500">{totalQuestions} câu</span>
             </h3>
 
             {/* Grid of numbers */}
-            <div className="grid grid-cols-5 gap-2 mb-6 max-h-[360px] overflow-y-auto p-1">
+            <div className="grid grid-cols-4 lg:grid-cols-5 gap-2 mb-6 max-h-[360px] overflow-y-auto p-1">
               {questions.map((q, idx) => {
                 const isAnswered =
                   answers[q.id] !== undefined &&

@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { CheckCircle2, XCircle, Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
-import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import { renderKatexCached, renderKatexStrictCached } from '../../../shared/utils/katexCache';
 
 export interface AIPracticeOption {
   id: string;
@@ -19,13 +19,7 @@ interface AIPracticeQuestionProps {
   data: AIPracticeData;
 }
 
-const renderKatexSafe = (formula: string): string => {
-  try {
-    return katex.renderToString(formula.trim(), { displayMode: false, throwOnError: false, trust: false, maxExpand: 100, maxSize: 12 });
-  } catch {
-    return formula.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-  }
-};
+const renderKatexSafe = (formula: string): string => renderKatexCached(formula.trim(), { displayMode: false });
 
 const renderMathInString = (text: string): React.ReactNode => {
   // Replace inline math $...$ and bare LaTeX commands
@@ -59,11 +53,12 @@ const renderMathInString = (text: string): React.ReactNode => {
     }
 
     // Check for bare LaTeX commands like \forall, \exists, \rightarrow, \mathbb{Z}
+    if (!part.includes('\\')) return part;
     const subParts = part.split(/(\\[a-zA-Z]+(?:\{[^{}]*\})?)/g);
     return subParts.map((sp, spIdx) => {
       if (/^\\[a-zA-Z]+/.test(sp)) {
-        try {
-          const html = katex.renderToString(sp, { throwOnError: true, trust: false, maxExpand: 100, maxSize: 12 });
+        const html = renderKatexStrictCached(sp);
+        if (html !== null) {
           return (
             <span
               key={`${idx}-${spIdx}`}
@@ -71,8 +66,6 @@ const renderMathInString = (text: string): React.ReactNode => {
               dangerouslySetInnerHTML={{ __html: html }}
             />
           );
-        } catch {
-          return sp;
         }
       }
       return sp;
@@ -80,10 +73,11 @@ const renderMathInString = (text: string): React.ReactNode => {
   });
 };
 
-export const AIPracticeQuestion: React.FC<AIPracticeQuestionProps> = ({ data }) => {
+export const AIPracticeQuestion: React.FC<AIPracticeQuestionProps> = React.memo(({ data }) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
 
+  const renderedQuestion = useMemo(() => renderMathInString(data.question), [data.question]);
   const isCorrect = selectedOption === data.correct;
 
   const handleSelect = (optId: string) => {
@@ -116,7 +110,7 @@ export const AIPracticeQuestion: React.FC<AIPracticeQuestionProps> = ({ data }) 
 
       {/* Question text */}
       <div className="text-sm font-semibold text-slate-900 leading-relaxed">
-        {renderMathInString(data.question)}
+        {renderedQuestion}
       </div>
 
       {/* Options */}
@@ -216,4 +210,4 @@ export const AIPracticeQuestion: React.FC<AIPracticeQuestionProps> = ({ data }) 
       )}
     </div>
   );
-};
+});

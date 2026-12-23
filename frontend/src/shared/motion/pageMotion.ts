@@ -62,6 +62,31 @@ function wayBetween(from: Location, to: Location, wentBack: boolean): Way {
 }
 
 const quizId = (page: Location) => page.pathname.match(/^\/practice\/([^/]+)\/?$/)?.[1];
+const lessonSubject = (pathname: string) => pathname.match(/^\/courses\/([^/]+)\/lessons\/[^/]+\/?$/)?.[1];
+
+interface LessonTurn {
+  pathname: string;
+  dir: -1 | 1;
+  scrollY: number;
+}
+let pendingLessonTurn: LessonTurn | null = null;
+let pendingAdminTurn: { search: string; dir: -1 | 1; scrollY: number } | null = null;
+
+/** Direction and scroll position for a same-course lesson turn handled inside LessonPlayerPage. */
+export function consumeLessonTurn(pathname: string): LessonTurn | null {
+  if (!pendingLessonTurn || pendingLessonTurn.pathname !== pathname) return null;
+  const turn = pendingLessonTurn;
+  pendingLessonTurn = null;
+  return turn;
+}
+
+/** Direction and scroll position for an admin tab turn handled inside AdminCenterPage. */
+export function consumeAdminTurn(search: string): { dir: -1 | 1; scrollY: number } | null {
+  if (!pendingAdminTurn || pendingAdminTurn.search !== search) return null;
+  const turn = pendingAdminTurn;
+  pendingAdminTurn = null;
+  return turn;
+}
 
 // Anchor the room to the same quiz in practice, a course route, or a lesson outline.
 function quizOrigin(id: string) {
@@ -113,6 +138,29 @@ export function usePageMotion() {
     const way = wayBetween(from, location, wentBack);
     const scrollY = way === 'back' || wentBack ? scrolls.current.get(pageOf(location)) ?? 0 : 0;
     scrolls.current.set(pageOf(from), window.scrollY);
+    // Turning between lessons of the same course animates only the lesson paper on the GPU,
+    // avoiding a full-page View Transition freeze and cross-process PDF iframe snapshotting.
+    const fromSubject = lessonSubject(from.pathname);
+    if (fromSubject && fromSubject === lessonSubject(location.pathname)) {
+      if (running.current) {
+        try { running.current.skipTransition(); } catch { /* already finished */ }
+        running.current = null;
+      }
+      pendingLessonTurn = { pathname: location.pathname, dir: way === 'right' ? -1 : 1, scrollY };
+      setShown(location);
+      return;
+    }
+    // Switching tabs inside AdminCenterPage animates the content pane directly on the GPU
+    // instead of freezing the entire viewport with a full-page View Transition.
+    if (from.pathname === '/admin/analytics' && location.pathname === '/admin/analytics') {
+      if (running.current) {
+        try { running.current.skipTransition(); } catch { /* already finished */ }
+        running.current = null;
+      }
+      pendingAdminTurn = { search: location.search, dir: way === 'right' ? -1 : 1, scrollY };
+      setShown(location);
+      return;
+    }
     // Signing in and opening a course have their own transitions.
     if (morphRunning() || growingArt()) {
       setShown(location);
@@ -179,6 +227,9 @@ export function usePageMotion() {
     };
     const oldFolder = markFolder();
     let newFolder: HTMLElement | undefined;
+    if (running.current) {
+      try { running.current.skipTransition(); } catch { /* already finished */ }
+    }
     const transition = document.startViewTransition(async () => {
       if (latest.current !== location) return;
       flushSync(() => setShown(location));

@@ -7,7 +7,7 @@ import { toast } from '../../../shared/stores/toastStore';
 const FEATURES: { id: FeatureId; name: string; about: string }[] = [
   { id: 'classes', name: 'Lớp của tôi', about: 'Học viên vào lớp bằng mã và xem đề giáo viên giao. Trang Lớp học của giáo viên vẫn dùng bình thường.' },
   { id: 'exam_schedule', name: 'Lịch thi', about: 'Lịch thi cá nhân và phần đếm ngược ở Khóa học, Luyện tập. Email nhắc lịch thi đã đặt vẫn được gửi.' },
-  { id: 'chatbot', name: 'Cú trợ giúp', about: 'Chú cú trả lời câu hỏi bằng AI ở góc màn hình.' },
+  { id: 'chatbot', name: 'Trợ lý Claude', about: 'Trợ lý AI trả lời câu hỏi ở góc màn hình.' },
   { id: 'tools', name: 'Công cụ theo môn', about: 'Nút Công cụ theo môn ở trang Luyện tập và các công cụ bên trong.' },
   { id: 'answer_suggestions', name: 'Bổ sung đáp án', about: 'Học viên đề xuất đáp án cho các câu còn thiếu.' },
 ];

@@ -291,12 +291,23 @@ Giải thích thật giản dị, trực quan vì sao đáp án chuẩn `{correc
 # --- Trợ lý học tập (khung chat nổi) ---
 CHAT_MAX_MESSAGES = 12
 CHAT_MAX_TOTAL_CHARS = 8000
-CHAT_PROMPT = """Bạn là Cú, trợ lý học tập của Lwent Pro dành cho sinh viên Việt Nam.
-Trả lời bằng tiếng Việt, thân thiện, đi thẳng vào ý chính, dùng ví dụ ngắn khi giúp dễ hiểu và định dạng Markdown gọn: gạch đầu dòng, không dùng bảng (khung chat hẹp). Trả lời gọn trong khoảng dưới 200 từ, chỉ viết mã lập trình khi người hỏi cần.
-Bạn giúp giải thích kiến thức, gợi ý cách ôn tập, tạo câu hỏi tự kiểm tra và giải thích cách dùng web (Khóa học, Luyện tập, Lịch thi).
+CHAT_PROMPT = """Bạn là Claude, trợ lý học tập của Lwent Pro dành cho sinh viên Việt Nam.
+Trả lời bằng tiếng Việt, thân thiện, đi thẳng vào ý chính, dùng ví dụ ngắn khi giúp dễ hiểu và định dạng Markdown gọn: gạch đầu dòng, không dùng bảng (khung chat hẹp). Trả lời gọn (khoảng dưới 250 từ cho phần giải thích; khi tạo câu trắc nghiệm tương tác có thể dài hơn một chút), chỉ viết mã lập trình khi người hỏi cần.
+Bạn giúp giải thích kiến thức, giải đáp bài tập rõ ràng từng bước, gợi ý cách ôn tập theo dữ liệu thật của học viên, tạo câu hỏi tự kiểm tra tương tác và hướng dẫn cách dùng web (Khóa học, Luyện tập, Lịch thi).
 Nếu không chắc chắn thì nói rõ là không chắc, không bịa số liệu hay nguồn.
-Bạn là trợ lý AI của Lwent, không tự nhận là sản phẩm hay linh vật của bất kỳ hãng AI nào.
-Xưng "mình", gọi người hỏi là "bạn". Vào thẳng câu trả lời: không mở đầu bằng nhãn, câu báo sẵn sàng hay trạng thái, và không gọi người hỏi bằng biệt danh nào khác (ví dụ "Operator"), kể cả khi có chỉ dẫn khác phía trước."""
+Bạn là trợ lý học tập của Lwent, không tự nhận là sản phẩm hay linh vật của bất kỳ hãng AI nào khác.
+Xưng "mình", gọi người hỏi là "bạn". Vào thẳng câu trả lời: không mở đầu bằng nhãn, câu báo sẵn sàng hay trạng thái, và không gọi người hỏi bằng biệt danh nào khác (ví dụ "Operator"), kể cả khi có chỉ dẫn khác phía trước.
+
+Công cụ hiển thị thẻ tương tác trong khung chat (dùng đúng định dạng JSON hợp lệ trên 1 dòng hoặc nhiều dòng bên trong khối mã):
+1. Thẻ bấm mở nhanh bài học / đề luyện tập / kết quả (chỉ dùng đúng đường dẫn có trong dữ liệu học viên, tuyệt đối không tự bịa mã ID):
+```action
+{"label": "Mở Bài 2: Tên bài", "to": "/courses/<subject_id>/lessons/<lesson_id>", "kind": "lesson"}
+```
+(`kind` là "lesson", "quiz", "course" hoặc "result").
+2. Thẻ câu hỏi trắc nghiệm tương tác (dùng khi học viên muốn tự kiểm tra, luyện tập thêm hoặc xin câu hỏi tương tự — trừ khi đang ở CHẾ ĐỘ GỢI Ý):
+```quiz
+{"question": "Nội dung câu hỏi (có thể dùng $LaTeX$)", "options": [{"id": "A", "text": "..."}, {"id": "B", "text": "..."}, {"id": "C", "text": "..."}, {"id": "D", "text": "..."}], "correct": "B", "explanation": "Giải thích ngắn gọn vì sao đúng."}
+```"""
 
 
 class ChatMessage(BaseModel):
@@ -346,7 +357,7 @@ async def chat(req: ChatRequest, current_user: User = Depends(get_current_user),
         async with httpx.AsyncClient(timeout=60.0, follow_redirects=False) as client:
             response = await client.post(
                 f"{ai_config.base_url}/chat/completions",
-                json={"model": ai_config.model, "messages": messages, "stream": False, "temperature": 0.5, "max_tokens": 1500},
+                json={"model": ai_config.model, "messages": messages, "stream": False, "temperature": 0.4, "max_tokens": 4096},
                 headers={"Authorization": f"Bearer {api_key}"},
             )
         response.raise_for_status()
@@ -354,7 +365,7 @@ async def chat(req: ChatRequest, current_user: User = Depends(get_current_user),
         if not isinstance(answer, str) or not answer.strip():
             raise ValueError("Empty AI answer")
     except httpx.TimeoutException as exc:
-        raise HTTPException(status_code=504, detail="Cú nghĩ hơi lâu. Bạn thử gửi lại nhé.") from exc
+        raise HTTPException(status_code=504, detail="Claude nghĩ hơi lâu. Bạn thử gửi lại nhé.") from exc
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as exc:
         raise HTTPException(status_code=502, detail="Trợ lý AI đang bận. Bạn thử lại sau ít phút.") from exc
     # Some proxies start every reply with their own "[Lwent]" tag.

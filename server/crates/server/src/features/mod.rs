@@ -12,6 +12,7 @@ pub mod backups;
 pub mod courses;
 pub mod exam_schedule;
 pub mod integrations;
+pub mod issue_reports;
 pub mod media;
 pub mod pins;
 pub mod preferences;
@@ -40,6 +41,7 @@ pub fn routes() -> Router<App> {
         .merge(admin::routes())
         .merge(presence::routes())
         .merge(integrations::routes())
+        .merge(issue_reports::routes())
         .merge(answer_suggestions::routes())
         .merge(exam_schedule::routes())
         .merge(pins::routes())

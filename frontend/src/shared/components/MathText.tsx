@@ -1,5 +1,5 @@
 import React from 'react';
-import katex from 'katex';
+import { renderKatexStrictCached } from '../utils/katexCache';
 
 // Imported factorial expressions predate the use of explicit LaTeX delimiters.
 // Match only this small mathematical grammar, leaving ordinary prose untouched.
@@ -22,18 +22,11 @@ function legacyLatex(text: string): string {
 }
 
 function formulaNode(formula: string, original: string, key: string): React.ReactNode {
-  try {
-    const html = katex.renderToString(formula, {
-      throwOnError: true,
-      trust: false,
-      maxExpand: 100,
-      maxSize: 12,
-      output: 'htmlAndMathml',
-    });
+  const html = renderKatexStrictCached(formula, { output: 'htmlAndMathml' });
+  if (html !== null) {
     return <span key={key} className="inline-block max-w-full overflow-x-auto align-middle py-1" dangerouslySetInnerHTML={{ __html: html }} />;
-  } catch {
-    return <React.Fragment key={key}>{original}</React.Fragment>;
   }
+  return <React.Fragment key={key}>{original}</React.Fragment>;
 }
 
 function plainText(text: string, key: string): React.ReactNode {
@@ -49,7 +42,7 @@ function plainText(text: string, key: string): React.ReactNode {
 }
 
 /** Render math as generated KaTeX markup; input HTML remains escaped by React. */
-export const MathText: React.FC<{ text: string }> = ({ text }) => {
+export const MathText: React.FC<{ text: string }> = React.memo(({ text }) => {
   const nodes: React.ReactNode[] = [];
   let offset = 0;
   for (const match of text.matchAll(delimitedFormula)) {
@@ -61,4 +54,4 @@ export const MathText: React.FC<{ text: string }> = ({ text }) => {
   }
   nodes.push(plainText(text.slice(offset), `text-${offset}`));
   return <>{nodes}</>;
-};
+});

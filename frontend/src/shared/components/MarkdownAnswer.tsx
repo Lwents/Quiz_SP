@@ -1,5 +1,5 @@
 import React from 'react';
-import katex from 'katex';
+import { renderKatexCached } from '../utils/katexCache';
 
 type Block =
   | { type: 'paragraph'; text: string }
@@ -90,18 +90,8 @@ function parseBlocks(markdown: string): Block[] {
 
 function renderMath(formula: string): React.ReactNode {
   const normalized = formula.replace(/\\\\([a-zA-Z]+)/g, '\\$1').trim();
-  try {
-    const html = katex.renderToString(normalized, {
-      throwOnError: false,
-      trust: false,
-      strict: 'ignore',
-      maxExpand: 100,
-      maxSize: 12,
-    });
-    return <span className="inline-block max-w-full overflow-x-auto align-middle" dangerouslySetInnerHTML={{ __html: html }} />;
-  } catch {
-    return <code>{formula}</code>;
-  }
+  const html = renderKatexCached(normalized, { strict: 'ignore' });
+  return <span className="inline-block max-w-full overflow-x-auto align-middle" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 function renderInline(text: string): React.ReactNode[] {
@@ -123,7 +113,7 @@ function renderInline(text: string): React.ReactNode[] {
   });
 }
 
-export function MarkdownAnswer({ content }: { content: string }) {
+export const MarkdownAnswer = React.memo(function MarkdownAnswer({ content }: { content: string }) {
   const blocks = parseBlocks(content);
   return <div className="space-y-2 leading-6 [overflow-wrap:anywhere]">
     {blocks.map((block, index) => {
@@ -149,4 +139,4 @@ export function MarkdownAnswer({ content }: { content: string }) {
       return <p key={index}>{renderInline(block.text)}</p>;
     })}
   </div>;
-}
+});

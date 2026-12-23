@@ -5,6 +5,7 @@ import { PresenceTracker } from './features/presence/PresenceTracker';
 import { ToastContainer } from './shared/components/Toast';
 import { PopupAnnouncements } from './features/announcements/PopupAnnouncements';
 import { ChatWidget } from './features/chatbot/ChatWidget';
+import { IssueReportModal } from './features/issue-reports/IssueReportModal';
 import { toast } from './shared/stores/toastStore';
 import { LoginPage } from './features/auth/pages/LoginPage';
 import { useAuthStore } from './shared/stores/authStore';
@@ -219,6 +220,7 @@ const AppFrame: React.FC = () => {
     <ToastContainer />
     <PopupAnnouncements />
     <ChatWidget />
+    <IssueReportModal />
     {!isNetworkLab && !isLogin && !isQuiz && <Navbar />}
     <main data-page-content data-staff={/^\/(teacher|admin)(\/|$)/.test(pathname) || undefined} className={isNetworkLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>
       <Suspense fallback={<PageLoading />}><Outlet /></Suspense>

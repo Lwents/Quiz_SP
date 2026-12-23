@@ -3,16 +3,28 @@ import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../../quizzes/components
 import { LessonOutline } from '../components/LessonOutline';
 import { LessonVideo } from '../components/LessonVideo';
 import { courseLockedInfo } from '../components/CourseUnlockPanel';
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import katex from 'katex';
+import {
+  applyCompletionToCurriculum,
+  fetchCurriculum,
+  fetchLesson,
+  getCachedCurriculum,
+  getCachedLesson,
+  prefetchLesson,
+  updateCachedCompletion,
+} from '../lessonCache';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
 import { apiClient } from '../../../shared/api/client';
 import { resolveMediaUrl } from '../../../shared/api/urls';
+import { renderKatexCached, renderKatexStrictCached } from '../../../shared/utils/katexCache';
 import { QuestionContent } from '../../../shared/components/QuestionContent';
 import { LessonDetail, CourseCurriculum } from '../../../shared/types';
 import { useAuthStore } from '../../../shared/stores/authStore';
+import { useIssueReportStore } from '../../../shared/stores/issueReportStore';
 import { toast } from '../../../shared/stores/toastStore';
+import { consumeLessonTurn } from '../../../shared/motion/pageMotion';
+import { prefersReducedMotion } from '../../../shared/motion/morph';
 import {
   CheckCircle2,
   Clock,
@@ -25,34 +37,422 @@ import {
   Check,
   ExternalLink,
   FileText,
+  Flag,
 } from 'lucide-react';
 
-// Helper to render KaTeX formula safely
+// Helper to render KaTeX formula safely using the shared in-memory cache
 const renderKatexSafe = (formula: string, displayMode: boolean = false): string => {
-  let cleaned = formula.trim();
-  cleaned = cleaned.replace(/\\\\([a-zA-Z]+)/g, '\\$1');
-  try {
-    return katex.renderToString(cleaned, { displayMode, throwOnError: false, trust: false, maxExpand: 100, maxSize: 12 });
-  } catch {
-    return cleaned.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-  }
+  const cleaned = formula.trim().replace(/\\\\([a-zA-Z]+)/g, '\\$1');
+  return renderKatexCached(cleaned, { displayMode });
 };
+
+const renderBareLatexCached = (token: string): string | null => renderKatexStrictCached(token);
+
+// Convert YouTube watch URL to embed URL
+const getEmbedUrl = (url: string | undefined): string | null => {
+  if (!url) return null;
+  if (url.includes('youtube.com/watch?v=')) {
+    const vidId = url.split('v=')[1]?.split('&')[0];
+    return vidId ? `https://www.youtube.com/embed/${vidId}` : null;
+  }
+  if (url.includes('youtu.be/')) {
+    const vidId = url.split('youtu.be/')[1]?.split('?')[0];
+    return vidId ? `https://www.youtube.com/embed/${vidId}` : null;
+  }
+  return url;
+};
+
+// Professional Markdown Parser with KaTeX math, tables, alerts & lists
+const renderLessonMarkdown = (content: string): React.ReactNode[] => {
+  // 1. Extract block math $$...$$ first so multiline math is preserved
+  const blockMathList: string[] = [];
+  const processed = content.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => {
+    const idx = blockMathList.length;
+    blockMathList.push(math.trim());
+    return `__BLOCK_MATH_${idx}__`;
+  });
+
+  const lines = processed.split('\n');
+  const elements: React.ReactNode[] = [];
+  let listItems: { text: string; num?: string }[] = [];
+  let tableRows: string[][] = [];
+  let codeLines: string[] | null = null;
+
+  const renderInline = (text: string): React.ReactNode => {
+    // Split by <br>, code, math, bold, italic, and block math tokens
+    const tokenRegex = /(<br\s*\/?>|__BLOCK_MATH_\d+__|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|`[^`\n]+?`|\$[^$\n]+?\$|\*\*[^*\n]+?\*\*|\*[^*\n]+?\*)/g;
+    const parts = text.split(tokenRegex);
+
+    return parts.map((part, index) => {
+      if (!part) return null;
+
+      const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+      if (link) return <a key={`link-${index}`} href={link[2]} target="_blank" rel="noopener noreferrer" className="text-(--subject) underline hover:text-(--subject-dark)">{link[1]}</a>;
+
+      // 1. <br> tags
+      if (/^<br\s*\/?>$/i.test(part)) {
+        return <br key={`br-${index}`} />;
+      }
+
+      // 2. Block math token embedded in inline text
+      const blockMatch = part.match(/^__BLOCK_MATH_(\d+)__$/);
+      if (blockMatch) {
+        const bIdx = parseInt(blockMatch[1], 10);
+        const math = blockMathList[bIdx] || '';
+        const html = renderKatexSafe(math, true);
+        return (
+          <div
+            key={`bm-inline-${index}`}
+            className="my-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center overflow-x-auto shadow-2xs"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        );
+      }
+
+      // 3. Inline code
+      if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
+        return (
+          <code key={`code-${index}`} className="font-mono text-xs bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded border border-slate-200">
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+
+      // 4. Inline math $...$
+      if (part.startsWith('$') && part.endsWith('$') && part.length >= 2) {
+        const rawMath = part.slice(1, -1);
+        const html = renderKatexSafe(rawMath, false);
+        return (
+          <span
+            key={`math-${index}`}
+            className="inline-block px-1 mx-0.5 text-slate-900 font-medium align-baseline"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        );
+      }
+
+      // 5. Bold **...** (render nested inline elements like math inside bold)
+      if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
+        return (
+          <strong key={`bold-${index}`} className="font-bold text-slate-900">
+            {renderInline(part.slice(2, -2))}
+          </strong>
+        );
+      }
+
+      // 6. Italic *...*
+      if (part.startsWith('*') && part.endsWith('*') && part.length >= 3) {
+        return (
+          <em key={`italic-${index}`} className="italic text-slate-800">
+            {renderInline(part.slice(1, -1))}
+          </em>
+        );
+      }
+
+      // 7. Plain text: check for bare LaTeX commands like \rightarrow, \equiv, \neg, etc.
+      if (part.includes('\\')) {
+        const bareLatexRegex = /(\\[a-zA-Z]+(?:\{[^{}]*\})?)/g;
+        if (bareLatexRegex.test(part)) {
+          const subParts = part.split(bareLatexRegex);
+          return subParts.map((sp, spIdx) => {
+            if (/^\\[a-zA-Z]+/.test(sp)) {
+              const html = renderBareLatexCached(sp);
+              if (html !== null) {
+                return (
+                  <span
+                    key={`latex-${index}-${spIdx}`}
+                    className="inline-block px-0.5 text-slate-900 font-medium align-baseline"
+                    dangerouslySetInnerHTML={{ __html: html }}
+                  />
+                );
+              }
+            }
+            return sp;
+          });
+        }
+      }
+
+      return part;
+    });
+  };
+
+  const flushList = () => {
+    if (listItems.length > 0) {
+      const currentList = [...listItems];
+      listItems = [];
+      elements.push(
+        <ul key={`list-${elements.length}`} className="space-y-2 my-3 pl-1">
+          {currentList.map((item, i) => (
+            <li key={i} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-700 leading-relaxed">
+              {item.num ? (
+                <span className="font-bold text-(--subject) shrink-0 text-sm mt-0.5">{item.num}.</span>
+              ) : (
+                <span className="w-1.5 h-1.5 rounded-full bg-(--subject) mt-2.5 shrink-0"></span>
+              )}
+              <div className="flex-1">{renderInline(item.text)}</div>
+            </li>
+          ))}
+        </ul>
+      );
+    }
+  };
+
+  const flushTable = () => {
+    if (tableRows.length > 0) {
+      const rows = [...tableRows];
+      tableRows = [];
+      const headers = rows[0];
+      const body = rows.slice(1);
+      elements.push(
+        <div key={`tbl-${elements.length}`} className="overflow-x-auto my-4 border border-slate-200 rounded-xl bg-white shadow-2xs">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="bg-slate-50 border-b border-slate-200">
+                {headers.map((h, i) => (
+                  <th key={i} className="py-2.5 px-4 font-bold text-slate-700 text-xs sm:text-sm">
+                    {renderInline(h)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {body.map((r, rIdx) => (
+                <tr key={rIdx} className="hover:bg-slate-50/50 transition">
+                  {r.map((c, cIdx) => (
+                    <td key={cIdx} className="py-2.5 px-4 text-slate-800">
+                      {renderInline(c)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    }
+  };
+
+  // A scrollable box, used to show a document's pages: ":::cuon Title" ... ":::"
+  let box: { title: string; start: number } | null = null;
+  lines.forEach((line, idx) => {
+    const trimmed = line.trim();
+
+    if (!codeLines && trimmed.startsWith(':::')) {
+      flushList();
+      flushTable();
+      if (box) {
+        const { title, start } = box;
+        box = null;
+        const inside = elements.splice(start);
+        elements.push(
+          <section key={`box-${idx}`} className="my-4 overflow-hidden rounded-xl border border-slate-200">
+            {title && <div className="bg-slate-800 px-4 py-2.5 text-xs font-semibold text-white">{title}</div>}
+            <div tabIndex={0} role="region" aria-label={title || 'Tài liệu'} className="max-h-[70vh] overflow-y-auto bg-slate-100 px-3">{inside}</div>
+          </section>
+        );
+      } else if (trimmed.startsWith(':::cuon')) {
+        box = { title: trimmed.slice(':::cuon'.length).trim(), start: elements.length };
+      }
+      return;
+    }
+
+    // A picture on its own line: ![caption](/path or https address)
+    const picture = !codeLines && trimmed.match(/^!\[([^\]]*)\]\(((?:https?:\/\/|\/)[^\s)]+)\)$/);
+    if (picture) {
+      flushList();
+      flushTable();
+      elements.push(
+        <figure key={`img-${idx}`} className="my-4">
+          <a href={picture[2]} target="_blank" rel="noopener noreferrer">
+            <img src={picture[2]} alt={picture[1]} loading="lazy" className="max-w-full rounded-xl border border-slate-200" />
+          </a>
+          {picture[1] && <figcaption className="mt-1.5 text-center text-xs text-slate-500">{picture[1]}</figcaption>}
+        </figure>
+      );
+      return;
+    }
+
+    if (trimmed.startsWith('```')) {
+      flushList();
+      flushTable();
+      if (codeLines) {
+        elements.push(<pre key={`code-${idx}`} className="my-4 overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm leading-6 text-slate-100"><code>{codeLines.join('\n')}</code></pre>);
+        codeLines = null;
+      } else {
+        codeLines = [];
+      }
+      return;
+    }
+    if (codeLines) {
+      codeLines.push(line);
+      return;
+    }
+
+    // Check for markdown table row
+    if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+      flushList();
+      // check if separator row | :-: | :-: |
+      if (/^\|([\s\-:]+\|)+$/.test(trimmed)) {
+        return;
+      }
+      const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
+      tableRows.push(cells);
+      return;
+    }
+    flushTable();
+
+    // Use the same image viewer as quizzes so lesson illustrations can be
+    // opened at full size on phones as well as desktop screens.
+    if (/^!\[[^\]]*\]\((?:https?:\/\/|\/media\/)[^\s)]+\)$/.test(trimmed)) {
+      flushList();
+      elements.push(<QuestionContent key={`image-${idx}`} content={trimmed} />);
+      return;
+    }
+
+    // Check for numbered list e.g. "1. Item" or bullet "- Item"
+    const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
+    if (numMatch) {
+      listItems.push({ num: numMatch[1], text: numMatch[2] });
+      return;
+    }
+    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+      listItems.push({ text: trimmed.slice(2) });
+      return;
+    }
+
+    flushList();
+
+    if (!trimmed) {
+      elements.push(<div key={`sp-${idx}`} className="h-2" />);
+      return;
+    }
+
+    // Check for block math token
+    const matchBlock = trimmed.match(/^__BLOCK_MATH_(\d+)__$/);
+    if (matchBlock) {
+      const blockIdx = parseInt(matchBlock[1], 10);
+      const math = blockMathList[blockIdx] || '';
+      const html = renderKatexSafe(math, true);
+      elements.push(
+        <div
+          key={`bm-${idx}`}
+          className="my-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-center overflow-x-auto shadow-2xs"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      );
+      return;
+    }
+
+    if (trimmed.startsWith('# ')) {
+      elements.push(
+        <h2 key={`h1-${idx}`} className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-6 mb-3 tracking-tight border-b border-slate-100 pb-2">
+          {renderInline(trimmed.slice(2))}
+        </h2>
+      );
+    } else if (trimmed.startsWith('## ')) {
+      elements.push(
+        <h2 key={`h2-${idx}`} className="text-lg sm:text-xl font-bold text-slate-900 mt-5 mb-2.5 tracking-tight flex items-center gap-2">
+          <span className="w-1.5 h-4 bg-(--subject) rounded-full inline-block shrink-0"></span>
+          <span>{renderInline(trimmed.slice(3))}</span>
+        </h2>
+      );
+    } else if (trimmed.startsWith('### ')) {
+      elements.push(
+        <h3 key={`h3-${idx}`} className="text-sm sm:text-base font-bold text-slate-800 mt-4 mb-2">
+          {renderInline(trimmed.slice(4))}
+        </h3>
+      );
+    } else if (trimmed.startsWith('#### ')) {
+      elements.push(
+        <h4 key={`h4-${idx}`} className="text-xs sm:text-sm font-bold text-slate-700 mt-3 mb-1.5 uppercase tracking-wide">
+          {renderInline(trimmed.slice(5))}
+        </h4>
+      );
+    } else if (trimmed.startsWith('> [!NOTE]') || trimmed.startsWith('> [!IMPORTANT]')) {
+      const isNote = trimmed.startsWith('> [!NOTE]');
+      elements.push(
+        <div key={`alert-${idx}`} className={`p-4 rounded-xl my-3 border ${isNote ? 'bg-(--subject-soft) border-(--subject-line) text-(--subject-dark)' : 'bg-amber-50/70 border-amber-200 text-amber-900'}`}>
+          <span className="text-xs font-bold uppercase tracking-wider block mb-1">
+            {isNote ? '💡 Ghi chú cốt lõi' : '⚠️ Chú ý quan trọng'}
+          </span>
+        </div>
+      );
+    } else if (trimmed.startsWith('> ')) {
+      elements.push(
+        <div key={`quote-${idx}`} className="p-3.5 my-2.5 rounded-xl bg-slate-50 border-l-4 border-(--subject) text-slate-700 text-sm italic">
+          {renderInline(trimmed.slice(2))}
+        </div>
+      );
+    } else if (trimmed === '---') {
+      elements.push(<hr key={`hr-${idx}`} className="my-5 border-slate-200" />);
+    } else {
+      elements.push(
+        <p key={`p-${idx}`} className="text-sm sm:text-base text-slate-700 leading-relaxed my-1.5">
+          {renderInline(trimmed)}
+        </p>
+      );
+    }
+  });
+
+  flushList();
+  flushTable();
+  const pendingCode = codeLines as string[] | null;
+  if (pendingCode) elements.push(<pre key="code-last" className="my-4 overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm leading-6 text-slate-100"><code>{pendingCode.join('\n')}</code></pre>);
+  return elements;
+};
+
+/** Mount the heavy PDF iframe after the 310ms lesson turn finishes so PDFium never competes with the GPU slide. */
+const DeferredSlideFrame: React.FC<{ url: string }> = React.memo(({ url }) => {
+  const [ready, setReady] = useState(() => prefersReducedMotion());
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      setReady(true);
+      return;
+    }
+    setReady(false);
+    const timer = window.setTimeout(() => setReady(true), 330);
+    return () => window.clearTimeout(timer);
+  }, [url]);
+
+  if (!ready) {
+    return (
+      <div className="flex h-[72dvh] min-h-96 w-full items-center justify-center bg-slate-50 text-xs font-medium text-slate-400">
+        Đang tải slide bài giảng…
+      </div>
+    );
+  }
+
+  return (
+    <iframe
+      src={`${url}#toolbar=1&navpanes=0`}
+      title="Slide bài giảng"
+      loading="lazy"
+      className="block h-[72dvh] min-h-96 w-full border-0"
+    />
+  );
+});
 
 export const LessonPlayerPage: React.FC = () => {
   const { subjectId, lessonId } = useParams<{ subjectId: string; lessonId: string }>();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const userId = user?.id;
   const isTeacher = user?.role === 'TEACHER';
 
-  const [lesson, setLesson] = useState<LessonDetail | null>(null);
-  const [curriculum, setCurriculum] = useState<CourseCurriculum | null>(null);
+  const [lesson, setLesson] = useState<LessonDetail | null>(() => (lessonId ? getCachedLesson(userId, lessonId) : null));
+  const [curriculum, setCurriculum] = useState<CourseCurriculum | null>(() => (subjectId ? getCachedCurriculum(userId, subjectId) : null));
   const loading = lesson?.id !== lessonId;
   const [failedId, setFailedId] = useState<string | null>(null);
   const [completing, setCompleting] = useState(false);
   const [quizModalOpen, setQuizModalOpen] = useState(false);
   const [selectedQuizForConfirm, setSelectedQuizForConfirm] = useState<ConfirmQuizInfo | null>(null);
+  const paperRef = useRef<HTMLElement>(null);
+  const paperAnimRef = useRef<Animation | null>(null);
+  const lastAnimatedId = useRef<string | null>(null);
 
-  const handleOpenQuizConfirm = (qz: { id: string; title: string; duration_minutes: number; pass_score?: number }) => {
+  const handleOpenQuizConfirm = useCallback((qz: { id: string; title: string; duration_minutes: number; pass_score?: number }) => {
     setSelectedQuizForConfirm({
       id: qz.id,
       title: qz.title,
@@ -60,7 +460,11 @@ export const LessonPlayerPage: React.FC = () => {
       pass_score: qz.pass_score,
     });
     setQuizModalOpen(true);
-  };
+  }, []);
+
+  const handlePrefetchLesson = useCallback((targetLessonId: string) => {
+    prefetchLesson(userId, targetLessonId);
+  }, [userId]);
 
   const handleConfirmStart = () => {
     if (selectedQuizForConfirm) {
@@ -70,26 +474,88 @@ export const LessonPlayerPage: React.FC = () => {
     }
   };
 
+  // Load course curriculum only when switching subjects, never on every lesson turn.
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    if (!lessonId || !subjectId) return;
-    Promise.all([
-      apiClient.get<LessonDetail>(`/lessons/${lessonId}`, { signal }),
-      apiClient.get<CourseCurriculum>(`/lessons/subject/${subjectId}`, { signal }),
-    ]).then(([detail, plan]) => {
-      if (signal.aborted) return;
-      setFailedId(null);
-      setLesson(detail.data);
-      setCurriculum(plan.data);
+    if (!subjectId) return;
+    let active = true;
+    const cached = getCachedCurriculum(userId, subjectId);
+    if (cached) setCurriculum(cached);
+    fetchCurriculum(userId, subjectId).then((plan) => {
+      if (active) setCurriculum(plan);
     }).catch((error) => {
-      if (signal.aborted) return;
+      if (!active) return;
+      const lock = courseLockedInfo(error);
+      if (lock) navigate(`/courses/${lock.subjectId || subjectId}`, { replace: true });
+    });
+    return () => { active = false; };
+  }, [subjectId, userId, navigate]);
+
+  // Load lesson detail from cache immediately if warm, otherwise join or start a single fetch.
+  useEffect(() => {
+    if (!lessonId || !subjectId) return;
+    let active = true;
+    const cached = getCachedLesson(userId, lessonId);
+    if (cached) {
+      setFailedId(null);
+      setLesson(cached);
+      return;
+    }
+    fetchLesson(userId, lessonId).then((detail) => {
+      if (!active) return;
+      setFailedId(null);
+      setLesson(detail);
+    }).catch((error) => {
+      if (!active) return;
       const lock = courseLockedInfo(error);
       if (lock) navigate(`/courses/${lock.subjectId || subjectId}`, { replace: true });
       else setFailedId(lessonId);
     });
-    return () => controller.abort();
-  }, [lessonId, subjectId, navigate]);
+    return () => { active = false; };
+  }, [lessonId, subjectId, userId, navigate]);
+
+  // Warm adjacent lessons during idle time so next/previous clicks render in 0ms.
+  useEffect(() => {
+    if (!lesson) return;
+    const nextId = lesson.next_lesson?.id;
+    const prevId = lesson.prev_lesson?.id;
+    if (!nextId && !prevId) return;
+    const run = () => {
+      prefetchLesson(userId, nextId);
+      prefetchLesson(userId, prevId);
+    };
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void });
+    if (ric.requestIdleCallback) {
+      const id = ric.requestIdleCallback(run, { timeout: 500 });
+      return () => ric.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(run, 150);
+    return () => window.clearTimeout(timer);
+  }, [lesson?.id, lesson?.next_lesson?.id, lesson?.prev_lesson?.id, userId]);
+
+  // GPU-composited slide transition when turning between lessons of the same course.
+  useLayoutEffect(() => {
+    if (!lesson?.id) return;
+    if (lastAnimatedId.current === null) {
+      lastAnimatedId.current = lesson.id;
+      return;
+    }
+    if (lastAnimatedId.current === lesson.id) return;
+    lastAnimatedId.current = lesson.id;
+    const turn = consumeLessonTurn(pathname);
+    if (turn && window.scrollY !== turn.scrollY) {
+      window.scrollTo(0, turn.scrollY);
+    }
+    if (prefersReducedMotion() || !paperRef.current) return;
+    const dir = turn?.dir ?? 1;
+    paperAnimRef.current?.cancel();
+    paperAnimRef.current = paperRef.current.animate(
+      [
+        { opacity: 0.12, transform: `translate3d(${dir * 56}px, 0, 0)` },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      { duration: 310, easing: 'cubic-bezier(0.22, 0.8, 0.24, 1)' },
+    );
+  }, [lesson?.id, pathname]);
 
   const handleToggleComplete = async () => {
     if (!lesson) return;
@@ -98,375 +564,47 @@ export const LessonPlayerPage: React.FC = () => {
       return;
     }
 
-    setCompleting(true);
-    try {
-      const res = await apiClient.post(`/lessons/${lesson.id}/toggle-complete`);
-      setLesson((prev) => prev?.id === lesson.id ? { ...prev, is_completed: res.data.completed } : prev);
+    const targetId = lesson.id;
+    const previous = lesson.is_completed;
+    const optimistic = !previous;
 
-      // Refresh curriculum to update overall progress
-      if (subjectId) {
-        const cRes = await apiClient.get(`/lessons/subject/${subjectId}`);
-        setCurriculum((prev) => prev?.subject_id === subjectId ? cRes.data : prev);
+    setCompleting(true);
+    setLesson((prev) => prev?.id === targetId ? { ...prev, is_completed: optimistic } : prev);
+    setCurriculum((prev) => prev ? applyCompletionToCurriculum(prev, targetId, optimistic) : prev);
+    updateCachedCompletion(userId, subjectId, targetId, optimistic);
+
+    try {
+      const res = await apiClient.post(`/lessons/${targetId}/toggle-complete`);
+      const confirmed = Boolean(res.data.completed);
+      if (confirmed !== optimistic) {
+        setLesson((prev) => prev?.id === targetId ? { ...prev, is_completed: confirmed } : prev);
+        setCurriculum((prev) => prev ? applyCompletionToCurriculum(prev, targetId, confirmed) : prev);
+        updateCachedCompletion(userId, subjectId, targetId, confirmed);
       }
     } catch {
+      setLesson((prev) => prev?.id === targetId ? { ...prev, is_completed: previous } : prev);
+      setCurriculum((prev) => prev ? applyCompletionToCurriculum(prev, targetId, previous) : prev);
+      updateCachedCompletion(userId, subjectId, targetId, previous);
       toast.error('Không thể cập nhật tiến độ học tập', 'Lỗi lưu tiến độ');
     } finally {
       setCompleting(false);
     }
   };
 
-  // Convert YouTube watch URL to embed URL
-  const getEmbedUrl = (url: string | undefined): string | null => {
-    if (!url) return null;
-    if (url.includes('youtube.com/watch?v=')) {
-      const vidId = url.split('v=')[1]?.split('&')[0];
-      return vidId ? `https://www.youtube.com/embed/${vidId}` : null;
-    }
-    if (url.includes('youtu.be/')) {
-      const vidId = url.split('youtu.be/')[1]?.split('?')[0];
-      return vidId ? `https://www.youtube.com/embed/${vidId}` : null;
-    }
-    return url;
-  };
+  const renderedContent = useMemo(
+    () => (lesson ? renderLessonMarkdown(lesson.content) : null),
+    [lesson?.id, lesson?.content],
+  );
 
-  // Professional Markdown Parser with KaTeX math, tables, alerts & lists
-  const renderLessonMarkdown = (content: string) => {
-    // 1. Extract block math $$...$$ first so multiline math is preserved
-    const blockMathList: string[] = [];
-    const processed = content.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => {
-      const idx = blockMathList.length;
-      blockMathList.push(math.trim());
-      return `__BLOCK_MATH_${idx}__`;
-    });
+  const resolvedSlideUrl = useMemo(
+    () => (lesson?.slide_url ? resolveMediaUrl(lesson.slide_url) : null),
+    [lesson?.slide_url],
+  );
 
-    const lines = processed.split('\n');
-    const elements: React.ReactNode[] = [];
-    let listItems: { text: string; num?: string }[] = [];
-    let tableRows: string[][] = [];
-    let codeLines: string[] | null = null;
-
-    const flushList = () => {
-      if (listItems.length > 0) {
-        const currentList = [...listItems];
-        listItems = [];
-        elements.push(
-          <ul key={`list-${elements.length}`} className="space-y-2 my-3 pl-1">
-            {currentList.map((item, i) => (
-              <li key={i} className="flex items-start gap-2.5 text-sm sm:text-base text-slate-700 leading-relaxed">
-                {item.num ? (
-                  <span className="font-bold text-(--subject) shrink-0 text-sm mt-0.5">{item.num}.</span>
-                ) : (
-                  <span className="w-1.5 h-1.5 rounded-full bg-(--subject) mt-2.5 shrink-0"></span>
-                )}
-                <div className="flex-1">{renderInline(item.text)}</div>
-              </li>
-            ))}
-          </ul>
-        );
-      }
-    };
-
-    const flushTable = () => {
-      if (tableRows.length > 0) {
-        const rows = [...tableRows];
-        tableRows = [];
-        const headers = rows[0];
-        const body = rows.slice(1);
-        elements.push(
-          <div key={`tbl-${elements.length}`} className="overflow-x-auto my-4 border border-slate-200 rounded-xl bg-white shadow-2xs">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
-                  {headers.map((h, i) => (
-                    <th key={i} className="py-2.5 px-4 font-bold text-slate-700 text-xs sm:text-sm">
-                      {renderInline(h)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {body.map((r, rIdx) => (
-                  <tr key={rIdx} className="hover:bg-slate-50/50 transition">
-                    {r.map((c, cIdx) => (
-                      <td key={cIdx} className="py-2.5 px-4 text-slate-800">
-                        {renderInline(c)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        );
-      }
-    };
-
-    const renderInline = (text: string): React.ReactNode => {
-      // Split by <br>, code, math, bold, italic, and block math tokens
-      const tokenRegex = /(<br\s*\/?>|__BLOCK_MATH_\d+__|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|`[^`\n]+?`|\$[^$\n]+?\$|\*\*[^*\n]+?\*\*|\*[^*\n]+?\*)/g;
-      const parts = text.split(tokenRegex);
-
-      return parts.map((part, index) => {
-        if (!part) return null;
-
-        const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
-        if (link) return <a key={`link-${index}`} href={link[2]} target="_blank" rel="noopener noreferrer" className="text-(--subject) underline hover:text-(--subject-dark)">{link[1]}</a>;
-
-        // 1. <br> tags
-        if (/^<br\s*\/?>$/i.test(part)) {
-          return <br key={`br-${index}`} />;
-        }
-
-        // 2. Block math token embedded in inline text
-        const blockMatch = part.match(/^__BLOCK_MATH_(\d+)__$/);
-        if (blockMatch) {
-          const bIdx = parseInt(blockMatch[1], 10);
-          const math = blockMathList[bIdx] || '';
-          const html = renderKatexSafe(math, true);
-          return (
-            <div
-              key={`bm-inline-${index}`}
-              className="my-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-center overflow-x-auto shadow-2xs"
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
-          );
-        }
-
-        // 3. Inline code
-        if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
-          return (
-            <code key={`code-${index}`} className="font-mono text-xs bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded border border-slate-200">
-              {part.slice(1, -1)}
-            </code>
-          );
-        }
-
-        // 4. Inline math $...$
-        if (part.startsWith('$') && part.endsWith('$') && part.length >= 2) {
-          const rawMath = part.slice(1, -1);
-          const html = renderKatexSafe(rawMath, false);
-          return (
-            <span
-              key={`math-${index}`}
-              className="inline-block px-1 mx-0.5 text-slate-900 font-medium align-baseline"
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
-          );
-        }
-
-        // 5. Bold **...** (render nested inline elements like math inside bold)
-        if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-          return (
-            <strong key={`bold-${index}`} className="font-bold text-slate-900">
-              {renderInline(part.slice(2, -2))}
-            </strong>
-          );
-        }
-
-        // 6. Italic *...*
-        if (part.startsWith('*') && part.endsWith('*') && part.length >= 3) {
-          return (
-            <em key={`italic-${index}`} className="italic text-slate-800">
-              {renderInline(part.slice(1, -1))}
-            </em>
-          );
-        }
-
-        // 7. Plain text: check for bare LaTeX commands like \rightarrow, \equiv, \neg, etc.
-        const bareLatexRegex = /(\\[a-zA-Z]+(?:\{[^{}]*\})?)/g;
-        if (bareLatexRegex.test(part)) {
-          const subParts = part.split(bareLatexRegex);
-          return subParts.map((sp, spIdx) => {
-            if (/^\\[a-zA-Z]+/.test(sp)) {
-              try {
-                const html = katex.renderToString(sp, { throwOnError: true, trust: false, maxExpand: 100, maxSize: 12 });
-                return (
-                  <span
-                    key={`latex-${index}-${spIdx}`}
-                    className="inline-block px-0.5 text-slate-900 font-medium align-baseline"
-                    dangerouslySetInnerHTML={{ __html: html }}
-                  />
-                );
-              } catch {
-                return sp;
-              }
-            }
-            return sp;
-          });
-        }
-
-        return part;
-      });
-    };
-
-    // A scrollable box, used to show a document's pages: ":::cuon Title" ... ":::"
-    let box: { title: string; start: number } | null = null;
-    lines.forEach((line, idx) => {
-      const trimmed = line.trim();
-
-      if (!codeLines && trimmed.startsWith(':::')) {
-        flushList();
-        flushTable();
-        if (box) {
-          const { title, start } = box;
-          box = null;
-          const inside = elements.splice(start);
-          elements.push(
-            <section key={`box-${idx}`} className="my-4 overflow-hidden rounded-xl border border-slate-200">
-              {title && <div className="bg-slate-800 px-4 py-2.5 text-xs font-semibold text-white">{title}</div>}
-              <div tabIndex={0} role="region" aria-label={title || 'Tài liệu'} className="max-h-[70vh] overflow-y-auto bg-slate-100 px-3">{inside}</div>
-            </section>
-          );
-        } else if (trimmed.startsWith(':::cuon')) {
-          box = { title: trimmed.slice(':::cuon'.length).trim(), start: elements.length };
-        }
-        return;
-      }
-
-      // A picture on its own line: ![caption](/path or https address)
-      const picture = !codeLines && trimmed.match(/^!\[([^\]]*)\]\(((?:https?:\/\/|\/)[^\s)]+)\)$/);
-      if (picture) {
-        flushList();
-        flushTable();
-        elements.push(
-          <figure key={`img-${idx}`} className="my-4">
-            <a href={picture[2]} target="_blank" rel="noopener noreferrer">
-              <img src={picture[2]} alt={picture[1]} loading="lazy" className="max-w-full rounded-xl border border-slate-200" />
-            </a>
-            {picture[1] && <figcaption className="mt-1.5 text-center text-xs text-slate-500">{picture[1]}</figcaption>}
-          </figure>
-        );
-        return;
-      }
-
-      if (trimmed.startsWith('```')) {
-        flushList();
-        flushTable();
-        if (codeLines) {
-          elements.push(<pre key={`code-${idx}`} className="my-4 overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm leading-6 text-slate-100"><code>{codeLines.join('\n')}</code></pre>);
-          codeLines = null;
-        } else {
-          codeLines = [];
-        }
-        return;
-      }
-      if (codeLines) {
-        codeLines.push(line);
-        return;
-      }
-
-      // Check for markdown table row
-      if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
-        flushList();
-        // check if separator row | :-: | :-: |
-        if (/^\|([\s\-:]+\|)+$/.test(trimmed)) {
-          return;
-        }
-        const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
-        tableRows.push(cells);
-        return;
-      }
-      flushTable();
-
-      // Use the same image viewer as quizzes so lesson illustrations can be
-      // opened at full size on phones as well as desktop screens.
-      if (/^!\[[^\]]*\]\((?:https?:\/\/|\/media\/)[^\s)]+\)$/.test(trimmed)) {
-        flushList();
-        elements.push(<QuestionContent key={`image-${idx}`} content={trimmed} />);
-        return;
-      }
-
-      // Check for numbered list e.g. "1. Item" or bullet "- Item"
-      const numMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
-      if (numMatch) {
-        listItems.push({ num: numMatch[1], text: numMatch[2] });
-        return;
-      }
-      if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-        listItems.push({ text: trimmed.slice(2) });
-        return;
-      }
-
-      flushList();
-
-      if (!trimmed) {
-        elements.push(<div key={`sp-${idx}`} className="h-2" />);
-        return;
-      }
-
-      // Check for block math token
-      const matchBlock = trimmed.match(/^__BLOCK_MATH_(\d+)__$/);
-      if (matchBlock) {
-        const blockIdx = parseInt(matchBlock[1], 10);
-        const math = blockMathList[blockIdx] || '';
-        const html = renderKatexSafe(math, true);
-        elements.push(
-          <div
-            key={`bm-${idx}`}
-            className="my-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-center overflow-x-auto shadow-2xs"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        );
-        return;
-      }
-
-      if (trimmed.startsWith('# ')) {
-        elements.push(
-          <h2 key={`h1-${idx}`} className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-6 mb-3 tracking-tight border-b border-slate-100 pb-2">
-            {renderInline(trimmed.slice(2))}
-          </h2>
-        );
-      } else if (trimmed.startsWith('## ')) {
-        elements.push(
-          <h2 key={`h2-${idx}`} className="text-lg sm:text-xl font-bold text-slate-900 mt-5 mb-2.5 tracking-tight flex items-center gap-2">
-            <span className="w-1.5 h-4 bg-(--subject) rounded-full inline-block shrink-0"></span>
-            <span>{renderInline(trimmed.slice(3))}</span>
-          </h2>
-        );
-      } else if (trimmed.startsWith('### ')) {
-        elements.push(
-          <h3 key={`h3-${idx}`} className="text-sm sm:text-base font-bold text-slate-800 mt-4 mb-2">
-            {renderInline(trimmed.slice(4))}
-          </h3>
-        );
-      } else if (trimmed.startsWith('#### ')) {
-        elements.push(
-          <h4 key={`h4-${idx}`} className="text-xs sm:text-sm font-bold text-slate-700 mt-3 mb-1.5 uppercase tracking-wide">
-            {renderInline(trimmed.slice(5))}
-          </h4>
-        );
-      } else if (trimmed.startsWith('> [!NOTE]') || trimmed.startsWith('> [!IMPORTANT]')) {
-        const isNote = trimmed.startsWith('> [!NOTE]');
-        elements.push(
-          <div key={`alert-${idx}`} className={`p-4 rounded-xl my-3 border ${isNote ? 'bg-(--subject-soft) border-(--subject-line) text-(--subject-dark)' : 'bg-amber-50/70 border-amber-200 text-amber-900'}`}>
-            <span className="text-xs font-bold uppercase tracking-wider block mb-1">
-              {isNote ? '💡 Ghi chú cốt lõi' : '⚠️ Chú ý quan trọng'}
-            </span>
-          </div>
-        );
-      } else if (trimmed.startsWith('> ')) {
-        elements.push(
-          <div key={`quote-${idx}`} className="p-3.5 my-2.5 rounded-xl bg-slate-50 border-l-4 border-(--subject) text-slate-700 text-sm italic">
-            {renderInline(trimmed.slice(2))}
-          </div>
-        );
-      } else if (trimmed === '---') {
-        elements.push(<hr key={`hr-${idx}`} className="my-5 border-slate-200" />);
-      } else {
-        elements.push(
-          <p key={`p-${idx}`} className="text-sm sm:text-base text-slate-700 leading-relaxed my-1.5">
-            {renderInline(trimmed)}
-          </p>
-        );
-      }
-    });
-
-    flushList();
-    flushTable();
-    const pendingCode = codeLines as string[] | null;
-    if (pendingCode) elements.push(<pre key="code-last" className="my-4 overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm leading-6 text-slate-100"><code>{pendingCode.join('\n')}</code></pre>);
-    return elements;
-  };
+  const themeStyle = useMemo(
+    () => (curriculum ? subjectStyle(curriculum.subject_name, curriculum.subject_code) : undefined),
+    [curriculum?.subject_name, curriculum?.subject_code],
+  );
 
   if (failedId === lessonId) return (
     <div role="alert" className="mx-auto max-w-xl space-y-4 py-16 text-center">
@@ -490,8 +628,7 @@ export const LessonPlayerPage: React.FC = () => {
   const embedVideoUrl = getEmbedUrl(lesson.video_url);
 
   return (
-    <div className="subject-theme"
-      style={subjectStyle(curriculum.subject_name, curriculum.subject_code)}>
+    <div className="subject-theme" style={themeStyle}>
       {/* Thanh quản lý cho quản trị viên và giáo viên của môn */}
       {isTeacher && (
         <div className="bg-slate-900 text-white px-4 py-2.5 border-b border-indigo-500/30 shadow-xs">
@@ -516,8 +653,13 @@ export const LessonPlayerPage: React.FC = () => {
       )}
 
       <div className="lesson-layout">
-        <LessonOutline course={curriculum} lessonId={lesson.id} onQuiz={handleOpenQuizConfirm} />
-        <article key={lesson.id} data-page-loading={loading || undefined} aria-busy={loading}
+        <LessonOutline
+          course={curriculum}
+          lessonId={lessonId ?? lesson.id}
+          onQuiz={handleOpenQuizConfirm}
+          onPrefetch={handlePrefetchLesson}
+        />
+        <article ref={paperRef} data-page-loading={loading || undefined} aria-busy={loading}
           className="lesson-paper min-w-0 space-y-6 rounded-[24px] border border-slate-200 bg-white p-5 sm:p-8 lg:p-9">
           <header className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
@@ -562,28 +704,24 @@ export const LessonPlayerPage: React.FC = () => {
             </div>
           ))}
 
-          {lesson.slide_url && (
+          {resolvedSlideUrl && (
             <section className="overflow-hidden rounded-2xl border border-slate-200">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
                 <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
                   <FileText className="size-5 text-(--subject)" /> Slide bài giảng
                 </h2>
-                <a href={resolveMediaUrl(lesson.slide_url)} target="_blank" rel="noopener noreferrer"
+                <a href={resolvedSlideUrl} target="_blank" rel="noopener noreferrer"
                   className="inline-flex min-h-10 items-center gap-2 rounded-full bg-(--subject) px-4 text-sm font-bold text-white hover:bg-(--subject-dark)">
                   Mở PDF <ExternalLink className="size-4" />
                 </a>
               </div>
-              <iframe
-                src={`${resolveMediaUrl(lesson.slide_url)}#toolbar=1&navpanes=0`}
-                title="Slide bài giảng"
-                className="block h-[72dvh] min-h-96 w-full border-0"
-              ></iframe>
+              <DeferredSlideFrame url={resolvedSlideUrl} />
             </section>
           )}
 
           {/* Lecture Theory Content */}
           <article className="lesson-text max-w-none border-t border-slate-100 pt-5 text-slate-800">
-            {renderLessonMarkdown(lesson.content)}
+            {renderedContent}
           </article>
 
           {/* Củng cố kiến thức: Bài thi trắc nghiệm (nếu có) */}
@@ -614,33 +752,50 @@ export const LessonPlayerPage: React.FC = () => {
 
           {/* Bottom Actions & Prev/Next Navigation */}
           <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={handleToggleComplete}
-              disabled={completing || loading}
-              className={`w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-xs ${
-                lesson.is_completed
-                  ? 'bg-(--subject-soft) text-(--subject-dark) hover:bg-(--subject-line)'
-                  : 'bg-(--subject) hover:bg-(--subject-dark) text-white'
-              }`}
-            >
-              {lesson.is_completed ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Đã học xong bài này</span>
-                </>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>Đánh dấu hoàn thành bài học</span>
-                </>
-              )}
-            </button>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+              <button
+                type="button"
+                onClick={handleToggleComplete}
+                disabled={completing || loading}
+                className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-xs ${
+                  lesson.is_completed
+                    ? 'bg-(--subject-soft) text-(--subject-dark) hover:bg-(--subject-line)'
+                    : 'bg-(--subject) hover:bg-(--subject-dark) text-white'
+                }`}
+              >
+                {lesson.is_completed ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Đã học xong bài này</span>
+                  </>
+                ) : (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Đánh dấu hoàn thành bài học</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => useIssueReportStore.getState().openReport({
+                  category: 'display',
+                  contextLabel: `${curriculum.subject_name} · ${lesson.title}`,
+                  lessonId: lesson.id,
+                })}
+                title="Báo lỗi bài học này"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+              >
+                <Flag className="size-3.5" />
+                <span>Báo lỗi</span>
+              </button>
+            </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
               {lesson.prev_lesson ? (
                 <Link
                   to={`/courses/${subjectId}/lessons/${lesson.prev_lesson.id}`}
+                  onPointerEnter={() => handlePrefetchLesson(lesson.prev_lesson!.id)}
+                  onFocus={() => handlePrefetchLesson(lesson.prev_lesson!.id)}
                   className="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm rounded-xl transition flex items-center gap-1.5"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -653,6 +808,8 @@ export const LessonPlayerPage: React.FC = () => {
               {lesson.next_lesson ? (
                 <Link
                   to={`/courses/${subjectId}/lessons/${lesson.next_lesson.id}`}
+                  onPointerEnter={() => handlePrefetchLesson(lesson.next_lesson!.id)}
+                  onFocus={() => handlePrefetchLesson(lesson.next_lesson!.id)}
                   className="px-5 py-2.5 bg-(--subject) hover:bg-(--subject-dark) text-white font-bold text-xs sm:text-sm rounded-full transition flex items-center gap-1.5 shadow-xs"
                 >
                   <span>Bài tiếp theo</span>

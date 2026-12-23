@@ -1,7 +1,8 @@
 import { ResultHero } from '../components/ResultHero';
 import { fetchPinnedIds, setPin } from '../../pins/api';
 import { toast } from '../../../shared/stores/toastStore';
-import React, { useState, useEffect } from 'react';
+import { useIssueReportStore } from '../../../shared/stores/issueReportStore';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
 import { MathText } from '../../../shared/components/MathText';
@@ -14,6 +15,7 @@ import {
   XCircle,
   ArrowLeft,
   Bookmark,
+  Flag,
 } from 'lucide-react';
 
 interface AnswerReviewSummaryProps {
@@ -21,7 +23,7 @@ interface AnswerReviewSummaryProps {
   isCorrect: boolean;
 }
 
-const AnswerReviewSummary: React.FC<AnswerReviewSummaryProps> = ({ rev, isCorrect }) => {
+const AnswerReviewSummary: React.FC<AnswerReviewSummaryProps> = React.memo(({ rev, isCorrect }) => {
   const qType = rev.question?.type;
   const config = rev.question?.config || {};
 
@@ -210,7 +212,7 @@ const AnswerReviewSummary: React.FC<AnswerReviewSummaryProps> = ({ rev, isCorrec
       )}
     </div>
   );
-};
+});
 
 export const ResultPage: React.FC = () => {
   const { attemptId } = useParams<{ attemptId: string }>();
@@ -252,6 +254,13 @@ export const ResultPage: React.FC = () => {
     });
   };
 
+  const reviews = useMemo(() => result?.questions_review || [], [result?.questions_review]);
+  const reviewNumberById = useMemo(() => {
+    const map = new Map<string, number>();
+    reviews.forEach((item, index) => map.set(item.question.id, index + 1));
+    return map;
+  }, [reviews]);
+
   if (loading || !result) {
     return (
       <div data-page-loading className="min-h-screen flex items-center justify-center bg-white">
@@ -263,7 +272,6 @@ export const ResultPage: React.FC = () => {
     );
   }
 
-  const reviews = result.questions_review || [];
   const hasAnswer = (answer: unknown): boolean => {
     if (answer === null || answer === undefined) return false;
     if (typeof answer === 'string') return answer.trim().length > 0;
@@ -370,8 +378,22 @@ export const ResultPage: React.FC = () => {
                 >
                   {/* Question Header Status */}
                   <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                    <span className="font-bold text-sm text-slate-800">Câu {reviews.findIndex((item) => item.question.id === qId) + 1}</span>
+                    <span className="font-bold text-sm text-slate-800">Câu {reviewNumberById.get(qId) ?? 0}</span>
                     <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => useIssueReportStore.getState().openReport({
+                          category: 'wrong_answer',
+                          contextLabel: `Câu ${reviewNumberById.get(qId) ?? 0} · ${result.quiz_title}`,
+                          questionId: qId,
+                          quizId: result.quiz_id,
+                        })}
+                        aria-label="Báo lỗi câu này"
+                        title="Báo lỗi câu này"
+                        className="rounded-lg p-1.5 cursor-pointer text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Flag className="w-4 h-4" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => togglePin(qId)}

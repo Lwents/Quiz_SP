@@ -23,12 +23,16 @@ export function watchExits() {
     if (prefersReducedMotion() || morphRunning() || growingArt() || document.documentElement.dataset.way || document.hidden) return;
     for (const record of records) {
       for (const node of record.removedNodes) {
-        if (!(node instanceof HTMLElement) || node.classList.contains('exit-ghost') || !node.matches(LEAVES) || !record.target.isConnected) continue;
+        if (!(node instanceof HTMLElement)) continue;
+        if (!node.hasAttribute('data-exit') && !node.classList.contains('animate-in') && !node.classList.contains('fixed')) continue;
+        if (node.classList.contains('exit-ghost') || !node.matches(LEAVES) || !record.target.isConnected) continue;
         const ghost = node.cloneNode(true) as HTMLElement;
         ghost.classList.add('exit-ghost');
         ghost.setAttribute('inert', '');
         ghost.setAttribute('aria-hidden', 'true');
-        [ghost, ...ghost.querySelectorAll('[id]')].forEach((element) => element.removeAttribute('id'));
+        [ghost, ...ghost.querySelectorAll('[id]')].forEach((element) => {
+          if (element instanceof HTMLElement) element.removeAttribute('id');
+        });
         record.target.appendChild(ghost);
         const trigger = node.dataset.returnTo && document.getElementById(node.dataset.returnTo);
         if (trigger && trigger.getClientRects().length) {

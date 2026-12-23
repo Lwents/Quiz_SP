@@ -63,7 +63,7 @@ const QuestionImage: React.FC<{ src: string; alt: string }> = ({ src, alt }) => 
 };
 
 /** Render text and illustrations without accepting unsafe HTML. */
-export const QuestionContent: React.FC<QuestionContentProps> = ({ content, imageUrl, className = '' }) => {
+export const QuestionContent: React.FC<QuestionContentProps> = React.memo(({ content, imageUrl, className = '' }) => {
   const children: React.ReactNode[] = [];
   const hasConfigImage = Boolean(imageUrl && resolveMediaUrl(imageUrl));
   const text = hasConfigImage ? content.replace(MARKDOWN_IMAGE, '') : content;
@@ -78,4 +78,4 @@ export const QuestionContent: React.FC<QuestionContentProps> = ({ content, image
   if (lastIndex < text.length) children.push(<span key={`text-${lastIndex}`} className="whitespace-pre-wrap"><MathText text={text.slice(lastIndex)} /></span>);
   if (hasConfigImage) children.push(<QuestionImage key={imageUrl} src={imageUrl!} alt="Hình minh họa câu hỏi" />);
   return <div className={`min-w-0 max-w-full [overflow-wrap:anywhere] ${className}`}>{children}</div>;
-};
+});

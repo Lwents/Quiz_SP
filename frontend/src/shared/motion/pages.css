@@ -2,8 +2,24 @@
 
 /* ---- From page to page (see pageMotion.ts) ---- */
 html[data-way] [data-app-nav] { view-transition-name: app-nav; }
-html[data-way] .tab-bar { view-transition-name: tab-bar; }
+html[data-way] .tab-bar {
+  view-transition-name: tab-bar;
+  background: #ffffffd9;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px #ffffffb0;
+}
 ::view-transition-group(app-nav), ::view-transition-group(tab-bar) { z-index: 5; }
+::view-transition-group(tab-bar) {
+  border-radius: 32px;
+  overflow: hidden;
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: 0 10px 30px #0f172a33;
+}
+::view-transition-image-pair(tab-bar) { isolation: auto; border-radius: 32px; overflow: hidden; }
+::view-transition-old(tab-bar) { display: none; }
+::view-transition-new(tab-bar) { animation: none; mix-blend-mode: normal; }
 html[data-way]::view-transition-old(root), html[data-way]::view-transition-new(root) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1); animation-fill-mode: both; mix-blend-mode: normal; }
 html[data-way='forward']::view-transition-old(root) { animation-name: page-sink; }
 html[data-way='forward']::view-transition-new(root) { animation-name: page-up; }
@@ -69,8 +85,8 @@ html[data-reader='turn']::view-transition-new(root) { animation-duration: 310ms;
 }
 @keyframes return-to-trigger {
   from { opacity: 1; transform: none; }
-  65% { opacity: .95; }
-  to { opacity: 0; transform: translate(var(--return-x), var(--return-y)) scale(.035); }
+  55% { opacity: .75; }
+  to { opacity: 0; transform: translate(var(--return-x), var(--return-y)) scale(.05); }
 }
 
 /* Capture the page behind the confirmation, then reverse the same path on exit. */
