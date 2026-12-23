@@ -77,7 +77,8 @@ export const CourseListPage: React.FC = () => {
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <HomeHero name={user?.full_name} courses={Object.values(courses)}
         exam={exams === null || loading ? undefined : exams.find((exam) => !exam.studied) ?? null}
-        note={isTeacher ? 'Các môn đang mở trên hệ thống, đúng như học viên nhìn thấy.' : undefined} />
+        note={isTeacher ? 'Các môn đang mở trên hệ thống, đúng như học viên nhìn thấy.' : undefined}
+        onPick={(course) => setOpened(subjects.find((subject) => subject.id === course.subject_id) ?? null)} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">Môn học</h2>

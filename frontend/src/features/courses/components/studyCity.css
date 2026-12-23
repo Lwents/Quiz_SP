@@ -1,0 +1,74 @@
+/* The welcome banner: a city that lights up lesson by lesson, under the sky of the current hour. */
+.city-sky {
+  --wall: #14296b; --glass: #ffffff47; --ground: #0f2a6b; --tree: #2f9e78; --trunk: #1b4a5c;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 28px;
+  color: #fff;
+  background: linear-gradient(var(--fall, 172deg), var(--from), var(--via) 46%, var(--to));
+}
+.city-sky[data-hour='dawn'] { --from: #21397a; --via: #57529d; --to: #f4ac98; --wall: #2b2a63; --ground: #2a2a5e; --tree: #3d7f86; --trunk: #2c3560; }
+.city-sky[data-hour='day'] { --from: #1743cf; --via: #1f5ae6; --to: #7cbcff; }
+.city-sky[data-hour='dusk'] { --from: #35205f; --via: #7d2f6b; --to: #f59a5c; --wall: #2f1c4f; --ground: #2a1a47; --tree: #4d4a6f; --trunk: #2f1c4f; }
+.city-sky[data-hour='night'] { --from: #0b1433; --via: #14245c; --to: #2f4596; --wall: #0d1738; --glass: #a9bdf538; --ground: #0a1230; --tree: #1d3b5c; --trunk: #0d1738; }
+.city-sky::after { content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: 14px; background: var(--ground); }
+
+/* Sun by day, moon by night; --at runs from rise (0) to set (1). */
+.city-orb {
+  position: absolute;
+  z-index: -2;
+  left: calc(50% + var(--at) * 40%);
+  top: calc(12% + (var(--at) - 0.5) * (var(--at) - 0.5) * 130%);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #fff3cf;
+  box-shadow: 0 0 0 16px #fff3cf24, 0 0 0 38px #fff3cf14, 0 0 70px 24px #ffdf9a55;
+  animation: city-orb 1100ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+.city-sky[data-hour='night'] .city-orb { width: 46px; height: 46px; background: radial-gradient(circle at 34% 38%, #cdd6ef 0 5px, transparent 6px), radial-gradient(circle at 64% 62%, #cdd6ef 0 7px, transparent 8px), radial-gradient(circle at 66% 26%, #cdd6ef 0 3px, transparent 4px), #eef2ff; box-shadow: 0 0 0 14px #eef2ff12, 0 0 60px 16px #b9c8ff38; }
+/* On narrow screens the text fills the sky, so the orb stays low behind the roofs. */
+@media (max-width: 1023px) {
+  .city-sky .city-orb, .city-sky[data-hour='night'] .city-orb { top: auto; bottom: calc(142px - (var(--at) - 0.5) * (var(--at) - 0.5) * 110px); left: calc(58% + var(--at) * 26%); width: 36px; height: 36px; }
+  .city-cloud { display: none; }
+}
+@keyframes city-orb { from { opacity: 0; transform: translateY(70px); } }
+
+.city-cloud { position: absolute; z-index: -2; width: 96px; height: 24px; border-radius: 20px; background: #fff; opacity: 0.24; animation: city-cloud 26s ease-in-out infinite alternate; }
+.city-cloud::before { content: ''; position: absolute; left: 24px; bottom: 9px; width: 40px; height: 28px; border-radius: 20px 20px 8px 8px; background: #fff; }
+.city-cloud:nth-of-type(2n) { scale: 0.7; animation-duration: 34s; animation-direction: alternate-reverse; }
+@keyframes city-cloud { to { transform: translateX(46px); } }
+.city-star { position: absolute; z-index: -2; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: city-star 2.6s calc(var(--i) * -370ms) ease-in-out infinite alternate; }
+@keyframes city-star { from { opacity: 0.25; } to { opacity: 0.95; } }
+
+.city { display: block; width: 100%; height: 100%; overflow: visible; }
+.city-building { cursor: pointer; transition: transform 320ms cubic-bezier(0.3, 1.4, 0.5, 1); animation: city-rise 760ms calc(var(--i) * 70ms) cubic-bezier(0.2, 1.05, 0.35, 1) backwards; }
+@keyframes city-rise { from { transform: translateY(110%); } }
+.city-wall { fill: color-mix(in srgb, var(--subject) 52%, var(--wall)); }
+.city-shade { fill: #050b2433; }
+.city-trim { fill: color-mix(in srgb, var(--subject) 34%, var(--wall)); }
+.city-mast { fill: none; stroke: color-mix(in srgb, var(--subject) 34%, var(--wall)); stroke-width: 2.4; stroke-linecap: round; }
+.city-beacon { fill: #ff7b6b; animation: city-star 1.4s ease-in-out infinite alternate; }
+.city-door { fill: #060d2b73; }
+.city-glass { fill: var(--glass); }
+.city-light { animation: city-light 420ms calc(780ms + var(--i) * 70ms + var(--n) * 55ms) ease-out backwards; }
+@keyframes city-light { from { opacity: 0; } 55% { opacity: 1; } 70% { opacity: 0.45; } }
+.city-tail { transform-box: fill-box; transform-origin: 0 0; animation: city-tail 2.8s ease-in-out infinite alternate; }
+@keyframes city-tail { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+.city-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: city-blink 4.6s infinite; }
+@keyframes city-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+.city-tree { fill: var(--tree); transform-box: fill-box; transform-origin: 50% 100%; animation: city-tree 3.6s calc(var(--i) * -1.7s) ease-in-out infinite alternate; }
+@keyframes city-tree { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
+.city-trunk { stroke: var(--trunk); stroke-width: 4; stroke-linecap: round; }
+@media (hover: hover) { .city-building:hover { transform: translateY(-7px); } }
+
+.city-view { height: 190px; margin: 4px 16px 0; padding-bottom: 12px; }
+@media (min-width: 1024px) {
+  .city-sky { --fall: 100deg; }
+  .city-view { position: absolute; inset: 26px 34px 12px auto; width: 50%; height: auto; margin: 0; padding: 0; }
+  .city { position: absolute; inset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-sky *, .city-sky *::before { animation: none; transition: none; }
+}
