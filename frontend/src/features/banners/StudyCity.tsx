@@ -1,7 +1,29 @@
 import './studyCity.css';
 import type { CSSProperties } from 'react';
-import { subjectLook } from '../../../shared/components/SubjectArt';
-import type { CourseCurriculum } from '../../../shared/types';
+import type { BannerCourse } from './progress';
+
+const HOURS = [[5, 'dawn'], [8, 'day'], [17, 'dusk'], [18.5, 'night']] as const;
+
+/** The sky outside right now. `at` is how far the sun or the moon has travelled. */
+export function skyNow() {
+  const now = new Date();
+  const time = now.getHours() + now.getMinutes() / 60;
+  const hour = ([...HOURS].reverse().find(([from]) => time >= from) ?? HOURS[HOURS.length - 1])[1];
+  return { hour, at: hour === 'night' ? ((time - 18.5 + 24) % 24) / 10.5 : (time - 5) / 13.5 };
+}
+
+const STARS = [[8, 12], [21, 78], [34, 9], [44, 30], [52, 14], [61, 34], [68, 10], [77, 22], [85, 8], [93, 28], [97, 12]];
+
+export function Sky({ hour, at }: ReturnType<typeof skyNow>) {
+  return (
+    <>
+      <span className="city-orb" style={{ '--at': at } as CSSProperties} />
+      {hour === 'night'
+        ? STARS.map(([left, top], index) => <i key={left} className="city-star" style={{ left: `${left}%`, top: `${top}%`, '--i': index } as CSSProperties} />)
+        : [[56, 16], [82, 30]].map(([left, top]) => <i key={left} className="city-cloud" style={{ left: `${left}%`, top: `${top}%` }} />)}
+    </>
+  );
+}
 
 const CELL = { width: 19, height: 23 };
 const PAD = 9;
@@ -11,12 +33,12 @@ const ROOF = 62;
 /** Trees and lamps need a little room on both sides. */
 const EDGE = 34;
 
-type Building = { course: CourseCurriculum; done: boolean[]; columns: number; width: number; height: number };
+type Building = { course: BannerCourse; columns: number; width: number; height: number };
 
-function plan(course: CourseCurriculum, allLit: boolean): Building {
-  const done = course.topics.flatMap((topic) => topic.lessons ?? []).map((lesson) => allLit || !!lesson.is_completed);
-  const columns = Math.max(2, Math.round(Math.sqrt(done.length * 0.8)));
-  return { course, done, columns, width: columns * CELL.width + PAD * 2, height: Math.ceil(done.length / columns) * CELL.height + BASE + PAD };
+function plan(course: BannerCourse): Building {
+  const lessons = course.lessons.length;
+  const columns = Math.max(2, Math.round(Math.sqrt(lessons * 0.8)));
+  return { course, columns, width: columns * CELL.width + PAD * 2, height: Math.ceil(lessons / columns) * CELL.height + BASE + PAD };
 }
 
 /** Tallest in the middle and lower ones to both sides, like a real skyline. */
@@ -46,13 +68,12 @@ const Cat = ({ x }: { x: number }) => (
 );
 
 /** Every course is a building and every lesson a window that lights up once it is finished. Decoration: the cards below hold the same facts. */
-export function StudyCity({ courses, allLit = false, onHover, onPick }: {
-  courses: CourseCurriculum[];
-  allLit?: boolean;
-  onHover: (course: CourseCurriculum | null) => void;
-  onPick: (course: CourseCurriculum) => void;
+export function StudyCity({ courses, onHover, onPick }: {
+  courses: BannerCourse[];
+  onHover?: (course: BannerCourse | null) => void;
+  onPick?: (course: BannerCourse) => void;
 }) {
-  const row = skyline(courses.filter((course) => course.total_lessons > 0).map((course) => plan(course, allLit)));
+  const row = skyline(courses.map(plan));
   if (row.length === 0) return null;
   const width = row.reduce((sum, building) => sum + building.width, GAP * (row.length - 1)) + EDGE * 2;
   const height = Math.max(...row.map((building) => building.height)) + ROOF;
@@ -60,22 +81,21 @@ export function StudyCity({ courses, allLit = false, onHover, onPick }: {
   let x = EDGE;
 
   return (
-    <svg className="city" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <div className="city-view"><svg className="city" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
       {row.map((building, index) => {
         const left = x;
         x += building.width + GAP;
-        const { course, done, columns } = building;
-        const lit = done.filter(Boolean).length;
+        const { course, columns } = building;
         let order = 0;
         return (
-          <g key={course.subject_id} transform={`translate(${left} ${height - building.height})`}>
-            <g className="city-building" data-lit={lit > 0 || undefined} style={{ '--i': index, '--subject': subjectLook(course.subject_name, course.subject_code).color } as CSSProperties}
-              onPointerEnter={(event) => { if (event.pointerType === 'mouse') onHover(course); }} onPointerLeave={() => onHover(null)} onClick={() => onPick(course)}>
+          <g key={course.id} transform={`translate(${left} ${height - building.height})`}>
+            <g className="city-building" style={{ '--i': index, '--subject': course.color } as CSSProperties}
+              onPointerEnter={(event) => { if (event.pointerType === 'mouse') onHover?.(course); }} onPointerLeave={() => onHover?.(null)} onClick={() => onPick?.(course)}>
               {building === tallest ? <><rect className="city-trim" x="-3" y="-5" width={building.width + 6} height="6" rx="2" /><Cat x={building.width / 2} /></> : <Roof kind={index % 4} width={building.width} />}
               <rect className="city-wall" width={building.width} height={building.height + 2} rx="3" />
               <rect className="city-shade" x={building.width * 0.72} width={building.width * 0.28} height={building.height + 2} rx="3" />
               <path className="city-door" d={`M${building.width / 2 - 7} ${building.height + 2}v-15a7 7 0 0 1 14 0v15Z`} />
-              {done.map((finished, at) => {
+              {course.lessons.map((finished, at) => {
                 // The first lesson is on the lowest floor, so a course fills up from the street.
                 const wx = PAD + (at % columns) * CELL.width + 3.5;
                 const wy = building.height - BASE - (Math.floor(at / columns) + 1) * CELL.height + 5;
@@ -97,6 +117,6 @@ export function StudyCity({ courses, allLit = false, onHover, onPick }: {
           <g className="city-tree" style={{ '--i': index } as CSSProperties}><circle cy="-30" r="13" /><circle cx="-7" cy="-20" r="9" /><circle cx="7" cy="-20" r="9" /></g>
         </g>
       ))}
-    </svg>
+    </svg></div>
   );
 }

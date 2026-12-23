@@ -26,6 +26,7 @@ from app.features.answer_access.router import router as answer_access_router
 from app.features.courses.subjects_router import router as subjects_router
 from app.features.integrations.router import router as integrations_router
 from app.features.media.router import router as media_router
+from app.features.preferences.router import router as preferences_router
 from app.features.presence.router import router as presence_router
 from app.features.quizzes.questions_router import router as questions_router
 from app.features.quizzes.router import router as quizzes_router
@@ -61,6 +62,7 @@ FEATURE_ROUTERS = [
     classrooms_router,
     ttdpt_tools_router,
     switches_router,
+    preferences_router,
 ]
 from app.features.attempts.lifecycle import expiry_worker
 

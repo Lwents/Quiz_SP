@@ -48,7 +48,7 @@ pub fn summary(tables: &[Table], created_at: &str, checksum: &str, counts: &[(St
         "total_rows": counts.iter().map(|(_, n)| n).sum::<usize>(),
         "included_tables": names, "database_complete": complete,
         "content_groups": {
-            "accounts": ["users"],
+            "accounts": ["users", "user_preferences"],
             "curriculum": ["subjects", "subject_access", "topics", "lessons"],
             "teaching": ["subject_teachers", "classrooms", "classroom_members", "classroom_assignments"],
             "assessment": ["questions", "quizzes", "quiz_questions"],

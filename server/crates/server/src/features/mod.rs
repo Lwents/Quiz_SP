@@ -14,6 +14,7 @@ pub mod exam_schedule;
 pub mod integrations;
 pub mod media;
 pub mod pins;
+pub mod preferences;
 pub mod presence;
 pub mod quizzes;
 pub mod stats;
@@ -46,4 +47,5 @@ pub fn routes() -> Router<App> {
         .merge(teaching::routes())
         .merge(tools::routes())
         .merge(switches::routes())
+        .merge(preferences::routes())
 }

@@ -36,10 +36,10 @@ MAX_ROWS = 200_000
 # list. New application tables are therefore included automatically once their
 # model is imported by app.models.
 TABLES = {table.name: table for table in Base.metadata.sorted_tables}
-OPTIONAL_LEGACY_TABLES = {"announcement_popups", "popup_dismissals", "audit_logs", "admin_settings", "login_sessions", "announcements", "announcement_reads", "user_presence", "email_verifications", "subject_access", "subject_unlocks", "answer_suggestions", "exam_events", "answer_verifications", "attempt_pins", "quiz_answer_access", "subject_teachers", "classrooms", "classroom_members", "classroom_assignments"}
+OPTIONAL_LEGACY_TABLES = {"announcement_popups", "popup_dismissals", "audit_logs", "admin_settings", "login_sessions", "announcements", "announcement_reads", "user_presence", "email_verifications", "subject_access", "subject_unlocks", "answer_suggestions", "exam_events", "answer_verifications", "attempt_pins", "quiz_answer_access", "subject_teachers", "classrooms", "classroom_members", "classroom_assignments", "user_preferences"}
 
 BACKUP_CONTENTS = {
-    "accounts": ["users"],
+    "accounts": ["users", "user_preferences"],
     "curriculum": ["subjects", "subject_access", "topics", "lessons"],
     "teaching": ["subject_teachers", "classrooms", "classroom_members", "classroom_assignments"],
     "assessment": ["questions", "quizzes", "quiz_questions"],

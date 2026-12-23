@@ -1,16 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BookOpen, Settings } from 'lucide-react';
-import { apiClient } from '../../../shared/api/client';
 import { Segmented } from '../../../shared/components/Segmented';
 import { SubjectCard, SubjectCardsLoading } from '../../../shared/components/SubjectCard';
 import { growArt } from '../../../shared/motion/growArt';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { useFeature } from '../../../shared/stores/featureStore';
 import type { CourseCurriculum, Subject } from '../../../shared/types';
+import { USUAL_BANNER } from '../../banners/catalog';
+import { toBannerCourses } from '../../banners/progress';
+import { useBannerStore } from '../../banners/store';
+import { WelcomeBanner } from '../../banners/WelcomeBanner';
 import { examApi, type ExamEvent } from '../../exam-schedule/api';
 import { CourseSheet } from '../components/CourseSheet';
-import { HomeHero } from '../components/HomeHero';
+import { loadCourses } from '../loadCourses';
 import { isUnderWay } from '../progress';
 
 type Filter = 'all' | 'studying';
@@ -28,6 +31,7 @@ export const CourseListPage: React.FC = () => {
   const { user } = useAuthStore();
   const isTeacher = user?.role === 'TEACHER';
   const showExams = useFeature('exam_schedule');
+  const { banner, load: loadBanner } = useBannerStore();
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [courses, setCourses] = useState<Record<string, CourseCurriculum>>({});
   const [exams, setExams] = useState<ExamEvent[] | null>(null);
@@ -35,24 +39,19 @@ export const CourseListPage: React.FC = () => {
   const [filter, setFilter] = useState<Filter>('all');
   const [opened, setOpened] = useState<Subject | null>(null);
 
+  // Only learners choose a banner; teachers see the usual one.
+  useEffect(() => { if (!isTeacher) void loadBanner(); }, [isTeacher, loadBanner]);
+
   useEffect(() => {
     let alive = true;
-    void (async () => {
-      try {
-        const list: Subject[] = (await apiClient.get('/subjects')).data;
-        // A locked course has no content to load until its password is given.
-        const plans = await Promise.all(list.filter((subject) => subject.has_access !== false).map(async (subject) => {
-          try { return (await apiClient.get<CourseCurriculum>(`/lessons/subject/${subject.id}`)).data; } catch { return null; }
-        }));
+    loadCourses()
+      .then((loaded) => {
         if (!alive) return;
-        setSubjects(list);
-        setCourses(Object.fromEntries(plans.filter((plan) => plan !== null).map((plan) => [plan.subject_id, plan])));
-      } catch (error) {
-        console.error('Error fetching subjects:', error);
-      } finally {
-        if (alive) setLoading(false);
-      }
-    })();
+        setSubjects(loaded.subjects);
+        setCourses(Object.fromEntries(loaded.courses.map((course) => [course.subject_id, course])));
+      })
+      .catch((error) => console.error('Error fetching subjects:', error))
+      .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, []);
 
@@ -70,15 +69,17 @@ export const CourseListPage: React.FC = () => {
     return subjects;
   }, [filter, subjects, courses]);
 
+  const bannerCourses = useMemo(() => (loading ? null : toBannerCourses(Object.values(courses), isTeacher)), [loading, courses, isTeacher]);
+
   const study = (subject: Subject, picture: HTMLElement | null) =>
     growArt(picture, () => { void navigate(`/courses/${subject.id}`, { state: { name: subject.name, code: subject.code } }); });
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
-      <HomeHero name={user?.full_name} courses={Object.values(courses)}
-        exam={exams === null || loading ? undefined : exams.find((exam) => !exam.studied) ?? null}
+      <WelcomeBanner banner={isTeacher ? USUAL_BANNER : banner} name={user?.full_name} courses={bannerCourses}
+        exam={exams === null || loading ? undefined : exams.find((exam) => !exam.studied)}
         note={isTeacher ? 'Các môn đang mở trên hệ thống, đúng như học viên nhìn thấy.' : undefined}
-        onPick={(course) => setOpened(subjects.find((subject) => subject.id === course.subject_id) ?? null)} />
+        onPick={(id) => setOpened(subjects.find((subject) => subject.id === id) ?? null)} />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">Môn học</h2>

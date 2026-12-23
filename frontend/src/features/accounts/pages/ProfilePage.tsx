@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import { apiClient } from '../../../shared/api/client';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { toast } from '../../../shared/stores/toastStore';
+import { BannerPicker } from '../../banners/BannerPicker';
 import { ActivityHeatmap, ActivityDay } from '../components/ActivityHeatmap';
 import {
   User as UserIcon,
@@ -38,8 +40,14 @@ export const ProfilePage: React.FC = () => {
   const { user, setAuth, token, refreshToken } = useAuthStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Tab: 'profile' (Hồ sơ & Avatar) | 'stats' (Tiến độ & Thống kê + Heatmap)
-  const [activeTab, setActiveTab] = useState<'profile' | 'stats'>('profile');
+  // Hồ sơ & Avatar, Tiến độ & Hoạt động, và Khung chào (chỉ học viên). Tab nằm trên địa chỉ để mở thẳng được.
+  const [params, setParams] = useSearchParams();
+  const tabs = [
+    { id: 'profile', label: 'Thông tin & Avatar' },
+    { id: 'stats', label: 'Tiến độ & Hoạt động' },
+    ...(user?.role === 'STUDENT' ? [{ id: 'banner', label: 'Khung chào' }] : []),
+  ];
+  const activeTab = tabs.find((tab) => tab.id === params.get('tab'))?.id ?? 'profile';
 
   // Profile edit states
   const [fullName, setFullName] = useState(user?.full_name || '');
@@ -225,29 +233,22 @@ export const ProfilePage: React.FC = () => {
         </div>
 
         {/* Action Tabs Switcher */}
-        <div className="grid min-w-0 w-full grid-cols-2 items-center gap-1.5 p-1.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 z-10 sm:w-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab('profile')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-              activeTab === 'profile'
-                ? 'bg-white text-blue-700 shadow-md'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            Thông tin & Avatar
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('stats')}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
-              activeTab === 'stats'
-                ? 'bg-white text-blue-700 shadow-md'
-                : 'text-white/80 hover:text-white hover:bg-white/10'
-            }`}
-          >
-            Tiến độ & Hoạt động
-          </button>
+        <div className="flex min-w-0 w-full flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 z-10 sm:w-auto shrink-0">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={activeTab === tab.id}
+              onClick={() => setParams({ tab: tab.id }, { replace: true })}
+              className={`flex-auto px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                activeTab === tab.id
+                  ? 'bg-white text-blue-700 shadow-md'
+                  : 'text-white/80 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -568,6 +569,8 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {activeTab === 'banner' && <BannerPicker />}
     </div>
   );
 };
