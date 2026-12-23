@@ -168,7 +168,8 @@ export const QuizListPage: React.FC = () => {
   // The list of the previous course may still be on screen while this one loads.
   const shownQuizzes = quizzes.filter((q) => q.subject_id === selectedSubject);
   const activeSubjectObj = subjects.find((s) => s.id === selectedSubject);
-  const inProgressQuiz = allQuizzes.find((q) => activeQuizIds.includes(q.id));
+  // Inside a subject only its own unfinished quiz is offered.
+  const inProgressQuiz = allQuizzes.find((q) => activeQuizIds.includes(q.id) && (!selectedSubject || q.subject_id === selectedSubject));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -227,15 +228,6 @@ export const QuizListPage: React.FC = () => {
             {activeSubjectObj?.description && <p className="mt-3 max-w-xl leading-relaxed text-white/90">{activeSubjectObj.description}</p>}
             <p className="mt-4 font-semibold">{shownQuizzes.length} đề</p>
           </SubjectHero>
-
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            {visibleSubjects.map((s) => (
-              <button key={s.id} type="button" aria-pressed={selectedSubject === s.id} onClick={() => handleSelectSubject(s.id)}
-                className={`min-h-11 cursor-pointer whitespace-nowrap rounded-full px-4 text-sm font-semibold transition-colors ${selectedSubject === s.id ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 hover:text-slate-950'}`}>
-                {s.name}
-              </button>
-            ))}
-          </div>
 
           {/* Filter and Search Bar */}
           <div className="rounded-[24px] bg-white p-3 sm:p-4">
