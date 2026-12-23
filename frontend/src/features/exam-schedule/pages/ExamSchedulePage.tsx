@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarPlus, ChevronDown, Download, Loader2 } from 'lucide-react';
+import { CalendarPlus, ChevronDown, Download } from 'lucide-react';
 import { toast } from '../../../shared/stores/toastStore';
 import { errorMessage, examApi, type ExamEvent, type ExamOverview, type SubjectOption } from '../api';
 import { downloadIcs } from '../ics';
@@ -40,7 +40,8 @@ export const ExamSchedulePage: React.FC = () => {
     return { upcoming: events.filter((e) => e.days_left >= 0), past: events.filter((e) => e.days_left < 0).reverse() };
   }, [overview]);
 
-  if (loading) return <div className="flex justify-center py-24 text-slate-500"><Loader2 className="size-6 animate-spin" aria-label="Đang tải" /></div>;
+  const frame = 'mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8';
+  if (loading) return <div role="status" className={frame}><span className="sr-only">Đang tải lịch thi...</span><div className="skeleton h-14 max-w-sm" /><div className="skeleton h-72 rounded-[28px]" /></div>;
   if (!overview) return <p className="py-24 text-center text-slate-500">Không tải được lịch thi.</p>;
 
   const total = upcoming.length;
@@ -50,7 +51,7 @@ export const ExamSchedulePage: React.FC = () => {
   const showAdd = adding ?? overview.events.length === 0;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+    <div className={`stagger ${frame}`}>
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Lịch thi</h1>
