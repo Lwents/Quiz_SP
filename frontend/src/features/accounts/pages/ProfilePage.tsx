@@ -36,6 +36,21 @@ const PRESET_AVATARS = [
   'https://api.dicebear.com/7.x/adventurer/svg?seed=Luna&backgroundColor=ffdfbf',
 ];
 
+/** The avatar travels with the account on every sign-in, so only a small square of it is kept. */
+async function shrinkPicture(file: File, size = 256): Promise<string> {
+  const picture = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = Math.min(size, picture.width, picture.height);
+  const side = Math.min(picture.width, picture.height);
+  const paint = canvas.getContext('2d')!;
+  // JPEG has no transparency; without this a see-through background turns black.
+  paint.fillStyle = '#fff';
+  paint.fillRect(0, 0, canvas.width, canvas.height);
+  paint.drawImage(picture, (picture.width - side) / 2, (picture.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
+  picture.close();
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+
 export const ProfilePage: React.FC = () => {
   const { user, setAuth, token, refreshToken } = useAuthStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -164,18 +179,17 @@ export const ProfilePage: React.FC = () => {
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error('Kích thước ảnh tối đa là 2MB');
+    if (file.size > 15 * 1024 * 1024) {
+      toast.error('Kích thước ảnh tối đa là 15MB');
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = reader.result as string;
-      setAvatarUrl(base64);
-      toast.info('Đã chọn ảnh đại diện mới. Bấm "Lưu thay đổi" để áp dụng!');
-    };
-    reader.readAsDataURL(file);
+    shrinkPicture(file)
+      .then((picture) => {
+        setAvatarUrl(picture);
+        toast.info('Đã chọn ảnh đại diện mới. Bấm "Lưu thay đổi" để áp dụng!');
+      })
+      .catch(() => toast.error('Không đọc được ảnh này. Hãy chọn ảnh khác.'));
   };
 
   return (

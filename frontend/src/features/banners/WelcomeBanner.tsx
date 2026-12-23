@@ -5,6 +5,7 @@ import { CalendarClock } from 'lucide-react';
 import { formatDay, type ExamEvent } from '../exam-schedule/api';
 import { SCENES, type BannerId } from './catalog';
 import { toProgress, type BannerCourse } from './progress';
+import { useCalmMotion } from './useCalmMotion';
 import { SceneArt } from './SceneArt';
 import { StudyCity, Sky, skyNow } from './StudyCity';
 
@@ -45,10 +46,11 @@ interface Props {
 function SceneBanner({ id, name, courses, exam, note }: Props & { id: Exclude<BannerId, 'city'> }) {
   const scene = SCENES[id];
   const progress = useMemo(() => toProgress(courses ?? []), [courses]);
+  const calm = useCalmMotion<HTMLElement>(14, 8, progress);
   const line = !courses ? '\u00a0' : progress.total === 0 ? 'Các môn sắp có bài học.'
     : progress.finished ? `${scene.finished} Bạn học xong tất cả ${progress.total} bài rồi!` : scene.line(progress);
   return (
-    <header className="banner" data-layout={scene.layout} style={{ '--background': scene.background, '--ink': scene.ink, '--chip': scene.chip } as CSSProperties}>
+    <header ref={calm} className="banner" data-layout={scene.layout} style={{ '--background': scene.background, '--ink': scene.ink, '--chip': scene.chip } as CSSProperties}>
       <div className="banner-text">
         <h1>{greeting(name)}</h1>
         <p>{note ?? line}</p>
@@ -63,11 +65,12 @@ function CityBanner({ name, courses, exam, note, onPick }: Props) {
   const [sky] = useState(skyNow);
   const [pointed, setPointed] = useState<BannerCourse | null>(null);
   const { done, total, finished } = useMemo(() => toProgress(courses ?? []), [courses]);
+  const calm = useCalmMotion<HTMLElement>(14, 8, courses);
   const line = !courses ? '\u00a0' : finished ? `Cả thành phố đã sáng đèn. Bạn học xong tất cả ${total} bài rồi!`
     : done > 0 ? `Bạn đã thắp sáng ${done} trên ${total} ô cửa. Học xong một bài là thêm một ô sáng đèn.`
       : 'Đây là thành phố của bạn. Mỗi môn là một tòa nhà, học xong một bài là một ô cửa sáng đèn.';
   return (
-    <header className="city-sky" data-hour={sky.hour} style={{ '--ink': '#fff', '--chip': '#0b143359' } as CSSProperties}>
+    <header ref={calm} className="city-sky" data-hour={sky.hour} style={{ '--ink': '#fff', '--chip': '#0b143359' } as CSSProperties}>
       <Sky {...sky} />
       <div className="px-6 pt-8 sm:px-10 lg:flex lg:min-h-[316px] lg:w-1/2 lg:flex-col lg:items-start lg:justify-center lg:py-10 lg:pr-4">
         <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">{greeting(name)}</h1>

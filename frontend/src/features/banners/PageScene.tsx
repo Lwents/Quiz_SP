@@ -2,6 +2,7 @@ import './pageScene.css';
 import { useState, type CSSProperties } from 'react';
 import type { BannerId } from './catalog';
 import { skyNow } from './StudyCity';
+import { useCalmMotion } from './useCalmMotion';
 
 type Land = 'hills' | 'waves' | 'peaks' | 'roofs' | 'city';
 type Bit = 'star' | 'dot' | 'petal' | 'leaf' | 'bubble' | 'cloud' | 'square' | 'ring' | 'note' | 'lantern';
@@ -81,6 +82,7 @@ const spread = (index: number, step: number) => (index * step) % 97;
 /** A quiet scene behind the course page that matches the chosen banner. */
 export function PageScene({ banner }: { banner: BannerId }) {
   const [sky] = useState(skyNow);
+  const calm = useCalmMotion<HTMLDivElement>(10, 6, banner);
   const look = banner === 'city' ? CITY[sky.hour] : LOOKS[banner];
   const motion = look.bit === 'star' ? 'twinkle' : RISING.includes(look.bit) ? 'rise' : FALLING.includes(look.bit) ? 'fall' : 'float';
   const count = look.bit === 'star' ? 60 : look.bit === 'cloud' ? 7 : 20;
@@ -88,7 +90,7 @@ export function PageScene({ banner }: { banner: BannerId }) {
     <>
       {/* The navigation strip and its shadow use these, so they blend into the scene. */}
       <style>{`.app-ui{isolation:isolate;--soft-ground:${look.ground}${look.dark ? ';--soft-shadow:0 10px 26px #00000059' : ''}}${look.dark ? '.app-ui .page-heading{color:#fff}' : ''}`}</style>
-      <div className="page-scene" style={{ '--low': look.low } as CSSProperties} aria-hidden="true">
+      <div ref={calm} className="page-scene" style={{ '--low': look.low } as CSSProperties} aria-hidden="true">
         {Array.from({ length: count }, (_, index) => (
           <i key={`${banner}-${index}`} className={`page-bit page-bit-${look.bit} page-${motion}`} style={{
             left: `${spread(index, 37) + 1}%`,
