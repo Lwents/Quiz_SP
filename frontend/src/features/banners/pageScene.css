@@ -1,6 +1,6 @@
 /* The scene behind the course page: fixed to the window, under everything, and still enough to read over. */
-.page-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: linear-gradient(var(--soft-ground) 8%, var(--low)); }
-.page-land { position: absolute; inset: auto 0 0; width: 100%; height: min(24vh, 220px); }
+.page-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--tiles) center top / 288px, linear-gradient(var(--soft-ground) 8%, var(--low)); }
+@media (max-width: 640px) { .page-scene { background-size: 224px, auto; } }
 
 .page-bit { position: absolute; width: calc(12px * var(--s)); height: calc(12px * var(--s)); font-style: normal; color: var(--c); opacity: 0.75; }
 .page-bit-star { width: calc(3px * var(--s)); height: calc(3px * var(--s)); border-radius: 50%; background: var(--c); }
