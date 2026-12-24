@@ -24,6 +24,7 @@ import {
   CheckCircle2,
   FileCheck2,
   ExternalLink,
+  Lightbulb,
   Lock,
   Unlock,
 } from 'lucide-react';
@@ -855,15 +856,25 @@ export const SubjectManagementPage: React.FC = () => {
                             </div>
 
                             <div className="flex items-center gap-1 shrink-0 self-end sm:self-center">
-                              <a
-                                href={`/lessons/${les.id}`}
+                              {les.video_url && (
+                                <Link
+                                  to={`/courses/${activeTopicForLessons.subject.id}/lessons/${les.id}?editHints=1`}
+                                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition cursor-pointer"
+                                  title="Mở video để sửa gợi ý và kéo khung đỏ"
+                                >
+                                  <Lightbulb className="w-3.5 h-3.5" />
+                                  <span>Khung gợi ý</span>
+                                </Link>
+                              )}
+                              <Link
+                                to={`/courses/${activeTopicForLessons.subject.id}/lessons/${les.id}`}
                                 target="_blank"
                                 rel="noreferrer"
                                 className="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                                 title="Xem bài giảng ở tab mới"
                               >
                                 <ExternalLink className="w-4 h-4" />
-                              </a>
+                              </Link>
                               <button
                                 type="button"
                                 onClick={() => handleStartEditLesson(les)}

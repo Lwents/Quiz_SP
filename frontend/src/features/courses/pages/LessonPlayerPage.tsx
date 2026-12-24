@@ -2,6 +2,8 @@ import { subjectStyle } from '../../../shared/components/SubjectArt';
 import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../../quizzes/components/ConfirmStartQuizModal";
 import { LessonOutline } from '../components/LessonOutline';
 import { LessonVideo } from '../components/LessonVideo';
+import { extractVideoHints, mergeVideoHintsIntoContent, type VideoHint } from '../components/videoHints';
+import { useScreenStore } from '../../chatbot/screenStore';
 import { courseLockedInfo } from '../components/CourseUnlockPanel';
 import {
   applyCompletionToCurriculum,
@@ -10,6 +12,7 @@ import {
   getCachedCurriculum,
   getCachedLesson,
   prefetchLesson,
+  setCachedLesson,
   updateCachedCompletion,
 } from '../lessonCache';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -435,11 +438,12 @@ const DeferredSlideFrame: React.FC<{ url: string }> = React.memo(({ url }) => {
 
 export const LessonPlayerPage: React.FC = () => {
   const { subjectId, lessonId } = useParams<{ subjectId: string; lessonId: string }>();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const { user } = useAuthStore();
   const userId = user?.id;
   const isTeacher = user?.role === 'TEACHER';
+  const autoEditHints = isTeacher && new URLSearchParams(search).get('editHints') === '1';
 
   const [lesson, setLesson] = useState<LessonDetail | null>(() => (lessonId ? getCachedLesson(userId, lessonId) : null));
   const [curriculum, setCurriculum] = useState<CourseCurriculum | null>(() => (subjectId ? getCachedCurriculum(userId, subjectId) : null));
@@ -591,9 +595,36 @@ export const LessonPlayerPage: React.FC = () => {
     }
   };
 
-  const renderedContent = useMemo(
-    () => (lesson ? renderLessonMarkdown(lesson.content) : null),
+  const { cleanContent: lessonBodyContent, hints: videoHints } = useMemo(
+    () => extractVideoHints(lesson?.content || ''),
     [lesson?.id, lesson?.content],
+  );
+
+  const handleAskVideoHint = useCallback((hint: VideoHint) => {
+    useScreenStore.getState().askClaude(
+      `Giải thích thật ngắn gọn (tối đa 4 gạch đầu dòng), đi thẳng vào thao tác thực hành cho mốc video ${hint.timeLabel}: ${hint.title}`,
+      `${hint.title}\n${hint.detail}`,
+    );
+  }, []);
+
+  const handleSaveVideoHints = useCallback(async (nextHints: VideoHint[]) => {
+    if (!lesson) return;
+    const nextContent = mergeVideoHintsIntoContent(lesson.content || '', nextHints);
+    try {
+      await apiClient.put(`/lessons/${lesson.id}`, { content: nextContent });
+      const updated = { ...lesson, content: nextContent };
+      setLesson(updated);
+      setCachedLesson(userId, updated);
+      toast.success('Đã lưu gợi ý và khung đỏ trên video!');
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail?.error?.message || 'Không thể lưu gợi ý video');
+      throw err;
+    }
+  }, [lesson, userId]);
+
+  const renderedContent = useMemo(
+    () => (lesson ? renderLessonMarkdown(lessonBodyContent) : null),
+    [lesson?.id, lessonBodyContent],
   );
 
   const resolvedSlideUrl = useMemo(
@@ -696,7 +727,15 @@ export const LessonPlayerPage: React.FC = () => {
           </header>
           {/* Video Player (nếu có video_url) */}
           {embedVideoUrl && (/\.(mp4|webm)$/i.test(embedVideoUrl) ? (
-            <LessonVideo key={embedVideoUrl} src={embedVideoUrl} />
+            <LessonVideo
+              key={embedVideoUrl}
+              src={embedVideoUrl}
+              hints={videoHints}
+              onAskAI={handleAskVideoHint}
+              canEditHints={isTeacher}
+              defaultEditMode={autoEditHints}
+              onSaveHints={handleSaveVideoHints}
+            />
           ) : (
             <div className="rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-black aspect-video">
               <iframe
