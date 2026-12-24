@@ -14,7 +14,6 @@ import {
   X,
   Eye,
   ShieldAlert,
-  Sparkles,
   CheckCircle,
 } from 'lucide-react';
 
@@ -166,7 +165,6 @@ export const QuizPreviewPage: React.FC = () => {
                   : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
               <span>{showAnswer ? 'Ẩn thông tin đáp án' : 'Hiện thông tin đáp án'}</span>
             </button>
             <button

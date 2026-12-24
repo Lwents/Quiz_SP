@@ -11,7 +11,6 @@ import {
   Pencil,
   Play,
   Settings,
-  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -557,7 +556,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
                     }}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-400/40 bg-blue-500/20 px-2.5 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-500/30"
                   >
-                    <Sparkles className="size-3.5" /> Hỏi Claude thêm
+                    Hỏi Claude thêm
                   </button>
                 )}
                 <button

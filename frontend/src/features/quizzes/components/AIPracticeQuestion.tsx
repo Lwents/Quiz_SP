@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, XCircle, Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
+import { CheckCircle2, XCircle, ArrowRight, RotateCcw } from 'lucide-react';
 import 'katex/dist/katex.min.css';
 import { renderKatexCached, renderKatexStrictCached } from '../../../shared/utils/katexCache';
 
@@ -100,7 +100,6 @@ export const AIPracticeQuestion: React.FC<AIPracticeQuestionProps> = React.memo(
       {/* Header */}
       <div className="flex flex-wrap gap-2 items-center justify-between pb-3 border-b border-indigo-100">
         <div className="flex items-center gap-2 text-indigo-950 font-bold text-xs sm:text-sm">
-          <Sparkles className="w-4 h-4 text-amber-500 fill-amber-400" />
           <span>Thử thách củng cố: Bạn hãy chọn đáp án đúng!</span>
         </div>
         <span className="text-[11px] font-semibold text-indigo-700 bg-indigo-100/70 px-2 py-0.5 rounded-full">

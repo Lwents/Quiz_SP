@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, Loader2, PenLine, Plus, Sparkles, X } from 'lucide-react';
+import { Camera, Loader2, PenLine, Plus, X } from 'lucide-react';
 import { toast } from '../../../shared/stores/toastStore';
 import { DEFAULT_REMIND_DAYS, errorMessage, examApi, type SubjectOption } from '../api';
 import { imageToDataUrl } from '../image';
@@ -125,7 +125,7 @@ export const AddExams: React.FC<{
             <p className="text-sm text-slate-600">{reading ? 'AI đang đọc lịch thi…' : 'Kéo ảnh vào đây, bấm chọn ảnh, hoặc dán ảnh chụp màn hình (Ctrl+V)'}</p>
             <button type="button" disabled={reading} onClick={() => fileInput.current?.click()}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
-              {reading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />} {preview ? 'Chọn ảnh khác' : 'Chọn ảnh lịch thi'}
+              {reading && <Loader2 className="size-4 animate-spin" />} {preview ? 'Chọn ảnh khác' : 'Chọn ảnh lịch thi'}
             </button>
             <input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Chọn ảnh lịch thi"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) void readImage(f); e.target.value = ''; }} />

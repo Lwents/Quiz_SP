@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
-import { Send, Sparkles, Trash2, X } from 'lucide-react';
+import { Send, Trash2, X } from 'lucide-react';
 import { apiClient } from '../../shared/api/client';
 import { useAuthStore } from '../../shared/stores/authStore';
 import { useFeature } from '../../shared/stores/featureStore';
@@ -146,7 +146,6 @@ const SelectionAskPill: React.FC<{ active: boolean; onAsk: (text: string) => voi
       style={{ left: pill.left, top: pill.top }}
       className={`animate-in fade-in zoom-in-95 fixed z-[60] flex -translate-x-1/2 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-[#D97757] px-3.5 py-2 text-xs font-bold text-white shadow-xl ring-2 ring-white/95 hover:bg-[#c56546] ${pill.below ? '' : '-translate-y-full'}`}
     >
-      <Sparkles className="size-3.5" />
       Hỏi Claude đoạn này
     </button>,
     document.body,
