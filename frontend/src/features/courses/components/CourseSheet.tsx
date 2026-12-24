@@ -3,6 +3,7 @@ import { ArrowRight, FileCheck2 } from 'lucide-react';
 import { Sheet } from '../../../shared/components/Sheet';
 import { SubjectArt, subjectLook, subjectStyle } from '../../../shared/components/SubjectArt';
 import type { CourseCurriculum, Subject } from '../../../shared/types';
+import { ContentKindBadges, getTopicContentKinds } from '../contentKinds';
 import { nextLesson } from '../progress';
 
 /** A quick look inside a course: every lesson is a window that lights up once it is finished. */
@@ -31,9 +32,13 @@ export function CourseSheet({ subject, course, onClose, onStudy, onPractice }: {
           {plan.topics.map((topic) => {
             const lessons = topic.lessons ?? [];
             const done = lessons.filter((entry) => entry.is_completed).length;
+            const topicKinds = getTopicContentKinds(topic, plan.subject_code);
             return (
               <li key={topic.id} className="flex items-center justify-between gap-4 py-3">
-                <span className="min-w-0 font-medium text-slate-800">{topic.name}</span>
+                <span className="min-w-0">
+                  <span className="block font-medium text-slate-800">{topic.name}</span>
+                  {topicKinds.length > 0 && <ContentKindBadges kinds={topicKinds} compact className="mt-1" />}
+                </span>
                 <span className="flex max-w-[45%] shrink-0 flex-wrap justify-end gap-1.5" role="img" aria-label={`Đã học ${done} trên ${lessons.length} bài`}>
                   {lessons.map((entry) => <i key={entry.id} className="lesson-window" data-done={entry.is_completed || undefined} title={entry.title} />)}
                 </span>

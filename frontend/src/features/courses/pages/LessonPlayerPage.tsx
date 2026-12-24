@@ -1,6 +1,7 @@
 import { subjectStyle } from '../../../shared/components/SubjectArt';
 import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../../quizzes/components/ConfirmStartQuizModal";
 import { LessonOutline } from '../components/LessonOutline';
+import { isNetworkLabTopic } from '../contentKinds';
 import { LessonVideo } from '../components/LessonVideo';
 import { extractVideoHints, mergeVideoHintsIntoContent, type VideoHint } from '../components/videoHints';
 import { useScreenStore } from '../../chatbot/screenStore';
@@ -693,11 +694,7 @@ export const LessonPlayerPage: React.FC = () => {
   const repeatedGoal = summary && lesson.content?.split('\n').some((line) =>
     line.replace(/\*/g, '').replace(/^\s*Mục tiêu\s*:\s*/i, '').trim() === summary);
   const embedVideoUrl = getEmbedUrl(lesson.video_url);
-  const topicWeekMatch = (lesson.topic_name ?? '').match(/tuần\s*(\d+)/i);
-  const showNetworkLab = curriculum?.subject_code === 'COMP303'
-    && topicWeekMatch !== null
-    && Number(topicWeekMatch[1]) >= 1
-    && Number(topicWeekMatch[1]) <= 4;
+  const showNetworkLab = isNetworkLabTopic(curriculum?.subject_code, lesson.topic_name);
 
   return (
     <div className="subject-theme" style={themeStyle}>

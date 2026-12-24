@@ -4,6 +4,13 @@ import { ArrowLeft, Check, ChevronDown, FileCheck2, List } from 'lucide-react';
 import { SubjectArt } from '../../../shared/components/SubjectArt';
 import { Sheet } from '../../../shared/components/Sheet';
 import type { CourseCurriculum, CourseTopic } from '../../../shared/types';
+import {
+  ContentKindBadges,
+  LessonKindIcons,
+  getLessonContentKinds,
+  getTopicContentKinds,
+  isNetworkLabTopic,
+} from '../contentKinds';
 
 type Props = {
   course: CourseCurriculum;
@@ -46,16 +53,19 @@ function Chapters({ course, lessonId, onQuiz, onPrefetch, close, visible = true 
         const open = expanded[topic.id] ?? current;
         const name = topic.name.replace(/^chương\s+\d+\s*[:.–-]\s*/i, '');
         const done = topic.lessons.filter((item) => item.is_completed).length;
+        const topicKinds = getTopicContentKinds(topic, course.subject_code);
+        const hasLab = isNetworkLabTopic(course.subject_code, topic.name);
         return (
           <section key={topic.id} className="py-1.5">
             <button type="button" aria-expanded={open}
               onClick={() => setExpanded((prev) => ({ ...prev, [topic.id]: !open }))}
               className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-2 py-3 text-left hover:bg-slate-50">
-              <span className="flex-1">
+              <span className="min-w-0 flex-1">
                 <span className={`mb-1 block text-[11px] font-bold uppercase tracking-wider ${current ? 'text-(--subject)' : 'text-slate-500'}`}>
                   Chương {index + 1}{topic.lessons.length > 0 && <span className="ml-2 font-medium tabular-nums tracking-normal">{done}/{topic.lessons.length} bài</span>}
                 </span>
                 <span className="block text-sm font-bold leading-snug text-slate-900">{name}</span>
+                {topicKinds.length > 0 && <ContentKindBadges kinds={topicKinds} compact className="mt-1.5" />}
               </span>
               <ChevronDown className={`size-4 shrink-0 text-slate-500 motion-safe:transition-transform ${open ? 'rotate-180' : ''}`} />
             </button>
@@ -63,6 +73,7 @@ function Chapters({ course, lessonId, onQuiz, onPrefetch, close, visible = true 
               <div className="space-y-1">
                 {topic.lessons.map((item, i) => {
                   const active = item.id === lessonId;
+                  const lessonKinds = getLessonContentKinds(item, topic.slide_url, hasLab);
                   return (
                     <Link key={item.id} to={`/courses/${course.subject_id}/lessons/${item.id}`} onClick={close}
                       onPointerEnter={() => onPrefetch?.(item.id)}
@@ -73,7 +84,8 @@ function Chapters({ course, lessonId, onQuiz, onPrefetch, close, visible = true 
                       <span className={`grid size-5 shrink-0 place-items-center rounded-full border text-[11px] ${active ? 'border-white/60' : 'border-(--subject-line) text-(--subject)'}`}>
                         {item.is_completed ? <Check className="size-3" aria-label="Đã học" /> : i + 1}
                       </span>
-                      {item.title}
+                      <span className="min-w-0 flex-1">{item.title}</span>
+                      <LessonKindIcons kinds={lessonKinds} active={active} />
                     </Link>
                   );
                 })}

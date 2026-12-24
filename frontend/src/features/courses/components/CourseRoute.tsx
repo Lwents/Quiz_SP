@@ -1,11 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, ChevronDown, FileCheck2, FileText, Video } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, FileCheck2, FileText } from 'lucide-react';
 import { resolveMediaUrl } from '../../../shared/api/urls';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { createSpring } from '../../../shared/motion/spring';
 import type { CourseCurriculum, CourseTopic } from '../../../shared/types';
 import type { ConfirmQuizInfo } from '../../quizzes/components/ConfirmStartQuizModal';
+import {
+  ContentKindBadges,
+  getLessonContentKinds,
+  getTopicContentKinds,
+  isNetworkLabTopic,
+} from '../contentKinds';
 import { prefetchLesson } from '../lessonCache';
 import { nextLesson } from '../progress';
 
@@ -60,6 +66,8 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
     const done = lessons.filter((lesson) => lesson.is_completed).length;
     const complete = lessons.length > 0 && done === lessons.length;
     const open = !closed[topic.id];
+    const topicKinds = getTopicContentKinds(topic, course.subject_code);
+    const hasLab = isNetworkLabTopic(course.subject_code, topic.name);
     return (
       <li key={topic.id} className="pb-7">
         <div className="flex items-start gap-3 sm:gap-5">
@@ -70,7 +78,10 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
           <button type="button" aria-expanded={open} onClick={() => setClosed((current) => ({ ...current, [topic.id]: open }))} className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 text-left">
             <span className="min-w-0 flex-1">
               <span className="block text-lg font-bold leading-snug text-slate-900">{topic.name}</span>
-              <span className="text-sm text-slate-600">{lessons.length > 0 ? `Đã học ${done}/${lessons.length} bài` : 'Bài giảng đang được bổ sung'}{quizzes.length > 0 && `, ${quizzes.length} đề`}</span>
+              <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-slate-600">
+                <span>{lessons.length > 0 ? `Đã học ${done}/${lessons.length} bài` : 'Bài giảng đang được bổ sung'}{quizzes.length > 0 && `, ${quizzes.length} đề`}</span>
+                {topicKinds.length > 0 && <ContentKindBadges kinds={topicKinds} compact />}
+              </span>
             </span>
             <ChevronDown className={`size-5 shrink-0 text-slate-500 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
           </button>
@@ -84,6 +95,7 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
             )}
             {lessons.map((lesson) => {
               const current = lesson.id === next?.id;
+              const lessonKinds = getLessonContentKinds(lesson, topic.slide_url, hasLab);
               return (
                 <li key={lesson.id}>
                   <Link
@@ -100,9 +112,12 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
                     <span className={`flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-2xl px-4 py-2.5 transition-colors ${current ? 'bg-white shadow-[0_10px_24px_-16px_#0f172a66]' : 'group-hover:bg-white'}`}>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-slate-900">{lesson.title}</span>
-                        <span className="text-sm text-slate-600">{current ? `${course.completed_lessons > 0 ? 'Học tiếp ở đây' : 'Bắt đầu ở đây'}, ` : ''}{lesson.duration_minutes} phút</span>
+                        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-600">
+                          <span>{current ? `${course.completed_lessons > 0 ? 'Học tiếp ở đây' : 'Bắt đầu ở đây'}, ` : ''}{lesson.duration_minutes} phút</span>
+                          <ContentKindBadges kinds={lessonKinds} compact className="sm:hidden" />
+                        </span>
                       </span>
-                      {lesson.video_url && <span className="hidden items-center gap-1 text-sm text-slate-600 sm:flex"><Video className="size-4" /> Video</span>}
+                      <ContentKindBadges kinds={lessonKinds} className="hidden shrink-0 sm:inline-flex" />
                       <ArrowRight className="size-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-(--subject)" />
                     </span>
                   </Link>
