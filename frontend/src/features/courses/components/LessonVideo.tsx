@@ -708,17 +708,33 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
         </div>
       </div>
 
-      {/* Subtle video view count bar directly below the player */}
-      {typeof viewCount === 'number' && (
+      {/* Subtle video meta bar directly below the player (view count + student hint toggle) */}
+      {(typeof viewCount === 'number' || (!canEditHints && !editMode && hints.length > 0)) && (
         <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-semibold text-slate-600">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 tabular-nums text-slate-700">
-            <Eye className="size-3.5 text-slate-500" />
-            <span>{viewCount.toLocaleString('vi-VN')} lượt xem</span>
-          </span>
+          {typeof viewCount === 'number' ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 tabular-nums text-slate-700">
+              <Eye className="size-3.5 text-slate-500" />
+              <span>{viewCount.toLocaleString('vi-VN')} lượt xem</span>
+            </span>
+          ) : <span />}
+          {!canEditHints && !editMode && hints.length > 0 && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hintsOn}
+              onClick={toggleHintsEnabled}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-2xs hover:border-amber-400"
+            >
+              <span>Hiện gợi ý trên video</span>
+              <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${hintsOn ? 'bg-amber-500' : 'bg-slate-300'}`}>
+                <span className={`inline-block size-3.5 rounded-full bg-white shadow-sm transition-transform ${hintsOn ? 'translate-x-4.5' : 'translate-x-1'}`} />
+              </span>
+            </button>
+          )}
         </div>
       )}
 
-      {/* Interactive editor panel for Teacher/Admin */}
+      {/* Teacher-only hint list & interactive editor panel below the video */}
       {editMode ? (
         <div className="space-y-2">
           {editError && (
@@ -742,7 +758,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
             onCancel={cancelEditMode}
           />
         </div>
-      ) : (hints.length > 0 || canEditHints) && (
+      ) : canEditHints && (
         <section aria-label="Giải thích theo mốc video" className="rounded-2xl border border-amber-200/80 bg-amber-50/60 p-3.5">
           <div className={`flex flex-wrap items-center justify-between gap-2 ${hints.length > 0 ? 'mb-2.5' : ''}`}>
             <div className="flex items-center gap-2 text-xs font-bold text-amber-950">
