@@ -37,6 +37,7 @@ const menuRow = 'flex w-full cursor-pointer items-center justify-between gap-6 p
 interface LessonVideoProps {
   src: string;
   hints?: VideoHint[];
+  initialTime?: number;
   viewCount?: number;
   onAskAI?: (hint: VideoHint) => void;
   canEditHints?: boolean;
@@ -48,6 +49,7 @@ interface LessonVideoProps {
 export const LessonVideo: React.FC<LessonVideoProps> = ({
   src,
   hints = [],
+  initialTime,
   viewCount,
   onAskAI,
   canEditHints = false,
@@ -117,6 +119,18 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
       resume.current = { time: copy[0].start, playing: false };
     }
   }, [defaultEditMode, canEditHints, onSaveHints, hints]);
+
+  useEffect(() => {
+    if (initialTime === undefined || !Number.isFinite(initialTime) || initialTime < 0) return;
+    const el = video.current;
+    if (el && el.duration) {
+      el.currentTime = Math.min(Math.max(initialTime, 0), el.duration);
+      setTime(el.currentTime);
+    } else {
+      resume.current = { time: initialTime, playing: false };
+    }
+    box.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [initialTime, src]);
 
   useEffect(() => { if (video.current) video.current.playbackRate = speed; }, [speed]);
 

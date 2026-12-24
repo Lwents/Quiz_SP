@@ -446,6 +446,8 @@ export const LessonPlayerPage: React.FC = () => {
   const userId = user?.id;
   const isTeacher = user?.role === 'TEACHER';
   const autoEditHints = isTeacher && new URLSearchParams(search).get('editHints') === '1';
+  const rawStartTime = Number(new URLSearchParams(search).get('t'));
+  const initialVideoTime = Number.isFinite(rawStartTime) && rawStartTime > 0 ? rawStartTime : undefined;
 
   const [lesson, setLesson] = useState<LessonDetail | null>(() => (lessonId ? getCachedLesson(userId, lessonId) : null));
   const [curriculum, setCurriculum] = useState<CourseCurriculum | null>(() => (subjectId ? getCachedCurriculum(userId, subjectId) : null));
@@ -769,6 +771,7 @@ export const LessonPlayerPage: React.FC = () => {
               key={embedVideoUrl}
               src={embedVideoUrl}
               hints={videoHints}
+              initialTime={initialVideoTime}
               viewCount={lesson.view_count ?? 0}
               onAskAI={handleAskVideoHint}
               canEditHints={isTeacher}
