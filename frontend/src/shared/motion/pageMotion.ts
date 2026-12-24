@@ -11,6 +11,37 @@ import { growingArt } from './growArt';
  */
 type Way = 'forward' | 'back' | 'left' | 'right';
 
+let activeViewTransition: ViewTransition | null = null;
+
+/** Runs callback after any active document ViewTransition finishes so heavy embeds (like PDFium) never stall frames. */
+export function whenPageTransitionIdle(cb: () => void, fallbackMs = 340): () => void {
+  let cancelled = false;
+  const run = () => { if (!cancelled) cb(); };
+  const current = activeViewTransition;
+  if (current) {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      window.requestAnimationFrame(run);
+    };
+    const guard = window.setTimeout(finish, 700);
+    current.finished.catch(() => undefined).finally(() => {
+      window.clearTimeout(guard);
+      finish();
+    });
+    return () => {
+      cancelled = true;
+      window.clearTimeout(guard);
+    };
+  }
+  const timer = window.setTimeout(run, fallbackMs);
+  return () => {
+    cancelled = true;
+    window.clearTimeout(timer);
+  };
+}
+
 /** Longest wait for the next page's code and data before it is shown as it is. */
 const WAIT_MS = 700;
 const TEACHER_MENU = ['/teacher', '/teacher/subjects', '/teacher/classes', '/teacher/answer-suggestions'];
@@ -267,11 +298,13 @@ export function usePageMotion() {
       }
     });
     running.current = transition;
+    activeViewTransition = transition;
     transition.ready.catch(() => undefined);
     transition.finished.catch(() => undefined).finally(() => {
       if (card) card.style.viewTransitionName = '';
       if (oldFolder) oldFolder.style.viewTransitionName = '';
       if (newFolder) newFolder.style.viewTransitionName = '';
+      if (activeViewTransition === transition) activeViewTransition = null;
       if (running.current === transition) {
         delete root.dataset.way;
         delete root.dataset.targetScroll;

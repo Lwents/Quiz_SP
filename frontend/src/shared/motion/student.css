@@ -63,14 +63,15 @@
   background-color: var(--subject);
   padding: clamp(22px, 4vw, 40px);
   color: #fff;
+  contain: layout paint;
   view-transition-name: subject-art;
 }
 .subject-hero-art { position: absolute; z-index: -1; inset: 0 0 0 auto; height: 100%; width: min(480px, 58%); mask-image: linear-gradient(to left, #000 55%, transparent); }
 @media (width < 768px) { .subject-hero-art { opacity: 0.22; } }
 
-::view-transition-group(subject-art) { animation-duration: 560ms; animation-timing-function: cubic-bezier(0.3, 0.9, 0.25, 1); }
+::view-transition-group(subject-art) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 0.85, 0.28, 1); }
 ::view-transition-image-pair(subject-art) { overflow: hidden; border-radius: 28px; }
-::view-transition-old(subject-art), ::view-transition-new(subject-art) { width: 100%; height: 100%; object-fit: cover; animation-duration: 360ms; }
+::view-transition-old(subject-art), ::view-transition-new(subject-art) { width: 100%; height: 100%; object-fit: cover; animation-duration: 240ms; }
 
 /* A hidden overflow container can scroll to the focused close button while it is offscreen.
    Clip the dialog instead. Only the content inside the panel should scroll. */
@@ -263,6 +264,7 @@
   .lesson-layout { grid-template-columns: minmax(300px, 28%) minmax(0, 1fr); padding: 24px 32px 40px; }
 }
 .lesson-cover {
+  contain: layout paint;
   view-transition-name: subject-art;
   background-image: radial-gradient(ellipse 54% 110% at 90% 45%, #fff3, transparent);
 }

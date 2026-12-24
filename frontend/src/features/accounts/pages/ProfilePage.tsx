@@ -12,21 +12,16 @@ import {
   RotateCcw, BookOpen, Award, Clock, TrendingUp, Palette, ChevronDown, Upload,
 } from 'lucide-react';
 
-// Save the illustration with the account, just like an uploaded photo.
-const illustrations = import.meta.glob<string>('../avatars/*.svg', { query: '?raw', import: 'default', eager: true });
-const AVATARS = Object.keys(illustrations).sort().map((key) => 'data:image/svg+xml;base64,' + btoa(illustrations[key]));
-
-const PRESET_AVATARS = [
-  'https://api.dicebear.com/7.x/bottts/svg?seed=student1&backgroundColor=b6e3f4',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=lwent_robot&backgroundColor=c0aede',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=super_quiz&backgroundColor=d1d4f9',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=scholar&backgroundColor=ffd5dc',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=coder_cat&backgroundColor=ffdfbf',
-  'https://api.dicebear.com/7.x/adventurer/svg?seed=Felix&backgroundColor=b6e3f4',
-  'https://api.dicebear.com/7.x/adventurer/svg?seed=Aneka&backgroundColor=c0aede',
-  'https://api.dicebear.com/7.x/adventurer/svg?seed=Milo&backgroundColor=d1d4f9',
-  'https://api.dicebear.com/7.x/adventurer/svg?seed=Oliver&backgroundColor=ffd5dc',
-  'https://api.dicebear.com/7.x/adventurer/svg?seed=Luna&backgroundColor=ffdfbf',
+const MEME_AVATARS = [
+  { url: '/avatars/meme-01.webp', label: 'Mèo giơ ngón cái' },
+  { url: '/avatars/meme-02.webp', label: 'Mèo cười nhếch mép' },
+  { url: '/avatars/meme-03.webp', label: 'Mèo lè lưỡi' },
+  { url: '/avatars/meme-04.webp', label: 'Mèo cáu ôm chân bàn' },
+  { url: '/avatars/meme-05.webp', label: 'Mèo khóc cầm điện thoại' },
+  { url: '/avatars/meme-06.webp', label: 'Ếch Pepe tĩnh tâm' },
+  { url: '/avatars/meme-07.webp', label: 'Suỵt im lặng' },
+  { url: '/avatars/meme-08.webp', label: 'Bất ngờ há hốc mồm' },
+  { url: '/avatars/meme-09.webp', label: 'Lườm màn hình máy tính' },
 ];
 
 /** The avatar travels with the account on every sign-in, so only a small square of it is kept. */
@@ -237,10 +232,10 @@ export const ProfilePage: React.FC = () => {
     </form>
   );
 
-  const avatarChoice = (url: string, index: number) => (
-    <button key={url} type="button" className="avatar-choice" aria-label={'Ảnh đại diện ' + (index + 1)}
-      aria-pressed={avatarUrl === url} disabled={savingProfile} onClick={() => setAvatarUrl(url)}>
-      <img src={url} alt="" />
+  const avatarChoice = (item: { url: string; label: string }) => (
+    <button key={item.url} type="button" className="avatar-choice" title={item.label} aria-label={'Ảnh đại diện: ' + item.label}
+      aria-pressed={avatarUrl === item.url} disabled={savingProfile} onClick={() => setAvatarUrl(item.url)}>
+      <img src={item.url} alt="" decoding="async" />
     </button>
   );
 
@@ -292,12 +287,9 @@ export const ProfilePage: React.FC = () => {
                       <Upload /> Tải lên
                     </button>
                   </div>
-                  <div className="avatar-list">{AVATARS.map(avatarChoice)}</div>
+                  <div className="avatar-list">{MEME_AVATARS.map(avatarChoice)}</div>
                   <div id="avatar-extras" hidden={!moreAvatars}>
-                    {moreAvatars && <>
-                      <div className="avatar-list extra">
-                        {PRESET_AVATARS.map((url, i) => avatarChoice(url, i + AVATARS.length))}
-                      </div>
+                    {moreAvatars && (
                       <form className="avatar-link" onSubmit={(e) => {
                         e.preventDefault();
                         setAvatarUrl(customAvatarInput.trim());
@@ -309,13 +301,13 @@ export const ProfilePage: React.FC = () => {
                         {avatarUrl && <button type="button" className="text-rose-700 text-sm font-semibold" disabled={savingProfile}
                           onClick={() => setAvatarUrl('')}>Xóa ảnh, dùng chữ cái đầu</button>}
                       </form>
-                    </>}
+                    )}
                   </div>
                 </section>
                 <div className="avatar-options">
                   <button type="button" aria-expanded={moreAvatars} aria-controls="avatar-extras"
                     onClick={() => setMoreAvatars(!moreAvatars)}>
-                    {moreAvatars ? 'Thu gọn' : 'Thêm lựa chọn'} <ChevronDown />
+                    {moreAvatars ? 'Thu gọn' : 'Dán link ảnh khác'} <ChevronDown />
                   </button>
                   <button type="submit" form="profile-info" disabled={savingProfile} className="account-action">
                     <Check />{savingProfile ? 'Đang lưu…' : 'Lưu thay đổi'}

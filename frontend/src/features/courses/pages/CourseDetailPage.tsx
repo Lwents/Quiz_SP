@@ -9,7 +9,7 @@ import type { CourseCurriculum } from '../../../shared/types';
 import { ConfirmStartQuizModal, type ConfirmQuizInfo } from '../../quizzes/components/ConfirmStartQuizModal';
 import { CourseRoute } from '../components/CourseRoute';
 import { CourseUnlockPanel, courseLockedInfo } from '../components/CourseUnlockPanel';
-import { setCachedCurriculum } from '../lessonCache';
+import { getCachedCurriculum, prefetchLesson, setCachedCurriculum } from '../lessonCache';
 import { nextLesson } from '../progress';
 
 const backLink = <Link to="/courses" className="inline-flex min-h-11 items-center gap-2 text-white/90 hover:text-white"><ArrowLeft className="size-4" /> Tất cả môn học</Link>;
@@ -21,20 +21,26 @@ export const CourseDetailPage: React.FC = () => {
   const hint = useLocation().state as { name?: string; code?: string } | null;
   const userId = useAuthStore((state) => state.user?.id);
   const isTeacher = useAuthStore((state) => state.user?.role === 'TEACHER');
-  const [course, setCourse] = useState<CourseCurriculum | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [course, setCourse] = useState<CourseCurriculum | null>(() => (subjectId ? getCachedCurriculum(userId, subjectId) : null));
+  const [loading, setLoading] = useState(() => !(subjectId && getCachedCurriculum(userId, subjectId)));
   const [locked, setLocked] = useState<{ subjectName?: string } | null>(null);
   const [quiz, setQuiz] = useState<ConfirmQuizInfo | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    const warm = subjectId ? getCachedCurriculum(userId, subjectId) : null;
+    if (warm) {
+      setCourse(warm);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     setLocked(null);
     try {
       const { data } = await apiClient.get<CourseCurriculum>(`/lessons/subject/${subjectId}`);
       setCachedCurriculum(userId, data);
       setCourse(data);
     } catch (error) {
-      setCourse(null);
+      if (!warm) setCourse(null);
       const lock = courseLockedInfo(error);
       if (lock) setLocked(lock); else console.error('Error fetching curriculum:', error);
     } finally {
@@ -42,6 +48,11 @@ export const CourseDetailPage: React.FC = () => {
     }
   }, [subjectId, userId]);
   useEffect(() => { void load(); }, [load]);
+
+  const primaryLesson = nextLesson(course ?? undefined) ?? course?.topics.flatMap((topic) => topic.lessons ?? [])[0];
+  useEffect(() => {
+    if (primaryLesson?.id) prefetchLesson(userId, primaryLesson.id);
+  }, [userId, primaryLesson?.id]);
 
   if (locked && subjectId) return <CourseUnlockPanel subjectId={subjectId} subjectName={locked.subjectName} onUnlocked={load} />;
 
@@ -56,7 +67,7 @@ export const CourseDetailPage: React.FC = () => {
     );
   }
 
-  const lesson = nextLesson(course ?? undefined) ?? course?.topics.flatMap((topic) => topic.lessons ?? [])[0];
+  const lesson = primaryLesson;
   const action = 'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-6 font-bold transition-transform hover:-translate-y-0.5';
 
   return (
@@ -75,7 +86,16 @@ export const CourseDetailPage: React.FC = () => {
               </div>
             )}
             <div className="mt-6 flex flex-wrap gap-3">
-              {lesson && <Link to={`/courses/${course.subject_id}/lessons/${lesson.id}`} className={`${action} bg-white text-slate-900`}>{course.completed_lessons > 0 ? 'Học tiếp' : 'Bắt đầu học'} <ArrowRight className="size-5" /></Link>}
+              {lesson && (
+                <Link
+                  to={`/courses/${course.subject_id}/lessons/${lesson.id}`}
+                  onPointerEnter={() => prefetchLesson(userId, lesson.id)}
+                  onFocus={() => prefetchLesson(userId, lesson.id)}
+                  className={`${action} bg-white text-slate-900`}
+                >
+                  {course.completed_lessons > 0 ? 'Học tiếp' : 'Bắt đầu học'} <ArrowRight className="size-5" />
+                </Link>
+              )}
               <Link to={`/practice?subject=${course.subject_id}`} className={`${action} bg-black/25`}><FileCheck2 className="size-5" /> Luyện đề</Link>
               {course.subject_code === 'COMP303' && (
                 <Link to={`/network-lab?subject=${course.subject_id}`} onClick={() => { if (!document.fullscreenElement) void document.documentElement.requestFullscreen().catch(() => {}); }} className={`${action} bg-black/25`}><Network className="size-5" /> Phòng thực hành RouterSim</Link>

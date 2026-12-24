@@ -137,16 +137,28 @@
 .account-security { max-width: 500px; margin-inline: auto; }
 .account-avatars { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--account-line); }
 .avatar-bar .account-action { min-height: 38px; padding: 8px 12px; font-size: 13px; }
-.avatar-list { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; margin-block: 12px; }
+.avatar-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 12px;
+  margin-block: 14px;
+}
 .avatar-choice img { display: block; }
 .avatar-choice[aria-pressed=true] { background: var(--account-soft); }
-.avatar-choice { border: 2px solid transparent; border-radius: 50%; padding: 3px; aspect-ratio: 1; }
+.avatar-choice {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 auto;
+  border: 2.5px solid transparent;
+  border-radius: 50%;
+  padding: 3px;
+}
 .avatar-choice:hover, .avatar-choice[aria-pressed=true] { border-color: var(--account-green); }
 .avatar-options { gap: 4px 16px; }
 .avatar-options button:first-child { font-size: 13px; color: var(--account-muted); }
 .avatar-options [aria-expanded=true] svg { transform: rotate(180deg); }
-.avatar-list.extra { grid-template-columns: repeat(5,minmax(0,64px)); justify-content: center; }
-.avatar-link { margin-top: 16px; flex-wrap: wrap; gap: 12px; }
+.avatar-link { margin-top: 12px; flex-wrap: wrap; gap: 12px; }
 .avatar-link input { flex: 1 1 240px; min-width: 0; margin: 0; }
 @media (max-width: 990px) {
   .account-sheet { padding: 26px; }
@@ -174,13 +186,13 @@
   .avatar-bar { gap: 12px; }
   .avatar-bar h2 { font-size: 16px; gap: 6px; }
   .avatar-bar .account-action { padding: 10px 12px; font-size: 13px; }
-  .avatar-list { grid-template-columns: repeat(6,minmax(0,70px)); gap: 2px; justify-content: center; }
-  .avatar-choice { padding: 2px; }
+  .avatar-list { gap: 8px 10px; }
+  .avatar-choice { width: 64px; height: 64px; padding: 2px; }
   .avatar-options .account-action { font-size: 13px; padding-inline: 12px; }
-  .avatar-list.extra { grid-template-columns: repeat(5,minmax(0,64px)); gap: 4px; }
 }
 @media (max-width: 365px) {
-  .avatar-list { grid-template-columns: repeat(3, 62px); gap: 4px 16px; }
+  .avatar-list { display: grid; grid-template-columns: repeat(3, 68px); gap: 8px 14px; justify-content: center; }
+  .avatar-choice { width: 68px; height: 68px; }
   .avatar-options { gap: 6px; }
   .avatar-options button { font-size: 12px; gap: 4px; }
 }

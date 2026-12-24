@@ -24,7 +24,6 @@
   background: #e11d48;
   color: white;
 }
-html:has(.inbox-dialog[open]) { overflow: hidden; }
 .inbox-dialog {
   position: fixed;
   inset: min(76px, 10dvh) max(16px, (100vw - 1280px) / 2) auto auto;
@@ -40,9 +39,21 @@ html:has(.inbox-dialog[open]) { overflow: hidden; }
   font-size: 14px;
   line-height: 1.55;
   overflow: hidden;
+  contain: layout style paint;
+  isolation: isolate;
+  backface-visibility: hidden;
   box-shadow: 0 22px 65px -18px #10244c55, 0 4px 12px #14234d0a;
 }
-.inbox-dialog::backdrop { background: #0f23472b; backdrop-filter: blur(3px); }
+.inbox-dialog[open] {
+  will-change: transform, opacity;
+}
+.inbox-dialog::backdrop {
+  background: #0f23472b;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  will-change: opacity;
+  transform: translateZ(0);
+}
 .inbox-body { display: flex; flex-direction: column; max-height: min(760px, 90dvh - 24px); }
 .inbox-body > header { padding: 18px 20px 14px; border-bottom: 1px solid #e6ecf5; }
 .inbox-title, .inbox-filters, .inbox-filters button, .notice-meta, .notice-meta time, .notice-actions,
@@ -101,24 +112,16 @@ html:has(.inbox-dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .inbox-dialog {
     transform-origin: center;
-    transition: opacity .14s ease-out, transform .38s cubic-bezier(.22,.8,.26,1);
   }
-  .inbox-dialog::backdrop { transition: opacity .32s ease; }
-  .inbox-dialog:is([data-opening], [data-closing]) {
-    opacity: 0;
-    transform: translate(var(--return-x, 0px), var(--return-y, -32px)) scale(.035);
-  }
-  .inbox-dialog[data-opening] { transition: none; }
-  .inbox-dialog[data-closing] {
-    transition: transform .36s cubic-bezier(.38,0,.28,1), opacity .12s ease-in .24s;
-  }
+  .inbox-dialog::backdrop { transition: opacity .26s ease-out; }
   .inbox-dialog[data-closing] .inbox-body { pointer-events: none; }
-  .inbox-dialog[data-closing]::backdrop { opacity: 0; }
+  .inbox-dialog[data-closing]::backdrop { opacity: 0; transition-duration: .24s; }
   @starting-style {
     .inbox-dialog[open]::backdrop { opacity: 0; }
   }
-  .inbox-dialog[open] .inbox-list { animation: inbox-in .24s ease-out both; }
-  @keyframes inbox-in { from { opacity: 0; transform: translateY(7px); } }
+  .inbox-dialog[open] .inbox-list {
+    will-change: transform, opacity;
+  }
   .inbox-trigger, .inbox-dialog button, .notice-link, .notice-link svg, .notice-image span {
     transition: color .18s, background-color .18s, transform .2s;
   }

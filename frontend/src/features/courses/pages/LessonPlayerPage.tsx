@@ -27,7 +27,7 @@ import { LessonDetail, CourseCurriculum } from '../../../shared/types';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { useIssueReportStore } from '../../../shared/stores/issueReportStore';
 import { toast } from '../../../shared/stores/toastStore';
-import { consumeLessonTurn } from '../../../shared/motion/pageMotion';
+import { consumeLessonTurn, whenPageTransitionIdle } from '../../../shared/motion/pageMotion';
 import { prefersReducedMotion } from '../../../shared/motion/morph';
 import {
   CheckCircle2,
@@ -406,7 +406,7 @@ const renderLessonMarkdown = (content: string): React.ReactNode[] => {
   return elements;
 };
 
-/** Mount the heavy PDF iframe after the 310ms lesson turn finishes so PDFium never competes with the GPU slide. */
+/** Mount the heavy PDF iframe only after any ViewTransition or lesson turn finishes so PDFium never stalls GPU frames. */
 const DeferredSlideFrame: React.FC<{ url: string }> = React.memo(({ url }) => {
   const [ready, setReady] = useState(() => prefersReducedMotion());
 
@@ -416,8 +416,7 @@ const DeferredSlideFrame: React.FC<{ url: string }> = React.memo(({ url }) => {
       return;
     }
     setReady(false);
-    const timer = window.setTimeout(() => setReady(true), 330);
-    return () => window.clearTimeout(timer);
+    return whenPageTransitionIdle(() => setReady(true), 340);
   }, [url]);
 
   if (!ready) {

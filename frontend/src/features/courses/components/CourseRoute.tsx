@@ -26,8 +26,8 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
     // A course with quizzes only has no journey to show.
     if (!line || course.total_lessons === 0) return;
     const motion = createSpring((y) => {
-      if (travelled.current) travelled.current.style.height = `${Math.max(0, y)}px`;
-      if (train.current) train.current.style.transform = `translateY(${y - 17}px)`;
+      if (travelled.current) travelled.current.style.transform = `scaleY(${Math.max(0, y)})`;
+      if (train.current) train.current.style.transform = `translate3d(0, ${y - 17}px, 0)`;
     }, { stiffness: 22, damping: 9 });
     let frame = 0;
     const drive = () => {
@@ -132,9 +132,9 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
   return (
     <div className="relative" style={{ '--subject': color } as CSSProperties}>
       <div className="absolute bottom-7 left-[18px] top-5 w-2 rounded-full bg-(--subject) opacity-20" aria-hidden="true" />
-      <div ref={travelled} className="absolute left-[18px] top-0 w-2 rounded-full bg-(--subject)" aria-hidden="true" />
+      <div ref={travelled} className="absolute left-[18px] top-0 h-px w-2 origin-top rounded-full bg-(--subject) will-change-transform" aria-hidden="true" />
       {next && (
-        <div ref={train} className="route-train absolute left-[7px] top-0 z-20 grid h-[34px] w-[30px] content-center justify-items-center gap-1 rounded-[10px] border-[3px] border-white bg-(--subject) shadow-md" aria-hidden="true">
+        <div ref={train} className="route-train absolute left-[7px] top-0 z-20 grid h-[34px] w-[30px] content-center justify-items-center gap-1 rounded-[10px] border-[3px] border-white bg-(--subject) shadow-md will-change-transform" aria-hidden="true">
           <i className="h-2 w-4 rounded-[3px] bg-white" /><i className="h-1 w-4 rounded-full bg-white/70" />
         </div>
       )}
