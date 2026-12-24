@@ -626,6 +626,11 @@ export const LessonPlayerPage: React.FC = () => {
   const repeatedGoal = summary && lesson.content?.split('\n').some((line) =>
     line.replace(/\*/g, '').replace(/^\s*Mục tiêu\s*:\s*/i, '').trim() === summary);
   const embedVideoUrl = getEmbedUrl(lesson.video_url);
+  const topicWeekMatch = (lesson.topic_name ?? '').match(/tuần\s*(\d+)/i);
+  const showNetworkLab = curriculum?.subject_code === 'COMP303'
+    && topicWeekMatch !== null
+    && Number(topicWeekMatch[1]) >= 1
+    && Number(topicWeekMatch[1]) <= 4;
 
   return (
     <div className="subject-theme" style={themeStyle}>
@@ -683,7 +688,7 @@ export const LessonPlayerPage: React.FC = () => {
             {summary && !repeatedGoal && ![lesson.topic_name, lesson.title].includes(summary) && (
               <p className="border-l-[3px] border-(--subject) pl-4 text-base leading-relaxed text-slate-600">{summary}</p>
             )}
-            {curriculum?.subject_code === 'COMP303' && (
+            {showNetworkLab && (
                 <Link to={`/network-lab?subject=${subjectId}`} onClick={() => { if (!document.fullscreenElement) void document.documentElement.requestFullscreen().catch(() => {}); }} className="inline-flex items-center gap-2 rounded-xl bg-(--subject) px-4 py-2.5 text-sm font-bold text-white hover:bg-(--subject-dark)">
                   <PlayCircle className="h-4 w-4" /> Mở phòng thực hành mạng
                 </Link>
