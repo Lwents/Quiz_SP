@@ -25,7 +25,7 @@ const verificationLabel = (account: Account) => {
   switch (account.email_verification_status) {
     case "PENDING": return "Chưa xác thực email · Không được phép truy cập";
     case "VERIFIED": return "Email đã xác minh";
-    case "LEGACY": return "Tài khoản cũ · Không có bản ghi xác minh email";
+    case "LEGACY": return "Không yêu cầu xác minh email";
     default: return "Chưa có dữ liệu xác minh email";
   }
 };
@@ -45,7 +45,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
   const [confirmation, setConfirmation] = useState("");
   const [adminPassword, setAdminPassword] = useState('');
   const [confirmationError, setConfirmationError] = useState('');
-  const [pendingChange, setPendingChange] = useState<{ user: Account; changes: { role?: string; is_active?: boolean }; unlockLogin?: boolean; title: string; description: string } | null>(null);
+  const [pendingChange, setPendingChange] = useState<{ user: Account; changes: { role?: string; is_active?: boolean }; action?: "unlock-login" | "approve"; title: string; description: string } | null>(null);
   const { dialog, close: closeConfirmation } = useDialogClose(() => { setPendingChange(null); setResetUser(null); setAdminPassword(''); setConfirmationError(''); setPassword(''); setConfirmation(''); });
   const load = useCallback(async () => {
     setLoading(true);
@@ -105,7 +105,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
           {withoutAccess && (
             <p className="mt-1 text-sm text-slate-500">
               Tài khoản đang bị khóa hoặc chưa xác minh email nên chưa đăng nhập được.
-              Mở khóa hoặc chờ người dùng xác minh email để đưa về Quản lý tài khoản.
+              Với tài khoản chờ xác minh, bạn có thể duyệt thủ công sau khi kiểm tra người nhận. Tài khoản bị khóa cần được mở khóa riêng.
             </p>
           )}
         </div>
@@ -136,10 +136,10 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
               setForm(empty);
               setAdminPassword('');
               setCreating(false);
-            }, "Đã tạo tài khoản. Tài khoản nằm ở mục Chưa có quyền truy cập cho tới khi xác minh email.");
+            }, "Đã tạo tài khoản. Người dùng có thể đăng nhập ngay.");
           }}
         >
-          <p className="text-sm text-slate-500 sm:col-span-2">Tài khoản mới phải xác minh bằng link gửi về email trước khi đăng nhập. Hãy cấu hình SMTP trước khi tạo.</p>
+          <p className="text-sm text-slate-500 sm:col-span-2">Tài khoản do quản trị viên tạo có thể đăng nhập ngay. Hãy kiểm tra kỹ địa chỉ email và vai trò trước khi tạo.</p>
           <input
             aria-label="Họ tên"
             className={input}
@@ -253,6 +253,15 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
                 </p>
               </div>
               <div className="flex flex-wrap items-start gap-2">
+                {u.email_verification_status === "PENDING" && (
+                  <button className="staff-primary" disabled={busy} onClick={() => {
+                    setAdminPassword(''); setConfirmationError('');
+                    setPendingChange({
+                      user: u, changes: {}, action: "approve", title: "Duyệt tài khoản",
+                      description: `Cho phép ${u.email} (${roleName(u.role)}) đăng nhập mà không cần xác minh email. Chỉ duyệt khi đã kiểm tra người nhận. Các trạng thái khóa vẫn được giữ nguyên.`,
+                    });
+                  }}>Duyệt tài khoản</button>
+                )}
                 <select
                   aria-label={`Vai trò của ${u.email}`}
                   disabled={busy}
@@ -283,7 +292,7 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
                   disabled={busy}
                   onClick={() => {
                     setAdminPassword(''); setConfirmationError('');
-                    setPendingChange({ user: u, changes: {}, unlockLogin: true, title: 'Gỡ khóa đăng nhập do nhập sai', description: `Cho phép ${u.email} thử đăng nhập lại sau khi nhập sai nhiều lần. Nhật ký các lần nhập sai được giữ lại. Thao tác này không mở lại tài khoản đã bị quản trị viên khóa.` });
+                    setPendingChange({ user: u, changes: {}, action: "unlock-login", title: 'Gỡ khóa đăng nhập do nhập sai', description: `Cho phép ${u.email} thử đăng nhập lại sau khi nhập sai nhiều lần. Nhật ký các lần nhập sai được giữ lại. Thao tác này không mở lại tài khoản đã bị quản trị viên khóa.` });
                   }}
                 >Gỡ khóa do nhập sai</button>
                 <button
@@ -329,8 +338,8 @@ export function AdminAccounts({ access = "with" }: { access?: "with" | "without"
         <form className="space-y-4" onSubmit={(event) => {
           event.preventDefault(); setConfirmationError('');
           void mutate(async () => {
-            if (pendingChange.unlockLogin) {
-              await apiClient.post(`/admin/users/${pendingChange.user.id}/unlock-login`, { admin_password: adminPassword });
+            if (pendingChange.action) {
+              await apiClient.post(`/admin/users/${pendingChange.user.id}/${pendingChange.action}`, { admin_password: adminPassword });
             } else {
               await apiClient.patch(`/users/admin/${pendingChange.user.id}`, { ...pendingChange.changes, admin_password: adminPassword });
             }

@@ -25,13 +25,14 @@ use self::policy::{Policy, confirm_password};
 use crate::features::accounts::user::{self, NewUser};
 use crate::features::accounts::{revoke_sessions, set_password};
 use crate::features::auth::session::Admin;
-use crate::features::auth::{email_taken, read_password, verification};
+use crate::features::auth::{email_taken, read_password};
 
 pub fn routes() -> Router<App> {
     Router::new()
         .route("/admin/policy", get(read_policy).put(save_policy))
         .route("/admin/users", post(create_account))
         .route("/admin/users/{id}/password", post(reset_password))
+        .route("/admin/users/{id}/approve", post(approve_account))
         .route("/admin/users/{id}/unlock-login", post(unlock_login))
         .route("/admin/sessions", get(sessions))
         .route("/admin/sessions/{id}", delete(revoke_session))
@@ -103,7 +104,7 @@ async fn create_account(
     };
     let user = user::insert(&mut tx, new).await.map_err(|e| conflict(e, taken()))?;
     audit::record(&mut tx, &admin, "account_created").await?;
-    verification::send(&app, &mut tx, &user).await?;
+    // Only self-registration creates a pending email challenge.
     tx.commit().await?;
     Ok((StatusCode::CREATED, Json(user.public())))
 }
@@ -148,6 +149,32 @@ impl Payload for Confirmation {
     fn read(f: &mut Reader<'_>) -> Self {
         Self(f.optional("admin_password"))
     }
+}
+
+async fn approve_account(
+    State(app): State<App>,
+    Admin(admin): Admin,
+    Ids([user_id]): Ids<1>,
+    Body(Confirmation(password)): Body<Confirmation>,
+) -> ApiResult<Json<Value>> {
+    confirm_password(&app, &admin, password.as_deref()).await?;
+    let mut tx = app.db.begin().await?;
+    let email: Option<String> = sqlx::query_scalar("SELECT email FROM users WHERE id = $1 FOR UPDATE")
+        .bind(user_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+    let email = email.ok_or_else(no_account)?;
+    // Retire only a pending challenge. Approval does not prove mailbox ownership or lift a lock.
+    let result = sqlx::query("DELETE FROM email_verifications WHERE user_id = $1 AND verified_at IS NULL")
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
+    if result.rows_affected() == 0 {
+        return Err(ApiError::new(409, "Tài khoản không còn chờ xác minh email."));
+    }
+    audit::write(&mut tx, Some(admin.id), &email, "account_approved").await?;
+    tx.commit().await?;
+    Ok(Json(json!({"message": "Đã duyệt tài khoản."})))
 }
 
 async fn unlock_login(

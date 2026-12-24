@@ -15,7 +15,7 @@ use crate::features::integrations::config::mail_server;
 
 const RESEND_AFTER: TimeDelta = TimeDelta::seconds(60);
 
-/// Accounts created before confirmation existed have no row and stay usable.
+/// Only pending challenges block login. Legacy and admin-approved accounts have no challenge.
 pub async fn require(db: &mut PgConnection, user_id: Uuid) -> ApiResult<()> {
     let waiting: Option<bool> =
         sqlx::query_scalar("SELECT verified_at IS NULL FROM email_verifications WHERE user_id = $1")

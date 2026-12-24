@@ -19,7 +19,7 @@ from app.core.config import settings
 from app.core.security import get_password_hash
 from app.features.admin.policy import AdminPolicy, load_policy
 from app.features.admin.models import AdminSetting, Announcement, AnnouncementPopup, AnnouncementRead, PopupDismissal
-from app.features.auth.models import LoginSession
+from app.features.auth.models import EmailVerification, LoginSession
 from app.features.admin.models import AuditLog
 from app.features.accounts.models import User, UserRole
 from app.features.attempts.models import Attempt, AttemptStatus
@@ -123,7 +123,6 @@ async def save_policy(data: AdminPolicy, db: AsyncSession = Depends(get_db), act
 
 @router.post("/users", response_model=UserResponse, status_code=201)
 async def create_account(data: NewAccount, db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
-    from app.features.auth.email_verification import send_verification
     if data.role != "STUDENT":
         confirm_admin_password(actor, data.admin_password)
     if (await db.execute(select(User.id).where(func.lower(User.email) == data.email.lower()))).scalar_one_or_none():
@@ -134,7 +133,6 @@ async def create_account(data: NewAccount, db: AsyncSession = Depends(get_db), a
     db.add(AuditLog(user_id=actor.id, email=actor.email, action="account_created"))
     try:
         await db.flush()
-        await send_verification(db, user)
         await db.commit()
     except IntegrityError:
         await db.rollback()
@@ -156,6 +154,22 @@ async def reset_password(user_id: uuid.UUID, data: ResetPassword, db: AsyncSessi
     db.add(AuditLog(user_id=actor.id, email=actor.email, action="password_reset"))
     await db.commit()
     return {"message": "Đã đổi mật khẩu và thu hồi phiên cũ"}
+
+
+@router.post("/users/{user_id}/approve")
+async def approve_account(user_id: uuid.UUID, data: AdminConfirmation, db: AsyncSession = Depends(get_db), actor: User = Depends(admin_only)):
+    confirm_admin_password(actor, data.admin_password)
+    user = (await db.execute(select(User).where(User.id == user_id).with_for_update())).scalar_one_or_none()
+    if user is None:
+        raise HTTPException(404, "Không tìm thấy tài khoản")
+    removed = await db.execute(delete(EmailVerification).where(
+        EmailVerification.user_id == user_id, EmailVerification.verified_at.is_(None)
+    ).returning(EmailVerification.user_id))
+    if removed.scalar_one_or_none() is None:
+        raise HTTPException(409, "Tài khoản không còn chờ xác minh email.")
+    db.add(AuditLog(user_id=actor.id, email=user.email, action="account_approved"))
+    await db.commit()
+    return {"message": "Đã duyệt tài khoản."}
 
 
 @router.post("/users/{user_id}/unlock-login")
