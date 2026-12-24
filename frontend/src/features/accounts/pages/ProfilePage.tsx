@@ -100,7 +100,6 @@ export const ProfilePage: React.FC = () => {
   const [draftAvatar, setAvatarUrl] = useState<string>();
   const avatarUrl = draftAvatar ?? user?.avatar_url ?? '';
   const [moreAvatars, setMoreAvatars] = useState(false);
-  const [customAvatarInput, setCustomAvatarInput] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
 
   // Change password states
@@ -298,17 +297,14 @@ export const ProfilePage: React.FC = () => {
                     {moreAvatars && (
                       <>
                         <div className="avatar-list">{MEME_AVATARS.slice(5).map(avatarChoice)}</div>
-                        <form className="avatar-link" onSubmit={(e) => {
-                          e.preventDefault();
-                          setAvatarUrl(customAvatarInput.trim());
-                          setCustomAvatarInput('');
-                        }}>
-                          <input type="url" aria-label="Đường dẫn ảnh" placeholder="Dán đường dẫn ảnh…" required
-                            value={customAvatarInput} onChange={(e) => setCustomAvatarInput(e.target.value)} />
-                          <button type="submit" className="account-action secondary" disabled={savingProfile}>Dùng ảnh</button>
-                          {avatarUrl && <button type="button" className="text-rose-700 text-sm font-semibold" disabled={savingProfile}
-                            onClick={() => setAvatarUrl('')}>Xóa ảnh, dùng chữ cái đầu</button>}
-                        </form>
+                        {avatarUrl && (
+                          <div className="avatar-reset">
+                            <button type="button" className="text-rose-700 text-sm font-semibold hover:underline cursor-pointer" disabled={savingProfile}
+                              onClick={() => setAvatarUrl('')}>
+                              Xóa ảnh, dùng chữ cái đầu
+                            </button>
+                          </div>
+                        )}
                       </>
                     )}
                   </div>

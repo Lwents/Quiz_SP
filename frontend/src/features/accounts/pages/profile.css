@@ -12,7 +12,7 @@
   background: #fff;
   box-shadow: 0 6px 20px #19366507;
 }
-.account-header, .account-identity, .account-tabs, .avatar-bar, .avatar-options, .avatar-link {
+.account-header, .account-identity, .account-tabs, .avatar-bar, .avatar-options {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -109,7 +109,7 @@
 .account-form h2 { margin-bottom: 8px; }
 .account-form h2 svg, .avatar-bar h2 svg { color: var(--account-green); }
 .account-form label { font-size: 14px; font-weight: 600; }
-.account-form input, .avatar-link input {
+.account-form input {
   display: block;
   width: 100%;
   margin-top: 8px;
@@ -125,7 +125,7 @@
   background: #f6f8fb;
 }
 .account-form input::placeholder { color: #66768c; }
-.account-form input:focus, .avatar-link input:focus {
+.account-form input:focus {
   outline: none;
   border-color: var(--account-green);
   box-shadow: 0 0 0 3px #1d4ed81f;
@@ -155,11 +155,10 @@
   padding: 3px;
 }
 .avatar-choice:hover, .avatar-choice[aria-pressed=true] { border-color: var(--account-green); }
-.avatar-options { gap: 4px 16px; }
+.avatar-reset { margin-top: 4px; text-align: left; }
+.avatar-options { margin-top: 16px; gap: 8px 16px; }
 .avatar-options button:first-child { font-size: 13px; color: var(--account-muted); }
 .avatar-options [aria-expanded=true] svg { transform: rotate(180deg); }
-.avatar-link { margin-top: 12px; flex-wrap: wrap; gap: 12px; }
-.avatar-link input { flex: 1 1 240px; min-width: 0; margin: 0; }
 @media (max-width: 990px) {
   .account-sheet { padding: 26px; }
   .account-header { flex-direction: column; align-items: stretch; }
@@ -182,7 +181,7 @@
     padding-top: 22px;
     border-top: 1px solid var(--account-line);
   }
-  .account-form input, .avatar-link input { font-size: 16px; }
+  .account-form input { font-size: 16px; }
   .avatar-bar { gap: 12px; }
   .avatar-bar h2 { font-size: 16px; gap: 6px; }
   .avatar-bar .account-action { padding: 10px 12px; font-size: 13px; }
