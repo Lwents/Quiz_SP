@@ -293,27 +293,30 @@ export const ProfilePage: React.FC = () => {
                       <Upload /> Tải lên
                     </button>
                   </div>
-                  <div className="avatar-list">{MEME_AVATARS.map(avatarChoice)}</div>
+                  <div className="avatar-list">{MEME_AVATARS.slice(0, 5).map(avatarChoice)}</div>
                   <div id="avatar-extras" hidden={!moreAvatars}>
                     {moreAvatars && (
-                      <form className="avatar-link" onSubmit={(e) => {
-                        e.preventDefault();
-                        setAvatarUrl(customAvatarInput.trim());
-                        setCustomAvatarInput('');
-                      }}>
-                        <input type="url" aria-label="Đường dẫn ảnh" placeholder="Dán đường dẫn ảnh…" required
-                          value={customAvatarInput} onChange={(e) => setCustomAvatarInput(e.target.value)} />
-                        <button type="submit" className="account-action secondary" disabled={savingProfile}>Dùng ảnh</button>
-                        {avatarUrl && <button type="button" className="text-rose-700 text-sm font-semibold" disabled={savingProfile}
-                          onClick={() => setAvatarUrl('')}>Xóa ảnh, dùng chữ cái đầu</button>}
-                      </form>
+                      <>
+                        <div className="avatar-list">{MEME_AVATARS.slice(5).map(avatarChoice)}</div>
+                        <form className="avatar-link" onSubmit={(e) => {
+                          e.preventDefault();
+                          setAvatarUrl(customAvatarInput.trim());
+                          setCustomAvatarInput('');
+                        }}>
+                          <input type="url" aria-label="Đường dẫn ảnh" placeholder="Dán đường dẫn ảnh…" required
+                            value={customAvatarInput} onChange={(e) => setCustomAvatarInput(e.target.value)} />
+                          <button type="submit" className="account-action secondary" disabled={savingProfile}>Dùng ảnh</button>
+                          {avatarUrl && <button type="button" className="text-rose-700 text-sm font-semibold" disabled={savingProfile}
+                            onClick={() => setAvatarUrl('')}>Xóa ảnh, dùng chữ cái đầu</button>}
+                        </form>
+                      </>
                     )}
                   </div>
                 </section>
                 <div className="avatar-options">
                   <button type="button" aria-expanded={moreAvatars} aria-controls="avatar-extras"
                     onClick={() => setMoreAvatars(!moreAvatars)}>
-                    {moreAvatars ? 'Thu gọn' : 'Dán link ảnh khác'} <ChevronDown />
+                    {moreAvatars ? 'Thu gọn' : `Xem thêm ${MEME_AVATARS.length - 5} ảnh`} <ChevronDown />
                   </button>
                   <button type="submit" form="profile-info" disabled={savingProfile} className="account-action">
                     <Check />{savingProfile ? 'Đang lưu…' : 'Lưu thay đổi'}
