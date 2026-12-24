@@ -187,7 +187,21 @@
   .scene-clap { transform-origin: 80px 58px; animation: scene-clap 950ms 120ms both; }
   .subject-card:nth-child(3n+2) .scene-main { animation-delay: 85ms; }
   .subject-card:nth-child(3n) .scene-main { animation-delay: 160ms; }
-  .subject-card:is(:hover,:focus-within) .scene-object { transform: translateY(-2px); }
+  .subject-card:has(:focus-visible) .scene-object { transform: translateY(-2px); }
+  @media (hover: hover) {
+    .subject-card:hover .scene-object { transform: translateY(-2px); }
+    .subject-card:not([data-art-auto], :hover, :has(:focus-visible)) > .subject-art * { animation: none; }
+  }
+  @media (hover: none) {
+    /* Touch feedback stays visible even for a quick tap. The sheet plays the full drawing. */
+    .subject-card:not([data-art-auto], :has(:focus-visible)) > .subject-art * { animation: none; }
+    .subject-card:active > .subject-art { transform: scale(1.04); transition-duration: 100ms; }
+  }
+  .subject-card:not([data-art-visible]) > .subject-art,
+  .subject-card:not([data-art-visible]) > .subject-art * {
+    animation-play-state: paused;
+    transition: none;
+  }
   .scene-object { transition: transform 350ms ease-out; }
 }
 @keyframes scene-pop {

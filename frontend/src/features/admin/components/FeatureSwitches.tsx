@@ -7,6 +7,7 @@ import { toast } from '../../../shared/stores/toastStore';
 const FEATURES: { id: FeatureId; name: string; about: string }[] = [
   { id: 'classes', name: 'Lớp của tôi', about: 'Học viên vào lớp bằng mã và xem đề giáo viên giao. Trang Lớp học của giáo viên vẫn dùng bình thường.' },
   { id: 'exam_schedule', name: 'Lịch thi', about: 'Lịch thi cá nhân và phần đếm ngược ở Khóa học, Luyện tập. Email nhắc lịch thi đã đặt vẫn được gửi.' },
+  { id: 'auto_subject_art', name: 'Tự chạy hiệu ứng ảnh môn học', about: 'Bật để ảnh trên thẻ Khóa học và Luyện tập chuyển động khi xuất hiện. Tắt để ảnh chỉ chuyển động khi rê chuột, chạm hoặc dùng bàn phím. Hiệu ứng mở môn vẫn giữ nguyên.' },
   { id: 'chatbot', name: 'Trợ lý Claude', about: 'Trợ lý AI trả lời câu hỏi ở góc màn hình.' },
   { id: 'tools', name: 'Công cụ theo môn', about: 'Nút Công cụ theo môn ở trang Luyện tập và các công cụ bên trong.' },
   { id: 'answer_suggestions', name: 'Bổ sung đáp án', about: 'Học viên đề xuất đáp án cho các câu còn thiếu.' },
@@ -34,7 +35,11 @@ export function FeatureSwitches() {
       const { data } = await apiClient.put<LearnerFeatures>('/admin/features', next);
       setFeatures(data);
       apply(data);
-      toast.success(data[id] ? `Đã hiện "${name}" cho học viên.` : `Đã ẩn "${name}" với học viên.`);
+      if (data[id] !== next[id]) {
+        toast.error('Máy chủ chưa hỗ trợ cài đặt này.');
+        return;
+      }
+      toast.success(data[id] ? `Đã bật "${name}" cho học viên.` : `Đã tắt "${name}" cho học viên.`);
     } catch (error) {
       setFeatures(features);
       toast.error(apiErrorMessage(error, 'Không lưu được. Hãy thử lại.'));
@@ -44,7 +49,7 @@ export function FeatureSwitches() {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
       <h2 className="text-lg font-bold text-slate-900">Bật tắt chức năng của học viên</h2>
-      <p className="mt-1 text-sm text-slate-500">Tắt thì học viên không còn thấy chức năng đó. Dữ liệu vẫn giữ nguyên, bật lại là dùng tiếp.</p>
+      <p className="mt-1 text-sm text-slate-500">Thay đổi được lưu ngay. Học viên nhận cài đặt mới khi tải lại trang hoặc quay lại tab.</p>
       {failed ? (
         <button type="button" onClick={load} className="mt-4 cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Không tải được. Thử lại</button>
       ) : !features ? (
@@ -57,9 +62,9 @@ export function FeatureSwitches() {
                 <p id={`feature-${id}`} className="font-semibold text-slate-900">{name}</p>
                 <p id={`feature-${id}-about`} className="mt-0.5 max-w-2xl text-sm text-slate-600">{about}</p>
               </div>
-              <button type="button" role="switch" aria-checked={features[id]} aria-labelledby={`feature-${id}`} aria-describedby={`feature-${id}-about`} aria-disabled={saving}
+              <button type="button" role="switch" aria-checked={!!features[id]} aria-labelledby={`feature-${id}`} aria-describedby={`feature-${id}-about`} aria-disabled={saving}
                 onClick={() => void change(id, name)} className="flex min-h-11 shrink-0 cursor-pointer items-center gap-3">
-                <span className={`w-14 text-right text-sm font-semibold ${features[id] ? 'text-blue-700' : 'text-slate-600'}`}>{features[id] ? 'Hiện' : 'Ẩn'}</span>
+                <span className={`w-14 text-right text-sm font-semibold ${features[id] ? 'text-blue-700' : 'text-slate-600'}`}>{features[id] ? 'Bật' : 'Tắt'}</span>
                 <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors motion-reduce:transition-none ${features[id] ? 'bg-blue-600' : 'bg-slate-400'}`}>
                   <span className={`size-6 rounded-full bg-white shadow-sm transition-transform motion-reduce:transition-none ${features[id] ? 'translate-x-5' : ''}`} />
                 </span>

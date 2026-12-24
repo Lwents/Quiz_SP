@@ -88,7 +88,7 @@ impl Settings {
         if algorithm != "HS256" {
             bail!("Only the HS256 signing algorithm is supported");
         }
-        let origins = text("CORS_ORIGINS", r#"["http://localhost:5176"]"#);
+        let origins = text("CORS_ORIGINS", r#"["http://localhost:5173"]"#);
         Ok(Self {
             project_name: text("PROJECT_NAME", "Quiz_SP System"),
             listen: text("LISTEN", "0.0.0.0:8000"),
@@ -103,7 +103,7 @@ impl Settings {
             admin_bootstrap_password: text("ADMIN_BOOTSTRAP_PASSWORD", ""),
             cors_origins: serde_json::from_str(&origins).context("CORS_ORIGINS must be a JSON list")?,
             media_dir: text("MEDIA_DIR", "media"),
-            public_app_url: text("PUBLIC_APP_URL", "http://localhost:5176"),
+            public_app_url: text("PUBLIC_APP_URL", "http://localhost:5173"),
             extra_blocked_email_domains: text("EXTRA_BLOCKED_EMAIL_DOMAINS", ""),
             turnstile_site_key: text("TURNSTILE_SITE_KEY", ""),
             turnstile_secret_key: text("TURNSTILE_SECRET_KEY", ""),

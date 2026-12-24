@@ -27,7 +27,7 @@ docker compose up -d --build
 ```
 
 Sau khi khởi động thành công:
-- 🌐 **Frontend (Giao diện người dùng & Giáo viên)**: [http://localhost:5176](http://localhost:5176)
+- 🌐 **Frontend (Giao diện người dùng & Giáo viên)**: [http://localhost:5173](http://localhost:5173)
 - ⚙️ **Backend API**: [http://localhost:8001](http://localhost:8001)
 - **Kiểm tra Rust** tại [http://localhost:8001/health](http://localhost:8001/health)
 - 🗄️ **PostgreSQL**: `localhost:5433` (database: `quiz_db`, user: `postgres`, pass: `postgres`)
@@ -88,7 +88,7 @@ docker compose --profile ttdpt up -d --build
 
 Nginx và Vite mặc định chuyển `/api/v1/tools/ttdpt/` đến dịch vụ Rust `server` (cổng 8001 trên máy).
 
-Khi `BACKEND_UPSTREAM` trỏ tới VPS, frontend local ở cổng `5176` chuyển các API QuizSP thông thường tới VPS. Công cụ TTDPT kiểm tra phiên đăng nhập qua API xác thực của VPS và chạy trong Docker local. Để bật công cụ trên website, cấu hình các biến trên tại VPS và dùng `compose.production.yaml`. Mật khẩu Learning2ne1 được dùng cho phiên Chrome tạm. Thư mục ảnh và dữ liệu của phiên nằm trong volume `ttdpt_results` của máy chạy công cụ.
+Khi `BACKEND_UPSTREAM` trỏ tới VPS, frontend local ở cổng `5173` chuyển các API QuizSP thông thường tới VPS. Công cụ TTDPT kiểm tra phiên đăng nhập qua API xác thực của VPS và chạy trong Docker local. Để bật công cụ trên website, cấu hình các biến trên tại VPS và dùng `compose.production.yaml`. Mật khẩu Learning2ne1 được dùng cho phiên Chrome tạm. Thư mục ảnh và dữ liệu của phiên nằm trong volume `ttdpt_results` của máy chạy công cụ.
 
 Trong **Bổ sung đáp án**, backend Rust hỗ trợ gửi đề xuất và duyệt thủ công. Chức năng kiểm chứng tự động của bản Python chưa có trong Rust.
 

@@ -19,6 +19,7 @@ class LearnerFeatures(BaseModel):
     chatbot: bool = True
     tools: bool = True
     answer_suggestions: bool = True
+    auto_subject_art: bool = False
 
 
 @router.get("/features", response_model=LearnerFeatures)

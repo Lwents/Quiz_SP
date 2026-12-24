@@ -22,6 +22,7 @@ struct LearnerFeatures {
     chatbot: bool,
     tools: bool,
     answer_suggestions: bool,
+    auto_subject_art: bool,
 }
 
 impl Default for LearnerFeatures {
@@ -32,6 +33,7 @@ impl Default for LearnerFeatures {
             chatbot: true,
             tools: true,
             answer_suggestions: true,
+            auto_subject_art: false,
         }
     }
 }
@@ -45,6 +47,7 @@ impl Payload for LearnerFeatures {
             chatbot: f.or("chatbot", usual.chatbot),
             tools: f.or("tools", usual.tools),
             answer_suggestions: f.or("answer_suggestions", usual.answer_suggestions),
+            auto_subject_art: f.or("auto_subject_art", usual.auto_subject_art),
         }
     }
 }
@@ -84,5 +87,7 @@ mod tests {
         assert!(!read(json!({})).classes);
         let changed = read(json!({"classes": true, "removed_feature": true}));
         assert!(changed.classes && changed.chatbot);
+        assert!(!changed.auto_subject_art);
+        assert!(read(json!({"auto_subject_art": true})).auto_subject_art);
     }
 }

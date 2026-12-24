@@ -1,8 +1,14 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { ArrowRight, Lock } from 'lucide-react';
+import { useFeature } from '../stores/featureStore';
 import { useNearViewport } from '../motion/useNearViewport';
 import { growingArt } from '../motion/growArt';
 import { SubjectArt, subjectStyle } from './SubjectArt';
+
+// Pause live drawings outside the viewport without re-rendering the grid on scroll.
+const visibility = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
+  for (const entry of entries) entry.target.toggleAttribute('data-art-visible', entry.isIntersecting);
+});
 
 type CardProps = {
   name: string;
@@ -23,9 +29,16 @@ type CardProps = {
 /** A course as a picture card: its own drawing and colour, with the facts on a glass label. */
 export function SubjectCard({ name, code, note, percent, locked, action, onAction, onOpen, corner }: CardProps) {
   const { ref, draw } = useNearViewport<HTMLElement>();
+  const autoplay = useFeature('auto_subject_art');
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element || !draw || !visibility) return;
+    visibility.observe(element);
+    return () => visibility.unobserve(element);
+  }, [ref, draw]);
   const card = (event: React.MouseEvent) => event.currentTarget.closest<HTMLElement>('[data-subject-card]')!;
   return (
-    <article ref={ref} data-subject-card={code || name} className="subject-card" style={subjectStyle(name, code)}>
+    <article ref={ref} data-art-auto={autoplay || undefined} data-art-visible={!visibility || undefined} data-subject-card={code || name} className="subject-card" style={subjectStyle(name, code)}>
       {draw && <SubjectArt name={name} code={code} className="-z-10 size-full min-h-0" />}
       <button type="button" className="absolute inset-0 cursor-pointer rounded-[inherit]" aria-label={onOpen ? `Xem nhanh môn ${name}` : `${action}: ${name}`}
         onClick={(event) => (onOpen ? onOpen() : onAction(card(event)))} />

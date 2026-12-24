@@ -9,11 +9,12 @@ export interface LearnerFeatures {
   chatbot: boolean;
   tools: boolean;
   answer_suggestions: boolean;
+  auto_subject_art: boolean;
 }
 export type FeatureId = keyof LearnerFeatures;
 
 const CACHE = 'learnerFeatures';
-const USUAL: LearnerFeatures = { classes: false, exam_schedule: true, chatbot: true, tools: true, answer_suggestions: true };
+const USUAL: LearnerFeatures = { classes: false, exam_schedule: true, chatbot: true, tools: true, answer_suggestions: true, auto_subject_art: false };
 
 /** The last known choices, so a hidden page does not flash in the menu while the answer is on its way. */
 const cached = (): LearnerFeatures => {

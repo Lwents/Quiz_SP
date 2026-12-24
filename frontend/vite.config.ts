@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      port: 5176,
+      port: 5173,
       strictPort: true,
       host: true,
       proxy: {

@@ -35,7 +35,7 @@ async def call(method, path, role, stored=None, body=None):
 @pytest.mark.anyio
 async def test_classes_are_hidden_until_an_administrator_shows_them():
     response, _ = await call("GET", "/features", UserRole.STUDENT)
-    assert response.json() == {"classes": False, "exam_schedule": True, "chatbot": True, "tools": True, "answer_suggestions": True}
+    assert response.json() == {"classes": False, "exam_schedule": True, "chatbot": True, "tools": True, "answer_suggestions": True, "auto_subject_art": False}
     response, _ = await call("GET", "/features", UserRole.STUDENT, stored={"classes": True, "removed_feature": True})
     assert response.json()["classes"] is True and "removed_feature" not in response.json()
 
@@ -50,10 +50,11 @@ async def test_only_administrators_change_features(role):
 
 @pytest.mark.anyio
 async def test_saving_stores_the_choice_and_logs_it():
-    response, db = await call("PUT", "/admin/features", UserRole.ADMIN, body={"classes": True, "chatbot": False})
+    response, db = await call("PUT", "/admin/features", UserRole.ADMIN, body={"classes": True, "chatbot": False, "auto_subject_art": True})
     assert response.status_code == 200
     setting, log = (c.args[0] for c in db.add.call_args_list)
     assert isinstance(setting, AdminSetting) and setting.value["classes"] is True and setting.value["chatbot"] is False
+    assert setting.value["auto_subject_art"] is True
     assert isinstance(log, AuditLog) and log.action == "features_updated"
     db.commit.assert_awaited_once()
 
