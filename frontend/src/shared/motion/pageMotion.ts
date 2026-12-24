@@ -70,21 +70,12 @@ interface LessonTurn {
   scrollY: number;
 }
 let pendingLessonTurn: LessonTurn | null = null;
-let pendingAdminTurn: { search: string; dir: -1 | 1; scrollY: number } | null = null;
 
 /** Direction and scroll position for a same-course lesson turn handled inside LessonPlayerPage. */
 export function consumeLessonTurn(pathname: string): LessonTurn | null {
   if (!pendingLessonTurn || pendingLessonTurn.pathname !== pathname) return null;
   const turn = pendingLessonTurn;
   pendingLessonTurn = null;
-  return turn;
-}
-
-/** Direction and scroll position for an admin tab turn handled inside AdminCenterPage. */
-export function consumeAdminTurn(search: string): { dir: -1 | 1; scrollY: number } | null {
-  if (!pendingAdminTurn || pendingAdminTurn.search !== search) return null;
-  const turn = pendingAdminTurn;
-  pendingAdminTurn = null;
   return turn;
 }
 
@@ -167,17 +158,6 @@ export function usePageMotion() {
       setShown(location);
       return;
     }
-    // Switching tabs inside AdminCenterPage animates the content pane directly on the GPU
-    // instead of freezing the entire viewport with a full-page View Transition.
-    if (from.pathname === '/admin/analytics' && location.pathname === '/admin/analytics') {
-      if (running.current) {
-        try { running.current.skipTransition(); } catch { /* already finished */ }
-        running.current = null;
-      }
-      pendingAdminTurn = { search: location.search, dir: way === 'right' ? -1 : 1, scrollY };
-      setShown(location);
-      return;
-    }
     // Signing in and opening a course have their own transitions.
     if (morphRunning() || growingArt()) {
       setShown(location);
@@ -187,8 +167,10 @@ export function usePageMotion() {
     const submitting = Boolean(quizId(from)) && location.pathname.startsWith('/results/');
     const leaving = way === 'back' && quizId(from);
     const origin = entering ? quizOrigin(entering) : submitting ? submitOrigin() : 'center';
+    const adminTurn = from.pathname === '/admin/analytics' && location.pathname === from.pathname;
+    const liveSlide = tabTap || adminTurn;
     const restore = async () => {
-      if (!tabTap) await settled();
+      if (!liveSlide) await settled();
       if (latest.current === location) window.scrollTo(0, scrollY);
     };
     if (prefersReducedMotion() || document.hidden) {
@@ -196,16 +178,19 @@ export function usePageMotion() {
       void restore();
       return;
     }
-    if (tabTap || !document.startViewTransition) {
+    if (liveSlide || !document.startViewTransition) {
       // A document snapshot takes hit testing away from the tab bar. Animate
       // only the live content so another tap can still reach the real link.
       if (running.current) running.current.skipTransition();
       const root = document.documentElement;
-      if (tabTap) root.setAttribute('data-tab-swap', '');
+      if (liveSlide) root.setAttribute('data-tab-swap', '');
       const slide = way === 'right' ? -1 : 1;
-      const main = document.querySelector<HTMLElement>('[data-page-content]');
-      const leave = main?.animate?.([{ opacity: 1 }, { opacity: 0, transform: tabTap ? 'translateX(' + (-24 * slide) + 'px)' : leaving ? 'scale(.87)' : 'none' }],
-        { duration: tabTap ? 75 : leaving ? 200 : 130, fill: 'forwards', easing: 'ease-in' });
+      // Overview has a different header and tool layout. Between tools keep both still.
+      const isOverview = (page: Location) => (new URLSearchParams(page.search).get('tab') || 'overview') === 'overview';
+      const panelOnly = adminTurn && !isOverview(from) && !isOverview(location);
+      const main = document.querySelector<HTMLElement>(panelOnly ? '.admin-content' : '[data-page-content]');
+      const leave = main?.animate?.([{ opacity: 1 }, { opacity: 0, transform: liveSlide ? 'translateX(' + (-24 * slide) + 'px)' : leaving ? 'scale(.87)' : 'none' }],
+        { duration: liveSlide ? 75 : leaving ? 200 : 130, fill: 'forwards', easing: 'ease-in' });
       let enter: Animation | undefined;
       void (async () => {
         await leave?.finished.catch(() => undefined);
@@ -214,10 +199,10 @@ export function usePageMotion() {
         await restore();
         leave?.cancel();
         if (latest.current === location) enter = main?.animate?.([
-          { opacity: 0, transform: tabTap ? 'translateX(' + (48 * slide) + 'px)' : entering || leaving ? 'scale(.88)' : 'none', transformOrigin: origin },
+          { opacity: 0, transform: liveSlide ? 'translateX(' + (48 * slide) + 'px)' : entering || leaving ? 'scale(.88)' : 'none', transformOrigin: origin },
           { opacity: 1, transform: 'none', transformOrigin: origin },
-        ], { duration: tabTap ? 195 : 250, easing: tabTap ? 'cubic-bezier(.22,.8,.24,1)' : 'ease-out' });
-        if (tabTap) {
+        ], { duration: tabTap ? 195 : 250, easing: liveSlide ? 'cubic-bezier(.22,.8,.24,1)' : 'ease-out' });
+        if (liveSlide) {
           await enter?.finished.catch(() => undefined);
           if (latest.current === location) root.removeAttribute('data-tab-swap');
         }
@@ -225,7 +210,7 @@ export function usePageMotion() {
       return () => {
         leave?.cancel();
         enter?.cancel();
-        if (tabTap) root.removeAttribute('data-tab-swap');
+        if (liveSlide) root.removeAttribute('data-tab-swap');
       };
     }
     let card: HTMLElement | undefined;
@@ -234,7 +219,6 @@ export function usePageMotion() {
     // IntersectionObserver runs after the view-transition snapshot. Let cards
     // prepare the visible row before scroll restoration and capture.
     root.dataset.targetScroll = String(scrollY);
-    root.toggleAttribute('data-admin-swap', from.pathname === '/admin/analytics' && location.pathname === from.pathname);
     if (entering || leaving || submitting) {
       root.dataset.quizMotion = entering ? 'open' : submitting ? 'submit' : 'close';
       root.style.setProperty('--quiz-origin', origin);
@@ -291,7 +275,6 @@ export function usePageMotion() {
       if (running.current === transition) {
         delete root.dataset.way;
         delete root.dataset.targetScroll;
-        root.removeAttribute('data-admin-swap');
         delete root.dataset.quizMotion;
         root.style.removeProperty('--quiz-origin');
         delete root.dataset.reader;

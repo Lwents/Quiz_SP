@@ -1,8 +1,6 @@
 import { PageHead } from "../../banners/PageHead";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
-import { consumeAdminTurn } from "../../../shared/motion/pageMotion";
-import { prefersReducedMotion } from "../../../shared/motion/morph";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   Activity,
   Bell,
@@ -66,7 +64,6 @@ function errorMessage(error: unknown) {
 
 export function AdminCenterPage() {
   const [params, setParams] = useSearchParams();
-  const { search } = useLocation();
   const requestedTab = params.get("tab");
   const legacyConfiguration = requestedTab === "ai" || requestedTab === "email";
   const configurationSections = [
@@ -78,9 +75,6 @@ export function AdminCenterPage() {
     ? requestedTab!
     : "overview";
   const activeNav = tab === "no-access" ? "users" : tab;
-  const contentRef = useRef<HTMLDivElement>(null);
-  const contentAnimRef = useRef<Animation | null>(null);
-  const lastTabRef = useRef<string | null>(null);
   const [mountedConfigSections, setMountedConfigSections] = useState<Record<string, boolean>>(() => ({
     [configurationSection]: true,
   }));
@@ -88,29 +82,6 @@ export function AdminCenterPage() {
   useEffect(() => {
     setMountedConfigSections((prev) => (prev[configurationSection] ? prev : { ...prev, [configurationSection]: true }));
   }, [configurationSection]);
-
-  useLayoutEffect(() => {
-    if (lastTabRef.current === null) {
-      lastTabRef.current = tab;
-      return;
-    }
-    if (lastTabRef.current === tab) return;
-    lastTabRef.current = tab;
-    const turn = consumeAdminTurn(search);
-    if (turn && window.scrollY !== turn.scrollY) {
-      window.scrollTo(0, turn.scrollY);
-    }
-    if (prefersReducedMotion() || !contentRef.current) return;
-    const dir = turn?.dir ?? 1;
-    contentAnimRef.current?.cancel();
-    contentAnimRef.current = contentRef.current.animate(
-      [
-        { opacity: 0.12, transform: `translate3d(${dir * 48}px, 0, 0)` },
-        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-      ],
-      { duration: 300, easing: 'cubic-bezier(0.22, 0.8, 0.24, 1)' },
-    );
-  }, [tab, search]);
 
   useEffect(() => {
     if (legacyConfiguration) setParams({ tab: "security", section: requestedTab! }, { replace: true });
@@ -142,7 +113,7 @@ export function AdminCenterPage() {
       {tab !== "overview" && <PageHead title="Trung tâm quản trị" about="Quản lý tài khoản, môn học và hoạt động của hệ thống." />}
       <div className="admin-layout">
         {tab !== "overview" && tools}
-        <div ref={contentRef} className="admin-content">
+        <div className="admin-content">
           {tab === "overview" ? (
             <AdminAnalyticsPage />
           ) : tab === "users" ? (
