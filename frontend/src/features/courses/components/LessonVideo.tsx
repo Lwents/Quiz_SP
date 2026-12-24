@@ -445,6 +445,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           <button
             type="button"
             aria-label={`Vùng đang giải thích: ${spotlightHint.title}`}
+            onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               if (!expandedHint) openHint(spotlightHint, false);
@@ -461,7 +462,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
             className={`absolute z-15 cursor-pointer rounded-lg border-[2.5px] border-red-500 transition-all duration-300 ${expandedHint ? '' : 'animate-pulse hover:bg-red-500/10'}`}
           >
             <span
-              className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-red-600 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-md ${
+              className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md sm:px-2.5 sm:text-[11px] ${
                 activeBox.y < 14 ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
               }`}
             >
@@ -472,20 +473,23 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
 
         {/* Floating non-intrusive hint pill when playback enters a key timestamp */}
         {!editMode && hintsOn && currentHint && !expandedHint && !dismissedIds.has(currentHint.id) && (
-          <div className={`absolute top-3 z-20 flex max-w-[min(24rem,calc(100%-1.5rem))] items-center gap-1 rounded-full border border-amber-300/45 bg-slate-950/85 pl-3 pr-1.5 py-1.5 text-white shadow-xl backdrop-blur-md ${cardOnLeft ? 'left-3' : 'right-3'}`}>
+          <div
+            onPointerUp={(e) => e.stopPropagation()}
+            className={`absolute top-2 z-30 flex max-w-[min(24rem,calc(100%-1rem))] items-center gap-1 rounded-full border border-amber-300/45 bg-slate-950/88 py-1 pl-2.5 pr-1 text-white shadow-xl backdrop-blur-md sm:top-3 sm:max-w-[min(24rem,calc(100%-1.5rem))] sm:py-1.5 sm:pl-3 sm:pr-1.5 ${cardOnLeft ? 'left-2 sm:left-3' : 'right-2 sm:right-3'}`}
+          >
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); openHint(currentHint, false); }}
               className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
             >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-amber-300">
-                <Lightbulb className="size-3.5" />
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-amber-300 sm:size-6">
+                <Lightbulb className="size-3 sm:size-3.5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-bold text-white">{currentHint.title}</span>
-                <span className="block text-[11px] text-amber-200/90">Bấm xem giải thích · {currentHint.timeLabel}</span>
+                <span className="block truncate text-[11px] font-bold text-white sm:text-xs">{currentHint.title}</span>
+                <span className="hidden text-[11px] text-amber-200/90 sm:block">Bấm xem giải thích · {currentHint.timeLabel}</span>
               </span>
-              <ChevronRight className="size-4 shrink-0 text-amber-300" />
+              <ChevronRight className="size-3.5 shrink-0 text-amber-300 sm:size-4" />
             </button>
             <button
               type="button"
@@ -494,18 +498,19 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
                 e.stopPropagation();
                 setDismissedIds((prev) => new Set(prev).add(currentHint.id));
               }}
-              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/60 hover:bg-white/15 hover:text-white"
+              className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/60 hover:bg-white/15 hover:text-white sm:size-7"
             >
               <X className="size-3.5" />
             </button>
           </div>
         )}
 
-        {/* Expanded explanation card right inside the video */}
+        {/* Expanded explanation card inside the video on desktop / fullscreen (on mobile portrait it renders below the video so it is never squished) */}
         {expandedHint && (
           <div
+            onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className={`absolute top-3 z-30 flex max-h-[calc(100%-5rem)] w-[min(25rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-2xl border border-amber-300/35 bg-slate-950/92 text-white shadow-2xl backdrop-blur-md ${cardOnLeft ? 'left-3' : 'right-3'}`}
+            className={`${full ? 'flex' : 'hidden sm:flex'} absolute top-3 z-50 max-h-[calc(100%-5rem)] w-[min(25rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-2xl border border-amber-300/35 bg-slate-950/92 text-white shadow-2xl backdrop-blur-md ${cardOnLeft ? 'left-3' : 'right-3'}`}
           >
             <div className="flex items-start gap-2.5 border-b border-white/10 px-4 py-3">
               <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
@@ -586,7 +591,12 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
         )}
 
         {menu && (
-          <div role="menu" className="absolute bottom-2 right-2 z-20 max-h-[calc(100%-1rem)] min-w-56 max-w-[min(22rem,calc(100%-1rem))] sm:bottom-14 sm:max-h-[calc(100%-4rem)] overflow-y-auto rounded-xl bg-black/90 py-1 shadow-xl backdrop-blur-md">
+          <div
+            role="menu"
+            onPointerUp={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            className={`${menu === 'hints' && !full ? 'hidden sm:block' : 'block'} absolute bottom-12 right-2 z-50 max-h-[calc(100%-3.5rem)] min-w-52 max-w-[min(22rem,calc(100%-1rem))] sm:bottom-14 sm:min-w-56 sm:max-h-[calc(100%-4.25rem)] overflow-y-auto overscroll-contain rounded-xl bg-black/92 py-1 shadow-xl backdrop-blur-md`}
+          >
             {menu === 'hints' ? (
               <div>
                 <div className="flex items-center justify-between gap-3 border-b border-white/15 px-3 py-2.5 text-xs font-bold text-white">
@@ -720,6 +730,135 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Mobile-friendly expanded explanation card directly below the video (keeps red spotlight unobstructed on small screens) */}
+      {!editMode && !full && expandedHint && (
+        <section
+          aria-label="Giải thích mốc video"
+          className="sm:hidden overflow-hidden rounded-2xl border border-amber-300/60 bg-slate-950 text-white shadow-lg"
+        >
+          <div className="flex items-start gap-2.5 border-b border-white/10 px-3.5 py-3">
+            <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
+              <Lightbulb className="size-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                <span className="rounded-full bg-amber-400/20 px-2 py-0.5 tabular-nums text-amber-200">{expandedHint.timeLabel}</span>
+                {expandedHint.tag && <span className="rounded-full bg-white/12 px-2 py-0.5 text-slate-200">{expandedHint.tag}</span>}
+              </div>
+              <h3 className="text-sm font-bold leading-snug text-white">{expandedHint.title}</h3>
+            </div>
+            <button
+              type="button"
+              aria-label="Đóng giải thích"
+              onClick={() => closeHint(true)}
+              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+          <div className="px-3.5 py-3 text-[13px] leading-relaxed text-slate-200">
+            {renderHintInline(expandedHint.detail)}
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-white/[0.03] px-3 py-2.5">
+            <div className="flex items-center gap-1">
+              {hints.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    disabled={expandedIndex <= 0}
+                    onClick={() => expandedIndex > 0 && openHint(hints[expandedIndex - 1], true)}
+                    aria-label="Gợi ý trước"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 disabled:opacity-35"
+                  >
+                    <ChevronLeft className="size-4" />
+                  </button>
+                  <span className="px-1.5 text-xs font-semibold tabular-nums text-white/75">{expandedIndex + 1}/{hints.length}</span>
+                  <button
+                    type="button"
+                    disabled={expandedIndex < 0 || expandedIndex >= hints.length - 1}
+                    onClick={() => expandedIndex < hints.length - 1 && openHint(hints[expandedIndex + 1], true)}
+                    aria-label="Gợi ý tiếp theo"
+                    className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 disabled:opacity-35"
+                  >
+                    <ChevronRight className="size-4" />
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {onAskAI && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = expandedHint;
+                    closeHint(false);
+                    onAskAI(target);
+                  }}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-400/40 bg-blue-500/20 px-3 py-2 text-xs font-semibold text-blue-200 hover:bg-blue-500/30"
+                >
+                  Hỏi Claude thêm
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => closeHint(true)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300"
+              >
+                Tiếp tục xem
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Mobile-friendly hints drawer directly below the video when tapping the Lightbulb icon */}
+      {!editMode && !full && menu === 'hints' && hints.length > 0 && (
+        <section
+          aria-label="Danh sách mốc gợi ý"
+          className="sm:hidden overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 text-white shadow-lg"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-white/15 px-3.5 py-2.5 text-xs font-bold text-white">
+            <span className="flex items-center gap-1.5 text-amber-300"><Lightbulb className="size-4" /> Gợi ý video ({hints.length})</span>
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={hintsOn}
+                aria-label="Bật hoặc tắt gợi ý trong video"
+                onClick={toggleHintsEnabled}
+                className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-white/90"
+              >
+                <span>{hintsOn ? 'Bật' : 'Tắt'}</span>
+                <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${hintsOn ? 'bg-amber-400' : 'bg-white/25'}`}>
+                  <span className={`inline-block size-3.5 rounded-full bg-white shadow-sm transition-transform ${hintsOn ? 'translate-x-4.5' : 'translate-x-1'}`} />
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label="Đóng danh sách gợi ý"
+                onClick={() => setMenu(null)}
+                className="flex size-7 cursor-pointer items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          </div>
+          <div className="max-h-72 divide-y divide-white/10 overflow-y-auto overscroll-contain">
+            {hints.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                onClick={() => openHint(h, true)}
+                className={`flex w-full cursor-pointer items-start gap-2.5 px-3.5 py-2.5 text-left text-xs hover:bg-white/15 ${currentHint?.id === h.id || expandedHint?.id === h.id ? 'bg-amber-400/15 text-amber-200' : 'text-white'}`}
+              >
+                <span className="mt-0.5 shrink-0 rounded bg-white/15 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-amber-300">{h.timeLabel}</span>
+                <span className="leading-snug">{h.title}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Subtle video view count bar directly below the player */}
       {typeof viewCount === 'number' && (
