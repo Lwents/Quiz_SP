@@ -191,8 +191,8 @@
   .avatar-options .account-action { font-size: 13px; padding-inline: 12px; }
 }
 @media (max-width: 365px) {
-  .avatar-list { display: grid; grid-template-columns: repeat(3, 68px); gap: 8px 14px; justify-content: center; }
-  .avatar-choice { width: 68px; height: 68px; }
+  .avatar-list { gap: 8px 10px; }
+  .avatar-choice { width: 62px; height: 62px; }
   .avatar-options { gap: 6px; }
   .avatar-options button { font-size: 12px; gap: 4px; }
 }

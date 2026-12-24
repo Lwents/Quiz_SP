@@ -22,6 +22,10 @@ const MEME_AVATARS = [
   { url: '/avatars/meme-07.webp', label: 'Suỵt im lặng' },
   { url: '/avatars/meme-08.webp', label: 'Bất ngờ há hốc mồm' },
   { url: '/avatars/meme-09.webp', label: 'Lườm màn hình máy tính' },
+  { url: '/avatars/meme-10.webp', label: 'Chó hoàng đế nhe răng' },
+  { url: '/avatars/meme-11.webp', label: 'Thỏ trắng lắc đầu' },
+  { url: '/avatars/meme-12.webp', label: 'Corgi đang load não' },
+  { url: '/avatars/meme-13.webp', label: 'Mèo cười trước vụ nổ' },
 ];
 
 /** The avatar travels with the account on every sign-in, so only a small square of it is kept. */
