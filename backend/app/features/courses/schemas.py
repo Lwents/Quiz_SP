@@ -105,6 +105,7 @@ class LessonSimpleResponse(BaseModel):
     slide_url: SignedMediaUrl = None
     quiz_id: Optional[uuid.UUID] = None
     is_completed: bool = False
+    view_count: int = 0
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -131,6 +132,7 @@ class LessonDetailResponse(BaseModel):
     quiz_id: Optional[uuid.UUID] = None
     quiz_info: Optional[Dict[str, Any]] = None
     is_completed: bool = False
+    view_count: int = 0
     prev_lesson: Optional[LessonNavInfo] = None
     next_lesson: Optional[LessonNavInfo] = None
 

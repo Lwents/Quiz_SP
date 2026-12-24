@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, and_
+from sqlalchemy import select, update, func, and_
 from sqlalchemy.orm import selectinload
 
 from app.core.database import get_db
@@ -94,7 +94,8 @@ async def get_subject_curriculum(
                     video_url=les.video_url,
                     slide_url=les.slide_url,
                     quiz_id=les.quiz_id,
-                    is_completed=is_comp
+                    is_completed=is_comp,
+                    view_count=les.view_count or 0,
                 )
             )
 
@@ -241,9 +242,37 @@ async def get_lesson_detail(
         quiz_id=lesson.quiz_id,
         quiz_info=quiz_info,
         is_completed=is_completed,
+        view_count=lesson.view_count or 0,
         prev_lesson=prev_info,
         next_lesson=next_info
     )
+
+
+@router.post("/{lesson_id}/view")
+async def record_lesson_view(
+    lesson_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    lesson = await db.get(Lesson, lesson_id)
+    if not lesson:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": {"code": "LESSON_NOT_FOUND", "message": "Không tìm thấy bài học"}},
+        )
+    topic = await db.get(Topic, lesson.topic_id)
+    if topic:
+        await ensure_subject_access(db, current_user, topic.subject_id)
+    new_count = (
+        await db.execute(
+            update(Lesson)
+            .where(Lesson.id == lesson_id)
+            .values(view_count=Lesson.view_count + 1)
+            .returning(Lesson.view_count)
+        )
+    ).scalar_one()
+    await db.commit()
+    return {"lesson_id": str(lesson.id), "view_count": new_count}
 
 
 @router.post("/{lesson_id}/toggle-complete")

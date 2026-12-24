@@ -837,6 +837,10 @@ export const SubjectManagementPage: React.FC = () => {
                                     <Clock className="w-3 h-3 text-slate-400" />
                                     {les.duration_minutes || 15} phút
                                   </span>
+                                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded tabular-nums">
+                                    <Eye className="w-3 h-3 text-slate-400" />
+                                    {(les.view_count ?? 0).toLocaleString('vi-VN')} lượt xem
+                                  </span>
                                   {les.video_url && (
                                     <span className="inline-flex items-center gap-1 text-[11px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded font-medium">
                                       <Video className="w-3 h-3 text-blue-500" /> Có video

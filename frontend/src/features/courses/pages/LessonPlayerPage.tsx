@@ -12,6 +12,7 @@ import {
   getCachedCurriculum,
   getCachedLesson,
   prefetchLesson,
+  setCachedCurriculum,
   setCachedLesson,
   updateCachedCompletion,
 } from '../lessonCache';
@@ -39,6 +40,7 @@ import {
   ChevronRight,
   Check,
   ExternalLink,
+  Eye,
   FileText,
   Flag,
 } from 'lucide-react';
@@ -455,6 +457,7 @@ export const LessonPlayerPage: React.FC = () => {
   const paperRef = useRef<HTMLElement>(null);
   const paperAnimRef = useRef<Animation | null>(null);
   const lastAnimatedId = useRef<string | null>(null);
+  const recordedViewIdRef = useRef<string | null>(null);
 
   const handleOpenQuizConfirm = useCallback((qz: { id: string; title: string; duration_minutes: number; pass_score?: number }) => {
     setSelectedQuizForConfirm({
@@ -560,6 +563,40 @@ export const LessonPlayerPage: React.FC = () => {
       { duration: 310, easing: 'cubic-bezier(0.22, 0.8, 0.24, 1)' },
     );
   }, [lesson?.id, pathname]);
+
+  // Record one lesson view when the student/viewer opens this lesson (never on hover prefetch).
+  useEffect(() => {
+    if (!lesson || !lessonId || lesson.id !== lessonId || !user) return;
+    if (recordedViewIdRef.current === lessonId) return;
+    recordedViewIdRef.current = lessonId;
+
+    let active = true;
+    apiClient.post<{ lesson_id: string; view_count: number }>(`/lessons/${lessonId}/view`)
+      .then((res) => {
+        if (!active || typeof res.data?.view_count !== 'number') return;
+        const nextViews = res.data.view_count;
+        setLesson((prev) => {
+          if (!prev || prev.id !== lessonId) return prev;
+          const updated = { ...prev, view_count: nextViews };
+          setCachedLesson(userId, updated);
+          return updated;
+        });
+        setCurriculum((prev) => {
+          if (!prev) return prev;
+          const updated: CourseCurriculum = {
+            ...prev,
+            topics: prev.topics.map((t) => ({
+              ...t,
+              lessons: t.lessons.map((l) => (l.id === lessonId ? { ...l, view_count: nextViews } : l)),
+            })),
+          };
+          setCachedCurriculum(userId, updated);
+          return updated;
+        });
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [lesson?.id, lessonId, user, userId]);
 
   const handleToggleComplete = async () => {
     if (!lesson) return;
@@ -704,6 +741,11 @@ export const LessonPlayerPage: React.FC = () => {
                 <span className="inline-flex items-center gap-1.5 text-slate-600">
                   <Clock className="size-4" /> {lesson.duration_minutes} phút
                 </span>
+                {!embedVideoUrl && typeof lesson.view_count === 'number' && (
+                  <span className="inline-flex items-center gap-1.5 tabular-nums text-slate-600">
+                    <Eye className="size-4" /> {lesson.view_count.toLocaleString('vi-VN')} lượt xem
+                  </span>
+                )}
               </div>
               <button type="button" disabled={completing || loading} aria-pressed={lesson.is_completed}
                 onClick={handleToggleComplete}
@@ -731,20 +773,31 @@ export const LessonPlayerPage: React.FC = () => {
               key={embedVideoUrl}
               src={embedVideoUrl}
               hints={videoHints}
+              viewCount={lesson.view_count ?? 0}
               onAskAI={handleAskVideoHint}
               canEditHints={isTeacher}
               defaultEditMode={autoEditHints}
               onSaveHints={handleSaveVideoHints}
             />
           ) : (
-            <div className="rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-black aspect-video">
-              <iframe
-                src={embedVideoUrl}
-                title={lesson.title}
-                className="w-full h-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              ></iframe>
+            <div className="space-y-3">
+              <div className="rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-black aspect-video">
+                <iframe
+                  src={embedVideoUrl}
+                  title={lesson.title}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                ></iframe>
+              </div>
+              {typeof lesson.view_count === 'number' && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-semibold text-slate-600">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 tabular-nums text-slate-700">
+                    <Eye className="size-3.5 text-slate-500" />
+                    <span>{lesson.view_count.toLocaleString('vi-VN')} lượt xem</span>
+                  </span>
+                </div>
+              )}
             </div>
           ))}
 

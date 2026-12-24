@@ -52,6 +52,7 @@ class Lesson(Base, UUIDMixin, TimestampMixin):
     duration_minutes = Column(Integer, default=15, nullable=False)
     order = Column(Integer, default=0, nullable=False)
     quiz_id = Column(UUID(as_uuid=True), ForeignKey('quizzes.id', ondelete='SET NULL'), nullable=True)
+    view_count = Column(Integer, default=0, nullable=False)
 
     topic = relationship('Topic', back_populates='lessons')
     quiz = relationship('Quiz')

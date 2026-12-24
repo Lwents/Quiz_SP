@@ -134,6 +134,7 @@ export interface LessonSimple {
   slide_url?: string;
   quiz_id?: string;
   is_completed?: boolean;
+  view_count?: number;
 }
 
 export interface LessonNavInfo {
@@ -164,6 +165,7 @@ export interface LessonDetail {
     pass_score: number;
   };
   is_completed: boolean;
+  view_count?: number;
   prev_lesson?: LessonNavInfo;
   next_lesson?: LessonNavInfo;
 }

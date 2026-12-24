@@ -27,6 +27,7 @@ pub fn routes() -> Router<App> {
         .route("/lessons/topic/{id}/reorder", put(reorder))
         .route("/lessons/{id}", get(detail).put(update).patch(update).delete(remove))
         .route("/lessons/{id}/toggle-complete", post(toggle_complete))
+        .route("/lessons/{id}/view", post(record_view))
 }
 
 #[derive(Debug, Clone, FromRow)]
@@ -41,6 +42,7 @@ struct Lesson {
     duration_minutes: i32,
     order: i32,
     quiz_id: Option<Uuid>,
+    view_count: i32,
 }
 
 impl Lesson {
@@ -57,6 +59,7 @@ impl Lesson {
             "id": self.id, "topic_id": self.topic_id, "title": self.title, "description": self.description,
             "duration_minutes": self.duration_minutes, "order": self.order, "video_url": self.video_url,
             "slide_url": slide(app, self.slide_url.as_deref()), "quiz_id": self.quiz_id, "is_completed": completed,
+            "view_count": self.view_count,
         })
     }
 }
@@ -190,8 +193,26 @@ async fn detail(State(app): State<App>, CurrentUser(user): CurrentUser, Ids([id]
         "subject_name": subject_name, "title": lesson.title, "description": lesson.description, "content": lesson.content,
         "video_url": lesson.video_url, "slide_url": slide(&app, slide_url), "duration_minutes": lesson.duration_minutes,
         "order": lesson.order, "quiz_id": lesson.quiz_id, "quiz_info": quiz_info, "is_completed": completed,
+        "view_count": lesson.view_count,
         "prev_lesson": neighbour(here.and_then(|i| i.checked_sub(1))), "next_lesson": neighbour(here.map(|i| i + 1)),
     })))
+}
+
+async fn record_view(
+    State(app): State<App>,
+    CurrentUser(user): CurrentUser,
+    Ids([id]): Ids<1>,
+) -> ApiResult<Json<Value>> {
+    let mut db = app.db.acquire().await?;
+    let lesson = Lesson::find(&mut db, id).await?;
+    let topic = Topic::find(&mut db, lesson.topic_id).await?;
+    access::ensure_subject(&app, &mut db, &user, topic.map(|t| t.subject_id)).await?;
+    let view_count: i32 =
+        sqlx::query_scalar("UPDATE lessons SET view_count = view_count + 1 WHERE id = $1 RETURNING view_count")
+            .bind(id)
+            .fetch_one(&mut *db)
+            .await?;
+    Ok(Json(json!({"lesson_id": id, "view_count": view_count})))
 }
 
 async fn toggle_complete(

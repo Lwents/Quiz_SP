@@ -15,6 +15,7 @@ async def init_db():
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
         await connection.execute(text("ALTER TABLE attempts ADD COLUMN IF NOT EXISTS extra_minutes INTEGER NOT NULL DEFAULT 0"))
+        await connection.execute(text("ALTER TABLE lessons ADD COLUMN IF NOT EXISTS view_count INTEGER NOT NULL DEFAULT 0"))
 
 
 async def seed_data():
