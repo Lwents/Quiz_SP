@@ -14,6 +14,9 @@ from app.core.mailer import send_mail
 from app.core.email_templates import verification_email
 
 
+VERIFICATION_TTL = timedelta(minutes=30)
+
+
 def token_digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -44,7 +47,7 @@ async def send_verification(db, user):
         db.add(row)
     row.token_hash = token_digest(token)
     row.sent_at = now
-    row.expires_at = now + timedelta(hours=24)
+    row.expires_at = now + VERIFICATION_TTL
     await db.flush()
     subject, body, html_body = verification_email(link)
     try:

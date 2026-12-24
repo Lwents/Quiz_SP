@@ -52,17 +52,34 @@ async def register(user_in: UserCreate, db: AsyncSession = Depends(get_db)):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={"error": {"code": "EMAIL_DISPOSABLE", "message": "Không dùng được email tạm thời (email ảo) để đăng ký. Hãy dùng email thật của bạn, ví dụ Gmail hoặc email của trường."}}
         )
-    result = await db.execute(select(User).where(func.lower(User.email) == email))
-    if result.scalar_one_or_none():
+    result = await db.execute(select(User).where(func.lower(User.email) == email).with_for_update())
+    existing = result.scalar_one_or_none()
+    if existing is not None:
+        pending = (await db.execute(
+            select(EmailVerification).where(EmailVerification.user_id == existing.id).with_for_update()
+        )).scalar_one_or_none()
+        if (
+            existing.role == UserRole.STUDENT
+            and existing.is_active
+            and pending is not None
+            and pending.verified_at is None
+        ):
+            existing.full_name = user_in.full_name.strip() or user_in.full_name
+            existing.hashed_password = get_password_hash(user_in.password)
+            await db.flush()
+            await send_verification(db, existing)
+            await db.commit()
+            await db.refresh(existing)
+            return existing
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail={"error": {"code": "EMAIL_EXISTS", "message": "Email đã được đăng ký. Bạn có thể yêu cầu gửi lại link xác minh."}}
+            detail={"error": {"code": "EMAIL_EXISTS", "message": "Email đã được đăng ký. Vui lòng đăng nhập."}}
         )
 
     db_user = User(
         email=email,
         hashed_password=get_password_hash(user_in.password),
-        full_name=user_in.full_name,
+        full_name=user_in.full_name.strip() or user_in.full_name,
         role=UserRole.STUDENT
     )
     db.add(db_user)

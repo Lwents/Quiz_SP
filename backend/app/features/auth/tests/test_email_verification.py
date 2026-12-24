@@ -43,7 +43,7 @@ async def test_send_stores_hash_only_and_delivers_to_owner(monkeypatch):
     assert row.token_hash == service.token_digest(token) and token != row.token_hash
     assert mail.call_args.args[2] == user.email
     assert 'https://app.example.com/verify-email?' in mail.call_args.kwargs['body']
-    assert row.expires_at > row.sent_at + timedelta(hours=23)
+    assert timedelta(minutes=29) < (row.expires_at - row.sent_at) <= timedelta(minutes=30)
 
 
 @pytest.mark.anyio
@@ -119,13 +119,49 @@ async def test_register_saves_student_and_requests_verification_without_real_ema
 async def test_register_existing_email_does_not_create_or_send(monkeypatch):
     from app.features.auth import router as auth
     from app.features.accounts.schemas import UserCreate
+    from app.features.accounts.models import UserRole
     monkeypatch.setattr(auth, 'load_policy', AsyncMock(return_value=SimpleNamespace(registration_enabled=True)))
     send = AsyncMock()
     monkeypatch.setattr(auth, 'send_verification', send)
-    db = database(SimpleNamespace(id=uuid.uuid4()))
+    # Verified account cannot be overwritten
+    existing = SimpleNamespace(id=uuid.uuid4(), role=UserRole.STUDENT, is_active=True)
+    db = database(existing, SimpleNamespace(verified_at=datetime.now(timezone.utc)))
     with pytest.raises(HTTPException) as error:
         await auth.register(UserCreate(email='existing@example.com', full_name='Sinh viên thử', password=secrets.token_urlsafe(18)), db)
     assert error.value.detail['error']['code'] == 'EMAIL_EXISTS'
     db.add.assert_not_called()
     db.commit.assert_not_awaited()
     send.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_register_unverified_email_updates_name_and_resends_verification(monkeypatch):
+    from app.features.auth import router as auth
+    from app.features.accounts.schemas import UserCreate
+    from app.features.accounts.models import UserRole
+    from app.core.security import verify_password
+    monkeypatch.setattr(auth, 'load_policy', AsyncMock(return_value=SimpleNamespace(registration_enabled=True)))
+    send = AsyncMock()
+    monkeypatch.setattr(auth, 'send_verification', send)
+    existing = SimpleNamespace(
+        id=uuid.uuid4(),
+        email='pending@example.com',
+        full_name='Tên cũ',
+        hashed_password='old',
+        role=UserRole.STUDENT,
+        is_active=True,
+    )
+    pending = SimpleNamespace(verified_at=None)
+    db = database(existing, pending)
+    db.refresh = AsyncMock()
+    new_password = secrets.token_urlsafe(18)
+    updated = await auth.register(
+        UserCreate(email='Pending@example.com', full_name='Tên mới đã sửa', password=new_password),
+        db,
+    )
+    assert updated is existing
+    assert existing.full_name == 'Tên mới đã sửa'
+    assert verify_password(new_password, existing.hashed_password)
+    db.add.assert_not_called()
+    send.assert_awaited_once_with(db, existing)
+    db.commit.assert_awaited_once()

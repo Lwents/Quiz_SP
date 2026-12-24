@@ -14,6 +14,7 @@ use crate::features::accounts::user::User;
 use crate::features::integrations::config::mail_server;
 
 const RESEND_AFTER: TimeDelta = TimeDelta::seconds(60);
+const TOKEN_TTL: TimeDelta = TimeDelta::minutes(30);
 
 /// Only pending challenges block login. Legacy and admin-approved accounts have no challenge.
 pub async fn require(db: &mut PgConnection, user_id: Uuid) -> ApiResult<()> {
@@ -84,7 +85,7 @@ pub async fn send(app: &App, db: &mut PgConnection, user: &User) -> ApiResult<()
     .bind(user.id)
     .bind(sha256_hex(token.as_bytes()))
     .bind(now)
-    .bind(now + TimeDelta::hours(24))
+    .bind(now + TOKEN_TTL)
     .execute(&mut *db)
     .await?;
     server.send(&user.email, confirmation_mail(&link)).await.map_err(|e| {
@@ -151,12 +152,12 @@ fn confirmation_mail(link: &str) -> Mail {
                 <p style="margin:22px 0 18px;text-align:center;">{button}</p>
                 <p style="margin:0 0 8px;color:#64748b;font-size:13px;line-height:1.6;">Nếu nút không hoạt động, hãy sao chép liên kết này vào trình duyệt:</p>
                 <p style="margin:0;overflow-wrap:anywhere;color:#245bff;font-size:13px;line-height:1.6;"><a href="{shown}" style="color:#245bff;">{shown}</a></p>
-                <p style="margin:20px 0 0;padding:14px 16px;border-radius:10px;background:#eff6ff;color:#334155;font-size:13px;line-height:1.6;">Liên kết có hiệu lực <strong>24 giờ</strong> và chỉ dùng được một lần. Nếu bạn không tạo tài khoản, hãy bỏ qua thư này.</p>"#
+                <p style="margin:20px 0 0;padding:14px 16px;border-radius:10px;background:#eff6ff;color:#334155;font-size:13px;line-height:1.6;">Liên kết có hiệu lực <strong>30 phút</strong> và chỉ dùng được một lần. Nếu bạn không tạo tài khoản, hãy bỏ qua thư này.</p>"#
     );
     Mail {
         subject: format!("Xác minh tài khoản {BRAND}"),
         text: format!(
-            "Chào bạn,\n\nCảm ơn bạn đã đăng ký {BRAND}. Hãy mở liên kết sau để xác minh email và kích hoạt tài khoản:\n\n{link}\n\nLiên kết có hiệu lực trong 24 giờ và chỉ dùng được một lần. Nếu bạn không tạo tài khoản, hãy bỏ qua thư này."
+            "Chào bạn,\n\nCảm ơn bạn đã đăng ký {BRAND}. Hãy mở liên kết sau để xác minh email và kích hoạt tài khoản:\n\n{link}\n\nLiên kết có hiệu lực trong 30 phút và chỉ dùng được một lần. Nếu bạn không tạo tài khoản, hãy bỏ qua thư này."
         ),
         html: Layout {
             preheader: &format!("Xác minh email để kích hoạt tài khoản {BRAND}."),

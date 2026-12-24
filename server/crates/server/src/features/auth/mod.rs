@@ -108,22 +108,51 @@ async fn register(
             "Không dùng được email tạm thời (email ảo) để đăng ký. Hãy dùng email thật của bạn, ví dụ Gmail hoặc email của trường.",
         ));
     }
-    if email_taken(&mut tx, &form.email).await? {
-        return Err(ApiError::coded(
-            400,
-            "EMAIL_EXISTS",
-            "Email đã được đăng ký. Bạn có thể yêu cầu gửi lại link xác minh.",
-        ));
-    }
-    let new = NewUser {
-        email: &form.email,
-        full_name: &form.full_name,
-        role: Role::Student,
-        hashed_password: &hash_password(form.password).await?,
+    let existing: Option<User> = sqlx::query_as("SELECT * FROM users WHERE lower(email) = $1 FOR UPDATE")
+        .bind(&form.email)
+        .fetch_optional(&mut *tx)
+        .await?;
+    let trimmed_name = form.full_name.trim();
+    let full_name = if trimmed_name.is_empty() {
+        form.full_name.as_str()
+    } else {
+        trimmed_name
     };
-    let user = user::insert(&mut tx, new)
-        .await
-        .map_err(|e| conflict(e, ApiError::new(409, "Email đã được đăng ký")))?;
+    let user = if let Some(existing) = existing {
+        let pending: Option<bool> =
+            sqlx::query_scalar("SELECT verified_at IS NULL FROM email_verifications WHERE user_id = $1 FOR UPDATE")
+                .bind(existing.id)
+                .fetch_optional(&mut *tx)
+                .await?;
+        if existing.role == Role::Student && existing.is_active && pending == Some(true) {
+            let hashed = hash_password(form.password).await?;
+            sqlx::query_as::<_, User>(
+                "UPDATE users SET full_name = $1, hashed_password = $2, updated_at = now()
+                 WHERE id = $3 RETURNING *",
+            )
+            .bind(full_name)
+            .bind(&hashed)
+            .bind(existing.id)
+            .fetch_one(&mut *tx)
+            .await?
+        } else {
+            return Err(ApiError::coded(
+                400,
+                "EMAIL_EXISTS",
+                "Email đã được đăng ký. Vui lòng đăng nhập.",
+            ));
+        }
+    } else {
+        let new = NewUser {
+            email: &form.email,
+            full_name,
+            role: Role::Student,
+            hashed_password: &hash_password(form.password).await?,
+        };
+        user::insert(&mut tx, new)
+            .await
+            .map_err(|e| conflict(e, ApiError::new(409, "Email đã được đăng ký")))?
+    };
     verification::send(&app, &mut tx, &user).await?;
     tx.commit().await?;
     Ok((StatusCode::CREATED, Json(user.public())))

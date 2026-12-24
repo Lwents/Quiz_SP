@@ -4,7 +4,7 @@ const messages: Record<string, string> = {
   INVALID_CREDENTIALS: 'Email hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại.',
   INACTIVE_USER: 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.',
   EMAIL_NOT_VERIFIED: 'Hãy xác minh email trước khi đăng nhập. Bạn có thể yêu cầu gửi lại link.',
-  EMAIL_EXISTS: 'Email đã được đăng ký. Bạn có thể đăng nhập hoặc yêu cầu gửi lại link xác minh.',
+  EMAIL_EXISTS: 'Email đã được đăng ký. Vui lòng đăng nhập.',
   INVALID_REFRESH_TOKEN: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
 };
 

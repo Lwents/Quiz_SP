@@ -54,7 +54,7 @@ export const RegisterPage: React.FC = () => {
           <p>Tạo tài khoản để học và luyện tập mỗi ngày.</p>
         </header>
         {error && <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><AlertCircle className="h-5 w-5 shrink-0" /><span>{error}</span></div>}
-        {sent ? <div className="space-y-4 rounded-xl bg-blue-50 p-4 text-sm text-slate-600" role="status"><h2 className="text-lg font-bold text-slate-900">Kiểm tra email của bạn</h2><p>Đã gửi link xác minh đến <strong className="break-all">{email}</strong>. Hãy kiểm tra hộp thư và thư rác. Link có hiệu lực 24 giờ.</p><Link to="/verify-email" className="block font-semibold text-blue-600">Chưa nhận được thư? Gửi lại link</Link></div> : (
+        {sent ? <div className="space-y-4 rounded-xl bg-blue-50 p-4 text-sm text-slate-600" role="status"><h2 className="text-lg font-bold text-slate-900">Kiểm tra email của bạn</h2><p>Đã gửi link xác minh đến <strong className="break-all">{email}</strong>. Hãy kiểm tra hộp thư và thư rác. Link có hiệu lực <strong>30 phút</strong>.</p><div className="space-y-2"><Link to="/verify-email" className="block font-semibold text-blue-600">Chưa nhận được thư? Gửi lại link</Link><button type="button" onClick={() => { setSent(false); setError(null); }} className="block cursor-pointer text-left font-semibold text-slate-600 hover:text-blue-600">Muốn đổi tên hoặc thông tin? Quay lại sửa và nhận link mới</button></div></div> : (
           <form onSubmit={handleSubmit} onInvalidCapture={vietnameseValidity} onInputCapture={clearVietnameseValidity} aria-busy={loading}>
             <div className="login-field">
               <label htmlFor="register-name">Họ và tên</label>

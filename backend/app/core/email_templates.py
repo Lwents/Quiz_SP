@@ -60,7 +60,7 @@ def verification_email(link: str) -> tuple[str, str, str]:
         "Chào bạn,\n\n"
         f"Cảm ơn bạn đã đăng ký {BRAND_NAME}. Hãy mở liên kết sau để xác minh email và kích hoạt tài khoản:\n\n"
         f"{link}\n\n"
-        "Liên kết có hiệu lực trong 24 giờ và chỉ dùng được một lần. "
+        "Liên kết có hiệu lực trong 30 phút và chỉ dùng được một lần. "
         "Nếu bạn không tạo tài khoản, hãy bỏ qua thư này."
     )
     content = f"""
@@ -69,7 +69,7 @@ def verification_email(link: str) -> tuple[str, str, str]:
                 </p>
                 <p style="margin:0 0 8px;color:#64748b;font-size:13px;line-height:1.6;">Nếu nút không hoạt động, hãy sao chép liên kết này vào trình duyệt:</p>
                 <p style="margin:0;overflow-wrap:anywhere;color:#245bff;font-size:13px;line-height:1.6;"><a href="{safe_link}" style="color:#245bff;">{escape(link)}</a></p>
-                <p style="margin:20px 0 0;padding:14px 16px;border-radius:10px;background:#eff6ff;color:#334155;font-size:13px;line-height:1.6;">Liên kết có hiệu lực <strong>24 giờ</strong> và chỉ dùng được một lần. Nếu bạn không tạo tài khoản, hãy bỏ qua thư này.</p>"""
+                <p style="margin:20px 0 0;padding:14px 16px;border-radius:10px;background:#eff6ff;color:#334155;font-size:13px;line-height:1.6;">Liên kết có hiệu lực <strong>30 phút</strong> và chỉ dùng được một lần. Nếu bạn không tạo tài khoản, hãy bỏ qua thư này.</p>"""
     html_body = _layout(
         preheader=f"Xác minh email để kích hoạt tài khoản {BRAND_NAME}.",
         title="Xác minh email của bạn",

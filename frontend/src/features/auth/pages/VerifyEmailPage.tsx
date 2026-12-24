@@ -36,7 +36,7 @@ export function VerifyEmailPage() {
     <div className="w-full max-w-md space-y-6 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
       <Logo size="lg" /><h1 className="text-2xl font-bold">Xác minh email</h1>
       {!verified && <form onSubmit={submit} className="space-y-4">
-        <p className="text-sm text-slate-600">{token ? 'Bấm nút dưới đây để xác minh tài khoản của bạn.' : 'Nhập email đăng ký để nhận lại link xác minh. Mỗi link có hiệu lực 24 giờ.'}</p>
+        <p className="text-sm text-slate-600">{token ? 'Bấm nút dưới đây để xác minh tài khoản của bạn.' : 'Nhập email đăng ký để nhận lại link xác minh. Mỗi link có hiệu lực 30 phút.'}</p>
         {!token && <label className="block text-sm font-semibold">Email<input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-300 p-3" /></label>}
         <button disabled={busy} className="w-full rounded-xl bg-blue-600 p-3 font-semibold text-white disabled:opacity-60">{busy ? 'Đang xử lý…' : token ? 'Xác minh email' : 'Gửi lại link xác minh'}</button>
       </form>}
