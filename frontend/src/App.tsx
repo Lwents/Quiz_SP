@@ -142,6 +142,7 @@ const CourseListPage = loadPage(() => import('./features/courses/pages/CourseLis
 const CourseDetailPage = loadPage(() => import('./features/courses/pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage })));
 const LessonPlayerPage = loadPage(() => import('./features/courses/pages/LessonPlayerPage').then((m) => ({ default: m.LessonPlayerPage })));
 const RouterSimPage = loadPage(() => import('./features/network-lab/pages/RouterSimPage').then((m) => ({ default: m.RouterSimPage })));
+const AiColabPage = loadPage(() => import('./features/ai-lab/pages/AiColabPage').then((m) => ({ default: m.AiColabPage })));
 const TtdptToolsPage = loadPage(() => import('./features/ttdpt-tools/pages/TtdptToolsPage').then((m) => ({ default: m.TtdptToolsPage })));
 const ToolsPage = loadPage(() => import('./features/ttdpt-tools/pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
 const OpenQuestionsPage = loadPage(() => import('./features/answer-suggestions/pages/OpenQuestionsPage').then((m) => ({ default: m.OpenQuestionsPage })));
@@ -171,6 +172,8 @@ const PageTitleHandler: React.FC = () => {
       document.title = 'Chi tiết khóa học | Lwent';
     } else if (path.startsWith('/network-lab')) {
       document.title = 'RouterSim | Lwent';
+    } else if (path.startsWith('/ai-lab')) {
+      document.title = 'AI Colab | Lwent';
     } else if (path === '/tools/ttdpt') {
       document.title = 'Công cụ TTDPT | Lwent';
     } else if (path === '/tools') {
@@ -324,19 +327,21 @@ function prepareTab(path: string) {
 const AppFrame: React.FC = () => {
   const { pathname } = useLocation();
   const isNetworkLab = pathname.startsWith('/network-lab');
+  const isAiLab = pathname.startsWith('/ai-lab');
+  const isFullLab = isNetworkLab || isAiLab;
   const matchQuiz = useMatch('/practice/:quizId');
   const matchWrongPractice = useMatch('/practice/wrong/:subjectId');
   const matchReviewSession = useMatch('/review-bank/:subjectId');
   const isQuiz = Boolean(matchQuiz || matchWrongPractice || matchReviewSession);
-  const hasTabBar = useAuthStore((state) => state.user?.role === 'STUDENT') && !isQuiz;
+  const hasTabBar = useAuthStore((state) => state.user?.role === 'STUDENT') && !isQuiz && !isFullLab;
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
-  return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
+  return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : isAiLab ? 'min-h-screen bg-[#f8f9fa]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     <PopupAnnouncements />
     <ChatWidget />
     <IssueReportModal />
-    {!isNetworkLab && !isLogin && !isQuiz && <Navbar prepareTab={prepareTab} />}
-    <main data-page-content data-staff={/^\/(teacher|admin)(\/|$)/.test(pathname) || undefined} className={isNetworkLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>
+    {!isFullLab && !isLogin && !isQuiz && <Navbar prepareTab={prepareTab} />}
+    <main data-page-content data-staff={/^\/(teacher|admin)(\/|$)/.test(pathname) || undefined} className={isFullLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>
       <AppErrorBoundary resetKey={pathname}>
         <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
       </AppErrorBoundary>
@@ -395,6 +400,7 @@ export const App: React.FC = () => {
             <Route element={<RequireLogin />}>
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/network-lab" element={<RouterSimPage />} />
+              <Route path="/ai-lab" element={<AiColabPage />} />
               <Route element={<FeatureRoute feature="tools" />}>
                 <Route path="/tools" element={<ToolsPage />} />
                 <Route path="/tools/ttdpt" element={<TtdptToolsPage />} />

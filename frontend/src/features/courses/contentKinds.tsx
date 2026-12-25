@@ -76,7 +76,7 @@ export function getTopicContentKinds(topic: CourseTopic, subjectCode?: string): 
   const quizzes = topic.quizzes ?? [];
   const hasVideo = lessons.some((l) => Boolean(l.video_url?.trim()));
   const hasSlide = Boolean(topic.slide_url?.trim()) || lessons.some((l) => Boolean(l.slide_url?.trim()));
-  const hasLab = isNetworkLabTopic(subjectCode, topic.name);
+  const hasLab = isNetworkLabTopic(subjectCode, topic.name) || subjectCode === 'AI-K74';
   const hasQuiz = quizzes.length > 0;
 
   const kinds: ContentKind[] = [];

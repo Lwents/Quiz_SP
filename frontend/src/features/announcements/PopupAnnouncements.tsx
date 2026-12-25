@@ -5,7 +5,7 @@ import { useAuthStore } from '../../shared/stores/authStore';
 import { PopupCard, type PopupItem } from './PopupCard';
 
 /** Pages where a popup must not interrupt: signing in, taking a quiz, previewing one, or the network lab. */
-const QUIET = /^\/(login|register|verify-email|network-lab|practice\/[^/]+|teacher\/quizzes\/[^/]+\/preview)/;
+const QUIET = /^\/(login|register|verify-email|network-lab|ai-lab|practice\/[^/]+|teacher\/quizzes\/[^/]+\/preview)/;
 
 const seenKey = (userId: string, id: string) => `popup-seen:${userId}:${id}`;
 

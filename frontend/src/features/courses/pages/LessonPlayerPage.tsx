@@ -738,6 +738,7 @@ export const LessonPlayerPage: React.FC = () => {
     line.replace(/\*/g, '').replace(/^\s*Mục tiêu\s*:\s*/i, '').trim() === summary);
   const embedVideoUrl = getEmbedUrl(lesson.video_url);
   const showNetworkLab = isNetworkLabTopic(curriculum?.subject_code, lesson.topic_name);
+  const showAiLab = curriculum?.subject_code === 'AI-K74';
 
   return (
     <div className="subject-theme" style={themeStyle}>
@@ -816,6 +817,14 @@ export const LessonPlayerPage: React.FC = () => {
             {showNetworkLab && (
                 <Link to={`/network-lab?subject=${subjectId}`} className="inline-flex items-center gap-2 rounded-xl bg-(--subject) px-4 py-2.5 text-sm font-bold text-white hover:bg-(--subject-dark)">
                   <PlayCircle className="h-4 w-4" /> Mở phòng thực hành mạng
+                </Link>
+              )}
+            {showAiLab && (
+                <Link
+                  to={`/ai-lab?subject=${subjectId}&topic=${encodeURIComponent(lesson.topic_name || '')}`}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:from-amber-600 hover:to-orange-600"
+                >
+                  <PlayCircle className="h-4 w-4" /> Mở phòng thực hành AI (Colab)
                 </Link>
               )}
           </header>

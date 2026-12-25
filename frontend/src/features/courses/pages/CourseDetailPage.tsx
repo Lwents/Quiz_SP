@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, FileCheck2, Network, Settings } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Code2, FileCheck2, Network, Settings } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
 import { subjectLook, subjectStyle } from '../../../shared/components/SubjectArt';
 import { SubjectHero } from '../../../shared/components/SubjectCard';
@@ -110,6 +110,9 @@ export const CourseDetailPage: React.FC = () => {
               </Link>
               {course.subject_code === 'COMP303' && (
                 <Link to={`/network-lab?subject=${course.subject_id}`} className={`${action} bg-black/25`}><Network className="size-5" /> Phòng thực hành RouterSim</Link>
+              )}
+              {course.subject_code === 'AI-K74' && (
+                <Link to={`/ai-lab?subject=${course.subject_id}`} className={`${action} bg-amber-400 text-slate-950 hover:bg-amber-300`}><Code2 className="size-5" /> Phòng thực hành AI (Colab)</Link>
               )}
               {isTeacher && <Link to="/teacher/subjects" className={`${action} bg-black/25`}><Settings className="size-5" /> Sửa bài học</Link>}
             </div>

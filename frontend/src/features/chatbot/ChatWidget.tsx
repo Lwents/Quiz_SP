@@ -142,7 +142,7 @@ const ChatMessageBubble = React.memo(function ChatMessageBubble({
 /** No assistant while signing in or previewing a quiz. */
 const QUIET = /^\/(login|register|verify-email|teacher\/quizzes\/[^/]+\/preview)/;
 
-type Mode = 'hint' | 'review' | 'lesson' | 'lab' | 'general';
+type Mode = 'hint' | 'review' | 'lesson' | 'lab' | 'ailab' | 'general';
 const MODES: Record<Mode, { status: string; greeting: string; suggestions: string[] }> = {
   hint: { status: 'Chỉ gợi ý, không giải hộ', greeting: 'Mình thấy câu bạn đang làm. Mình gợi ý từng bước để bạn tự ra đáp án nhé.',
     suggestions: ['Gợi ý cho mình bước đầu tiên', 'Câu này cần nhớ kiến thức gì?', 'Mình chưa hiểu đề hỏi gì'] },
@@ -152,6 +152,8 @@ const MODES: Record<Mode, { status: string; greeting: string; suggestions: strin
     suggestions: ['Tóm tắt ý chính của bài', 'Giải thích bằng ví dụ dễ hiểu', 'Hỏi mình 3 câu để tự kiểm tra'] },
   lab: { status: 'Trợ giảng thực hành RouterSim', greeting: 'Chào bạn, mình là Claude. Bạn cần hướng dẫn lệnh Cisco IOS, cấu hình IP/RIP/OSPF/VLAN hay soi lỗi mạng trên LwRouterSlim 5.0 cứ hỏi hoặc dán ảnh màn hình nhé.',
     suggestions: ['Hướng dẫn cấu hình IP và RIP cho 2 router', 'Kiểm tra lỗi ping không thông giữa 2 máy host', 'Các lệnh show quan trọng trên Router 2600'] },
+  ailab: { status: 'Trợ giảng thực hành AI Colab', greeting: 'Chào bạn, mình là Claude. Bạn cần viết hoặc sửa lỗi Python, NumPy, Matplotlib, Scikit-learn, Gradient Descent hay giải thích biểu đồ trên AI Colab cứ hỏi nhé.',
+    suggestions: ['Giải thích công thức Gradient Descent bằng code ngắn', 'Sửa lỗi shape mismatch trong NumPy giúp mình', 'Viết ví dụ phân loại KNN bằng scikit-learn'] },
   general: { status: 'Hỏi bài · Tra & vẽ ảnh · Đọc tệp', greeting: 'Chào bạn, mình là Claude. Bạn cần hỏi bài, gửi ảnh/tệp (tối đa 100 MB), tra ảnh hay vẽ sơ đồ minh họa nào?',
     suggestions: ['Vẽ sơ đồ giải thích mô hình OSI 7 tầng', 'Mình đang yếu phần nào, nên ôn gì trước?', 'Hỏi mình 2 câu trắc nghiệm để tự kiểm tra'] },
 };
@@ -277,10 +279,11 @@ export const ChatWidget: React.FC = () => {
   // Where the learner is. Each question and lesson keeps its own conversation.
   const onQuiz = /^\/practice\/(?!wrong\/)[^/]+/.test(pathname);
   const onLab = pathname.startsWith('/network-lab');
+  const onAiLab = pathname.startsWith('/ai-lab');
   const resultId = pathname.match(/^\/results\/([0-9a-f-]{36})/i)?.[1];
   const lessonId = pathname.match(/\/lessons\/([0-9a-f-]{36})/i)?.[1];
-  const mode: Mode = onQuiz ? 'hint' : resultId ? 'review' : lessonId ? 'lesson' : onLab ? 'lab' : 'general';
-  const topic = onQuiz ? quiz?.questionId ?? 'quiz' : resultId ?? lessonId ?? (onLab ? 'network-lab' : 'general');
+  const mode: Mode = onQuiz ? 'hint' : resultId ? 'review' : lessonId ? 'lesson' : onLab ? 'lab' : onAiLab ? 'ailab' : 'general';
+  const topic = onQuiz ? quiz?.questionId ?? 'quiz' : resultId ?? lessonId ?? (onLab ? 'network-lab' : onAiLab ? 'ai-lab' : 'general');
   const storage = `cu-chat:${userId}:${topic}`;
   const loaded = useRef('');
   const screen = {

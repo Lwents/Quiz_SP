@@ -62,7 +62,7 @@ type Segment =
   | { type: 'diagram'; data: DiagramCardData }
   | { type: 'image'; data: ImageCardData };
 
-const SAFE_INTERNAL_PATH = /^\/(courses|practice|review-bank|exam-schedule|results|dashboard|profile|network-lab|tools)(\/[a-zA-Z0-9_?=&%-]+)*$/;
+const SAFE_INTERNAL_PATH = /^\/(courses|practice|review-bank|exam-schedule|results|dashboard|profile|network-lab|ai-lab|tools)(\/[a-zA-Z0-9_?=&%-]+)*$/;
 const BLOCK_PATTERN = /```[ \t]*(action|quiz|guide|diagram|svg|image|json|xml|html)?[ \t]*\r?\n([\s\S]*?)(?:```|$)/gi;
 
 function parseAction(raw: string): ActionCardData | null {
