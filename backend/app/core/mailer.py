@@ -11,7 +11,7 @@ def send_mail(config, password, recipient, *, subject=None, body=None, html_body
         default_subject, default_body, default_html = smtp_test_email()
         subject, body, html_body = default_subject, default_body, default_html
     else:
-        subject = subject or "Thông báo từ Lwent Pro"
+        subject = subject or "Thông báo từ Lwent"
         body = body or ""
     message = EmailMessage()
     message["Subject"] = subject

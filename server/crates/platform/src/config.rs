@@ -121,7 +121,7 @@ impl Settings {
                 username: text("SMTP_USERNAME", ""),
                 password: text("SMTP_PASSWORD", ""),
                 from_email: text("SMTP_FROM_EMAIL", ""),
-                from_name: text("SMTP_FROM_NAME", "Lwent Pro"),
+                from_name: text("SMTP_FROM_NAME", "Lwent"),
             },
             integrations_env_file: text("INTEGRATIONS_ENV_FILE", ".private/integrations.env"),
         })

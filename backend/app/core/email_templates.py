@@ -1,8 +1,8 @@
-"""Responsive, dependency-free HTML email templates for Lwent Pro."""
+"""Responsive, dependency-free HTML email templates for Lwent."""
 from html import escape
 
 
-BRAND_NAME = "Lwent Pro"
+BRAND_NAME = "Lwent"
 
 
 def _layout(*, preheader: str, title: str, intro: str, content: str, footer: str) -> str:

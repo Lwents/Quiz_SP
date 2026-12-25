@@ -120,7 +120,7 @@ impl Payload for MailInput {
         if !from_email.is_empty() && normalize_email(&from_email).is_none() {
             f.reject("from_email", "Email gửi không hợp lệ");
         }
-        let from_name = line(f, "from_name", "Lwent Pro", 120);
+        let from_name = line(f, "from_name", "Lwent", 120);
         if from_name.is_empty() {
             f.reject("from_name", "Hãy nhập tên người gửi");
         }
@@ -161,7 +161,7 @@ pub async fn mail_config(app: &App, db: &mut PgConnection) -> ApiResult<MailConf
     let mut config: MailConfig = serde_json::from_value(merged).map_err(quiz_platform::error::ApiError::internal)?;
     // Installations from before the rename may still hold the old default sender.
     if matches!(config.from_name.trim().to_lowercase().as_str(), "hnue" | "hnue pro") {
-        config.from_name = "Lwent Pro".into();
+        config.from_name = "Lwent".into();
     }
     Ok(config)
 }

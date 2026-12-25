@@ -90,7 +90,7 @@ class MailConfig(BaseModel):
     tls_mode: Literal["ssl", "starttls"] = "ssl"
     username: str = Field(default="", max_length=255)
     from_email: str = Field(default="", max_length=255)
-    from_name: str = Field(default="Lwent Pro", min_length=1, max_length=120)
+    from_name: str = Field(default="Lwent", min_length=1, max_length=120)
 
     @field_validator("host", "username", "from_email", "from_name")
     @classmethod
@@ -159,7 +159,7 @@ async def mail_runtime(db, *, decrypt=True):
     # Existing installations may have saved the former product name as the
     # default sender. Keep custom sender names while updating that old default.
     if values.get("from_name", "").strip().casefold() in {"hnue", "hnue pro"}:
-        values["from_name"] = "Lwent Pro"
+        values["from_name"] = "Lwent"
     config = MailConfig(**values)
     encrypted = stored_secret("smtp")
     password = (decrypt_secret(encrypted, "smtp") if decrypt else "configured") if encrypted else settings.SMTP_PASSWORD

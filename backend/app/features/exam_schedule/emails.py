@@ -1,4 +1,4 @@
-"""The reminder email, built from the shared Lwent Pro layout."""
+"""The reminder email, built from the shared Lwent layout."""
 
 from datetime import date
 from html import escape

@@ -1,6 +1,6 @@
 //! The HTML frame of every email: tables and inline styles, because mail clients need them.
 
-pub const BRAND: &str = "Lwent Pro";
+pub const BRAND: &str = "Lwent";
 
 pub fn escape(text: &str) -> String {
     text.replace('&', "&amp;")

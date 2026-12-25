@@ -6,7 +6,7 @@ const escapeText = (text: string) => text.replace(/\\/g, '\\\\').replace(/;/g, '
 /** An .ics file the student can open in Google Calendar, Apple Calendar or Outlook; each exam gets a 1-day alarm. */
 export function buildIcs(events: ExamEvent[]): string {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lwent Pro//Lich thi//VI', 'CALSCALE:GREGORIAN'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lwent//Lich thi//VI', 'CALSCALE:GREGORIAN'];
   for (const event of events) {
     const [y, m, d] = event.exam_date.split('-').map(Number);
     const day = `${y}${pad(m)}${pad(d)}`;
