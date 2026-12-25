@@ -407,17 +407,44 @@ const renderLessonMarkdown = (content: string): React.ReactNode[] => {
 };
 
 /** Mount the heavy PDF iframe only after any ViewTransition or lesson turn finishes so PDFium never stalls GPU frames. */
-const DeferredSlideFrame: React.FC<{ url: string }> = React.memo(({ url }) => {
-  const [ready, setReady] = useState(() => prefersReducedMotion());
+const DeferredSlideFrame: React.FC<{ url: string; deferOnMobile?: boolean }> = React.memo(({ url, deferOnMobile = false }) => {
+  const [mobileOptIn, setMobileOptIn] = useState(false);
+  const [isMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches);
+  const holdForMobile = deferOnMobile && isMobile && !mobileOptIn;
+  const [ready, setReady] = useState(() => !holdForMobile && prefersReducedMotion());
 
   useEffect(() => {
+    setMobileOptIn(false);
+  }, [url]);
+
+  useEffect(() => {
+    if (holdForMobile) {
+      setReady(false);
+      return;
+    }
     if (prefersReducedMotion()) {
       setReady(true);
       return;
     }
     setReady(false);
     return whenPageTransitionIdle(() => setReady(true), 340);
-  }, [url]);
+  }, [url, holdForMobile]);
+
+  if (holdForMobile) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-2.5 bg-slate-50 px-4 py-6 text-center">
+        <p className="text-xs text-slate-500">Slide PDF tạm thu gọn trên điện thoại để xem video mượt hơn.</p>
+        <button
+          type="button"
+          onClick={() => setMobileOptIn(true)}
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-100"
+        >
+          <FileText className="size-3.5 text-(--subject)" />
+          <span>Xem trước slide ngay tại đây</span>
+        </button>
+      </div>
+    );
+  }
 
   if (!ready) {
     return (
@@ -794,7 +821,7 @@ export const LessonPlayerPage: React.FC = () => {
                   Mở PDF <ExternalLink className="size-4" />
                 </a>
               </div>
-              <DeferredSlideFrame url={resolvedSlideUrl} />
+              <DeferredSlideFrame url={resolvedSlideUrl} deferOnMobile={Boolean(embedVideoUrl)} />
             </section>
           )}
 

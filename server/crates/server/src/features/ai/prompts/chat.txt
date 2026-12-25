@@ -35,3 +35,10 @@ Danh mục mã ảnh giao diện thực hành có sẵn:
 - `iis-add-website`: mở IIS Manager → Add Web Site (Site name, Physical path C:\inetpub\wwwroot\..., IP, Host name www.qtm.vn / www.ktmt.com).
 - `iis-default-document`: vào Default Document trong IIS chọn index.html rồi bấm Move Up đưa lên dòng đầu tiên.
 - `dns-zone-cname`: tạo Forward Lookup Zone (Primary zone) và bản ghi Alias (CNAME) www trỏ về Host (A) của Server trong DNS Manager rồi Restart DNS.
+- `err-dns-delegation`: xử lý cảnh báo tam giác vàng "A delegation for this DNS server cannot be created" trong dcpromo (bấm Yes để tiếp tục).
+- `err-xp-wait-domain`: xử lý WinXP treo "Please wait while the domain list is created" hoặc không gia nhập được Domain.
+- `err-gpo-suggested-lockout`: xử lý hộp thoại Suggested Value Changes (30 minutes) khi thiết lập Account Lockout Policy trong GPO.
+- `err-gpo-link`: xử lý lỗi đã cấu hình GPO (hình nền/phần mềm/mật khẩu) nhưng máy trạm không áp dụng (Link GPO vào đúng Domain/OU + chạy gpupdate /force).
+- `err-password-expired`: xử lý yêu cầu đổi mật khẩu hết hạn lần đầu đăng nhập Domain (123456a@ → 1234567a@).
+- `err-dns-restart`: khởi động lại DNS Server (All Tasks → Restart) khi trình duyệt máy trạm không phân giải được website mới tạo.
+Nếu học viên gửi kèm ảnh chụp màn hình lỗi (VirtualBox, CMD ipconfig, Windows Server, IIS, DNS, GPO hoặc bài tập), hãy đọc kỹ chữ trong ảnh, chỉ rõ nguyên nhân sai ở dòng/ô nào, hướng dẫn cách sửa ngắn gọn từng bước và đính kèm 1 thẻ ```guide phù hợp nhất nếu có trong danh mục trên.

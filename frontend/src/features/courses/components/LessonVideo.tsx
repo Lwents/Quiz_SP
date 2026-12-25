@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   ChevronLeft,
@@ -9,6 +9,7 @@ import {
   Pause,
   Pencil,
   Play,
+  RotateCw,
   Settings,
   Volume2,
   VolumeX,
@@ -30,8 +31,27 @@ const clock = (seconds: number) => {
   return s >= 3600 ? `${Math.floor(s / 3600)}:${rest}` : rest;
 };
 
-const iconButton = 'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-white hover:bg-white/20';
+const iconButton = 'flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-white hover:bg-white/20 active:bg-white/25';
 const menuRow = 'flex w-full cursor-pointer items-center justify-between gap-6 px-3 py-1.5 text-left text-sm text-white hover:bg-white/15';
+
+const lockLandscapeOrientation = async (): Promise<boolean> => {
+  const ori = (screen as Screen & { orientation?: { lock?: (mode: string) => Promise<void> } }).orientation;
+  if (!ori?.lock) return false;
+  try {
+    await ori.lock('landscape');
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const unlockScreenOrientation = () => {
+  try {
+    (screen as Screen & { orientation?: { unlock?: () => void } }).orientation?.unlock?.();
+  } catch {
+    // Some browsers throw when unlock is called outside fullscreen.
+  }
+};
 
 interface LessonVideoProps {
   src: string;
@@ -43,7 +63,7 @@ interface LessonVideoProps {
   onSaveHints?: (nextHints: VideoHint[]) => Promise<void>;
 }
 
-/** Lesson video with its own control bar, speed/quality gear menu, and interactive in-video explanation hints. */
+/** Lesson video with its own control bar, speed/quality gear menu, mobile landscape rotation, and interactive hints. */
 export const LessonVideo: React.FC<LessonVideoProps> = ({
   src,
   hints = [],
@@ -55,18 +75,36 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
 }) => {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressFillRef = useRef<HTMLDivElement>(null);
+  const progressThumbRef = useRef<HTMLDivElement>(null);
+  const scrubbingRef = useRef(false);
+  const scrubTargetRef = useRef(0);
+  const lastSecRef = useRef(-1);
+  const userPickedQualityRef = useRef(false);
   const resume = useRef<{ time: number; playing: boolean } | null>(null);
   const pausedForHint = useRef(false);
   const hideTimer = useRef<number | undefined>(undefined);
+
+  const [isTouchDevice] = useState(
+    () => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768),
+  );
+  const [viewportPortrait, setViewportPortrait] = useState(
+    () => typeof window !== 'undefined' && window.innerHeight > window.innerWidth,
+  );
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
+  const [scrubTime, setScrubTime] = useState<number | null>(null);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [waiting, setWaiting] = useState(false);
   const [nativeFull, setNativeFull] = useState(false);
   const [pseudoFull, setPseudoFull] = useState(false);
+  const [rotated, setRotated] = useState(false);
   const full = nativeFull || pseudoFull;
+  const effectiveRotated = pseudoFull && rotated && viewportPortrait;
+
   const [active, setActive] = useState(true);
   const [menu, setMenu] = useState<null | 'root' | 'speed' | 'quality' | 'hints'>(null);
   const [speed, setSpeed] = useState(1);
@@ -84,14 +122,62 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   const [editError, setEditError] = useState<string | null>(null);
   const autoEnteredRef = useRef(false);
 
+  const paintProgress = useCallback((currentSec: number, dur: number) => {
+    const ratio = dur > 0 ? Math.min(1, Math.max(0, currentSec / dur)) : 0;
+    if (progressFillRef.current) {
+      progressFillRef.current.style.transform = `scaleX(${ratio})`;
+    }
+    if (progressThumbRef.current) {
+      progressThumbRef.current.style.left = `${ratio * 100}%`;
+    }
+  }, []);
+
+  useEffect(() => {
+    paintProgress(scrubTime ?? time, duration);
+  }, [scrubTime, time, duration, paintProgress]);
+
+  useEffect(() => {
+    const updateOrientation = () => setViewportPortrait(window.innerHeight > window.innerWidth);
+    window.addEventListener('resize', updateOrientation);
+    window.addEventListener('orientationchange', updateOrientation);
+    return () => {
+      window.removeEventListener('resize', updateOrientation);
+      window.removeEventListener('orientationchange', updateOrientation);
+    };
+  }, []);
+
+  // Discover lighter variants and automatically pick 720p (or 480p on slow networks) on mobile before playback begins.
   useEffect(() => {
     let alive = true;
+    userPickedQualityRef.current = false;
+    setQuality(ORIGINAL);
+    setOriginalHeight(0);
     Promise.all(LIGHTER.map((q) => fetch(variantUrl(src, q), { method: 'HEAD' })
       .then((res) => (res.ok && res.headers.get('content-type')?.startsWith('video/') ? q : null))
       .catch(() => null)))
-      .then((found) => { if (alive) setLighter(found.filter((q): q is string => q !== null)); });
+      .then((found) => {
+        if (!alive) return;
+        const valid = found.filter((q): q is string => q !== null);
+        setLighter(valid);
+        if (!userPickedQualityRef.current && isTouchDevice && valid.length > 0) {
+          const el = video.current;
+          // Only switch automatically while the user has not started watching yet so playback never flickers.
+          if (!el || (el.paused && el.currentTime < 0.5)) {
+            const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+            const slowNet = Boolean(conn?.saveData || conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g' || conn?.effectiveType === '3g');
+            const preferred = (slowNet && valid.includes('480p'))
+              ? '480p'
+              : valid.includes('720p')
+                ? '720p'
+                : valid.includes('480p')
+                  ? '480p'
+                  : null;
+            if (preferred) setQuality(preferred);
+          }
+        }
+      });
     return () => { alive = false; };
-  }, [src]);
+  }, [src, isTouchDevice]);
 
   useEffect(() => {
     setOpenHintId(null);
@@ -103,7 +189,11 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     setEditDirty(false);
     setEditError(null);
     autoEnteredRef.current = false;
-  }, [src]);
+    lastSecRef.current = -1;
+    setTime(0);
+    setScrubTime(null);
+    paintProgress(0, 0);
+  }, [src, paintProgress]);
 
   useEffect(() => {
     if (!defaultEditMode || !canEditHints || !onSaveHints || autoEnteredRef.current) return;
@@ -123,15 +213,25 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     if (initialTime === undefined || !Number.isFinite(initialTime) || initialTime < 0) return;
     const el = video.current;
     if (el && el.duration) {
-      el.currentTime = Math.min(Math.max(initialTime, 0), el.duration);
-      setTime(el.currentTime);
+      const clamped = Math.min(Math.max(initialTime, 0), el.duration);
+      el.currentTime = clamped;
+      lastSecRef.current = Math.floor(clamped);
+      setTime(clamped);
+      paintProgress(clamped, el.duration);
     } else {
       resume.current = { time: initialTime, playing: false };
     }
     box.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [initialTime, src]);
+  }, [initialTime, src, paintProgress]);
 
   useEffect(() => { if (video.current) video.current.playbackRate = speed; }, [speed]);
+
+  /** Shows the bar now and lets it fade again after a short while. */
+  const wake = useCallback(() => {
+    setActive(true);
+    window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => setActive(false), HIDE_AFTER_MS);
+  }, []);
 
   useEffect(() => {
     const getFsEl = () =>
@@ -141,7 +241,11 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     const changed = () => {
       const isNative = getFsEl() === box.current;
       setNativeFull(isNative);
-      if (isNative) setPseudoFull(false);
+      if (isNative) {
+        setPseudoFull(false);
+      } else {
+        unlockScreenOrientation();
+      }
       wake();
     };
     document.addEventListener('fullscreenchange', changed);
@@ -150,8 +254,9 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
       document.removeEventListener('fullscreenchange', changed);
       document.removeEventListener('webkitfullscreenchange', changed);
       window.clearTimeout(hideTimer.current);
+      unlockScreenOrientation();
     };
-  }, []);
+  }, [wake]);
 
   useEffect(() => {
     if (!pseudoFull) return;
@@ -164,13 +269,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     };
   }, [pseudoFull]);
 
-  /** Shows the bar now and lets it fade again after a short while. */
-  const wake = () => {
-    setActive(true);
-    window.clearTimeout(hideTimer.current);
-    hideTimer.current = window.setTimeout(() => setActive(false), HIDE_AFTER_MS);
-  };
-  const shown = active || !playing || menu !== null || openHintId !== null || editMode;
+  const shown = active || !playing || menu !== null || openHintId !== null || editMode || scrubTime !== null;
 
   const toggle = () => {
     const el = video.current;
@@ -188,8 +287,11 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   const seek = (to: number) => {
     const el = video.current;
     if (!el || !el.duration) return;
-    el.currentTime = Math.min(Math.max(to, 0), el.duration);
-    setTime(el.currentTime);
+    const clamped = Math.min(Math.max(to, 0), el.duration);
+    el.currentTime = clamped;
+    lastSecRef.current = Math.floor(clamped);
+    setTime(clamped);
+    paintProgress(clamped, el.duration);
     wake();
   };
 
@@ -208,8 +310,11 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     });
     if (jump && el) {
       if (el.duration) {
-        el.currentTime = Math.min(Math.max(hint.start, 0), el.duration);
-        setTime(el.currentTime);
+        const clamped = Math.min(Math.max(hint.start, 0), el.duration);
+        el.currentTime = clamped;
+        lastSecRef.current = Math.floor(clamped);
+        setTime(clamped);
+        paintProgress(clamped, el.duration);
       } else {
         resume.current = { time: hint.start, playing: false };
       }
@@ -245,8 +350,9 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     wake();
   };
 
-  const toggleFull = () => {
-    wake();
+  const exitAllFullscreen = () => {
+    unlockScreenOrientation();
+    setRotated(false);
     if (pseudoFull) {
       setPseudoFull(false);
       return;
@@ -259,34 +365,99 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     if (fsEl) {
       if (document.exitFullscreen) void document.exitFullscreen().catch(() => setPseudoFull(false));
       else void doc.webkitExitFullscreen?.();
+    }
+  };
+
+  const enterCinemaFullscreen = (rotateLandscape: boolean) => {
+    setPseudoFull(true);
+    setRotated(rotateLandscape);
+  };
+
+  const toggleFull = () => {
+    wake();
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+    };
+    const fsEl = document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+    if (pseudoFull || fsEl) {
+      exitAllFullscreen();
       return;
     }
+
+    const isCurrentlyPortrait = window.innerHeight > window.innerWidth;
     const target = box.current as (HTMLDivElement & {
       webkitRequestFullscreen?: () => Promise<void> | void;
     }) | null;
-    // Use container fullscreen when supported (keeps custom controls, hints & red boxes visible);
-    // on iPhone Safari or in-app browsers where container fullscreen is unsupported/rejected,
-    // use CSS cinema fullscreen instead of video.webkitEnterFullscreen() which strips all overlays.
+
+    // On mobile browsers: try native container fullscreen + landscape orientation lock;
+    // on iPhone Safari (or portrait-locked mobile browsers where orientation.lock is rejected),
+    // automatically use rotated CSS cinema fullscreen so the video fills the screen horizontally
+    // while keeping custom controls, hints, and red highlight boxes visible.
     if (target?.requestFullscreen) {
-      void target.requestFullscreen().catch(() => setPseudoFull(true));
+      void target.requestFullscreen()
+        .then(async () => {
+          if (isTouchDevice || isCurrentlyPortrait) {
+            const locked = await lockLandscapeOrientation();
+            if (!locked && window.innerHeight > window.innerWidth && isTouchDevice) {
+              try { await document.exitFullscreen(); } catch { /* ignore */ }
+              enterCinemaFullscreen(true);
+            }
+          }
+        })
+        .catch(() => {
+          enterCinemaFullscreen(isCurrentlyPortrait);
+        });
     } else if (target?.webkitRequestFullscreen) {
       try {
         const res = target.webkitRequestFullscreen();
-        if (res && typeof (res as Promise<void>).catch === 'function') {
-          void (res as Promise<void>).catch(() => setPseudoFull(true));
+        if (res && typeof (res as Promise<void>).then === 'function') {
+          void (res as Promise<void>)
+            .then(async () => {
+              if (isTouchDevice || isCurrentlyPortrait) {
+                const locked = await lockLandscapeOrientation();
+                if (!locked && window.innerHeight > window.innerWidth && isTouchDevice) {
+                  exitAllFullscreen();
+                  enterCinemaFullscreen(true);
+                }
+              }
+            })
+            .catch(() => enterCinemaFullscreen(isCurrentlyPortrait));
         }
       } catch {
-        setPseudoFull(true);
+        enterCinemaFullscreen(isCurrentlyPortrait);
       }
     } else {
-      setPseudoFull(true);
+      enterCinemaFullscreen(isCurrentlyPortrait);
     }
+  };
+
+  const toggleRotate = () => {
+    wake();
+    if (!full) {
+      enterCinemaFullscreen(viewportPortrait);
+      return;
+    }
+    if (nativeFull) {
+      if (viewportPortrait) {
+        void document.exitFullscreen?.().catch(() => undefined).finally(() => {
+          enterCinemaFullscreen(true);
+        });
+      } else {
+        unlockScreenOrientation();
+        void document.exitFullscreen?.().catch(() => undefined).finally(() => {
+          enterCinemaFullscreen(false);
+        });
+      }
+      return;
+    }
+    setRotated((prev) => !prev);
   };
 
   const chooseQuality = (next: string) => {
     const el = video.current;
     setMenu(null);
     if (!el || next === quality) return;
+    userPickedQualityRef.current = true;
     // Keep the place if the previous switch had not finished loading yet.
     resume.current ??= { time: el.currentTime, playing: !el.paused };
     setQuality(next);
@@ -300,9 +471,14 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     if (quality === ORIGINAL) setOriginalHeight(el.videoHeight);
     const at = resume.current;
     resume.current = null;
-    if (!at) return;
+    if (!at) {
+      paintProgress(el.currentTime, el.duration);
+      return;
+    }
     el.currentTime = at.time;
+    lastSecRef.current = Math.floor(at.time);
     setTime(at.time);
+    paintProgress(at.time, el.duration);
     if (at.playing) void el.play().catch(() => undefined);
   };
 
@@ -312,7 +488,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     if (key === 'escape') {
       if (openHintId) closeHint(true);
       else if (menu) setMenu(null);
-      else if (pseudoFull) setPseudoFull(false);
+      else if (pseudoFull) exitAllFullscreen();
     }
     else if (key === 'f') toggleFull();
     else if (onControl) return;
@@ -321,6 +497,48 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     else if (key === 'arrowright') seek((video.current?.currentTime ?? 0) + 5);
     else return;
     event.preventDefault();
+  };
+
+  const ratioFromPointer = (clientX: number, clientY: number) => {
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return 0;
+    // In 90deg-clockwise rotated landscape mode, the scrub track runs vertically on the physical screen.
+    const raw = effectiveRotated
+      ? (clientY - rect.top) / rect.height
+      : (clientX - rect.left) / rect.width;
+    return Math.min(1, Math.max(0, raw));
+  };
+
+  const onTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!duration) return;
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    scrubbingRef.current = true;
+    const nextSec = ratioFromPointer(e.clientX, e.clientY) * duration;
+    scrubTargetRef.current = nextSec;
+    paintProgress(nextSec, duration);
+    setScrubTime(Math.floor(nextSec));
+    wake();
+  };
+
+  const onTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!scrubbingRef.current || !duration) return;
+    e.stopPropagation();
+    const nextSec = ratioFromPointer(e.clientX, e.clientY) * duration;
+    scrubTargetRef.current = nextSec;
+    // Update the fill bar directly in DOM without forcing a decode seek on every finger move.
+    paintProgress(nextSec, duration);
+    const whole = Math.floor(nextSec);
+    setScrubTime((prev) => (prev === whole ? prev : whole));
+  };
+
+  const finishScrub = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!scrubbingRef.current) return;
+    e.stopPropagation();
+    scrubbingRef.current = false;
+    const finalSec = scrubTargetRef.current;
+    setScrubTime(null);
+    seek(finalSec);
   };
 
   const enterEditMode = () => {
@@ -358,7 +576,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
 
   const handleAddEditHint = () => {
     video.current?.pause();
-    const start = Math.max(0, Math.floor(time));
+    const start = Math.max(0, Math.floor(video.current?.currentTime ?? time));
     const end = duration > 0 ? Math.min(Math.ceil(duration), Math.max(start + 5, start + 15)) : start + 15;
     const created: VideoHint = {
       id: `vh-new-${Date.now()}`,
@@ -453,104 +671,200 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   // Place the explanation card on the opposite side of the red highlight box so it never covers what's being explained.
   const cardOnLeft = Boolean(activeBox && activeBox.x + activeBox.w / 2 > 48);
 
-  const qualityLabel = (value: string) => (value === ORIGINAL ? `${originalHeight}p` : value);
-  const qualities = originalHeight ? [ORIGINAL, ...lighter.filter((q) => parseInt(q, 10) < originalHeight)] : [];
+  const qualityLabel = (value: string) => (value === ORIGINAL ? (originalHeight ? `${originalHeight}p` : '1080p (Gốc)') : value);
+  const qualities = lighter.length > 0
+    ? [ORIGINAL, ...lighter.filter((q) => !originalHeight || parseInt(q, 10) < originalHeight)]
+    : [];
   const speedLabel = (value: number) => (value === 1 ? 'Bình thường' : `${value}x`);
   const silent = muted || volume === 0;
-  const played = duration ? (time / duration) * 100 : 0;
+  const shownTime = scrubTime ?? time;
+
+  // Compute exact 16:9 inner stage dimensions in fullscreen so red boxes always align with the video pixels.
+  const stageStyle: React.CSSProperties | undefined = full
+    ? effectiveRotated
+      ? {
+          width: 'min(100dvh, calc(100dvw * 16 / 9))',
+          height: 'min(100dvw, calc(100dvh * 9 / 16))',
+        }
+      : {
+          width: 'min(100dvw, calc(100dvh * 16 / 9))',
+          height: 'min(100dvh, calc(100dvw * 9 / 16))',
+        }
+    : undefined;
+
+  // Map physical phone safe-area insets to the rotated coordinate system when rotated 90deg clockwise.
+  const safeTop = effectiveRotated ? 'max(0.65rem, env(safe-area-inset-right))' : 'max(0.75rem, env(safe-area-inset-top))';
+  const safeRight = effectiveRotated ? 'max(0.75rem, env(safe-area-inset-bottom))' : 'max(0.75rem, env(safe-area-inset-right))';
+  const safeLeft = effectiveRotated ? 'max(0.75rem, env(safe-area-inset-top))' : 'max(0.75rem, env(safe-area-inset-left))';
+  const safeBottom = effectiveRotated ? 'max(0.5rem, env(safe-area-inset-left))' : 'max(0.5rem, env(safe-area-inset-bottom))';
+
+  const boxStyle: React.CSSProperties | undefined = effectiveRotated
+    ? {
+        position: 'fixed',
+        top: '50%',
+        left: '50%',
+        width: '100dvh',
+        height: '100dvw',
+        transform: 'translate(-50%, -50%) rotate(90deg)',
+        transformOrigin: 'center center',
+      }
+    : undefined;
 
   return (
     <div className="space-y-3">
-      <div ref={box} tabIndex={0} role="region" aria-label="Trình phát video" onKeyDown={onKey}
-        onPointerMove={wake} onPointerLeave={() => playing && !openHintId && setActive(false)}
+      {/* Solid black backdrop behind rotated cinema fullscreen so the page never peeks through notches */}
+      {pseudoFull && <div aria-hidden="true" className="fixed inset-0 z-[119] touch-none bg-black" />}
+
+      <div
+        ref={box}
+        tabIndex={0}
+        role="region"
+        aria-label="Trình phát video"
+        onKeyDown={onKey}
+        onPointerMove={(e) => { if (e.pointerType === 'mouse') wake(); }}
+        onPointerLeave={(e) => { if (e.pointerType === 'mouse' && playing && !openHintId) setActive(false); }}
+        style={boxStyle}
         className={`select-none overflow-hidden bg-black outline-none ${
           pseudoFull
-            ? 'fixed inset-0 z-[120] flex h-[100dvh] w-[100dvw] items-center justify-center'
+            ? effectiveRotated
+              ? 'z-[120] flex overscroll-none items-center justify-center'
+              : 'fixed inset-0 z-[120] flex h-[100dvh] w-[100dvw] overscroll-none items-center justify-center'
             : nativeFull
               ? 'relative flex h-full w-full items-center justify-center'
               : 'relative aspect-video rounded-2xl border border-slate-200 shadow-sm'
-        } ${shown ? '' : 'cursor-none'}`}>
-        <div className={full ? 'relative aspect-video max-h-full max-w-full w-full' : 'relative h-full w-full'}>
-        <video ref={video} src={quality === ORIGINAL ? src : variantUrl(src, quality)} preload="metadata" playsInline
-          className="h-full w-full"
-          onPointerUp={tapVideo} onDoubleClick={toggleFull}
-          onLoadedMetadata={loaded}
-          onPlay={() => { setPlaying(true); wake(); }} onPause={() => setPlaying(false)}
-          onTimeUpdate={(e) => { if (!resume.current) setTime(e.currentTarget.currentTime); }}
-          onWaiting={() => setWaiting(true)} onPlaying={() => setWaiting(false)} onCanPlay={() => setWaiting(false)}
-          onVolumeChange={(e) => { setVolume(e.currentTarget.volume); setMuted(e.currentTarget.muted); }} />
+        } ${shown ? '' : 'cursor-none'}`}
+      >
+        <div
+          style={stageStyle}
+          className={full ? 'relative shrink-0' : 'relative h-full w-full'}
+        >
+          <video
+            ref={video}
+            src={quality === ORIGINAL ? src : variantUrl(src, quality)}
+            preload="metadata"
+            playsInline
+            className="h-full w-full"
+            onPointerUp={tapVideo}
+            onDoubleClick={toggleFull}
+            onLoadedMetadata={loaded}
+            onPlay={() => { setPlaying(true); wake(); }}
+            onPause={() => setPlaying(false)}
+            onTimeUpdate={(e) => {
+              if (resume.current || scrubbingRef.current) return;
+              const cur = e.currentTarget.currentTime;
+              paintProgress(cur, e.currentTarget.duration || duration);
+              const sec = Math.floor(cur);
+              if (sec !== lastSecRef.current) {
+                lastSecRef.current = sec;
+                setTime(sec);
+              }
+            }}
+            onWaiting={() => setWaiting(true)}
+            onPlaying={() => setWaiting(false)}
+            onCanPlay={() => setWaiting(false)}
+            onVolumeChange={(e) => { setVolume(e.currentTarget.volume); setMuted(e.currentTarget.muted); }}
+          />
 
-        {waiting && <div className="pointer-events-none absolute inset-0 flex items-center justify-center"><span className="size-12 animate-spin rounded-full border-4 border-white/30 border-t-white" /></div>}
-        {!playing && !waiting && !expandedHint && !editMode && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <span className="flex size-14 items-center justify-center rounded-full bg-black/60 text-white"><Play className="ml-1 size-7 fill-current" /></span>
+          {waiting && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <span className="size-12 animate-spin rounded-full border-4 border-white/30 border-t-white" />
+            </div>
+          )}
+          {!playing && !waiting && !expandedHint && !editMode && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <span className="flex size-14 items-center justify-center rounded-full bg-black/65 text-white">
+                <Play className="ml-1 size-7 fill-current" />
+              </span>
+            </div>
+          )}
+
+          {/* Lightweight dim scrim only when paused on an expanded hint (avoids expensive 9999px box-shadow on mobile GPUs) */}
+          {!editMode && expandedHint && activeBox && (
+            <div className="pointer-events-none absolute inset-0 z-10 bg-slate-950/45" />
+          )}
+
+          {/* Interactive red box drawing / moving / resizing overlay in Teacher/Admin edit mode */}
+          {editMode && selectedEditHint && (
+            <VideoBoxOverlay
+              box={selectedEditHint.box}
+              tag={selectedEditHint.tag}
+              onChange={handleUpdateSelectedBox}
+            />
+          )}
+
+          {/* Crisp GPU-cheap red spotlight frame directly over the explained area on the video */}
+          {!editMode && spotlightHint && activeBox && (
+            <button
+              type="button"
+              aria-label={`Vùng đang giải thích: ${spotlightHint.title}`}
+              onPointerUp={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!expandedHint) openHint(spotlightHint, false);
+              }}
+              style={{
+                left: `${activeBox.x}%`,
+                top: `${activeBox.y}%`,
+                width: `${activeBox.w}%`,
+                height: `${activeBox.h}%`,
+              }}
+              className={`absolute z-15 cursor-pointer rounded-lg border-[2.5px] border-red-500 ring-2 ring-red-500/35 ${
+                expandedHint ? 'bg-transparent' : 'hover:bg-red-500/10'
+              }`}
+            >
+              <span
+                className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-sm sm:px-2.5 sm:text-[11px] ${
+                  activeBox.y < 14 ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
+                }`}
+              >
+                {spotlightHint.tag ? `Chú ý · ${spotlightHint.tag}` : 'Chú ý chỗ này'}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* Always-accessible fullscreen top-right actions (Rotate + Exit, safe-area aware, zero backdrop-blur) */}
+        {full && shown && !expandedHint && (
+          <div
+            onPointerUp={(e) => e.stopPropagation()}
+            style={{ top: safeTop, right: safeRight }}
+            className="absolute z-45 flex items-center gap-2"
+          >
+            {(isTouchDevice || pseudoFull) && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); toggleRotate(); }}
+                aria-label={effectiveRotated ? 'Xoay dọc lại' : 'Xoay ngang màn hình'}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-black/80 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/25 hover:bg-black/95"
+              >
+                <RotateCw className="size-3.5" />
+                <span>{effectiveRotated ? 'Xoay dọc' : 'Xoay ngang'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); exitAllFullscreen(); }}
+              aria-label="Thoát toàn màn hình"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-black/80 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/25 hover:bg-black/95"
+            >
+              <Minimize className="size-3.5" />
+              <span>Thu nhỏ</span>
+            </button>
           </div>
         )}
 
-        {/* Interactive red box drawing / moving / resizing overlay in Teacher/Admin edit mode */}
-        {editMode && selectedEditHint && (
-          <VideoBoxOverlay
-            box={selectedEditHint.box}
-            tag={selectedEditHint.tag}
-            onChange={handleUpdateSelectedBox}
-          />
-        )}
-
-        {/* Red spotlight highlight frame directly over the explained area on the video */}
-        {!editMode && spotlightHint && activeBox && (
-          <button
-            type="button"
-            aria-label={`Vùng đang giải thích: ${spotlightHint.title}`}
-            onPointerUp={(e) => e.stopPropagation()}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!expandedHint) openHint(spotlightHint, false);
-            }}
-            style={{
-              left: `${activeBox.x}%`,
-              top: `${activeBox.y}%`,
-              width: `${activeBox.w}%`,
-              height: `${activeBox.h}%`,
-              boxShadow: expandedHint
-                ? '0 0 0 9999px rgba(2, 6, 23, 0.48), 0 0 0 3px rgba(239, 68, 68, 0.35), 0 0 22px rgba(239, 68, 68, 0.7)'
-                : '0 0 0 3px rgba(239, 68, 68, 0.28), 0 0 16px rgba(239, 68, 68, 0.6)',
-            }}
-            className={`absolute z-15 cursor-pointer rounded-lg border-[2.5px] border-red-500 transition-all duration-300 ${expandedHint ? '' : 'animate-pulse hover:bg-red-500/10'}`}
-          >
-            <span
-              className={`pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-extrabold text-white shadow-md sm:px-2.5 sm:text-[11px] ${
-                activeBox.y < 14 ? 'top-full mt-1.5' : 'bottom-full mb-1.5'
-              }`}
-            >
-              {spotlightHint.tag ? `Chú ý · ${spotlightHint.tag}` : 'Chú ý chỗ này'}
-            </span>
-          </button>
-        )}
-        </div>
-
-        {/* Always-accessible exit button in fullscreen mode (top-right, safe-area aware) */}
-        {full && shown && !expandedHint && (
-          <button
-            type="button"
-            onPointerUp={(e) => e.stopPropagation()}
-            onClick={(e) => { e.stopPropagation(); toggleFull(); }}
-            aria-label="Thoát toàn màn hình"
-            style={{ top: 'max(0.75rem, env(safe-area-inset-top))', right: 'max(0.75rem, env(safe-area-inset-right))' }}
-            className="absolute z-45 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/20 backdrop-blur-md hover:bg-black/85"
-          >
-            <Minimize className="size-3.5" />
-            <span>Thu nhỏ</span>
-          </button>
-        )}
-
-        {/* Floating non-intrusive hint pill when playback enters a key timestamp */}
+        {/* Floating non-intrusive hint pill when playback enters a key timestamp (no backdrop-blur over video) */}
         {!editMode && hintsOn && currentHint && !expandedHint && !dismissedIds.has(currentHint.id) && (
           <div
             onPointerUp={(e) => e.stopPropagation()}
             style={full ? {
-              top: cardOnLeft ? 'max(0.75rem, env(safe-area-inset-top))' : 'calc(max(0.75rem, env(safe-area-inset-top)) + 2.5rem)',
+              top: cardOnLeft ? safeTop : `calc(${safeTop} + 2.5rem)`,
+              left: cardOnLeft ? safeLeft : undefined,
+              right: cardOnLeft ? undefined : safeRight,
             } : undefined}
-            className={`absolute top-2 z-30 flex max-w-[min(24rem,calc(100%-1rem))] items-center gap-1 rounded-full border border-amber-300/45 bg-slate-950/88 py-1 pl-2.5 pr-1 text-white shadow-xl backdrop-blur-md sm:top-3 sm:max-w-[min(24rem,calc(100%-1.5rem))] sm:py-1.5 sm:pl-3 sm:pr-1.5 ${cardOnLeft ? 'left-2 sm:left-3' : 'right-2 sm:right-3'}`}
+            className={`absolute top-2 z-30 flex max-w-[min(24rem,calc(100%-1rem))] items-center gap-1 rounded-full border border-amber-300/45 bg-slate-950/92 py-1 pl-2.5 pr-1 text-white shadow-lg sm:top-3 sm:max-w-[min(24rem,calc(100%-1.5rem))] sm:py-1.5 sm:pl-3 sm:pr-1.5 ${
+              full ? '' : cardOnLeft ? 'left-2 sm:left-3' : 'right-2 sm:right-3'
+            }`}
           >
             <button
               type="button"
@@ -585,7 +899,14 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           <div
             onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            className={`${full ? 'flex' : 'hidden sm:flex'} absolute top-3 z-50 max-h-[calc(100%-5rem)] w-[min(25rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-2xl border border-amber-300/35 bg-slate-950/92 text-white shadow-2xl backdrop-blur-md ${cardOnLeft ? 'left-3' : 'right-3'}`}
+            style={full ? {
+              top: safeTop,
+              left: cardOnLeft ? safeLeft : undefined,
+              right: cardOnLeft ? undefined : safeRight,
+            } : undefined}
+            className={`${full ? 'flex' : 'hidden sm:flex'} absolute top-3 z-50 max-h-[calc(100%-4.75rem)] w-[min(23rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-2xl border border-amber-300/35 bg-slate-950/95 text-white shadow-2xl ${
+              full ? '' : cardOnLeft ? 'left-3' : 'right-3'
+            }`}
           >
             <div className="flex items-start gap-2.5 border-b border-white/10 px-4 py-3">
               <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
@@ -608,7 +929,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
               </button>
             </div>
 
-            <div className="overflow-y-auto px-4 py-3 text-[13px] leading-relaxed text-slate-200">
+            <div className="overflow-y-auto overscroll-contain px-4 py-3 text-[13px] leading-relaxed text-slate-200">
               {renderHintInline(expandedHint.detail)}
             </div>
 
@@ -646,8 +967,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
                     onClick={() => {
                       const target = expandedHint;
                       closeHint(false);
-                      if (pseudoFull) setPseudoFull(false);
-                      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+                      exitAllFullscreen();
                       onAskAI(target);
                     }}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-400/40 bg-blue-500/20 px-2.5 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-500/30"
@@ -673,10 +993,10 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
             onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             style={full ? {
-              bottom: 'calc(3.75rem + env(safe-area-inset-bottom))',
-              right: 'max(0.75rem, env(safe-area-inset-right))',
+              bottom: `calc(3.75rem + ${safeBottom})`,
+              right: safeRight,
             } : undefined}
-            className={`${menu === 'hints' && !full ? 'hidden sm:block' : 'block'} absolute bottom-12 right-2 z-50 max-h-[calc(100%-3.5rem)] min-w-52 max-w-[min(22rem,calc(100%-1rem))] sm:bottom-14 sm:min-w-56 sm:max-h-[calc(100%-4.25rem)] overflow-y-auto overscroll-contain rounded-xl bg-black/92 py-1 shadow-xl backdrop-blur-md`}
+            className={`${menu === 'hints' && !full ? 'hidden sm:block' : 'block'} absolute bottom-12 right-2 z-50 max-h-[calc(100%-4rem)] min-w-52 max-w-[min(22rem,calc(100%-1rem))] sm:bottom-14 sm:min-w-56 sm:max-h-[calc(100%-4.25rem)] overflow-y-auto overscroll-contain rounded-xl bg-slate-950/95 py-1 shadow-xl ring-1 ring-white/10`}
           >
             {menu === 'hints' ? (
               <div>
@@ -747,18 +1067,44 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
         <div
           onPointerUp={(e) => e.stopPropagation()}
           style={full ? {
-            paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
-            paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
-            paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+            paddingBottom: safeBottom,
+            paddingLeft: safeLeft,
+            paddingRight: safeRight,
           } : undefined}
-          className={`absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-2 pb-1 pt-7 transition-opacity ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          className={`absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-2 pb-1 pt-6 transition-opacity ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
         >
-          <div className="relative mx-1 flex items-center">
-            <input type="range" min={0} max={duration || 0} step="any" value={Math.min(time, duration || 0)} aria-label="Tua video"
-              aria-valuetext={`${clock(time)} / ${clock(duration)}`}
-              onChange={(e) => seek(Number(e.target.value))}
-              style={{ background: `linear-gradient(to right, #ef4444 ${played}%, rgba(255,255,255,.35) ${played}%)` }}
-              className="block h-1.5 w-full cursor-pointer appearance-none rounded-full [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-red-500 [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-red-500" />
+          {/* Custom zero-lag pointer scrub bar: works in both normal and 90deg-rotated fullscreen, commits seek once on release */}
+          <div
+            ref={trackRef}
+            role="slider"
+            tabIndex={0}
+            aria-label="Tua video"
+            aria-valuemin={0}
+            aria-valuemax={Math.round(duration)}
+            aria-valuenow={Math.round(shownTime)}
+            aria-valuetext={`${clock(shownTime)} / ${clock(duration)}`}
+            onPointerDown={onTrackPointerDown}
+            onPointerMove={onTrackPointerMove}
+            onPointerUp={finishScrub}
+            onPointerCancel={finishScrub}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft') { e.preventDefault(); seek((video.current?.currentTime ?? 0) - 5); }
+              else if (e.key === 'ArrowRight') { e.preventDefault(); seek((video.current?.currentTime ?? 0) + 5); }
+            }}
+            className="relative mx-1 flex h-6 touch-none cursor-pointer items-center"
+          >
+            <div className="relative h-1.5 w-full rounded-full bg-white/30">
+              <div
+                ref={progressFillRef}
+                style={{ transform: 'scaleX(0)' }}
+                className="h-full w-full origin-left rounded-full bg-red-500 will-change-transform"
+              />
+            </div>
+            <div
+              ref={progressThumbRef}
+              style={{ left: '0%' }}
+              className="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500 shadow"
+            />
             {/* Amber hint pins right on the video timeline (hidden when hints are switched off) */}
             {(editMode || hintsOn) && duration > 0 && activeHints.map((h) => {
               const pct = Math.min(99, Math.max(1, (h.start / duration) * 100));
@@ -771,6 +1117,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
                   type="button"
                   title={`${h.timeLabel} · ${h.title}`}
                   aria-label={`Gợi ý tại ${h.timeLabel}: ${h.title}`}
+                  onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => {
                     e.stopPropagation();
                     if (editMode) handleSelectEditHint(h);
@@ -782,7 +1129,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
               );
             })}
           </div>
-          <div className="mt-1 flex items-center gap-1">
+          <div className="flex items-center gap-1">
             <button type="button" className={iconButton} onClick={toggle} aria-label={playing ? 'Tạm dừng' : 'Phát'}>
               {playing ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}
             </button>
@@ -793,7 +1140,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
             <input type="range" min={0} max={1} step={0.05} value={silent ? 0 : volume} aria-label="Âm lượng"
               onChange={(e) => { const el = video.current; if (!el) return; el.volume = Number(e.target.value); el.muted = Number(e.target.value) === 0; }}
               className="hidden w-20 cursor-pointer accent-white sm:block" />
-            <span className="ml-1 whitespace-nowrap text-xs tabular-nums text-white">{clock(time)} / {clock(duration)}</span>
+            <span className="ml-1 whitespace-nowrap text-xs tabular-nums text-white">{clock(shownTime)} / {clock(duration)}</span>
             <span className="flex-1" />
             {hints.length > 0 && (
               <button

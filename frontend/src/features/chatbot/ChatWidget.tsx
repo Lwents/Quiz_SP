@@ -1,16 +1,49 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
-import { Send, Trash2, X } from 'lucide-react';
+import {
+  ArrowUp,
+  ChevronRight,
+  FileCode2,
+  FileText,
+  Image as ImageIcon,
+  Paperclip,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { apiClient } from '../../shared/api/client';
 import { useAuthStore } from '../../shared/stores/authStore';
 import { useFeature } from '../../shared/stores/featureStore';
 import { AssistantReplyContent } from './ChatCards';
+import { CHAT_FILE_ACCEPT, prepareChatAttachment, type PendingAttachment } from './chatFiles';
 import { DraggableOwl } from './DraggableOwl';
 import { OwlMascot } from './OwlMascot';
 import { useScreenStore } from './screenStore';
 
-interface Message { role: 'user' | 'assistant'; content: string; error?: boolean; quote?: string }
+interface Message {
+  role: 'user' | 'assistant';
+  content: string;
+  error?: boolean;
+  quote?: string;
+  /** Lightweight 280px preview kept ONLY in RAM for this tab (never persisted to sessionStorage). */
+  thumb?: string;
+  /** Compact metadata persisted in sessionStorage so reloading keeps context without bloating quota. */
+  attachmentLabel?: string;
+  attachmentKind?: 'image' | 'file';
+}
+
+const DEFAULT_IMAGE_PROMPT = 'Mình gửi ảnh màn hình này, giúp mình xem đang gặp lỗi gì hoặc cần làm bước nào tiếp theo nhé.';
+const DEFAULT_FILE_PROMPT = 'Mình gửi tệp đính kèm này, bạn đọc và giải thích hoặc kiểm tra giúp mình nhé.';
+
+/** Strips base64 thumbnails before writing to sessionStorage so browser storage never fills up. */
+function saveSessionChat(key: string, items: Message[]) {
+  try {
+    const compact = items.slice(-30).map(({ thumb: _drop, ...rest }) => rest);
+    sessionStorage.setItem(key, JSON.stringify(compact));
+  } catch {
+    // Ignore storage quota errors gracefully.
+  }
+}
 
 const ChatMessageBubble = React.memo(function ChatMessageBubble({
   message,
@@ -20,11 +53,36 @@ const ChatMessageBubble = React.memo(function ChatMessageBubble({
   onNavigate?: () => void;
 }) {
   return (
-    <div className={message.role === 'user' ? 'flex justify-end' : 'flex items-start gap-2'}>
+    <div className={message.role === 'user' ? 'flex justify-end' : 'flex items-start gap-2.5'}>
       {message.role === 'assistant' && <OwlMascot className="mt-0.5 size-7 shrink-0" />}
-      <div className={`max-w-[88%] break-words rounded-2xl px-3 py-2 text-sm ${message.role === 'user' ? 'whitespace-pre-wrap rounded-br-sm bg-blue-600 text-white' : message.error ? 'rounded-tl-sm border border-amber-200 bg-amber-50 text-amber-900' : 'min-w-0 rounded-tl-sm border border-slate-200 bg-white text-slate-800'}`}>
+      <div
+        className={`max-w-[87%] break-words rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
+          message.role === 'user'
+            ? 'whitespace-pre-wrap rounded-br-md bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_6px_18px_-8px_rgba(37,99,235,0.65)]'
+            : message.error
+              ? 'rounded-tl-md border border-amber-200 bg-amber-50 text-amber-900'
+              : 'min-w-0 rounded-tl-md border border-slate-200/80 bg-white text-slate-800 shadow-[0_2px_10px_-4px_rgba(15,23,42,0.08)]'
+        }`}
+      >
+        {message.role === 'user' && message.thumb && (
+          <img
+            src={message.thumb}
+            alt="Ảnh bạn đã gửi"
+            className="mb-2 max-h-40 w-auto rounded-xl border border-white/25 object-contain"
+          />
+        )}
+        {message.role === 'user' && !message.thumb && message.attachmentLabel && (
+          <p className="mb-1.5 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-blue-50">
+            {message.attachmentKind === 'image' ? (
+              <ImageIcon className="size-3.5 shrink-0" />
+            ) : (
+              <FileText className="size-3.5 shrink-0" />
+            )}
+            <span className="truncate">{message.attachmentLabel}</span>
+          </p>
+        )}
         {message.role === 'user' && message.quote && (
-          <p className="mb-1.5 line-clamp-3 rounded-lg bg-white/15 px-2 py-1 text-xs italic text-blue-50">
+          <p className="mb-2 line-clamp-3 rounded-lg bg-white/15 px-2.5 py-1.5 text-xs italic text-blue-50">
             “{message.quote}”
           </p>
         )}
@@ -47,13 +105,13 @@ const MODES: Record<Mode, { status: string; greeting: string; suggestions: strin
     suggestions: ['Gợi ý cho mình bước đầu tiên', 'Câu này cần nhớ kiến thức gì?', 'Mình chưa hiểu đề hỏi gì'] },
   review: { status: 'Xem lại bài đã nộp', greeting: 'Bạn nộp bài rồi. Mình giúp bạn hiểu vì sao đúng, sai.',
     suggestions: ['Mình sai ở đâu?', 'Giải thích vì sao đáp án như vậy', 'Cho mình một câu tương tự để thử lại'] },
-  lesson: { status: 'Đang học cùng bạn bài này', greeting: 'Mình đang đọc cùng bạn bài này. Chỗ nào chưa rõ cứ hỏi.',
+  lesson: { status: 'Đang học cùng bạn bài này', greeting: 'Mình đang đọc cùng bạn bài này. Gặp lỗi hay vướng đoạn nào cứ gửi tệp hoặc dán ảnh nhé.',
     suggestions: ['Tóm tắt ý chính của bài', 'Giải thích bằng ví dụ dễ hiểu', 'Hỏi mình 3 câu để tự kiểm tra'] },
-  general: { status: 'Hỏi bài, lên kế hoạch ôn tập', greeting: 'Chào bạn, mình là Claude. Bạn đang vướng bài nào?',
+  general: { status: 'Hỏi bài · Đọc tệp · Soi lỗi', greeting: 'Chào bạn, mình là Claude. Bạn cần hỏi bài, kiểm tra tệp hay soi ảnh lỗi màn hình nào?',
     suggestions: ['Mình đang yếu phần nào, nên ôn gì trước?', 'Lập kế hoạch ôn thi theo lịch của mình', 'Hỏi mình 2 câu trắc nghiệm để tự kiểm tra'] },
 };
 
-/** The server accepts at most 12 messages and 8000 characters, so only the recent part of the chat is sent. */
+/** The server accepts at most 12 messages and 8000 characters, so only the recent text history is sent (never old files/images). */
 function recent(messages: Message[]): Array<{ role: string; content: string }> {
   const out: Array<{ role: string; content: string }> = [];
   let size = 0;
@@ -120,14 +178,14 @@ const SelectionAskPill: React.FC<{ active: boolean; onAsk: (text: string) => voi
     document.addEventListener('touchend', scheduleRead);
     document.addEventListener('keyup', scheduleRead);
     document.addEventListener('selectionchange', scheduleRead);
-    window.addEventListener('scroll', clear, { passive: true });
+    window.addEventListener('scroll', clear, true);
     return () => {
       window.clearTimeout(timer);
       document.removeEventListener('mouseup', scheduleRead);
       document.removeEventListener('touchend', scheduleRead);
       document.removeEventListener('keyup', scheduleRead);
       document.removeEventListener('selectionchange', scheduleRead);
-      window.removeEventListener('scroll', clear);
+      window.removeEventListener('scroll', clear, true);
     };
   }, [active]);
 
@@ -159,9 +217,13 @@ export const ChatWidget: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
+  const [pending, setPending] = useState<PendingAttachment | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+  const [draggingFile, setDraggingFile] = useState(false);
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const quiz = useScreenStore((state) => state.quiz);
   const askRequest = useScreenStore((state) => state.askRequest);
   const clearAsk = useScreenStore((state) => state.clearAsk);
@@ -188,8 +250,8 @@ export const ChatWidget: React.FC = () => {
     try { setMessages(userId ? JSON.parse(sessionStorage.getItem(storage) || '[]') : []); } catch { setMessages([]); }
     loaded.current = storage;
   }, [userId, storage]);
-  useEffect(() => { if (userId && loaded.current === storage) sessionStorage.setItem(storage, JSON.stringify(messages.slice(-30))); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setOpen(false); }, [userId]);
+  useEffect(() => { if (userId && loaded.current === storage) saveSessionChat(storage, messages); }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setOpen(false); setPending(null); setFileError(null); }, [userId]);
   // Offer a hint when the learner has stayed on one question for a while.
   useEffect(() => {
     setNudge(false);
@@ -200,6 +262,27 @@ export const ChatWidget: React.FC = () => {
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [messages, busy, open]);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
 
+  // Smoothly auto-size textarea so 1-line input never clips text or shows an ugly scrollbar.
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const nextH = Math.min(el.scrollHeight, 112);
+    el.style.height = `${Math.max(24, nextH)}px`;
+    el.style.overflowY = el.scrollHeight > 112 ? 'auto' : 'hidden';
+  }, [text, open]);
+
+  const attachFile = useCallback(async (file: File) => {
+    setFileError(null);
+    try {
+      const prepared = await prepareChatAttachment(file);
+      setPending(prepared);
+      input.current?.focus();
+    } catch (err) {
+      setFileError(err instanceof Error ? err.message : 'Không đọc được tệp này.');
+    }
+  }, []);
+
   const sendRef = useRef<(question: string, selectedText?: string) => Promise<void>>(async () => {});
 
   const handleCardNavigate = useCallback(() => {
@@ -207,23 +290,43 @@ export const ChatWidget: React.FC = () => {
   }, []);
 
   const send = async (question: string, selectedText?: string) => {
-    const content = question.trim();
+    const attached = selectedText ? null : pending;
+    const fallbackPrompt = attached?.kind === 'image' ? DEFAULT_IMAGE_PROMPT : attached?.kind === 'file' ? DEFAULT_FILE_PROMPT : '';
+    const content = question.trim() || fallbackPrompt;
     if (!content || busy) return;
     const askedAt = storage;
     const quote = selectedText?.trim().slice(0, 1200);
-    const next: Message[] = [...messages, { role: 'user', content, ...(quote ? { quote } : {}) }];
+    const userMsg: Message = {
+      role: 'user',
+      content,
+      ...(quote ? { quote } : {}),
+      ...(attached?.kind === 'image'
+        ? { thumb: attached.thumb, attachmentKind: 'image', attachmentLabel: `${attached.name} (~${attached.kb} KB)` }
+        : attached?.kind === 'file'
+          ? { attachmentKind: 'file', attachmentLabel: `${attached.name} (${attached.kb} KB)` }
+          : {}),
+    };
+    const next: Message[] = [...messages, userMsg];
     // If the learner moves on before the reply arrives, keep it with the question it belongs to.
     const deliver = (reply: Message) => {
       const all = [...next, reply];
-      sessionStorage.setItem(askedAt, JSON.stringify(all.slice(-30)));
+      saveSessionChat(askedAt, all);
       if (loaded.current === askedAt) setMessages(all);
     };
     setMessages(next);
     setText('');
+    if (attached) setPending(null);
+    setFileError(null);
     setBusy(true);
     try {
       const payloadScreen = quote ? { ...screen, selected_text: quote } : screen;
-      const res = await apiClient.post('/ai/chat', { messages: recent(next), screen: payloadScreen }, { timeout: 90000 });
+      const body: Record<string, unknown> = { messages: recent(next), screen: payloadScreen };
+      if (attached?.kind === 'image') {
+        body.image = attached.payload;
+      } else if (attached?.kind === 'file') {
+        body.file = { name: attached.name, text: attached.text };
+      }
+      const res = await apiClient.post('/ai/chat', body, { timeout: 90000 });
       deliver({ role: 'assistant', content: res.data.answer });
     } catch (err: any) {
       const detail = err?.response?.data?.detail;
@@ -247,6 +350,21 @@ export const ChatWidget: React.FC = () => {
     void sendRef.current('Giải thích giúp mình đoạn này nhé:', selectedText);
   }, []);
 
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.kind === 'file') {
+        const file = item.getAsFile();
+        if (file) {
+          e.preventDefault();
+          void attachFile(file);
+          return;
+        }
+      }
+    }
+  };
+
   if (hidden) return null;
 
   if (!open) {
@@ -258,32 +376,100 @@ export const ChatWidget: React.FC = () => {
     );
   }
 
+  const canSend = !busy && (Boolean(text.trim()) || Boolean(pending));
+
   return (
     <>
     <SelectionAskPill active={!hidden} onAsk={askSelectedText} />
-    <section data-claude-chat data-exit data-return-to="owl-trigger" aria-label="Trò chuyện với Claude" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
-      className="animate-in fade-in zoom-in-95 origin-bottom-right fixed inset-x-2 bottom-2 z-50 flex h-[min(36rem,calc(100vh-1rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96">
-      <header className="flex items-center gap-3 border-b border-slate-100 bg-blue-50 px-4 py-3">
-        <OwlMascot className="size-11" thinking={busy} />
+    <section
+      data-claude-chat
+      data-exit
+      data-return-to="owl-trigger"
+      aria-label="Trò chuyện với Claude"
+      onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}
+      onDragOver={(e) => {
+        if (Array.from(e.dataTransfer.types).includes('Files')) {
+          e.preventDefault();
+          setDraggingFile(true);
+        }
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDraggingFile(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDraggingFile(false);
+        const file = e.dataTransfer.files?.[0];
+        if (file) void attachFile(file);
+      }}
+      className={`animate-in fade-in zoom-in-95 origin-bottom-right fixed inset-x-2 bottom-2 z-50 flex h-[min(39rem,calc(100dvh-1rem))] flex-col overflow-hidden rounded-[24px] border bg-white shadow-[0_24px_64px_-16px_rgba(15,23,42,0.28)] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[25rem] ${
+        draggingFile ? 'border-blue-500 ring-4 ring-blue-500/20' : 'border-slate-200/90'
+      }`}
+    >
+      {/* Header */}
+      <header className="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-white px-4 py-3">
+        <div className="relative shrink-0">
+          <OwlMascot className="size-10" thinking={busy} />
+          <span
+            aria-hidden="true"
+            className={`absolute -right-0.5 bottom-0 size-2.5 rounded-full ring-2 ring-white ${busy ? 'animate-pulse bg-amber-400' : 'bg-emerald-500'}`}
+          />
+        </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-bold text-slate-900">Claude · Trợ lý học tập</h2>
-          <p className="truncate text-xs text-slate-500">{busy ? 'Đang suy nghĩ…' : onQuiz && quiz ? `Câu ${quiz.number} · ${MODES.hint.status}` : MODES[mode].status}</p>
+          <h2 className="text-[14px] font-extrabold tracking-tight text-slate-900">Claude · Trợ lý học tập</h2>
+          <p className="truncate text-[11.5px] font-medium text-slate-500">
+            {busy ? 'Đang suy nghĩ…' : onQuiz && quiz ? `Câu ${quiz.number} · ${MODES.hint.status}` : MODES[mode].status}
+          </p>
         </div>
         {messages.length > 0 && (
-          <button type="button" onClick={() => setMessages([])} disabled={busy} aria-label="Xóa cuộc trò chuyện"
-            className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-rose-600 disabled:opacity-40"><Trash2 className="size-4" /></button>
+          <button
+            type="button"
+            onClick={() => { setMessages([]); setPending(null); setFileError(null); }}
+            disabled={busy}
+            aria-label="Xóa cuộc trò chuyện"
+            title="Xóa cuộc trò chuyện"
+            className="grid size-8 cursor-pointer place-items-center rounded-xl text-slate-500 transition-colors hover:bg-white hover:text-rose-600 disabled:opacity-40"
+          >
+            <Trash2 className="size-4" />
+          </button>
         )}
-        <button type="button" onClick={() => setOpen(false)} aria-label="Thu nhỏ" className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-slate-900"><X className="size-5" /></button>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label="Thu nhỏ"
+          title="Thu nhỏ"
+          className="grid size-8 cursor-pointer place-items-center rounded-xl text-slate-500 transition-colors hover:bg-white hover:text-slate-900"
+        >
+          <X className="size-4.5" />
+        </button>
       </header>
 
-      <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3" aria-live="polite">
-        {messages.length === 0 && (
-          <div className="flex flex-col items-center gap-3 px-2 py-6 text-center">
-            <OwlMascot className="size-24" />
-            <p className="text-sm text-slate-600">{MODES[mode].greeting}</p>
-            <div className="w-full space-y-2">
+      {/* Messages area */}
+      <div className="relative flex-1 space-y-3 overflow-y-auto overscroll-contain bg-gradient-to-b from-slate-50/80 to-slate-50/40 px-3.5 py-4" aria-live="polite">
+        {draggingFile && (
+          <div className="pointer-events-none sticky inset-0 z-20 flex h-full min-h-44 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-blue-400 bg-blue-50/95 p-4 text-center text-sm font-bold text-blue-700 backdrop-blur-xs">
+            <Paperclip className="size-6" />
+            <span>Thả tệp hoặc ảnh chụp màn hình vào đây</span>
+          </div>
+        )}
+        {messages.length === 0 && !draggingFile && (
+          <div className="flex flex-col items-center gap-3.5 px-1.5 py-4 text-center">
+            <div className="relative">
+              <div aria-hidden="true" className="absolute inset-2 rounded-full bg-amber-300/20 blur-xl" />
+              <OwlMascot className="relative size-22" />
+            </div>
+            <p className="max-w-[19rem] text-[13.5px] leading-relaxed text-slate-600">{MODES[mode].greeting}</p>
+            <div className="w-full space-y-2 pt-1">
               {MODES[mode].suggestions.map((s) => (
-                <button key={s} type="button" onClick={() => void send(s)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-sm text-slate-700 hover:border-blue-400 hover:text-blue-700">{s}</button>
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => void send(s)}
+                  className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-left text-[13px] font-medium text-slate-700 shadow-[0_1px_4px_-1px_rgba(15,23,42,0.06)] transition-all hover:border-blue-300 hover:bg-blue-50/40 hover:text-blue-700"
+                >
+                  <span className="min-w-0 flex-1">{s}</span>
+                  <ChevronRight className="size-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-500" />
+                </button>
               ))}
             </div>
           </div>
@@ -292,24 +478,130 @@ export const ChatWidget: React.FC = () => {
           <ChatMessageBubble key={i} message={m} onNavigate={handleCardNavigate} />
         ))}
         {busy && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <OwlMascot className="size-7 shrink-0" thinking />
-            <div className="flex gap-1 rounded-2xl rounded-tl-sm border border-slate-200 bg-white px-4 py-3" aria-label="Đang trả lời">
-              {[0, 150, 300].map((d) => <span key={d} className="size-2 animate-bounce rounded-full bg-blue-400" style={{ animationDelay: `${d}ms` }} />)}
+            <div className="flex gap-1.5 rounded-2xl rounded-tl-md border border-slate-200/80 bg-white px-4 py-3 shadow-2xs" aria-label="Đang trả lời">
+              {[0, 150, 300].map((d) => <span key={d} className="size-1.5 animate-bounce rounded-full bg-blue-500" style={{ animationDelay: `${d}ms` }} />)}
             </div>
           </div>
         )}
         <div ref={end} />
       </div>
 
-      <form className="border-t border-slate-100 p-3" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
-        <div className="flex items-end gap-2">
-          <textarea ref={input} rows={1} value={text} maxLength={2000} onChange={(e) => setText(e.target.value)} aria-label="Câu hỏi cho Claude"
-            onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(text); } }}
-            placeholder="Nhập câu hỏi…" className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
-          <button type="submit" disabled={busy || !text.trim()} aria-label="Gửi" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40"><Send className="size-4" /></button>
+      {/* Unified sleek composer */}
+      <form
+        className="border-t border-slate-100 bg-white px-3 pt-2.5 pb-2.5"
+        onSubmit={(e) => { e.preventDefault(); void send(text); }}
+      >
+        {fileError && (
+          <p role="alert" className="mb-2 flex items-start justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+            <span>{fileError}</span>
+            <button type="button" onClick={() => setFileError(null)} aria-label="Đóng thông báo lỗi" className="shrink-0 text-rose-500 hover:text-rose-700">
+              <X className="size-3.5" />
+            </button>
+          </p>
+        )}
+
+        <div className="rounded-2xl border border-slate-200/95 bg-slate-50/75 transition-all focus-within:border-blue-400 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-500/10">
+          {/* Attached file / image preview inside the composer */}
+          {pending && (
+            <div className="flex items-center gap-2.5 border-b border-slate-200/75 px-3 py-2">
+              {pending.kind === 'image' ? (
+                <img src={pending.thumb} alt="Ảnh sắp gửi" className="size-10 shrink-0 rounded-lg border border-slate-200 object-cover" />
+              ) : (
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-blue-100 text-blue-700">
+                  {['PY', 'JS', 'TS', 'TSX', 'HTML', 'CSS', 'C', 'CPP', 'JAVA', 'RS', 'SQL', 'JSON'].includes(pending.ext) ? (
+                    <FileCode2 className="size-5" />
+                  ) : (
+                    <FileText className="size-5" />
+                  )}
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-bold text-slate-800">{pending.name}</p>
+                <p className="text-[11px] text-slate-500">
+                  {pending.kind === 'image'
+                    ? `Ảnh nén ~${pending.kb} KB · không lưu trên server`
+                    : `${pending.ext} · ${pending.kb} KB${pending.truncated ? ' (đọc 10.000 ký tự đầu)' : ''}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPending(null)}
+                disabled={busy}
+                aria-label="Gỡ tệp đính kèm"
+                className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-rose-600 disabled:opacity-40"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Auto-growing borderless textarea (never clips placeholder or shows stray scrollbar) */}
+          <div className="px-3.5 pt-2.5 pb-1">
+            <textarea
+              ref={input}
+              rows={1}
+              value={text}
+              maxLength={2000}
+              onChange={(e) => setText(e.target.value)}
+              onPaste={handlePaste}
+              aria-label="Câu hỏi cho Claude"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void send(text);
+                }
+              }}
+              placeholder={pending ? 'Hỏi thêm về tệp này (hoặc bấm gửi luôn)…' : 'Hỏi Claude hoặc dán ảnh, tệp…'}
+              className="block max-h-28 min-h-6 w-full resize-none bg-transparent text-[13.5px] leading-6 text-slate-800 placeholder:text-slate-400 focus:outline-none"
+            />
+          </div>
+
+          {/* Bottom composer toolbar */}
+          <div className="flex items-center justify-between gap-2 px-2 pb-2 pt-1">
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={fileInput}
+                type="file"
+                accept={CHAT_FILE_ACCEPT}
+                className="sr-only"
+                aria-label="Gửi tệp hoặc ảnh cho Claude"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void attachFile(file);
+                  e.target.value = '';
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                disabled={busy}
+                title="Đính kèm tệp (Word, PDF, code, chữ) hoặc ảnh"
+                aria-label="Đính kèm tệp hoặc ảnh"
+                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-colors disabled:opacity-40 ${
+                  pending
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                }`}
+              >
+                <Paperclip className="size-3.5" />
+                <span>Gửi tệp</span>
+              </button>
+              <span className="hidden text-[11px] text-slate-400 sm:inline">Ảnh, Word, PDF, code</span>
+            </div>
+
+            <button
+              type="submit"
+              disabled={!canSend}
+              aria-label="Gửi"
+              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-xs transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ArrowUp className="size-4 stroke-[2.5]" />
+            </button>
+          </div>
         </div>
-        <p className="mt-1.5 text-center text-[11px] text-slate-400">AI có thể trả lời sai, hãy kiểm tra lại thông tin quan trọng.</p>
+        <p className="mt-1.5 text-center text-[10.5px] text-slate-400">AI có thể trả lời sai, hãy kiểm tra lại thông tin quan trọng.</p>
       </form>
     </section>
     </>
