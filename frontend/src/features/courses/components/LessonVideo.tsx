@@ -332,9 +332,21 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
       const next = !prev;
       if (next) {
         setDismissedIds(new Set());
+        const el = video.current;
+        if (el) {
+          lastSecRef.current = Math.floor(el.currentTime);
+          setTime(el.currentTime);
+          setPlaying(!el.paused);
+          setVolume(el.volume);
+          setMuted(el.muted);
+          paintProgress(el.currentTime, el.duration || duration);
+        }
+        wake();
       } else {
         setOpenHintId(null);
+        setMenu(null);
         pausedForHint.current = false;
+        exitAllFullscreen();
       }
       return next;
     });
@@ -678,6 +690,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   const speedLabel = (value: number) => (value === 1 ? 'Bình thường' : `${value}x`);
   const silent = muted || volume === 0;
   const shownTime = scrubTime ?? time;
+  const useNativePlayer = !editMode && hints.length > 0 && !hintsOn;
 
   // Compute exact 16:9 inner stage dimensions in fullscreen so red boxes always align with the video pixels.
   const stageStyle: React.CSSProperties | undefined = full
@@ -713,43 +726,44 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   return (
     <div className="space-y-3">
       {/* Solid black backdrop behind rotated cinema fullscreen so the page never peeks through notches */}
-      {pseudoFull && <div aria-hidden="true" className="fixed inset-0 z-[119] touch-none bg-black" />}
+      {!useNativePlayer && pseudoFull && <div aria-hidden="true" className="fixed inset-0 z-[119] touch-none bg-black" />}
 
       <div
         ref={box}
-        tabIndex={0}
+        tabIndex={useNativePlayer ? undefined : 0}
         role="region"
         aria-label="Trình phát video"
-        onKeyDown={onKey}
-        onPointerMove={(e) => { if (e.pointerType === 'mouse') wake(); }}
-        onPointerLeave={(e) => { if (e.pointerType === 'mouse' && playing && !openHintId) setActive(false); }}
-        style={boxStyle}
+        onKeyDown={useNativePlayer ? undefined : onKey}
+        onPointerMove={useNativePlayer ? undefined : (e) => { if (e.pointerType === 'mouse') wake(); }}
+        onPointerLeave={useNativePlayer ? undefined : (e) => { if (e.pointerType === 'mouse' && playing && !openHintId) setActive(false); }}
+        style={useNativePlayer ? undefined : boxStyle}
         className={`select-none overflow-hidden bg-black outline-none ${
-          pseudoFull
+          !useNativePlayer && pseudoFull
             ? effectiveRotated
               ? 'z-[120] flex overscroll-none items-center justify-center'
               : 'fixed inset-0 z-[120] flex h-[100dvh] w-[100dvw] overscroll-none items-center justify-center'
-            : nativeFull
+            : !useNativePlayer && nativeFull
               ? 'relative flex h-full w-full items-center justify-center'
               : 'relative aspect-video rounded-2xl border border-slate-200 shadow-sm'
-        } ${shown ? '' : 'cursor-none'}`}
+        } ${useNativePlayer || shown ? '' : 'cursor-none'}`}
       >
         <div
-          style={stageStyle}
-          className={full ? 'relative shrink-0' : 'relative h-full w-full'}
+          style={useNativePlayer ? undefined : stageStyle}
+          className={!useNativePlayer && full ? 'relative shrink-0' : 'relative h-full w-full'}
         >
           <video
             ref={video}
             src={quality === ORIGINAL ? src : variantUrl(src, quality)}
+            controls={useNativePlayer}
             preload="metadata"
             playsInline
             className="h-full w-full"
-            onPointerUp={tapVideo}
-            onDoubleClick={toggleFull}
+            onPointerUp={useNativePlayer ? undefined : tapVideo}
+            onDoubleClick={useNativePlayer ? undefined : toggleFull}
             onLoadedMetadata={loaded}
-            onPlay={() => { setPlaying(true); wake(); }}
+            onPlay={() => { setPlaying(true); if (!useNativePlayer) wake(); }}
             onPause={() => setPlaying(false)}
-            onTimeUpdate={(e) => {
+            onTimeUpdate={useNativePlayer ? undefined : (e) => {
               if (resume.current || scrubbingRef.current) return;
               const cur = e.currentTarget.currentTime;
               paintProgress(cur, e.currentTarget.duration || duration);
@@ -759,18 +773,18 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
                 setTime(sec);
               }
             }}
-            onWaiting={() => setWaiting(true)}
-            onPlaying={() => setWaiting(false)}
-            onCanPlay={() => setWaiting(false)}
+            onWaiting={useNativePlayer ? undefined : () => setWaiting(true)}
+            onPlaying={useNativePlayer ? undefined : () => setWaiting(false)}
+            onCanPlay={useNativePlayer ? undefined : () => setWaiting(false)}
             onVolumeChange={(e) => { setVolume(e.currentTarget.volume); setMuted(e.currentTarget.muted); }}
           />
 
-          {waiting && (
+          {!useNativePlayer && waiting && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <span className="size-12 animate-spin rounded-full border-4 border-white/30 border-t-white" />
             </div>
           )}
-          {!playing && !waiting && !expandedHint && !editMode && (
+          {!useNativePlayer && !playing && !waiting && !expandedHint && !editMode && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <span className="flex size-14 items-center justify-center rounded-full bg-black/65 text-white">
                 <Play className="ml-1 size-7 fill-current" />
@@ -779,12 +793,12 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           )}
 
           {/* Lightweight dim scrim only when paused on an expanded hint (avoids expensive 9999px box-shadow on mobile GPUs) */}
-          {!editMode && expandedHint && activeBox && (
+          {!useNativePlayer && !editMode && expandedHint && activeBox && (
             <div className="pointer-events-none absolute inset-0 z-10 bg-slate-950/45" />
           )}
 
           {/* Interactive red box drawing / moving / resizing overlay in Teacher/Admin edit mode */}
-          {editMode && selectedEditHint && (
+          {!useNativePlayer && editMode && selectedEditHint && (
             <VideoBoxOverlay
               box={selectedEditHint.box}
               tag={selectedEditHint.tag}
@@ -793,7 +807,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           )}
 
           {/* Crisp GPU-cheap red spotlight frame directly over the explained area on the video */}
-          {!editMode && spotlightHint && activeBox && (
+          {!useNativePlayer && !editMode && spotlightHint && activeBox && (
             <button
               type="button"
               aria-label={`Vùng đang giải thích: ${spotlightHint.title}`}
@@ -824,7 +838,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
         </div>
 
         {/* Always-accessible fullscreen top-right actions (Rotate + Exit, safe-area aware, zero backdrop-blur) */}
-        {full && shown && !expandedHint && (
+        {!useNativePlayer && full && shown && !expandedHint && (
           <div
             onPointerUp={(e) => e.stopPropagation()}
             style={{ top: safeTop, right: safeRight }}
@@ -854,7 +868,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
         )}
 
         {/* Floating non-intrusive hint pill when playback enters a key timestamp (no backdrop-blur over video) */}
-        {!editMode && hintsOn && currentHint && !expandedHint && !dismissedIds.has(currentHint.id) && (
+        {!useNativePlayer && !editMode && hintsOn && currentHint && !expandedHint && !dismissedIds.has(currentHint.id) && (
           <div
             onPointerUp={(e) => e.stopPropagation()}
             style={full ? {
@@ -895,7 +909,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
         )}
 
         {/* Expanded explanation card inside the video on desktop / fullscreen (on mobile portrait it renders below the video so it is never squished) */}
-        {expandedHint && (
+        {!useNativePlayer && expandedHint && (
           <div
             onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
@@ -987,7 +1001,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           </div>
         )}
 
-        {menu && (
+        {!useNativePlayer && menu && (
           <div
             role="menu"
             onPointerUp={(e) => e.stopPropagation()}
@@ -1000,21 +1014,24 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           >
             {menu === 'hints' ? (
               <div>
-                <div className="flex items-center justify-between gap-3 border-b border-white/15 px-3 py-2.5 text-xs font-bold text-white">
-                  <span className="flex items-center gap-1.5 text-amber-300"><Lightbulb className="size-3.5" /> Gợi ý ({hints.length})</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={hintsOn}
-                    aria-label="Bật hoặc tắt gợi ý trong video"
-                    onClick={toggleHintsEnabled}
-                    className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-white/90"
-                  >
-                    <span>{hintsOn ? 'Bật' : 'Tắt'}</span>
-                    <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${hintsOn ? 'bg-amber-400' : 'bg-white/25'}`}>
-                      <span className={`inline-block size-3.5 rounded-full bg-white shadow-sm transition-transform ${hintsOn ? 'translate-x-4.5' : 'translate-x-1'}`} />
-                    </span>
-                  </button>
+                <div className="border-b border-white/15 px-3 py-2.5 text-xs text-white">
+                  <div className="flex items-center justify-between gap-3 font-bold">
+                    <span className="flex items-center gap-1.5 text-amber-300"><Lightbulb className="size-3.5" /> Gợi ý ({hints.length})</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={hintsOn}
+                      aria-label="Bật hoặc tắt gợi ý trong video"
+                      onClick={toggleHintsEnabled}
+                      className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-white/90"
+                    >
+                      <span>{hintsOn ? 'Bật' : 'Tắt'}</span>
+                      <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${hintsOn ? 'bg-amber-400' : 'bg-white/25'}`}>
+                        <span className={`inline-block size-3.5 rounded-full bg-white shadow-sm transition-transform ${hintsOn ? 'translate-x-4.5' : 'translate-x-1'}`} />
+                      </span>
+                    </button>
+                  </div>
+                  <p className="mt-1 text-[10px] font-normal text-white/60">Tắt gợi ý để dùng trình phát mặc định của máy</p>
                 </div>
                 <div className="divide-y divide-white/10">
                   {hints.map((h) => (
@@ -1064,6 +1081,7 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           </div>
         )}
 
+        {!useNativePlayer && (
         <div
           onPointerUp={(e) => e.stopPropagation()}
           style={full ? {
@@ -1165,10 +1183,52 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
             </button>
           </div>
         </div>
+        )}
       </div>
 
+      {/* Compact bar shown only when hints are switched OFF so the user can pick quality or re-enable hints */}
+      {useNativePlayer && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          <span className="font-medium text-slate-600">
+            Đang xem bằng trình phát mặc định của máy
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {qualities.length > 1 && (
+              <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                <span>Chất lượng:</span>
+                <select
+                  aria-label="Chất lượng video"
+                  value={quality}
+                  onChange={(e) => chooseQuality(e.target.value)}
+                  className="cursor-pointer rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-bold text-slate-800"
+                >
+                  {qualities.map((q) => (
+                    <option key={q} value={q}>{qualityLabel(q)}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {!canEditHints && (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={false}
+                onClick={toggleHintsEnabled}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-amber-300/80 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800 shadow-2xs hover:border-amber-400"
+              >
+                <Lightbulb className="size-3.5 text-amber-500" />
+                <span>Bật lại gợi ý</span>
+                <span className="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-slate-300 transition-colors">
+                  <span className="inline-block size-3.5 translate-x-1 rounded-full bg-white shadow-sm" />
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Mobile-friendly expanded explanation card directly below the video (keeps red spotlight unobstructed on small screens) */}
-      {!editMode && !full && expandedHint && (
+      {!useNativePlayer && !editMode && !full && expandedHint && (
         <section
           aria-label="Giải thích mốc video"
           className="sm:hidden overflow-hidden rounded-2xl border border-amber-300/60 bg-slate-950 text-white shadow-lg"
@@ -1249,36 +1309,39 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
       )}
 
       {/* Mobile-friendly hints drawer directly below the video when tapping the Lightbulb icon */}
-      {!editMode && !full && menu === 'hints' && hints.length > 0 && (
+      {!useNativePlayer && !editMode && !full && menu === 'hints' && hints.length > 0 && (
         <section
           aria-label="Danh sách mốc gợi ý"
           className="sm:hidden overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 text-white shadow-lg"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/15 px-3.5 py-2.5 text-xs font-bold text-white">
-            <span className="flex items-center gap-1.5 text-amber-300"><Lightbulb className="size-4" /> Gợi ý video ({hints.length})</span>
-            <div className="flex items-center gap-2.5">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={hintsOn}
-                aria-label="Bật hoặc tắt gợi ý trong video"
-                onClick={toggleHintsEnabled}
-                className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-white/90"
-              >
-                <span>{hintsOn ? 'Bật' : 'Tắt'}</span>
-                <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${hintsOn ? 'bg-amber-400' : 'bg-white/25'}`}>
-                  <span className={`inline-block size-3.5 rounded-full bg-white shadow-sm transition-transform ${hintsOn ? 'translate-x-4.5' : 'translate-x-1'}`} />
-                </span>
-              </button>
-              <button
-                type="button"
-                aria-label="Đóng danh sách gợi ý"
-                onClick={() => setMenu(null)}
-                className="flex size-7 cursor-pointer items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white"
-              >
-                <X className="size-4" />
-              </button>
+          <div className="border-b border-white/15 px-3.5 py-2.5 text-xs text-white">
+            <div className="flex items-center justify-between gap-3 font-bold">
+              <span className="flex items-center gap-1.5 text-amber-300"><Lightbulb className="size-4" /> Gợi ý video ({hints.length})</span>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={hintsOn}
+                  aria-label="Bật hoặc tắt gợi ý trong video"
+                  onClick={toggleHintsEnabled}
+                  className="inline-flex cursor-pointer items-center gap-2 text-[11px] font-semibold text-white/90"
+                >
+                  <span>{hintsOn ? 'Bật' : 'Tắt'}</span>
+                  <span className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${hintsOn ? 'bg-amber-400' : 'bg-white/25'}`}>
+                    <span className={`inline-block size-3.5 rounded-full bg-white shadow-sm transition-transform ${hintsOn ? 'translate-x-4.5' : 'translate-x-1'}`} />
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Đóng danh sách gợi ý"
+                  onClick={() => setMenu(null)}
+                  className="flex size-7 cursor-pointer items-center justify-center rounded-full text-white/70 hover:bg-white/15 hover:text-white"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
             </div>
+            <p className="mt-1 text-[11px] font-normal text-white/60">Tắt gợi ý để dùng trình phát mặc định của máy</p>
           </div>
           <div className="max-h-72 divide-y divide-white/10 overflow-y-auto overscroll-contain">
             {hints.map((h) => (
