@@ -89,24 +89,32 @@ export const DashboardPage: React.FC = () => {
                 <div
                   key={item.subject_id}
                   style={subjectStyle(name, code)}
-                  className="subject-theme flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4"
+                  className="subject-theme group relative flex flex-col justify-between gap-4 overflow-hidden rounded-[22px] border border-slate-200/80 bg-white p-5 shadow-2xs transition hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <div>
+                  <div className="absolute inset-x-0 top-0 h-1.5 bg-(--subject)" />
+                  <div className="pt-1">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="font-bold text-slate-900 leading-snug">{name}</p>
-                      <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 border border-slate-200 tabular-nums">
+                      <div className="min-w-0">
+                        {code && (
+                          <span className="inline-block rounded-md bg-(--subject-soft) px-2 py-0.5 text-[11px] font-extrabold text-(--subject-dark)">
+                            {code}
+                          </span>
+                        )}
+                        <p className="mt-1.5 font-extrabold text-slate-900 leading-snug">{name}</p>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-700 tabular-nums">
                         {reviewCount} câu
                       </span>
                     </div>
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <div className="mt-3 flex flex-wrap gap-1.5">
                       {wrongCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">
-                          <Flame className="size-3" /> {wrongCount} câu sai
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-bold text-rose-700">
+                          <Flame className="size-3" /> {wrongCount} sai
                         </span>
                       )}
                       {pinnedCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
-                          <Bookmark className="size-3 fill-amber-500 text-amber-600" /> {pinnedCount} đã ghim
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">
+                          <Bookmark className="size-3 fill-amber-500 text-amber-600" /> {pinnedCount} ghim
                         </span>
                       )}
                     </div>
@@ -117,7 +125,7 @@ export const DashboardPage: React.FC = () => {
                     onClick={() => navigate(`/review-bank/${item.subject_id}`, { state: { returnTo: '/dashboard', initialMode: 'all' } })}
                     className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-(--subject) px-4 text-xs font-bold text-white transition hover:bg-(--subject-dark)"
                   >
-                    <RotateCcw className="size-3.5" /> Làm lại ngay
+                    <RotateCcw className="size-3.5" /> Làm lại {reviewCount} câu
                   </button>
                 </div>
               );

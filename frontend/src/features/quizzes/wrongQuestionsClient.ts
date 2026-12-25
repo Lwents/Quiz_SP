@@ -264,7 +264,7 @@ export async function fetchWrongQuestionsSummary(quizzes?: Quiz[]): Promise<Wron
 
 export async function fetchWrongQuestionsForSubject(
   subjectId: string,
-  limit = 30,
+  limit = 500,
   mode: ReviewQuestionMode = 'all',
 ): Promise<WrongQuestionsForSubject> {
   try {
@@ -290,11 +290,13 @@ export async function fetchWrongQuestionsForSubject(
         if (mode === 'pinned') {
           return (b.lastPinnedAt ?? '').localeCompare(a.lastPinnedAt ?? '') || b.wrongCount - a.wrongCount;
         }
-        if (b.wrongCount !== a.wrongCount) return b.wrongCount - a.wrongCount;
-        if ((b.pinCount > 0) !== (a.pinCount > 0)) return b.pinCount > 0 ? 1 : -1;
+        const aBoth = a.wrongCount > 0 && a.pinCount > 0 ? 1 : 0;
+        const bBoth = b.wrongCount > 0 && b.pinCount > 0 ? 1 : 0;
+        if (bBoth !== aBoth) return bBoth - aBoth;
         const aAt = (a.lastWrongAt ?? '') > (a.lastPinnedAt ?? '') ? (a.lastWrongAt ?? '') : (a.lastPinnedAt ?? '');
         const bAt = (b.lastWrongAt ?? '') > (b.lastPinnedAt ?? '') ? (b.lastWrongAt ?? '') : (b.lastPinnedAt ?? '');
-        return bAt.localeCompare(aAt);
+        if (bAt !== aAt) return bAt.localeCompare(aAt);
+        return b.wrongCount - a.wrongCount;
       });
 
     const questions: WrongQuestionItem[] = matching.slice(0, limit).map((rec, idx) => ({

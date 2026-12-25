@@ -22,7 +22,7 @@ use crate::features::auth::session::CurrentUser;
 use crate::features::courses::access;
 use crate::features::quizzes::model::Question;
 
-const MAX_CHECK_ANSWERS: usize = 100;
+const MAX_CHECK_ANSWERS: usize = 500;
 const MAX_ANSWER_BYTES: usize = 64 * 1024;
 
 pub fn routes() -> Router<App> {
@@ -188,7 +188,7 @@ impl Payload for ListQuery {
             _ => ReviewMode::All,
         };
         Self {
-            limit: f.optional_int("limit", 1, 100).unwrap_or(30),
+            limit: f.optional_int("limit", 1, 500).unwrap_or(500),
             mode,
         }
     }
@@ -292,12 +292,12 @@ async fn list_for_subject(
              qn.id"
         }
         ReviewMode::All => {
-            "COALESCE(ag.wrong_count, 0) DESC,
-             (COALESCE(pg.pin_count, 0) > 0) DESC,
+            "((COALESCE(ag.wrong_count, 0) > 0) AND (COALESCE(pg.pin_count, 0) > 0)) DESC,
              GREATEST(
                  COALESCE(ag.last_wrong_at, '1970-01-01'::timestamptz),
                  COALESCE(pg.last_pinned_at, '1970-01-01'::timestamptz)
              ) DESC,
+             COALESCE(ag.wrong_count, 0) DESC,
              qn.id"
         }
     };
