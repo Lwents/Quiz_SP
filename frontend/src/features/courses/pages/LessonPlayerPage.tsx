@@ -924,6 +924,7 @@ export const LessonPlayerPage: React.FC = () => {
               ) : (
                 <Link
                   to={`/courses/${subjectId}`}
+                  state={{ name: curriculum.subject_name, code: curriculum.subject_code }}
                   className="px-5 py-2.5 bg-(--subject) hover:bg-(--subject-dark) text-white font-bold text-xs sm:text-sm rounded-full transition flex items-center gap-1.5 shadow-xs"
                 >
                   <span>Về lộ trình</span>

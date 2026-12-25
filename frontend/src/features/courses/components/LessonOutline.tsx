@@ -108,6 +108,7 @@ export const LessonOutline = React.memo(function LessonOutline(props: Props) {
   const { course } = props;
   const [show, setShow] = useState(false);
   const [mountedSheet, setMountedSheet] = useState(false);
+  const [stillArt] = useState(() => Boolean(document.documentElement.dataset.way));
   const openSheet = () => {
     setMountedSheet(true);
     setShow(true);
@@ -118,13 +119,13 @@ export const LessonOutline = React.memo(function LessonOutline(props: Props) {
     <aside className="lesson-outline overflow-hidden rounded-[24px] border border-slate-200 bg-white lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100dvh-6rem)] lg:flex-col">
       <div className="lesson-cover relative isolate shrink-0 overflow-hidden bg-(--subject) text-white" data-subject-hero={code || title}>
         <div className="relative z-10 w-[61%] py-4 pl-5">
-          <Link to={`/courses/${course.subject_id}`} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white">
+          <Link to={`/courses/${course.subject_id}`} state={{ name: title, code }} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white">
             <ArrowLeft className="size-4" /> Lộ trình khóa học
           </Link>
           <h2 className="mt-2 text-lg font-extrabold leading-tight tracking-tight text-balance">{title}</h2>
           <p className="mt-1.5 text-xs font-medium text-white/85">{code}</p>
         </div>
-        <SubjectArt wide name={title} code={code} className="absolute inset-y-0 -right-[1%] h-full w-[43%]" />
+        <SubjectArt wide name={title} code={code} className={`absolute inset-y-0 -right-[1%] h-full w-[43%] ${stillArt ? 'art-still' : ''}`} />
       </div>
       <div className="flex shrink-0 items-center gap-4 border-b border-slate-100 px-5 py-4">
         <div className="min-w-0 flex-1">

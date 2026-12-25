@@ -67,11 +67,12 @@ export const QuizListPage: React.FC = () => {
       openQuiz(qid);
     }
   };
-  const [allQuizzes, setAllQuizzes] = useState<Quiz[]>([]);
-  const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [activeQuizIds, setActiveQuizIds] = useState<string[]>([]);
-  const [answerQuizIds, setAnswerQuizIds] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialQuizData = quizRequest.peek();
+  const [allQuizzes, setAllQuizzes] = useState<Quiz[]>(() => initialQuizData?.[0].data ?? []);
+  const [subjects, setSubjects] = useState<Subject[]>(() => initialQuizData?.[1].data ?? []);
+  const [activeQuizIds, setActiveQuizIds] = useState<string[]>(() => initialQuizData?.[2].data || []);
+  const [answerQuizIds, setAnswerQuizIds] = useState<string[]>(() => initialQuizData?.[3].data?.quiz_ids || []);
+  const [loading, setLoading] = useState(() => !initialQuizData);
   const [search, setSearch] = useState('');
   const deferredSearch = useDeferredValue(search);
   const { user } = useAuthStore();

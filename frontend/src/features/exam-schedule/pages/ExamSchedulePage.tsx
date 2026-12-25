@@ -12,9 +12,10 @@ import { FlapBoard } from '../components/FlapBoard';
 import { EventCard } from '../components/EventCard';
 
 export const ExamSchedulePage: React.FC = () => {
-  const [overview, setOverview] = useState<ExamOverview | null>(null);
-  const [subjects, setSubjects] = useState<SubjectOption[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialOverview = scheduleRequest.peek() ?? null;
+  const [overview, setOverview] = useState<ExamOverview | null>(() => initialOverview);
+  const [subjects, setSubjects] = useState<SubjectOption[]>(() => subjectsRequest.peek() ?? []);
+  const [loading, setLoading] = useState(() => !initialOverview);
   const [adding, setAdding] = useState<boolean | null>(null);
   const [showPast, setShowPast] = useState(false);
   const [pickedId, setPickedId] = useState<string>();

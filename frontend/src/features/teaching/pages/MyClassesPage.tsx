@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
+import { tabRequest } from '../../../shared/api/tabRequest';
 import { apiErrorMessage } from '../../../shared/api/errorMessage';
 import { toast } from '../../../shared/stores/toastStore';
 import { dateTime } from '../../../shared/utils/format';
@@ -17,18 +18,22 @@ function Status({ work }: { work: MyClass['assignments'][number] }) {
   return <span className="text-sm font-semibold text-amber-700">{result.status === 'IN_PROGRESS' ? 'Đang làm dở' : 'Chưa làm'}</span>;
 }
 
+const myClassesRequest = tabRequest(() => apiClient.get<MyClass[]>('/classrooms/mine').then(({ data }) => data));
+
 /** Student: classes joined with a code and the quizzes given there. */
 export function MyClassesPage() {
-  const [classes, setClasses] = useState<MyClass[] | null>(null);
+  const [classes, setClasses] = useState<MyClass[] | null>(() => myClassesRequest.peek() ?? null);
   const [failed, setFailed] = useState(false);
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      setClasses((await apiClient.get<MyClass[]>('/classrooms/mine')).data);
+      setClasses(await myClassesRequest.take());
       setFailed(false);
-    } catch { setFailed(true); }
+    } catch {
+      if (!myClassesRequest.peek()) setFailed(true);
+    }
   }, []);
   useEffect(() => { void load(); }, [load]);
 

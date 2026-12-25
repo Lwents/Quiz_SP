@@ -33,10 +33,13 @@ export const CourseListPage: React.FC = () => {
   const isTeacher = user?.role === 'TEACHER';
   const showExams = useFeature('exam_schedule');
   const { banner, load: loadBanner } = useBannerStore();
-  const [subjects, setSubjects] = useState<Subject[]>([]);
-  const [courses, setCourses] = useState<Record<string, CourseCurriculum>>({});
+  const initialCourses = coursesRequest.peek();
+  const [subjects, setSubjects] = useState<Subject[]>(() => initialCourses?.subjects ?? []);
+  const [courses, setCourses] = useState<Record<string, CourseCurriculum>>(() =>
+    initialCourses ? Object.fromEntries(initialCourses.courses.map((course) => [course.subject_id, course])) : {},
+  );
   const [exams, setExams] = useState<ExamEvent[] | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !initialCourses);
   const [filter, setFilter] = useState<Filter>('all');
   const [opened, setOpened] = useState<Subject | null>(null);
 

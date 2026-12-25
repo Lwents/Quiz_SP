@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, ChevronDown, FileCheck2, FileText } from 'lucide-react';
 import { resolveMediaUrl } from '../../../shared/api/urls';
@@ -27,28 +27,44 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
   const [closed, setClosed] = useState<Record<string, boolean>>({});
   const next = nextLesson(course);
 
-  useEffect(() => {
+  const placed = useRef(false);
+  const motionRef = useRef<ReturnType<typeof createSpring> | null>(null);
+
+  useLayoutEffect(() => {
     const line = list.current;
     // A course with quizzes only has no journey to show.
     if (!line || course.total_lessons === 0) return;
-    const motion = createSpring((y) => {
+    const apply = (y: number) => {
       if (travelled.current) travelled.current.style.transform = `scaleY(${Math.max(0, y)})`;
       if (train.current) train.current.style.transform = `translate3d(0, ${y - 17}px, 0)`;
-    }, { stiffness: 22, damping: 9 });
-    let frame = 0;
-    const drive = () => {
+    };
+    const measure = () => {
       const stops = [...line.querySelectorAll<HTMLElement>('[data-stop]')].filter((item) => !item.closest('[data-open="false"]'));
       // A closed chapter hides its lessons; the train then waits at the chapter.
       const stop = stops.find((item) => item.dataset.stop === 'next') ?? stops.find((item) => item.dataset.stop === 'next-topic') ?? stops.at(-1);
-      if (!stop) return;
+      if (!stop) return null;
       const box = stop.getBoundingClientRect();
-      motion.to(box.top + box.height / 2 - line.getBoundingClientRect().top);
+      return box.top + box.height / 2 - line.getBoundingClientRect().top;
     };
+    const motion = motionRef.current ?? createSpring(apply, { stiffness: 22, damping: 9 });
+    motionRef.current = motion;
+    const initialY = measure();
+    if (initialY !== null) {
+      if (!placed.current) {
+        // Place the train immediately on mount so view transitions capture its exact stop instead of jumping from y=0.
+        placed.current = true;
+        motion.set(initialY);
+      } else {
+        motion.to(initialY);
+      }
+    }
+    let frame = 0;
     const scheduleDrive = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        drive();
+        const y = measure();
+        if (y !== null) motion.to(y);
       });
     };
     const observer = new ResizeObserver(scheduleDrive);
@@ -56,9 +72,14 @@ export function CourseRoute({ course, color, onQuiz }: { course: CourseCurriculu
     return () => {
       if (frame) cancelAnimationFrame(frame);
       observer.disconnect();
-      motion.stop();
     };
   }, [course, closed]);
+
+  useLayoutEffect(() => () => {
+    motionRef.current?.stop();
+    motionRef.current = null;
+    placed.current = false;
+  }, []);
 
   const topicRow = (topic: CourseTopic, index: number) => {
     const lessons = topic.lessons ?? [];

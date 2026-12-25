@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
+import { tabRequest } from '../../../shared/api/tabRequest';
 import { RollingNumber } from '../../../shared/components/RollingNumber';
 import { ScoreChart, dayOf, type AttemptSummary } from '../components/ScoreChart';
 
@@ -13,14 +14,20 @@ interface Stats {
   recent_history: AttemptSummary[];
 }
 
+const dashboardRequest = tabRequest(() => apiClient.get<Stats>('/stats/student/dashboard').then(({ data }) => data));
+
 const clock = (seconds: number) => (seconds < 60 ? `${seconds} giây` : `${Math.floor(seconds / 60)} phút ${seconds % 60} giây`);
 const scoreTone = (percentage: number) => (percentage >= 70 ? 'bg-emerald-100 text-emerald-900' : percentage >= 50 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900');
 
 export const DashboardPage: React.FC = () => {
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<Stats | null>(() => dashboardRequest.peek() ?? null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    apiClient.get<Stats>('/stats/student/dashboard').then(({ data }) => setStats(data)).catch(() => setFailed(true));
+    let alive = true;
+    dashboardRequest.take()
+      .then((data) => { if (alive) { setStats(data); setFailed(false); } })
+      .catch(() => { if (alive && !dashboardRequest.peek()) setFailed(true); });
+    return () => { alive = false; };
   }, []);
 
   const frame = 'mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8';

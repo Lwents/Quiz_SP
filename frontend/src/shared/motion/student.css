@@ -5,8 +5,8 @@
 .art-line { stroke-dasharray: 1; animation: art-line 900ms calc(120ms + var(--i) * 70ms) cubic-bezier(0.5, 0, 0.2, 1) backwards; }
 .art-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: art-bar 800ms calc(120ms + var(--i) * 55ms) cubic-bezier(0.2, 1.1, 0.35, 1) backwards; }
 .art-dot { transform-box: fill-box; transform-origin: 50% 50%; animation: art-dot 650ms calc(120ms + var(--i) * 65ms) cubic-bezier(0.2, 1.2, 0.35, 1) backwards; }
-/* The picture came along from the card, so it is already drawn. */
-.art-still :is(.art-line, .art-bar, .art-dot) { animation: none; }
+/* The picture came along from the card or another view, so it is already drawn. */
+.art-still :is(.art-line, .art-bar, .art-dot, .scene-main, .scene-rack, .scene-left, .scene-right, .scene-star, .scene-wire, .scene-beam, .scene-clap, .scene-eyes, .scene-packet) { animation: none; }
 @keyframes art-line { from { stroke-dashoffset: 1; opacity: 0; } 15% { opacity: 1; } }
 @keyframes art-bar { from { transform: scaleY(0.1); opacity: 0; } }
 @keyframes art-dot { from { transform: scale(0.4); opacity: 0; } }
@@ -69,7 +69,7 @@
 .subject-hero-art { position: absolute; z-index: -1; inset: 0 0 0 auto; height: 100%; width: min(480px, 58%); mask-image: linear-gradient(to left, #000 55%, transparent); }
 @media (width < 768px) { .subject-hero-art { opacity: 0.22; } }
 
-::view-transition-group(subject-art) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 0.85, 0.28, 1); }
+::view-transition-group(subject-art) { z-index: 2; animation-duration: 380ms; animation-timing-function: cubic-bezier(0.22, 0.85, 0.28, 1); }
 ::view-transition-image-pair(subject-art) { overflow: hidden; border-radius: 28px; }
 ::view-transition-old(subject-art), ::view-transition-new(subject-art) { width: 100%; height: 100%; object-fit: cover; animation-duration: 240ms; }
 

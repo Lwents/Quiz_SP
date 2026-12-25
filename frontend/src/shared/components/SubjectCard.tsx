@@ -63,12 +63,12 @@ export function SubjectCard({ name, code, note, percent, locked, action, onActio
   );
 }
 
-/** The banner of a course page. A card's picture grows into it (see growArt). */
+/** The banner of a course page. A card's picture grows into it (see growArt) or returns from a lesson. */
 export function SubjectHero({ name, code, back, children }: { name: string; code?: string; back: ReactNode; children?: ReactNode }) {
-  const [grown] = useState(growingArt);
+  const [still] = useState(() => growingArt() || Boolean(document.documentElement.dataset.way));
   return (
     <header data-subject-hero={code || name} className="subject-hero" style={subjectStyle(name, code)}>
-      <SubjectArt wide name={name} code={code} className={`subject-hero-art ${grown ? 'art-still' : ''}`} />
+      <SubjectArt wide name={name} code={code} className={`subject-hero-art ${still ? 'art-still' : ''}`} />
       <div className="relative max-w-2xl">
         <div className="text-sm font-semibold">{back}</div>
         <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-balance sm:text-4xl">{name}</h1>

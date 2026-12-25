@@ -3,6 +3,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { apiClient } from '../../../shared/api/client';
+import { tabRequest } from '../../../shared/api/tabRequest';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { toast } from '../../../shared/stores/toastStore';
 import { BannerPicker } from '../../banners/BannerPicker';
@@ -29,6 +30,11 @@ const MEME_AVATARS = [
   { url: '/avatars/meme-14.webp', label: 'Chill guy hoàng hôn' },
   { url: '/avatars/meme-15.webp', label: 'Hét toáng lên' },
 ];
+
+const profileStatsRequest = tabRequest(() => Promise.all([
+  apiClient.get('/stats/student/dashboard').catch(() => ({ data: null })),
+  apiClient.get('/users/activity-heatmap').catch(() => ({ data: null })),
+]));
 
 /** The avatar travels with the account on every sign-in, so only a small square of it is kept. */
 async function shrinkPicture(file: File, size = 256): Promise<string> {
@@ -108,25 +114,25 @@ export const ProfilePage: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
 
-  // Stats and Heatmap states
-  const [stats, setStats] = useState<any>(null);
-  const [heatmapActivities, setHeatmapActivities] = useState<ActivityDay[]>([]);
-  const [loadingStats, setLoadingStats] = useState(true);
+  // Stats and Heatmap states (warm-cached so returning from a result page renders immediately)
+  const initialStatsData = profileStatsRequest.peek();
+  const [stats, setStats] = useState<any>(() => initialStatsData?.[0].data ?? null);
+  const [heatmapActivities, setHeatmapActivities] = useState<ActivityDay[]>(() => initialStatsData?.[1].data?.activities ?? []);
+  const [loadingStats, setLoadingStats] = useState(() => !initialStatsData);
+  const statsFetchedRef = useRef(false);
 
   useEffect(() => {
-    if (activeTab !== 'stats' || !loadingStats) return;
+    if (activeTab !== 'stats' || statsFetchedRef.current) return;
+    statsFetchedRef.current = true;
     let active = true;
-    void Promise.all([
-      apiClient.get('/stats/student/dashboard').catch(() => ({ data: null })),
-      apiClient.get('/users/activity-heatmap').catch(() => ({ data: null })),
-    ]).then(([dashboard, heatmap]) => {
+    void profileStatsRequest.take().then(([dashboard, heatmap]) => {
       if (!active) return;
       setStats(dashboard.data);
       setHeatmapActivities(heatmap.data?.activities ?? []);
       setLoadingStats(false);
     });
     return () => { active = false; };
-  }, [activeTab, loadingStats]);
+  }, [activeTab]);
 
   // Update profile
   const handleSaveProfile = async (e: React.FormEvent) => {

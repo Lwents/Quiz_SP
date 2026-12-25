@@ -129,7 +129,10 @@ export const Navbar: React.FC<{ prepareTab: (path: string) => void }> = ({ prepa
               {items.map((item) => {
                 const active = item.active(location.pathname, location.search);
                 return (
-                  <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined} onClick={(event) => handleGuardedNav(event, item.to)}
+                  <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined}
+                    onPointerEnter={() => prepareTab?.(item.to)}
+                    onFocus={() => prepareTab?.(item.to)}
+                    onClick={(event) => handleGuardedNav(event, item.to)}
                     className={`relative flex items-center gap-2 rounded-full px-3.5 py-2 transition-colors ${active
                       ? `bg-blue-50 font-semibold text-blue-600 ${longMenu ? 'xl:bg-transparent' : 'md:bg-transparent'}`
                       : 'text-slate-600 hover:text-slate-900'}`}>

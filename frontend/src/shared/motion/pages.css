@@ -70,7 +70,7 @@ html[data-reader='open'] :is(.subject-hero, .lesson-cover) .subject-art { view-t
 html[data-reader='open']::view-transition-group(course-illustration) {
   animation-duration: 380ms;
   animation-timing-function: cubic-bezier(0.22, 0.85, 0.28, 1);
-  z-index: 2;
+  z-index: 3;
 }
 html[data-way] .subject-hero .subject-art *, html[data-way] .lesson-cover .subject-art * { animation: none; }
 html[data-reader='turn'] .lesson-outline { view-transition-name: lesson-outline; }

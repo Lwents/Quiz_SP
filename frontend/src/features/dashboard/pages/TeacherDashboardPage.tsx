@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { StaffMetrics } from '../../../shared/components/StaffMetrics';
 import { SubjectArt, subjectStyle } from '../../../shared/components/SubjectArt';
 import { apiClient } from '../../../shared/api/client';
+import { tabRequest } from '../../../shared/api/tabRequest';
 import { Quiz } from '../../../shared/types';
 import { Plus, FileText, Edit, Trash2, Eye, Layers, ArrowUpRight, ArrowLeft, Users, ListChecks, Send } from 'lucide-react';
 
@@ -38,12 +39,21 @@ function groupBySubject(quizzes: Quiz[]): QuizGroup[] {
   return sorted;
 }
 
+const teacherDashboardRequest = tabRequest(() => Promise.allSettled([
+  apiClient.get('/stats/teacher/overview'),
+  apiClient.get('/quizzes'),
+]));
+
 export const TeacherDashboardPage: React.FC = () => {
-  const [overview, setOverview] = useState<any>(null);
-  const [quizzes, setQuizzes] = useState<Quiz[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initialTeacher = teacherDashboardRequest.peek();
+  const initialOverview = initialTeacher?.[0].status === 'fulfilled' ? initialTeacher[0].value.data : null;
+  const initialQuizzes = initialTeacher?.[1].status === 'fulfilled' ? initialTeacher[1].value.data : [];
+  const [overview, setOverview] = useState<any>(() => initialOverview);
+  const [quizzes, setQuizzes] = useState<Quiz[]>(() => initialQuizzes);
+  const [loading, setLoading] = useState(() => !initialTeacher);
   const [statsError, setStatsError] = useState(false);
   const [quizzesError, setQuizzesError] = useState(false);
+  const [stillArt] = useState(() => Boolean(document.documentElement.dataset.way));
   const [searchParams, setSearchParams] = useSearchParams();
   const groups = useMemo(() => groupBySubject(quizzes), [quizzes]);
   // The open "folder" lives in the URL so refresh and the back button keep it.
@@ -57,13 +67,10 @@ export const TeacherDashboardPage: React.FC = () => {
     setSearchParams(next);
   };
 
-  const fetchTeacherData = async () => {
-    setLoading(true);
+  const fetchTeacherData = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
-      const [statsRes, quizzesRes] = await Promise.allSettled([
-        apiClient.get('/stats/teacher/overview'),
-        apiClient.get('/quizzes'),
-      ]);
+      const [statsRes, quizzesRes] = await teacherDashboardRequest.take();
       if (statsRes.status === 'fulfilled') {
         setOverview(statsRes.value.data);
         setStatsError(false);
@@ -84,7 +91,8 @@ export const TeacherDashboardPage: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchTeacherData();
+    void fetchTeacherData(Boolean(initialTeacher));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleDeleteQuiz = async (quizId: string) => {
@@ -111,7 +119,7 @@ export const TeacherDashboardPage: React.FC = () => {
       {(statsError || quizzesError) && (
         <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-amber-900 flex flex-wrap items-center justify-between gap-3">
           <span>Không tải được {statsError && quizzesError ? 'số liệu và danh sách đề thi' : statsError ? 'số liệu' : 'danh sách đề thi'}. Dữ liệu chưa được xác nhận là trống.</span>
-          <button type="button" onClick={fetchTeacherData} className="rounded-lg bg-amber-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-800">Thử lại</button>
+          <button type="button" onClick={() => void fetchTeacherData(false)} className="rounded-lg bg-amber-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-800">Thử lại</button>
         </div>
       )}
       <PageHead title="Quản lý đề thi" about="Chọn môn để xem, chỉnh sửa hoặc mở đề cho học viên.">
@@ -168,7 +176,7 @@ export const TeacherDashboardPage: React.FC = () => {
                       style={subjectStyle(g.name, g.quizzes[0]?.subject?.code)}
                     >
                       <span className="exam-folder-art">
-                        <SubjectArt name={g.name} code={g.quizzes[0]?.subject?.code} />
+                        <SubjectArt name={g.name} code={g.quizzes[0]?.subject?.code} className={stillArt ? 'art-still' : undefined} />
                       </span>
                       <span className="exam-folder-label">
                         <span>

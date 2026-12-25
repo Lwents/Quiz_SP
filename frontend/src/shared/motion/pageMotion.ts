@@ -137,6 +137,7 @@ function submitOrigin() {
 const loading = () => document.querySelector('[data-page-loading], main .skeleton, main [role=status] .animate-spin');
 
 async function settled() {
+  if (!loading()) return;
   const deadline = performance.now() + WAIT_MS;
   do {
     await new Promise((resolve) => { window.setTimeout(resolve, 16); });
@@ -300,14 +301,14 @@ export function usePageMotion() {
         await restore();
         if (latest.current !== location) return;
         newFolder = markFolder();
-        if (leaving) {
+        if (leaving || shrink) {
           // Measure the resting position, after the list's entrance stagger.
-          document.querySelectorAll('main .stagger > *').forEach(card => {
-            for (const motion of card.getAnimations()) {
+          document.querySelectorAll('main .stagger > *').forEach(item => {
+            for (const motion of item.getAnimations()) {
               if (motion instanceof CSSAnimation && motion.animationName === 'motion-rise') motion.finish();
             }
           });
-          root.style.setProperty('--quiz-origin', quizOrigin(leaving));
+          if (leaving) root.style.setProperty('--quiz-origin', quizOrigin(leaving));
         }
         if (shrink && !document.querySelector('[data-subject-hero]')) {
           card = Array.from(document.querySelectorAll<HTMLElement>('[data-subject-card]')).find((item) => item.dataset.subjectCard === shrink);

@@ -7,6 +7,7 @@ import { SubjectHero } from '../../../shared/components/SubjectCard';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import type { CourseCurriculum } from '../../../shared/types';
 import { ConfirmStartQuizModal, type ConfirmQuizInfo } from '../../quizzes/components/ConfirmStartQuizModal';
+import { quizRequest } from '../../quizzes/quizListRequest';
 import { CourseRoute } from '../components/CourseRoute';
 import { CourseUnlockPanel, courseLockedInfo } from '../components/CourseUnlockPanel';
 import { getCachedCurriculum, prefetchLesson, setCachedCurriculum } from '../lessonCache';
@@ -96,7 +97,14 @@ export const CourseDetailPage: React.FC = () => {
                   {course.completed_lessons > 0 ? 'Học tiếp' : 'Bắt đầu học'} <ArrowRight className="size-5" />
                 </Link>
               )}
-              <Link to={`/practice?subject=${course.subject_id}`} className={`${action} bg-black/25`}><FileCheck2 className="size-5" /> Luyện đề</Link>
+              <Link
+                to={`/practice?subject=${course.subject_id}`}
+                onPointerEnter={() => quizRequest.prepare()}
+                onFocus={() => quizRequest.prepare()}
+                className={`${action} bg-black/25`}
+              >
+                <FileCheck2 className="size-5" /> Luyện đề
+              </Link>
               {course.subject_code === 'COMP303' && (
                 <Link to={`/network-lab?subject=${course.subject_id}`} onClick={() => { if (!document.fullscreenElement) void document.documentElement.requestFullscreen().catch(() => {}); }} className={`${action} bg-black/25`}><Network className="size-5" /> Phòng thực hành RouterSim</Link>
               )}

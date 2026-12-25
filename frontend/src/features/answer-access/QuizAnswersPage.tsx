@@ -47,7 +47,7 @@ export const QuizAnswersPage: React.FC = () => {
       </div>
     );
   }
-  if (!sheet) return <div className="py-20 text-center text-sm text-slate-500">Đang tải đáp án...</div>;
+  if (!sheet) return <div data-page-loading className="py-20 text-center text-sm text-slate-500">Đang tải đáp án...</div>;
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-4">
