@@ -41,7 +41,6 @@ import {
   ChevronRight,
   Check,
   ExternalLink,
-  Eye,
   FileText,
   Flag,
 } from 'lucide-react';
@@ -739,11 +738,6 @@ export const LessonPlayerPage: React.FC = () => {
                 <span className="inline-flex items-center gap-1.5 text-slate-600">
                   <Clock className="size-4" /> {lesson.duration_minutes} phút
                 </span>
-                {!embedVideoUrl && typeof lesson.view_count === 'number' && (
-                  <span className="inline-flex items-center gap-1.5 tabular-nums text-slate-600">
-                    <Eye className="size-4" /> {lesson.view_count.toLocaleString('vi-VN')} lượt xem
-                  </span>
-                )}
               </div>
               <button type="button" disabled={completing || loading} aria-pressed={lesson.is_completed}
                 onClick={handleToggleComplete}
@@ -772,31 +766,20 @@ export const LessonPlayerPage: React.FC = () => {
               src={embedVideoUrl}
               hints={videoHints}
               initialTime={initialVideoTime}
-              viewCount={lesson.view_count ?? 0}
               onAskAI={handleAskVideoHint}
               canEditHints={isTeacher}
               defaultEditMode={autoEditHints}
               onSaveHints={handleSaveVideoHints}
             />
           ) : (
-            <div className="space-y-3">
-              <div className="rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-black aspect-video">
-                <iframe
-                  src={embedVideoUrl}
-                  title={lesson.title}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                ></iframe>
-              </div>
-              {typeof lesson.view_count === 'number' && (
-                <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-semibold text-slate-600">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 tabular-nums text-slate-700">
-                    <Eye className="size-3.5 text-slate-500" />
-                    <span>{lesson.view_count.toLocaleString('vi-VN')} lượt xem</span>
-                  </span>
-                </div>
-              )}
+            <div className="rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-black aspect-video">
+              <iframe
+                src={embedVideoUrl}
+                title={lesson.title}
+                className="w-full h-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              ></iframe>
             </div>
           ))}
 

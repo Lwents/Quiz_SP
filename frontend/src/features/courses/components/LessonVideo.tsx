@@ -3,7 +3,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Eye,
   Lightbulb,
   Maximize,
   Minimize,
@@ -38,7 +37,6 @@ interface LessonVideoProps {
   src: string;
   hints?: VideoHint[];
   initialTime?: number;
-  viewCount?: number;
   onAskAI?: (hint: VideoHint) => void;
   canEditHints?: boolean;
   defaultEditMode?: boolean;
@@ -50,7 +48,6 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   src,
   hints = [],
   initialTime,
-  viewCount,
   onAskAI,
   canEditHints = false,
   defaultEditMode = false,
@@ -950,16 +947,6 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
             ))}
           </div>
         </section>
-      )}
-
-      {/* Subtle video view count bar directly below the player */}
-      {typeof viewCount === 'number' && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-semibold text-slate-600">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 tabular-nums text-slate-700">
-            <Eye className="size-3.5 text-slate-500" />
-            <span>{viewCount.toLocaleString('vi-VN')} lượt xem</span>
-          </span>
-        </div>
       )}
 
       {/* Teacher-only hint list & interactive editor panel below the video */}
