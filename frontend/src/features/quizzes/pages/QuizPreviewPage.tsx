@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { describeAnswer } from '../describeAnswer';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { apiClient } from '../../../shared/api/client';
 import { BaseQuestion } from '../../../shared/types';
 import { getQuestionRenderer } from '../../question/question-registry';
@@ -32,8 +32,12 @@ interface QuizPreviewData {
 
 export const QuizPreviewPage: React.FC = () => {
   const { quizId } = useParams<{ quizId: string }>();
+  const [searchParams] = useSearchParams();
+  const reportedQuestionId = searchParams.get('question');
   const navigate = useNavigate();
   const { user } = useAuthStore();
+  const isAdmin = user?.role === 'ADMIN';
+  const backTarget = isAdmin ? '/admin/analytics?tab=issues' : '/teacher';
 
   const [quiz, setQuiz] = useState<QuizPreviewData | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -45,14 +49,22 @@ export const QuizPreviewPage: React.FC = () => {
 
   useEffect(() => {
     fetchQuizPreview();
-  }, [quizId]);
+  }, [quizId, reportedQuestionId]);
 
   const fetchQuizPreview = async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await apiClient.get(`/quizzes/${quizId}`);
-      setQuiz(res.data);
+      const loaded: QuizPreviewData = res.data;
+      setQuiz(loaded);
+      if (reportedQuestionId && Array.isArray(loaded.questions)) {
+        const matchIdx = loaded.questions.findIndex((q) => q.id === reportedQuestionId);
+        if (matchIdx >= 0) {
+          setCurrentIndex(matchIdx);
+          setShowAnswer(true);
+        }
+      }
     } catch (err: any) {
       console.error('Error fetching quiz preview:', err);
       setError(
@@ -93,10 +105,10 @@ export const QuizPreviewPage: React.FC = () => {
         <p className="text-sm text-slate-600 leading-relaxed">{error || 'Đề thi không tồn tại.'}</p>
         <div className="pt-2">
           <Link
-            to="/teacher"
+            to={backTarget}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition"
           >
-            Quay lại quản lý đề thi
+            {isAdmin ? 'Quay lại Báo lỗi người dùng' : 'Quay lại quản lý đề thi'}
           </Link>
         </div>
       </div>
@@ -116,19 +128,24 @@ export const QuizPreviewPage: React.FC = () => {
           <div className="flex items-center gap-2 text-center sm:text-left">
             <Eye className="w-4 h-4 text-slate-950 shrink-0" />
             <span>
-              <strong>CHẾ ĐỘ XEM TRƯỚC (PREVIEW):</strong> Bạn đang xem đề với quyền Giáo viên. Không tạo Attempt, không đếm giờ, không tính vào thống kê.
+              <strong>CHẾ ĐỘ XEM TRƯỚC (PREVIEW):</strong>{' '}
+              {isAdmin
+                ? 'Bạn đang kiểm tra đề với quyền Quản trị viên (chỉ đọc). Không tạo Attempt, không tính vào thống kê.'
+                : 'Bạn đang xem đề với quyền Giáo viên. Không tạo Attempt, không đếm giờ, không tính vào thống kê.'}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="px-2 py-0.5 rounded bg-amber-600/30 text-slate-950 font-bold uppercase tracking-wider text-[10px]">
               Trạng thái: {quiz.status}
             </span>
-            <Link
-              to={`/teacher/quizzes/${quiz.id}/edit`}
-              className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-lg transition text-[11px] shadow-2xs"
-            >
-              Chỉnh sửa đề
-            </Link>
+            {!isAdmin && (
+              <Link
+                to={`/teacher/quizzes/${quiz.id}/edit`}
+                className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-900 font-bold rounded-lg transition text-[11px] shadow-2xs"
+              >
+                Chỉnh sửa đề
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -139,7 +156,7 @@ export const QuizPreviewPage: React.FC = () => {
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={() => navigate('/teacher')}
+              onClick={() => navigate(backTarget)}
               className="p-2 -ml-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition cursor-pointer"
               title="Thoát chế độ xem trước"
             >
@@ -191,6 +208,11 @@ export const QuizPreviewPage: React.FC = () => {
                   <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs">
                     Câu {currentIndex + 1} / {questions.length}
                   </span>
+                  {reportedQuestionId && currentQ.id === reportedQuestionId && (
+                    <span className="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs">
+                      Câu hỏi được báo lỗi
+                    </span>
+                  )}
                   <span className="text-xs text-slate-400 font-medium">
                     ({currentQ.points ?? 1} điểm)
                   </span>

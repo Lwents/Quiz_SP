@@ -1,12 +1,12 @@
-import { lanPeers, ipNumber, networkInfo, ripEnabledFor, type Device, type Topology } from './model';
+import { lanPeers, ipNumber, maskPrefix, networkInfo, ripEnabledFor, type Device, type Topology } from './model';
 
-export type ConsoleMode = 'user' | 'privileged' | 'config' | 'interface' | 'rip';
+export type ConsoleMode = 'user' | 'privileged' | 'config' | 'interface' | 'rip' | 'vlan';
 export type RouterSession = { mode: ConsoleMode; port: string };
 export const interfaceName = (port: string) => port.replace(/^F/, 'FastEthernet').replace(/^S/, 'Serial');
 export function routerPrompt(device: Device, state: RouterSession) {
   const name = device.name.replace(/\s/g, '') || 'Router';
   return state.mode === 'user' ? `${name}>` : state.mode === 'privileged' ? `${name}#`
-    : `${name}(${state.mode === 'interface' ? 'config-if' : state.mode === 'rip' ? 'config-router' : 'config'})#`;
+    : `${name}(${state.mode === 'interface' ? 'config-if' : state.mode === 'rip' ? 'config-router' : state.mode === 'vlan' ? 'config-vlan' : 'config'})#`;
 }
 
 // The teacher's command subset, checked against CCNA Network Visualizer 5.0.03.
@@ -101,6 +101,29 @@ export function routerRouteTable(topology: Topology, id: string): string[] {
     const net = port.enabled && networkInfo(port.ip, port.mask);
     if (net) routes.set(`${net.network}/${net.prefix}`, { ...net, line: `C     ${net.network} is directly connected, ${interfaceName(port.name)}` });
   }
+  let defaultRouteLine: string | null = null;
+  let gatewayOfLastResort = 'Gateway of last resort is not set';
+  for (const sr of device.staticRoutes ?? []) {
+    const prefix = maskPrefix(sr.mask);
+    if (prefix === null) continue;
+    const isNextHopIp = ipNumber(sr.nextHop) !== null;
+    if (prefix === 0) {
+      gatewayOfLastResort = isNextHopIp
+        ? `Gateway of last resort is ${sr.nextHop} to network 0.0.0.0`
+        : `Gateway of last resort is 0.0.0.0 to network 0.0.0.0`;
+      defaultRouteLine = isNextHopIp
+        ? `S*    0.0.0.0/0 [1/0] via ${sr.nextHop}`
+        : `S*    0.0.0.0/0 is directly connected, ${interfaceName(sr.nextHop)}`;
+      continue;
+    }
+    const net = networkInfo(sr.dest, sr.mask);
+    const destNet = net?.network ?? sr.dest;
+    const key = `${destNet}/${prefix}`;
+    const line = isNextHopIp
+      ? `S     ${destNet} [1/0] via ${sr.nextHop}`
+      : `S     ${destNet} is directly connected, ${interfaceName(sr.nextHop)}`;
+    routes.set(key, { network: destNet, prefix, line });
+  }
   const seen = new Set([id]);
   const queue = [{ router: device, hop: '', outgoing: '', distance: 0 }];
   while (queue.length) {
@@ -139,6 +162,7 @@ export function routerRouteTable(topology: Topology, id: string): string[] {
     '       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2',
     '       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, * - candidate default',
     '       U - per-user static route, o - ODR, P - periodic downloaded static route',
-    '       T - traffic engineered route', '', 'Gateway of last resort is not set', '',
-    ...[...groups].flatMap(([group, items]) => [`    ${group} is subnetted, ${items.length} subnets`, ...items.map(item => item.line)])];
+    '       T - traffic engineered route', '', gatewayOfLastResort, '',
+    ...[...groups].flatMap(([group, items]) => [`    ${group} is subnetted, ${items.length} subnets`, ...items.map(item => item.line)]),
+    ...(defaultRouteLine ? [defaultRouteLine] : [])];
 }

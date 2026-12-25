@@ -1,0 +1,277 @@
+!1st level
+K:?
+Exec Commands:
+  clear            Reset functions
+  configure        Enter configuration mode
+  copy             Copy configuration or firmware
+  delete           Reset configuration
+  disable          Turn off privileged commands
+  enable           Turn on privileged commands
+  exit             Exit from the EXEC
+  help             Description of the interactive help system
+  menu             Enter menu interface
+  ping             Send echo messages
+  reload           Halt and perform warm start
+  session          Tunnel to module
+  show             Show running system information
+  terminal         Set terminal line parameters
+  vlan-membership  VLAN membership configuration
+
+K:clear
+  cgmp               Reset CGMP information
+  counters           Clear counters on one or more interfaces
+  dns-cache          Clear cached DNS entries
+  mac-address-table  MAC forwarding table
+  uplink-fast        UPLINK FAST
+  vtp                VLAN trunk protocol
+
+K:configure$com.routersim.commands.ConfigCommand
+  terminal  Configure from terminal
+  <cr>
+
+K:d
+ambiguous
+
+K:delete
+  nvram  NVRAM configuration
+  vtp    Reset VTP configuration to defaults
+
+K:disable$com.routersim.commands.DisableCommand
+  <cr>
+  
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:ping
+  WORD  Ping destination address or Hostname
+    
+K:show$com.routersim.commands.ShowCommand
+  bridge-group       Display port grouping using bridge groups
+  cdp                cdp information
+  cgmp               Cgmp information
+  cluster            Cluster information
+  history            Display the session command history
+  interfaces         Interface status and configuration
+  ip                 Display IP configuration
+  line               Display console/RS-232 port configuration
+  mac-address-table  MAC forwarding table
+  port               Display port information
+  running-config     Show current operating configuration
+  snmp               Display snmp related information
+  spantree           Spanning tree subsystem
+  spantree-option    Show STP port option parameter
+  spantree-template  Show STP bridge template parameters
+  storm-control      Show broadcast storm control configuration
+  tacacs             Shows tacacs+ server configuration
+  terminal           Display console/RS-232 port configuration
+  tftp               TFTP configuration and status
+  trunk              Display trunk information
+  uplink-fast        Uplink Fast
+  usage              Display usage summaries
+  version            System hardware and software status
+  vlan               Show VLAN information
+  vlan-membership    Show VLAN membership information
+  vtp                VLAN trunk protocol
+
+
+K:terminal
+  databits  Set number of data bits per character
+  parity    Set terminal parity
+  speed     Set transmit and receive speeds
+  stopbits  Set asynch line stop bits
+  <cr>
+
+!2nd level
+K:clear:mac-address-table$com.routersim.commands.ClearMacAddressTableCommand
+  dynamic     Clear 802.1d dynamic address
+  permanent   Clear 802.1d permanent addresses
+  restricted  Clear 802.1d restricted static address
+  <cr>
+
+K:configure:terminal$com.routersim.commands.ConfigCommand,configure:t$com.routersim.commands.ConfigCommand
+  <cr>
+
+K:configure:t?
+terminal
+  
+K:delete:nvram$com.routersim.commands.DeleteNvramCommand
+  <cr>
+  
+K:delete:vtp$com.routersim.commands.DeleteVtpCommand
+  <cr>
+
+K:show:cdp$com.routersim.commands.ShowCdpCommand
+  interface  cdp interface status and configuration
+  neighbors  CDP neighbor entries
+  <cr>
+    
+K:show:history$com.routersim.commands.ShowHistoryCommand
+  <cr>
+  
+K:show:interfaces$com.routersim.commands.ShowInterfaceCommand
+  Ethernet      IEEE 802.3
+  FastEthernet  FastEthernet IEEE 802.3
+  <cr>
+
+K:show:ip$com.routersim.commands.ShowIpCommand
+  <cr>
+
+K:show:mac-address-table$com.routersim.commands.ShowMacAddressTableCommand
+  address     MAC address
+  aging-time  Show aging time of dynamic entries
+  dynamic     Show 802.1d dynamic address
+  interface   Interface name
+  permanent   Show 802.1d permanent address
+  restricted  Show 802.1d restricted static addresses
+  security    Show addressing security information
+  <cr>
+
+K:show:running-config$com.routersim.commands.ShowRunningConfigCommand
+  <cr>
+      
+K:show:spantree
+  <1-1005>  ISL VLAN index
+  <cr>
+
+K:show:trunk
+   A  Trunk A
+   B  Trunk B
+
+K:show:terminal$com.routersim.commands.ShowTerminalCommand
+  <cr>
+
+K:show:version$com.routersim.commands.ShowVersionCommand
+  <cr>
+
+K:show:vlan$com.routersim.commands.ShowVlanCommand
+  <1-1005>  ISL VLAN index
+  <cr>
+
+K:show:vlan-membership$com.routersim.commands.ShowVlanMembershipCommand
+  <cr>
+
+K:show:vtp$com.routersim.commands.ShowVtpCommand
+  <cr>
+
+!3rd level
+K:clear:mac-address-table:dynamic$com.routersim.commands.ClearMacAddressTableCommand
+  address    MAC address
+  interface  Interface name
+  <cr>
+
+K:clear:mac-address-table:permanent$com.routersim.commands.ClearMacAddressTableCommand
+  address    MAC address
+  interface  Interface name
+  <cr>
+
+K:clear:mac-address-table:restricted
+  static  Clear 802.1d static address
+
+K:show:cdp:neighbors$com.routersim.commands.ShowCdpCommand
+  Ethernet      IEEE 802.3
+  FastEthernet  FastEthernet IEEE 802.3
+  detail        Show detailed information
+  <cr>
+
+K:show:interfaces:ethernet
+  <0-0>  IEEE 802.3
+
+K:show:interfaces:ethernet0?,show:interfaces:ethernet:0?
+  /
+K:show:interfaces:ethernet0/?,show:interfaces:ethernet:0/?
+  <1-25>  IEEE 802.3
+
+K:show:interfaces:ethernet0/1$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/2$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/3$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/4$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/5$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/6$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/7$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/8$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/9$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/10$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/11$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet0/12$com.routersim.commands.ShowInterfaceCommand
+  <cr> 
+
+K:show:interfaces:ethernet0/1?,show:interfaces:ethernet0/2?,show:interfaces:ethernet0/3?,show:interfaces:ethernet0/4?,show:interfaces:ethernet0/5?,show:interfaces:ethernet0/6?,show:interfaces:ethernet0/7?,show:interfaces:ethernet0/8?,show:interfaces:ethernet0/9?,show:interfaces:ethernet0/10?,show:interfaces:ethernet0/11?,show:interfaces:ethernet0/12?
+  <cr> 
+
+K:show:interfaces:fastethernet
+   <0-0>  FastEthernet IEEE 802.3
+K:show:interfaces:fastethernet0?,show:interfaces:fastethernet:0?
+  /
+K:show:interfaces:fastethernet0/?,show:interfaces:fastethernet:0/?
+  <26-27>  FastEthernet IEEE 802.3
+
+K:show:interfaces:fastethernet0/26?,show:interfaces:fastethernet0/27?
+  <cr> 
+K:show:interfaces:fastethernet0/26$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/27$com.routersim.commands.ShowInterfaceCommand
+  <cr> 
+
+K:show:mac-address-table:dynamic$com.routersim.commands.ShowMacAddressTableCommand
+  address    MAC address
+  interface  Interface name
+  <cr>
+
+K:show:mac-address-table:permanent$com.routersim.commands.ShowMacAddressTableCommand
+  address    MAC address
+  interface  Interface name
+  <cr>
+
+K:show:mac-address-table:restricted
+  static  Show 802.1d (restricted) static address
+
+K:show:mac-address-table:security$com.routersim.commands.ShowMacAddressTableSecurityCommand
+  address    MAC address
+  interface  Interface name
+  <cr>
+
+K:show:trunk:a$com.routersim.commands.ShowTrunkCommand
+   allowed-vlans   Display allowed vlans
+   joined-vlans    Display joined vlans
+   joining-vlans   Display joining vlans
+   prune-eligible  Display pruning eligible vlans
+   <cr>
+   
+K:show:trunk:b$com.routersim.commands.ShowTrunkCommand
+   allowed-vlans   Display allowed vlans
+   joined-vlans    Display joined vlans
+   joining-vlans   Display joining vlans
+   prune-eligible  Display pruning eligible vlans
+   <cr>
+
+K:show:vlan:number$com.routersim.commands.ShowVlanCommand
+  <cr>
+
+!4th level
+K:clear:mac-address-table:restricted:static$com.routersim.commands.ClearMacAddressTableCommand
+  address    MAC address
+  interface  Interface name
+  <cr>
+
+K:show:cdp:neighbors:detail$com.routersim.commands.ShowCdpCommand
+  <cr>
+K:show:interfaces:ethernet:0/1$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/2$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/3$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/4$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/5$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/6$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/7$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/8$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/9$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/10$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/11$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/12$com.routersim.commands.ShowInterfaceCommand,show:interfaces:ethernet:0/25$com.routersim.commands.ShowInterfaceCommand
+  <cr> 
+
+K:show:interfaces:ethernet:0/1?,show:interfaces:ethernet:0/2?,show:interfaces:ethernet:0/3?,show:interfaces:ethernet:0/4?,show:interfaces:ethernet:0/5?,show:interfaces:ethernet:0/6?,show:interfaces:ethernet:0/7?,show:interfaces:ethernet:0/8?,show:interfaces:ethernet:0/9?,show:interfaces:ethernet:0/10?,show:interfaces:ethernet:0/11?,show:interfaces:ethernet:0/12?,show:interfaces:ethernet:0/25?
+  <cr> 
+
+K:show:interfaces:fastethernet:0/26?,show:interfaces:fastethernet:0/27?
+  <cr> 
+
+K:show:interfaces:fastethernet:0/26$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/27$com.routersim.commands.ShowInterfaceCommand
+  <cr> 
+
+K:show:mac-address-table:restricted:static$com.routersim.commands.ShowMacAddressTableCommand
+  address    MAC address
+  interface  Interface name
+  <cr>
+
+!multiple maps
+K:d?
+delete  disable
+
+!special maps
+K:show:spantree:#
+   <cr>
+K:ping:variable$com.routersim.commands.PingCommand
+  <cr>
+K:ping:variable?
+WORD
+
+
+!END of the file
+EOF
+

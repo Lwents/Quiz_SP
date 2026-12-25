@@ -2,11 +2,12 @@ export type PendingAttachment =
   | {
       kind: 'image';
       name: string;
-      /** Compressed <=1280px JPEG data URL sent ONCE with the current turn, then freed. */
+      /** Original uncompressed data URL (`data:image/...;base64,...`) sent as-is with the current turn. */
       payload: string;
-      /** Tiny <=280px JPEG preview kept only in RAM for the current tab. */
+      /** Browser object URL preview kept only in RAM for the current tab. */
       thumb: string;
-      kb: number;
+      bytes: number;
+      sizeLabel: string;
     }
   | {
       kind: 'file';
@@ -14,16 +15,26 @@ export type PendingAttachment =
       ext: string;
       /** Extracted plain text capped at MAX_FILE_TEXT_CHARS, sent ONCE with the current turn. */
       text: string;
-      kb: number;
+      bytes: number;
+      sizeLabel: string;
       truncated: boolean;
     };
 
 export const CHAT_FILE_ACCEPT =
-  'image/png,image/jpeg,image/webp,.pdf,.docx,.txt,.md,.csv,.json,.xml,.html,.css,.js,.jsx,.ts,.tsx,.py,.c,.cpp,.h,.java,.rs,.sql,.sh,.bat,.ps1,.cfg,.ini,.log,.yaml,.yml';
+  'image/png,image/jpeg,image/webp,image/gif,.pdf,.docx,.txt,.md,.csv,.json,.xml,.html,.css,.js,.jsx,.ts,.tsx,.py,.c,.cpp,.h,.java,.rs,.sql,.sh,.bat,.ps1,.cfg,.ini,.log,.yaml,.yml';
 
-const MAX_RAW_FILE_BYTES = 15 * 1024 * 1024;
-const MAX_PAYLOAD_CHARS = 1_150_000;
+export const MAX_CHAT_FILE_BYTES = 100 * 1024 * 1024;
 const MAX_FILE_TEXT_CHARS = 10_000;
+
+const ALLOWED_IMAGE_MIME_BY_EXT: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+};
+
+const ALLOWED_IMAGE_MIMES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
 
 const TEXT_EXTENSIONS = new Set([
   'txt', 'md', 'csv', 'json', 'xml', 'html', 'htm', 'css', 'js', 'jsx', 'ts', 'tsx',
@@ -31,34 +42,51 @@ const TEXT_EXTENSIONS = new Set([
   'ini', 'log', 'yaml', 'yml', 'conf', 'env',
 ]);
 
-function drawScaledJpeg(picture: ImageBitmap, maxSide: number, quality: number): string {
-  const scale = Math.min(1, maxSide / Math.max(picture.width, picture.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(picture.width * scale));
-  canvas.height = Math.max(1, Math.round(picture.height * scale));
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(picture, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL('image/jpeg', quality);
+export function formatFileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    const mb = bytes / (1024 * 1024);
+    return `${mb >= 10 || Number.isInteger(mb) ? mb.toFixed(0) : mb.toFixed(1)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-async function prepareImage(file: File): Promise<PendingAttachment> {
-  const bitmap = await createImageBitmap(file);
-  try {
-    let payload = drawScaledJpeg(bitmap, 1280, 0.78);
-    if (payload.length > MAX_PAYLOAD_CHARS) {
-      payload = drawScaledJpeg(bitmap, 960, 0.68);
-    }
-    if (payload.length > MAX_PAYLOAD_CHARS) {
-      throw new Error('Ảnh sau nén vẫn quá nặng. Bạn hãy cắt gọn vùng lỗi rồi gửi lại.');
-    }
-    const thumb = drawScaledJpeg(bitmap, 280, 0.72);
-    const kb = Math.max(1, Math.round((payload.length * 3) / 4 / 1024));
-    return { kind: 'image', name: file.name || 'anh-man-hinh.jpg', payload, thumb, kb };
-  } finally {
-    bitmap.close();
+function readFileAsDataUrl(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string' && reader.result.startsWith('data:')) {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Không đọc được dữ liệu ảnh này.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('Không đọc được dữ liệu ảnh này.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function resolveImageMime(file: File): string | null {
+  const mime = (file.type || '').toLowerCase();
+  if (ALLOWED_IMAGE_MIMES.has(mime)) {
+    return mime === 'image/jpg' ? 'image/jpeg' : mime;
   }
+  const ext = (file.name.split('.').pop() ?? '').toLowerCase();
+  return ALLOWED_IMAGE_MIME_BY_EXT[ext] ?? null;
+}
+
+async function prepareImage(file: File, resolvedMime: string): Promise<PendingAttachment> {
+  const sourceBlob = file.type.toLowerCase() === resolvedMime ? file : file.slice(0, file.size, resolvedMime);
+  const payload = await readFileAsDataUrl(sourceBlob);
+  const thumb = URL.createObjectURL(sourceBlob);
+  const ext = resolvedMime.split('/')[1] === 'jpeg' ? 'jpg' : resolvedMime.split('/')[1] || 'png';
+  return {
+    kind: 'image',
+    name: file.name || `anh-dinh-kem.${ext}`,
+    payload,
+    thumb,
+    bytes: file.size,
+    sizeLabel: formatFileSize(file.size),
+  };
 }
 
 async function inflateBytes(compressed: Uint8Array, format: 'deflate-raw' | 'deflate'): Promise<Uint8Array> {
@@ -171,7 +199,7 @@ async function extractPdfText(file: File): Promise<string> {
       if (eIdx < 0) break;
       offset = eIdx + 9;
       const slice = bytes.subarray(start, eIdx);
-      if (slice.length < 8 || slice.length > 2_000_000) continue;
+      if (slice.length < 8 || slice.length > 8_000_000) continue;
       if (slice[0] === 0x78) {
         try {
           const inflated = await inflateBytes(slice, 'deflate');
@@ -196,18 +224,26 @@ async function extractPdfText(file: File): Promise<string> {
   return cleaned;
 }
 
-/** Reads an image or document file completely in the browser with strict size/char caps so nothing bloats the server. */
+/** Reads an uncompressed image (<= 100 MB) or document file (<= 100 MB) in the browser. */
 export async function prepareChatAttachment(file: File): Promise<PendingAttachment> {
-  if (file.size > MAX_RAW_FILE_BYTES) {
-    throw new Error('Tệp quá lớn (tối đa 15 MB).');
+  if (file.size === 0) {
+    throw new Error('Tệp rỗng, không có dữ liệu để gửi.');
+  }
+  if (file.size > MAX_CHAT_FILE_BYTES) {
+    throw new Error('Tệp quá lớn (tối đa 100 MB).');
+  }
+
+  const imageMime = resolveImageMime(file);
+  if (imageMime) {
+    return prepareImage(file, imageMime);
   }
   if (file.type.startsWith('image/')) {
-    return prepareImage(file);
+    throw new Error('Hỗ trợ ảnh định dạng JPG, PNG, WebP hoặc GIF (tối đa 100 MB).');
   }
 
   const name = file.name || 'tep-dinh-kem.txt';
   const ext = (name.split('.').pop() ?? '').toLowerCase();
-  const kb = Math.max(1, Math.round(file.size / 1024));
+  const sizeLabel = formatFileSize(file.size);
 
   let rawText = '';
   if (ext === 'docx') {
@@ -217,7 +253,7 @@ export async function prepareChatAttachment(file: File): Promise<PendingAttachme
   } else if (TEXT_EXTENSIONS.has(ext) || file.type.startsWith('text/')) {
     rawText = await file.text();
   } else {
-    throw new Error('Hỗ trợ ảnh (JPG, PNG, WebP), Word (.docx), PDF, và tệp văn bản/code (.txt, .md, .csv, .json, .py, .js, .sql…).');
+    throw new Error('Hỗ trợ ảnh (JPG, PNG, WebP, GIF), Word (.docx), PDF, và tệp văn bản/code (.txt, .md, .csv, .json, .py, .js, .sql…).');
   }
 
   const normalized = rawText.replace(/\r\n/g, '\n').trim();
@@ -226,5 +262,5 @@ export async function prepareChatAttachment(file: File): Promise<PendingAttachme
   }
   const truncated = normalized.length > MAX_FILE_TEXT_CHARS;
   const text = truncated ? normalized.slice(0, MAX_FILE_TEXT_CHARS) : normalized;
-  return { kind: 'file', name, ext: ext.toUpperCase() || 'FILE', text, kb, truncated };
+  return { kind: 'file', name, ext: ext.toUpperCase() || 'FILE', text, bytes: file.size, sizeLabel, truncated };
 }

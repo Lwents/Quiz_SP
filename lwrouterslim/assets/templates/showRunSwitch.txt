@@ -1,0 +1,68 @@
+Building configuration...
+Current configuration:
+!
+!
+!
+{0}
+!
+!
+{1}!
+!
+!
+!
+{2}{3}!
+!
+!
+!
+{4}{5}{6}! 
+interface Ethernet 0/1
+{7}
+!
+interface Ethernet 0/2
+{8}
+!
+interface Ethernet 0/3
+{9}
+!
+interface Ethernet 0/4
+{10}
+!
+interface Ethernet 0/5
+{11}
+!
+interface Ethernet 0/6
+{12}
+!
+interface Ethernet 0/7
+{13}
+!
+interface Ethernet 0/8
+{14}
+!
+interface Ethernet 0/9
+{15}
+!
+interface Ethernet 0/10
+{16}
+!
+interface Ethernet 0/11
+{17}
+!
+interface Ethernet 0/12
+{18}
+!
+interface Ethernet 0/25
+{19}
+!
+interface FastEthernet 0/26
+{20}
+!
+!
+!
+interface FastEthernet 0/27
+{21}
+!
+!
+!
+line console
+end

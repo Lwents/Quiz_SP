@@ -1,0 +1,9 @@
+ 
+DLCI = {0} , DLCI USAGE = LOCAL , PVC STATUS = ACTIVE , INTERFACE = Serial0/{1}
+ 
+  input pkts 11290         output pkts 11277        in bytes 898590
+  out bytes 899156         dropped pkts 2           in FECN pkts 0
+  in BECN pkts 0           out FECN pkts 0          out BECN pkts 0
+  in DE pkts 0             out DE pkts 0
+  out bcast pkts 11264      out bcast bytes 898468
+  pvc create time 13:25:57, last time pvc status changed 13:25:39

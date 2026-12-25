@@ -1,0 +1,116 @@
+!1st level
+K:?
+VLAN configuration commands:
+  are           Maximum number of All Route Explorer hops for this VLAN (or
+                zero if none specified)
+  backupcrf     Backup CRF mode of the VLAN
+  bridge        Bridging characteristics of the VLAN
+  exit          Apply changes, bump revision number, and exit mode
+  media         Media type of the VLAN
+  mtu           VLAN Maximum Transmission Unit
+  name          Ascii name of the VLAN
+  no            Negate a command or set its defaults
+  parent        ID number of the Parent VLAN of FDDI or Token Ring type VLANs
+  private-vlan  Configure a private VLAN
+  remote-span   Configure as Remote SPAN VLAN
+  ring          Ring number of FDDI or Token Ring type VLANs
+  said          IEEE 802.10 SAID
+  shutdown      Shutdown VLAN switching
+  state         Operational state of the VLAN
+  ste           Maximum number of Spanning Tree Explorer hops for this VLAN (or
+                zero if none specified)
+  stp           Spanning tree characteristics of the VLAN
+  tb-vlan1      ID number of the first translational VLAN for this VLAN (or
+                zero if none)
+  tb-vlan2      ID number of the second translational VLAN for this VLAN (or
+                zero if none)
+
+
+K:e
+ambiguous
+
+K:e?
+editing       escape-character  exec  exec-banner  exec-character-bits
+exec-timeout  exit
+
+K:ex
+ambiguous
+
+K:ex?
+exec  exec-banner  exec-character-bits  exec-timeout  exit
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:no
+  are           Maximum number of All Route Explorer hops for this VLAN (or
+                zero if none specified)
+  backupcrf     Backup CRF mode of the VLAN
+  bridge        Bridging characteristics of the VLAN
+  exit          Apply changes, bump revision number, and exit mode
+  media         Media type of the VLAN
+  mtu           VLAN Maximum Transmission Unit
+  name          Ascii name of the VLAN
+  parent        ID number of the Parent VLAN of FDDI or Token Ring type VLANs
+  private-vlan  Configure a private VLAN
+  remote-span   Configure as Remote SPAN VLAN
+  ring          Ring number of FDDI or Token Ring type VLANs
+  said          IEEE 802.10 SAID
+  shutdown      Shutdown VLAN switching
+  state         Operational state of the VLAN
+  ste           Maximum number of Spanning Tree Explorer hops for this VLAN (or
+                zero if none specified)
+  stp           Spanning tree characteristics of the VLAN
+  tb-vlan1      ID number of the first translational VLAN for this VLAN (or
+                zero if none)
+  tb-vlan2      ID number of the second translational VLAN for this VLAN (or
+                zero if none)
+
+K:vlannumber$com.routersim.commands.VlanCommand
+
+! 2nd level
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/2$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/3$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/4$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/5$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/6$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/7$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/8$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/9$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/10$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/11$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/12$com.routersim.commands.InterfaceCommand
+
+K:interface:vlannumber$com.routersim.commands.InterfaceCommand
+
+K:vlan:number$com.routersim.commands.VlanCommand
+
+! 3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/2$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/3$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/4$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/5$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/6$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/7$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/8$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/9$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/10$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/11$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/12$com.routersim.commands.InterfaceCommand
+
+K:interface:vlan:number$com.routersim.commands.InterfaceCommand
+
+K:line:console:0$com.routersim.commands.LineCommand
+
+K:no:vlan:number$com.routersim.commands.VlanCommand
+
+!4th level
+K:line:vty:0:15$com.routersim.commands.LineCommand
+
+!END of the file
+EOF
+

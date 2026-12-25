@@ -1,0 +1,333 @@
+!1st level
+K:?
+Router configuration commands:
+  auto-summary            Enable automatic network number summarization
+  default                 Set a command to its defaults
+  default-information     Control distribution of default information
+  default-metric          Set metric of redistributed routes
+  distance                Define an administrative distance
+  distribute-list         Filter networks in routing updates
+  exit                    Exit from routing protocol configuration mode
+  flash-update-threshold  Specify flash update threshold in second
+  help                    Description of the interactive help system
+  input-queue             Specify input queue depth
+  maximum-paths           Forward packets over multiple paths
+  neighbor                Specify a neighbor router
+  network                 Enable routing on an IP network
+  no                      Negate a command or set its defaults
+  offset-list             Add or subtract offset from IGRP or RIP metrics
+  output-delay            Interpacket delay for RIP updates
+  passive-interface       Suppress routing updates on an interface
+  redistribute            Redistribute information from another routing
+                          protocol
+  timers                  Adjust routing timers
+  validate-update-source  Perform sanity checks against source address of
+                          routing updates
+  version                 Set routing protocol version 
+
+K:default-information
+  originate  Distribute a default route
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:n
+ambiguous
+
+K:ne
+ambiguous
+
+K:network
+  A.B.C.D  Network number 
+
+K:no
+  auto-summary            Enable automatic network number summarization
+  default-information     Control distribution of default information
+  default-metric          Set metric of redistributed routes
+  distance                Define an administrative distance
+  distribute-list         Filter networks in routing updates
+  flash-update-threshold  Specify flash update threshold in second
+  input-queue             Specify input queue depth
+  maximum-paths           Forward packets over multiple paths
+  neighbor                Specify a neighbor router
+  network                 Enable routing on an IP network
+  offset-list             Add or subtract offset from IGRP or RIP metrics
+  output-delay            Interpacket delay for RIP updates
+  passive-interface       Suppress routing updates on an interface
+  redistribute            Redistribute information from another routing
+                          protocol
+  timers                  Adjust routing timers
+  validate-update-source  Perform sanity checks against source address of
+                          routing updates
+  version                 Set routing protocol version
+
+K:passive-interface$com.routersim.commands.PassiveInterfaceCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Loopback      Loopback interface
+  Null          Null interface
+  Serial        Serial
+  default       Suppress routing updates on all interfaces
+  <cr>
+
+K:redistribute
+  bgp        Border Gateway Protocol (BGP)
+  connected  Connected
+  eigrp      Enhanced Interior Gateway Routing Protocol (EIGRP)
+  isis       ISO IS-IS
+  iso-igrp   IGRP for OSI networks
+  metric     Metric for redistributed routes
+  mobile     Mobile routes
+  odr        On Demand stub Routes
+  ospf       Open Shortest Path First (OSPF)
+  rip        Routing Information Protocol (RIP)
+  route-map  Route map reference
+  static     Static routes
+  <cr>
+
+
+K:v?
+validate-update-source  version
+
+K:version
+  <1-2>  version
+
+!2nd level
+K:default-information:originate$com.routersim.commands.DefaultInformationOriginateCommand
+  route-map    Route-map reference
+  <cr>
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:network:ipa$com.routersim.commands.NetworkCommand
+  <cr>
+
+K:no:default-information
+  originate  Distribute a default route
+
+K:no:network
+  A.B.C.D  Network number
+
+K:no:passive-interface$com.routersim.commands.PassiveInterfaceCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Loopback      Loopback interface
+  Null          Null interface
+  Serial        Serial
+  default       Suppress routing updates on all interfaces
+  <cr>
+
+K:passive-interface:default$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:passive-interface:fastethernet,passive-interface:fastethernet0/?
+  <0-1>  FastEthernet interface number
+ 
+K:passive-interface:fastethernet0?
+/
+
+K:passive-interface:fastethernet0/0?,passive-interface:fastethernet0/1?
+.  :  <0-1>
+
+K:passive-interface:fastethernet0/0$com.routersim.commands.PassiveInterfaceCommand,passive-interface:fastethernet0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:passive-interface:serial0?
+/
+
+K:passive-interface:serial,passive-interface:serial0/?
+  <0-1>  Serial interface number
+
+K:passive-interface:serial0/0?,passive-interface:serial0/1?
+.  :  <0-1>
+
+K:passive-interface:serial0/0$com.routersim.commands.PassiveInterfaceCommand,passive-interface:serial0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:redistribute:eigrp
+  <1-65535>  Autonomous system number
+
+K:router:isis$com.routersim.commands.RouterCommand
+
+K:router:rip$com.routersim.commands.RouterCommand
+  <cr>
+
+K:version:1$com.routersim.commands.RipVersionCommand
+  <cr>
+K:version:1?
+<1-2>
+
+K:version:2$com.routersim.commands.RipVersionCommand
+  <cr>
+
+K:version:2?
+<1-2>
+
+!3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:line:aux:0$com.routersim.commands.LineCommand
+K:line:console:0$com.routersim.commands.LineCommand
+
+K:no:default-information:originate$com.routersim.commands.DefaultInformationOriginateCommand
+  route-map    Route-map reference
+  <cr>
+
+K:no:network:ipa$com.routersim.commands.NetworkCommand
+  <cr>
+
+K:no:passive-interface:default$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:no:passive-interface:fastethernet,no:passive-interface:fastethernet0/?
+  <0-1>  FastEthernet interface number
+ 
+K:no:passive-interface:fastethernet0?
+/
+
+K:no:passive-interface:fastethernet0/0?,no:passive-interface:fastethernet0/1?
+.  :  <0-1>
+
+K:no:passive-interface:fastethernet0/0$com.routersim.commands.PassiveInterfaceCommand,no:passive-interface:fastethernet0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:no:passive-interface:serial0?
+/
+
+K:no:passive-interface:serial,no:passive-interface:serial0/?
+  <0-1>  Serial interface number
+
+K:no:passive-interface:serial0/0?,no:passive-interface:serial0/1?
+.  :  <0-1>
+
+K:no:passive-interface:serial0/0$com.routersim.commands.PassiveInterfaceCommand,no:passive-interface:serial0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:no:router:rip$com.routersim.commands.RouterCommand
+
+K:passive-interface:fastethernet:0/?
+  <0-1>  FastEthernet interface number
+
+K:passive-interface:fastethernet:0?
+/
+
+K:passive-interface:fastethernet:0/0?,passive-interface:fastethernet:0/1?
+.  :  <0-1>
+
+K:passive-interface:fastethernet:0/0$com.routersim.commands.PassiveInterfaceCommand,passive-interface:fastethernet:0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:passive-interface:serial:0?
+/
+
+K:passive-interface:serial:0/?
+  <0-1>  Serial interface number
+
+K:passive-interface:serial:0/0?,passive-interface:serial:0/1?
+.  :  <0-1>
+
+K:passive-interface:serial:0/0$com.routersim.commands.PassiveInterfaceCommand,passive-interface:serial:0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:redistribute:eigrp:number
+  metric     Metric for redistributed routes
+  route-map  Route map reference
+  <cr>
+K:redistribute:eigrp:number?
+<1-65535>
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+K:router:bgp:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:ip:dhcp:pool:variable$com.routersim.commands.IpDhcpPoolCommand
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+K:no:passive-interface:fastethernet:0/?
+  <0-1>  FastEthernet interface number
+
+K:no:passive-interface:fastethernet:0?
+/
+
+K:no:passive-interface:fastethernet:0/0?,no:passive-interface:fastethernet:0/1?
+.  :  <0-1>
+
+K:no:passive-interface:fastethernet:0/0$com.routersim.commands.PassiveInterfaceCommand,no:passive-interface:fastethernet:0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:no:passive-interface:serial:0?
+/
+
+K:no:passive-interface:serial:0/?
+  <0-1>  Serial interface number
+
+K:no:passive-interface:serial:0/0?,no:passive-interface:serial:0/1?
+.  :  <0-1>
+
+K:no:passive-interface:serial:0/0$com.routersim.commands.PassiveInterfaceCommand,no:passive-interface:serial:0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:redistribute:eigrp:number:metric
+  <0-16>       Default metric
+  transparent  Transparently redistribute metric
+
+K:redistribute:eigrp:number:metric?
+metric
+
+!5th level
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:redistribute:eigrp:number:metric:number$com.routersim.commands.RedistributeEigrpCommand
+  route-map  Route map reference
+  <cr>
+
+K:redistribute:eigrp:number:metric:number?
+<0-16>
+
+!supported commands
+K:n?
+neighbor  network  no
+
+K:ne?
+neighbor  network
+
+K:network:ipa?
+A.B.C.D
+
+K:no:network:ipa?
+A.B.C.D
+
+!special maps
+
+
+!END of the file
+EOF

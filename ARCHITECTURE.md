@@ -5,124 +5,68 @@ Mã nguồn được chia **theo chức năng** (feature), lấy cảm hứng t�
 cạnh code. Muốn sửa "khóa học" thì mở `features/courses/` ở cả backend lẫn
 frontend, không phải đi tìm trong nhiều thư mục `api/`, `models/`, `pages/`.
 
-## Backend Python cũ (`backend/app/`, lưu tham khảo)
+## Backend Rust (`backend/`)
+
+Backend duy nhất trên local Docker Compose và VPS dùng Rust (axum, SQLx, PostgreSQL).
+Local chạy bằng `backend/Dockerfile` (biên dịch từ mã nguồn trong Docker); GitHub Actions
+biên dịch `quiz-server` trên Linux x86-64 và đóng gói bản nhẹ bằng `backend/Dockerfile.release`.
+Cả hai tự chạy SQLx migrations và khởi tạo tài khoản quản trị ban đầu khi CSDL trống.
 
 ```
-app/
-  main.py          Điểm vào FastAPI: middleware + đăng ký router của mọi feature
-  seed.py          Tạo bảng + admin đầu tiên (chạy khi container khởi động)
-  db_models.py     Import models của mọi feature để Base.metadata đầy đủ
-  core/            Hạ tầng dùng chung, KHÔNG phụ thuộc feature nào
-  features/<tên>/  Một thư mục cho mỗi chức năng
-  scripts/         Nạp / cập nhật bài học từ data/ vào cơ sở dữ liệu
-  data/            Nội dung bài học (Markdown)
+backend/
+  Dockerfile          Build đa tầng từ mã nguồn cho Docker Compose local
+  Dockerfile.release  Runtime image gọn cho CI/VPS (nhận binary quiz-server đã build)
+  migrations/         Cấu trúc cơ sở dữ liệu; chạy tự động khi khởi động, chỉ thêm file mới, không sửa file cũ
+  tools/ttdpt-auto/   Dịch vụ Rust độc lập cho công cụ TTDPT (ngoài Cargo workspace chính)
+  crates/
+    domain/           Nghiệp vụ thuần: chấm điểm, đáp án, lịch thi, bài tập lớp. Không HTTP, không SQL
+    platform/         Hạ tầng dùng chung: cấu hình (`config.rs`), CSDL, lỗi, đọc request, mật khẩu/token, email, AI
+    server/           Ứng dụng HTTP
+      src/lib.rs        Ghép router, middleware và tiến trình nền
+      src/http.rs       Giới hạn kích thước, header bảo mật, CORS
+      src/features/     Một thư mục cho mỗi chức năng
 ```
-
-Mỗi feature dùng cùng một bộ tên file:
-
-| File | Vai trò |
-|---|---|
-| `router.py` (hoặc `*_router.py`) | Endpoint HTTP: đọc request, kiểm tra quyền, gọi logic, trả response |
-| `models.py` | Bảng SQLAlchemy của feature |
-| `schemas.py` | Kiểu dữ liệu vào/ra (Pydantic) |
-| các file khác | Logic riêng của feature (vd. `access.py`, `scoring.py`) |
-| `tests/` | Test của feature |
 
 | Feature | Nội dung |
 |---|---|
-| `auth` | Đăng nhập, token, phiên đăng nhập, xác minh email, `deps.py` (`get_current_user`, `require_role`) |
+| `auth` | Đăng nhập, token, phiên đăng nhập, xác minh email, extractor quyền (`CurrentUser`, `Teacher`, `Admin`, `Staff`) |
 | `accounts` | Người dùng, hồ sơ, quản lý tài khoản |
-| `admin` | Trung tâm quản trị, chính sách, xác nhận thao tác nguy hiểm, thông báo, audit log |
-| `courses` | Khóa học (`subjects_router`), chủ đề, bài học (`lessons_router`), mật khẩu khóa học (`access.py`) |
-| `quizzes` | Đề thi, ngân hàng câu hỏi (`questions_router`), chấm điểm (`scoring.py`), dạng hiển thị cho học viên (`student_view.py`) |
-| `teaching` | Môn được giao cho giáo viên, lớp học, đề giao cho lớp; `access.py` là nơi duy nhất quyết định giáo viên được quản lý gì |
+| `admin` | Trung tâm quản trị, chính sách, xác nhận thao tác nguy hiểm, thông báo, báo lỗi người dùng, audit log |
+| `courses` | Khóa học, chủ đề, bài học, mật khẩu khóa học |
+| `quizzes` | Đề thi, ngân hàng câu hỏi, chấm điểm, chế độ làm lại câu hay sai |
+| `teaching` | Môn được giao cho giáo viên, lớp học, đề giao cho lớp; `access.rs` quyết định phạm vi quản lý của giáo viên |
 | `attempts` | Làm bài, lưu đáp án, nộp bài, kết quả |
-| `ai` | Giải thích bằng AI, trợ giảng phòng lab mạng |
+| `ai` | Giải thích bằng AI, trợ giảng chat đa phương tiện |
 | `stats` | Số liệu dashboard |
 | `backups` | Sao lưu / khôi phục dữ liệu |
-| `media` | Tải ảnh câu hỏi |
+| `media` | Tải và ký URL ảnh câu hỏi |
 | `presence` | Ai đang online |
-| `switches` | Bật tắt từng chức năng của học viên; thêm chức năng mới thì khai báo ở đây, `switches.rs` và `shared/stores/featureStore.ts` |
+| `switches` | Bật tắt từng chức năng của học viên; thêm chức năng mới thì khai báo ở `switches.rs` và `frontend/src/shared/stores/featureStore.ts` |
 | `integrations` | Cấu hình AI / SMTP |
-
-Test liên quan nhiều feature cùng lúc (phân quyền, ranh giới bảo mật) nằm ở
-`backend/tests/`.
-
-### Quy tắc
-
-- `core/` không import từ `features/`. Feature được phép import `core/` và
-  import `models`/`schemas` của feature khác khi thật sự cần (vd. `quizzes`
-  dùng `Subject` của `courses`).
-- Ba vai trò không chồng nhau. `ADMIN` lo tài khoản, hệ thống và danh mục môn (tạo môn,
-  giao môn). `TEACHER` lo nội dung môn, lớp, đề và đáp án của môn được giao. `STUDENT`
-  học và làm bài. `require_role(...)` chỉ nhận đúng vai trò được ghi, không tự cho `ADMIN` qua.
-- Quyền của giáo viên: `require_role(TEACHER)` là chưa đủ, endpoint còn phải gọi hàm trong
-  `features/teaching/access.py` (`ensure_manages_quiz`, `ensure_manages_subject`,
-  `can_review_attempt`...) để giới hạn theo môn và lớp. Lớp mất giáo viên thì các giáo viên
-  còn lại của môn thấy và nhận được.
-- Thêm bảng mới: khai báo trong `features/<tên>/models.py`, thêm import vào
-  `app/db_models.py` và (nếu cần) vào `OPTIONAL_LEGACY_TABLES` của
-  `features/backups/router.py` để backup cũ vẫn khôi phục được.
-- Thêm router mới: thêm vào danh sách `FEATURE_ROUTERS` trong `main.py`.
-- Script đặt trong `app/scripts/`, chạy bằng
-  `python -m app.scripts.<tên>`; script phải `from app import db_models`.
-- Không đổi đường dẫn `app.main:app` và `app.seed`: server và CI dùng chúng.
-
-### Chạy test
-
-```bash
-cd backend
-SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" python -m pytest -q
-```
-
-Các test end-to-end (phân quyền giáo viên, khóa học, chấm bài hết giờ) cần một
-PostgreSQL dùng tạm, nếu không sẽ bị bỏ qua:
-`TEST_POSTGRES_URL=<url> DATABASE_URL=<url> python -m pytest`.
-
-## Backend Rust (`server/`)
-
-Backend mặc định trên Docker Compose và VPS dùng Rust (axum, SQLx, PostgreSQL).
-GitHub Actions biên dịch `quiz-server` và đóng gói bằng `backend/Dockerfile`.
-Chạy local bằng `server/Dockerfile`. Cả hai tự áp dụng migration khi khởi động.
-
-```
-server/
-  migrations/        Cấu trúc cơ sở dữ liệu; chạy tự động khi khởi động, chỉ thêm file mới, không sửa file cũ
-  crates/
-    domain/          Nghiệp vụ thuần: chấm điểm, đáp án, lịch thi, bài tập lớp. Không HTTP, không SQL
-    platform/        Hạ tầng dùng chung: cấu hình, CSDL, lỗi, đọc request, mật khẩu/token, email, AI
-    server/          Ứng dụng HTTP
-      src/lib.rs       Ghép router, middleware và tiến trình nền
-      src/http.rs      Giới hạn kích thước, header bảo mật, CORS
-      src/features/    Một thư mục cho mỗi chức năng, cùng tên với bản Python
-```
+| `tools` | API kết nối dịch vụ TTDPT (`ttdpt`) và đề xuất bổ sung đáp án |
 
 Phụ thuộc chỉ đi một chiều: `server` → `platform` → `domain`.
 
 ### Quy tắc
 
-- Mỗi feature có hàm `routes()`; thêm feature thì khai báo trong `features/mod.rs`.
-- Luật tính toán đặt ở `domain` kèm test; handler chỉ đọc request, kiểm tra quyền, gọi SQL.
-- Người dùng lấy qua `CurrentUser`, `Teacher`, `Admin`, hoặc `Staff` (thứ hiếm hoi cả hai cùng
-  dùng, như tải ảnh) trong tham số của handler. Endpoint cho `Teacher` phải lọc thêm bằng
-  `features/teaching/access.rs`.
-- Kiểu dữ liệu vào khai báo bằng `Payload`; sai thì tự trả lỗi 422 giống Pydantic.
-- Thay đổi bảng: thêm file `migrations/000N_<tên>.sql`. Sao lưu tự nhận bảng mới;
-  bảng không còn dùng thì ghi vào `backups/catalog.rs`.
-- API TTDPT trong `features/tools` kết nối với dịch vụ riêng `ttdpt`. Chức năng tự
-  kiểm chứng trong Bổ sung đáp án và trang `/docs` vẫn chỉ có ở bản Python.
+- `platform` và `domain` không phụ thuộc vào `server`. Luật tính toán đặt ở `domain` kèm test; handler trong `server` chỉ đọc request, kiểm tra quyền, gọi SQL.
+- Ba vai trò tách biệt: `ADMIN` lo tài khoản, hệ thống, danh mục môn và kiểm tra chỉ-đọc trang lỗi; `TEACHER` lo nội dung môn, lớp, đề và đáp án của môn được giao; `STUDENT` học và làm bài.
+- Mỗi feature có hàm `routes()`; thêm feature thì khai báo trong `crates/server/src/features/mod.rs`.
+- Người dùng lấy qua `CurrentUser`, `Teacher`, `Admin`, hoặc `Staff` trong tham số của handler. Endpoint cho `Teacher` phải lọc thêm bằng `features/teaching/access.rs`.
+- Kiểu dữ liệu vào khai báo bằng `Payload`; sai thì tự trả lỗi 422.
+- Thay đổi bảng: thêm file `backend/migrations/000N_<tên>.sql`. Sao lưu tự nhận bảng mới; bảng không còn dùng thì ghi vào `backups/catalog.rs`.
+- `backend/Cargo.toml` khai báo `exclude = ["tools/ttdpt-auto"]` để dịch vụ TTDPT giữ Cargo workspace riêng.
 
 ### Chạy và kiểm tra
 
 ```bash
-cd server
-cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cd backend
+cargo fmt --check && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked
 # Chạy API ở http://localhost:8001
-docker compose up -d --build server
+docker compose up -d --build backend
 ```
 
-Khi đặt sau reverse proxy: `TRUST_PROXY=true` và `ROOT_PATH=/quiz` (thay cho
-`--proxy-headers` và `--root-path` của uvicorn). `LISTEN` mặc định `0.0.0.0:8000`,
+Khi đặt sau reverse proxy: `TRUST_PROXY=true` và `ROOT_PATH=/quiz`. `LISTEN` mặc định `0.0.0.0:8000`,
 `RUST_LOG` chỉnh mức log.
 
 ## Frontend (`frontend/src/`)

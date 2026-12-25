@@ -1,0 +1,49 @@
+Using 672 out of 29688 bytes
+!
+version 12.2
+service timestamps debug uptime
+service timestamps log uptime
+{0}
+!
+hostname {1}
+!
+{2}
+{3}
+{22}{24}{25}
+{4}
+{5}
+!
+!{23}
+interface FastEthernet0/0
+{6}
+!
+interface Serial0/0
+{7}
+!
+interface FastEthernet0/1
+{8}
+!
+interface Serial0/1
+{9}
+!
+{10}
+!
+{11}
+{12}ip classless
+{13}ip http server
+{14}
+{15}
+!
+!
+{16}
+{17}
+{18}
+!
+line con 0
+{19}
+line aux 0
+{20}
+line vty 0 4
+{21}
+!
+end

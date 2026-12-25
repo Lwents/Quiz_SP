@@ -1,0 +1,63 @@
+!1st level
+?:1
+disconnect,disconnec,disconne,disconn,discon,disco,disc:1
+e:1
+enable,enabl,enab,ena,en:1
+exit,exi,ex:1
+ping,pin,pi,p:1
+show,sho,sh:1
+telnet,telne,teln,tel:1
+
+!2nd level
+arp:2,3
+cdp,cd:2
+history,histor,histo,hist,his,hi,h:2
+hosts,host,hos,ho:2
+ip:2
+sessions,session,sessio,sessi,sess,ses,se:2
+terminal,termina,termin,termi,term,ter:2
+users,user,use,us,u:2
+version,versio,versi,vers,ver,ve:2
+vlan,vla,vl:2
+
+!3rd level
+entry,entr,ent,en,e:3
+neighbors,neighbor,neighbo,neighb,neigh,neig,nei,ne,n:3
+traffic,traffi,traff,traf,tra,tr,t:3
+
+!4th level
+*:4
+detail,detai,deta,det,de,d:4
+
+
+!SUPPORTED COMMANDS
+!1st level
+disconnect?,disconnec?,disconne?,disconn?,discon?,disco?,disc?:1
+e?:1
+enable?,enabl?,enab?,ena?,en?:1
+exit?,exi?,ex?:1
+ping?,pin?,pi?,p?:1
+show?,sho?,sh?:1
+telnet?,telne?,teln?,tel?:1
+
+!2nd level
+arp?:2,3
+cdp?,cd?:2
+history?,histor?,histo?,hist?,his?,hi?,h?:2
+hosts?,host?,hos?,ho?:2
+ip?:2
+sessions?,session?,sessio?,sessi?,sess?,ses?,se?:2
+terminal?,termina?,termin?,termi?,term?,ter?:2
+users?,user?,use?,us?,u?:2
+version?,versio?,versi?,vers?,ver?,ve?:2
+vlan?,vla?,vl?:2
+
+!3rd level
+entry?,entr?,ent?,en?,e?:3
+neighbors?,neighbor?,neighbo?,neighb?,neigh?,neig?,nei?,ne?,n?:3
+traffic?,traffi?,traff?,traf?,tra?,tr?,t?:3
+
+!4th level
+*?:4
+detail?,detai?,deta?,det?,de?,d?:4
+

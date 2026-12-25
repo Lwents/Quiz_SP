@@ -13,6 +13,7 @@ import { navItems, studentTabs } from './navItems';
 import { StudentTabBar } from './StudentTabBar';
 import {
   BookOpen,
+  BookmarkCheck,
   Flag,
   LogOut,
   UserRound,
@@ -177,6 +178,7 @@ export const Navbar: React.FC<{ prepareTab: (path: string) => void }> = ({ prepa
                   <div className="border-b border-slate-100 px-3 py-2 text-sm"><p className="font-semibold truncate">{user.full_name}</p><p className="truncate text-xs text-slate-500">{user.email}</p></div>
                   <Link to="/profile" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/profile'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><UserRound className="h-4 w-4" />Hồ sơ & cài đặt</Link>
                   {user.role === 'STUDENT' && <Link to="/dashboard" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/dashboard'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><BarChart3 className="h-4 w-4" />Lịch sử làm bài</Link>}
+                  {user.role === 'STUDENT' && <Link to="/review-bank" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/review-bank'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><BookmarkCheck className="h-4 w-4" />Ôn câu sai &amp; đã ghim</Link>}
                   {isAdmin && <Link to="/tools/ttdpt" onClick={(event) => { setMenu(null); handleGuardedNav(event, '/tools/ttdpt'); }} className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><Wrench className="h-4 w-4" />Công cụ TTDPT</Link>}
                   <button type="button" onClick={() => { setMenu(null); useIssueReportStore.getState().openReport(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-sm text-slate-700 hover:bg-slate-50"><Flag className="h-4 w-4" />Báo lỗi / Góp ý</button>
                   <button type="button" onClick={() => { setMenu(null); setShowLogoutConfirm(true); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-3 text-sm text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Đăng xuất</button>

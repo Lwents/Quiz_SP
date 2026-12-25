@@ -1,0 +1,8 @@
+LMI Statistics for interface Serial0/{0} (Frame Relay {1}) LMI TYPE = {2}
+  Invalid Unnumbered info 0             Invalid Prot Disc 0
+  Invalid dummy Call Ref 0              Invalid Msg Type 0
+  Invalid Status Message 0              Invalid Lock Shift 0
+  Invalid Information ID 0              Invalid Report IE Len 0
+  Invalid Report Request 0              Invalid Keep IE Len 0
+  Num Status Enq. Rcvd 1748             Num Status msgs Sent 1748
+  Num Update Status Sent 0              Num St Enq. Timeouts 0

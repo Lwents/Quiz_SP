@@ -1,4 +1,4 @@
-﻿# AI Agent Instructions & Security Policy for Quiz_SP
+# AI Agent Instructions & Security Policy for Quiz_SP
 
 ## 🔒 Mandatory Security Rules (CRITICAL)
 
@@ -6,7 +6,7 @@ All AI agents (Antigravity, Gemini, Copilot, Claude, Cursor, etc.) working on th
 
 ### 1. Zero-Secret Policy in Codebase
 - **NEVER** hardcode real API keys (e.g. `sk-...`, `AI_API_KEY`), tokens, JWT secrets, passwords, or external proxy/server IP addresses (`http://<ip>:<port>`) into any tracked source code file.
-- Default settings in `backend/app/core/config.py`, `docker-compose.yml`, and `frontend/` MUST always use safe local dummy defaults (e.g. `http://localhost:8000/v1`, `""`, `change-this-...`).
+- Default settings in `backend/crates/platform/src/config.rs`, `docker-compose.yml`, and `frontend/` MUST always use safe local dummy defaults (e.g. `http://localhost:8000/v1`, `""`, `change-this-...`).
 - All real credentials MUST be loaded strictly via environment variables from `.env` or `backend/.env`.
 
 ### 2. Pre-Commit / Pre-Push Audit Checklist

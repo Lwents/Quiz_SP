@@ -1,0 +1,13 @@
+!1st level
+?:1
+exit,exi,ex,e:1
+v:1
+vlan,vla,vl:1
+
+
+!SUPPORTED COMMANDS
+!1st level
+exit?,exi?,ex?,e?:1
+v?:1
+vlan?,vla?,vl?:1
+

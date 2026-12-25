@@ -1,0 +1,11 @@
+[package]
+name = "lw-net-assessment"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+lw-contracts = { workspace = true }
+
+[dev-dependencies]
+lw-core = { workspace = true }

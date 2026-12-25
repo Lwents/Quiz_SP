@@ -19,7 +19,7 @@ export interface ConfirmQuizInfo {
 interface ConfirmStartQuizModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => Promise<void> | void;
   /** Only offered for a quiz that is already under way: drop the old attempt and start over. */
   onRestart?: () => Promise<void> | void;
   quiz: ConfirmQuizInfo | null;
@@ -34,16 +34,26 @@ export const ConfirmStartQuizModal: React.FC<ConfirmStartQuizModalProps> = ({
 }) => {
   const [askRestart, setAskRestart] = useState(false);
   const [restarting, setRestarting] = useState(false);
-  useEffect(() => { if (!isOpen) setAskRestart(false); }, [isOpen]);
+  const [starting, setStarting] = useState(false);
+  useEffect(() => {
+    if (!isOpen) {
+      setAskRestart(false);
+      setStarting(false);
+      setRestarting(false);
+    } else {
+      void import('../pages/QuizPlayerPage').catch(() => {});
+    }
+  }, [isOpen]);
   if (!isOpen || !quiz) return null;
 
   const duration = quiz.duration_minutes || 0;
   const passScore = quiz.pass_score ?? 5.0;
 
   return (
-    <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150" aria-hidden="true" />
       <div
-        className="bg-white rounded-3xl shadow-2xl max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto w-full border border-slate-100 animate-in zoom-in-95 duration-150 relative"
+        className="bg-white rounded-3xl shadow-2xl max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto w-full border border-slate-100 animate-in zoom-in-95 duration-150 relative will-change-transform"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -132,22 +142,36 @@ export const ConfirmStartQuizModal: React.FC<ConfirmStartQuizModalProps> = ({
         <div className="p-5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
           <button
             type="button"
+            disabled={starting || restarting}
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold text-xs sm:text-sm transition cursor-pointer"
+            className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold text-xs sm:text-sm transition disabled:opacity-50 cursor-pointer"
           >
             Hủy bỏ
           </button>
 
           <button
             type="button"
-            onClick={onConfirm}
-            className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white shadow-md transition flex items-center gap-2 cursor-pointer ${
+            disabled={starting || restarting}
+            onClick={async () => {
+              setStarting(true);
+              try {
+                await onConfirm();
+              } finally {
+                setStarting(false);
+              }
+            }}
+            className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white shadow-md transition flex items-center gap-2 disabled:opacity-75 cursor-pointer ${
               quiz.isInProgress
                 ? 'bg-amber-600 hover:bg-amber-700 shadow-amber-500/20'
                 : 'bg-(--subject) hover:bg-(--subject-dark)'
             }`}
           >
-            {quiz.isInProgress ? (
+            {starting ? (
+              <>
+                <span className="size-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                <span>Đang mở bài...</span>
+              </>
+            ) : quiz.isInProgress ? (
               <>
                 <Play className="w-4 h-4 fill-white" />
                 <span>Tiếp tục làm bài thi</span>

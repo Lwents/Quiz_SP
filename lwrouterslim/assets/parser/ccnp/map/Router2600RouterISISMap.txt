@@ -1,0 +1,154 @@
+!1st level
+K:?
+Router configuration commands:
+  area-password          Configure the authentication password for an area
+  default                Set a command to its defaults
+  default-information    Control distribution of default information
+  distance               Define an administrative distance
+  distribute-list        Filter networks in routing updates
+  domain-password        Set the authentication password for a routing domain
+  exit                   Exit from routing protocol configuration mode
+  help                   Description of the interactive help system
+  ignore-lsp-errors      Ignore LSPs with bad checksums
+  is-type                IS Level for this routing process (OSI only)
+  log-adjacency-changes  Log changes in adjacency state
+  lsp-gen-interval       Minimum interval between SPF calculations
+  lsp-mtu                Set maximum LSP size
+  lsp-refresh-interval   Set LSP refresh interval
+  max-area-addresses     Allow configuration of more manual area addresses
+  max-lsp-lifetime       Set maximum LSP lifetime
+  maximum-paths          Forward packets over multiple paths
+  net                    A Network Entity Title for this process (OSI only)
+  no                     Negate a command or set its defaults
+  passive-interface      Suppress routing updates on an interface
+  redistribute           Redistribute information from another routing protocol
+  set-overload-bit       Signal other routers not to use us in SPF
+  spf-interval           Minimum interval between SPF calculations
+  summary-address        Configure IP address summaries
+  update-queue-depth     Set Update process queue depth
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:is-type
+  level-1       Act as a station router only
+  level-1-2     Act as both a station router and an area router
+  level-2-only  Act as an area router only
+
+K:n
+ambiguous
+
+K:net
+  XX.XXXX. ... .XXX.XX  Network entity title (NET)
+
+K:no
+  area-password          Configure the authentication password for an area
+  default-information    Control distribution of default information
+  distance               Define an administrative distance
+  distribute-list        Filter networks in routing updates
+  domain-password        Set the authentication password for a routing domain
+  ignore-lsp-errors      Ignore LSPs with bad checksums
+  is-type                IS Level for this routing process (OSI only)
+  log-adjacency-changes  Log changes in adjacency state
+  lsp-gen-interval       Minimum interval between SPF calculations
+  lsp-mtu                Set maximum LSP size
+  lsp-refresh-interval   Set LSP refresh interval
+  max-area-addresses     Allow configuration of more manual area addresses
+  max-lsp-lifetime       Set maximum LSP lifetime
+  maximum-paths          Forward packets over multiple paths
+  net                    A Network Entity Title for this process (OSI only)
+  passive-interface      Suppress routing updates on an interface
+  redistribute           Redistribute information from another routing protocol
+  set-overload-bit       Signal other routers not to use us in SPF
+  spf-interval           Minimum interval between SPF calculations
+  summary-address        Configure IP address summaries
+  update-queue-depth     Set Update process queue depth
+
+
+!2nd level
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:is-type:level-1$com.routersim.commands.IsTypeCommand
+  <cr>
+
+K:is-type:level-1-2$com.routersim.commands.IsTypeCommand
+  <cr>
+
+K:is-type:level-2-only$com.routersim.commands.IsTypeCommand
+  <cr>
+
+K:net:net$com.routersim.commands.NetCommand
+  <cr>
+
+K:net:net?
+XX.XXXX. ... .XXX.XX
+
+K:no:is-type$com.routersim.commands.IsTypeCommand
+  <cr>
+
+K:no:net
+  XX.XXXX. ... .XXX.XX  Network entity title (NET)
+
+K:router:rip$com.routersim.commands.RouterCommand
+
+!3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:line:aux:0$com.routersim.commands.LineCommand
+K:line:console:0$com.routersim.commands.LineCommand
+
+K:no:net:net$com.routersim.commands.NetCommand
+  <cr>
+
+K:no:net:net?
+XX.XXXX. ... .XXX.XX
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+K:router:bgp:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:ip:dhcp:pool:variable$com.routersim.commands.IpDhcpPoolCommand
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+!supported commands
+K:n?
+net  no
+
+!5th level
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+
+!END of the file
+EOF
+

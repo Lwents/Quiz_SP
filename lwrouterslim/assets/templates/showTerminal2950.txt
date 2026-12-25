@@ -1,0 +1,28 @@
+Line 0, Location: "", Type: ""
+Length: 24 lines, Width: 80 columns
+Baud rate (TX/RX) is 9600/9600, no parity, 2 stopbits, 8 databits
+Status: PSI Enabled, Ready, Active, Automore On, 0x40000
+Capabilities: none
+Modem state: Ready
+Special Chars: Escape  Hold  Stop  Start  Disconnect  Activation
+                ^^x    none   -     -       none
+Timeouts:      Idle EXEC    Idle Session   Modem Answer  Session   Dispatch
+               00:10:00        never                        none     not set
+                            Idle Session Disconnect Warning
+                              never
+                            Login-sequence User Response
+                             00:00:30
+                            Autoselect Initial Wait
+                              not set
+Modem type is unknown.
+Session limit is not set.
+Time since activation: 00:00:05
+Editing is {0}.
+History is enabled, history size is {1}.
+DNS resolution in show commands is enabled
+Full user help is disabled
+Allowed input transports are none.
+Allowed output transports are telnet.
+Preferred transport is telnet.
+No output characters are padded
+No special data dispatching characters

@@ -1,0 +1,302 @@
+!1st level
+K:?
+Standard Access List configuration commands:
+  default  Set a command to its defaults
+  deny     Specify packets to reject
+  exit     Exit from access-list configuration mode
+  no       Negate a command or set its defaults
+  permit   Specify packets to forward
+  remark   Access list entry comment
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:deny
+  Hostname or A.B.C.D  Address to match
+  any                  Any source host
+  host                 A single host address
+
+K:no
+  deny    Specify packets to reject
+  permit  Specify packets to forward
+
+K:permit
+  Hostname or A.B.C.D  Address to match
+  any                  Any source host
+  host                 A single host address
+
+!2nd level
+K:deny:any$com.routersim.commands.DenyCommand
+  log  Log matches against this entry
+  <cr>
+
+K:deny:any?
+Hostname or A.B.C.D  any
+
+K:deny:host
+  Hostname or A.B.C.D  Host address
+
+K:deny:host?
+Hostname or A.B.C.D  host
+
+K:deny:ipa$com.routersim.commands.DenyCommand
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:deny:ipa?
+Hostname or A.B.C.D
+
+K:deny:var$com.routersim.commands.DenyCommand
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:deny:var?
+Hostname or A.B.C.D
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:no:deny
+  Hostname or A.B.C.D  Address to match
+  any                  Any source host
+  host                 A single host address
+
+K:no:permit
+  Hostname or A.B.C.D  Address to match
+  any                  Any source host
+  host                 A single host address
+
+K:permit:any$com.routersim.commands.PermitCommand
+  log  Log matches against this entry
+  <cr>
+
+K:permit:any?
+Hostname or A.B.C.D  any
+
+K:permit:host
+  Hostname or A.B.C.D  Host address
+
+K:permit:host?
+Hostname or A.B.C.D  host
+
+K:permit:ipa$com.routersim.commands.PermitCommand
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:permit:ipa?
+Hostname or A.B.C.D
+
+K:permit:var$com.routersim.commands.PermitCommand
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:permit:var?
+Hostname or A.B.C.D
+
+K:router:rip$com.routersim.commands.RouterCommand
+
+!3rd level
+K:deny:host:ipa$com.routersim.commands.DenyCommand
+  log      Log matches against this entry
+  <cr>
+
+K:deny:host:ipa?
+Hostname or A.B.C.D
+
+K:deny:host:var$com.routersim.commands.DenyCommand
+  log      Log matches against this entry
+  <cr>
+
+K:deny:host:var?
+Hostname or A.B.C.D
+
+K:deny:ipa:ipa$com.routersim.commands.DenyCommand
+  log      Log matches against this entry
+  <cr>
+
+K:deny:ipa:ipa?
+A.B.C.D
+
+K:deny:var:ipa$com.routersim.commands.DenyCommand
+  log      Log matches against this entry
+  <cr>
+
+K:deny:var:ipa?
+A.B.C.D
+
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:line:aux:0$com.routersim.commands.LineCommand
+K:line:console:0$com.routersim.commands.LineCommand
+K:no:router:rip$com.routersim.commands.RouterCommand
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+
+K:no:deny:any$com.routersim.commands.DenyCommand
+  log  Log matches against this entry
+  <cr>
+
+K:no:deny:any?
+Hostname or A.B.C.D  any
+
+K:no:deny:host
+  Hostname or A.B.C.D  Host address
+
+K:no:deny:host?
+Hostname or A.B.C.D  host
+
+K:no:deny:ipa$com.routersim.commands.DenyCommand
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:no:deny:ipa?
+Hostname or A.B.C.D
+
+K:no:deny:var$com.routersim.commands.DenyCommand
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:no:deny:var?
+Hostname or A.B.C.D
+
+
+K:no:permit:any$com.routersim.commands.PermitCommand
+  log  Log matches against this entry
+  <cr>
+
+K:no:permit:any?
+Hostname or A.B.C.D  any
+
+K:no:permit:host
+  Hostname or A.B.C.D  Host address
+
+K:no:permit:host?
+Hostname or A.B.C.D  host
+
+K:no:permit:ipa$com.routersim.commands.PermitCommand
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:no:permit:ipa?
+Hostname or A.B.C.D
+
+K:no:permit:var$com.routersim.commands.PermitCommand
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:no:permit:var?
+Hostname or A.B.C.D
+
+K:permit:host:ipa$com.routersim.commands.PermitCommand
+  log      Log matches against this entry
+  <cr>
+
+K:permit:host:ipa?
+Hostname or A.B.C.D
+
+K:permit:host:var$com.routersim.commands.PermitCommand
+  log      Log matches against this entry
+  <cr>
+
+K:permit:host:var?
+Hostname or A.B.C.D
+
+K:permit:ipa:ipa$com.routersim.commands.PermitCommand
+  log      Log matches against this entry
+  <cr>
+
+K:permit:ipa:ipa?
+A.B.C.D
+
+K:permit:var:ipa$com.routersim.commands.PermitCommand
+  log      Log matches against this entry
+  <cr>
+
+K:permit:var:ipa?
+A.B.C.D
+
+!4th level
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+K:no:deny:host:ipa$com.routersim.commands.DenyCommand
+  log      Log matches against this entry
+  <cr>
+
+K:no:deny:host:ipa?
+Hostname or A.B.C.D
+
+K:no:deny:host:var$com.routersim.commands.DenyCommand
+  log      Log matches against this entry
+  <cr>
+
+K:no:deny:host:var?
+Hostname or A.B.C.D
+
+K:no:deny:ipa:ipa$com.routersim.commands.DenyCommand
+  log      Log matches against this entry
+  <cr>
+
+K:no:deny:ipa:ipa?
+A.B.C.D
+
+K:no:permit:host:ipa$com.routersim.commands.PermitCommand
+  log      Log matches against this entry
+  <cr>
+
+K:no:permit:host:ipa?
+Hostname or A.B.C.D
+
+K:no:permit:host:var$com.routersim.commands.PermitCommand
+  log      Log matches against this entry
+  <cr>
+
+K:no:permit:host:var?
+Hostname or A.B.C.D
+
+K:no:permit:ipa:ipa$com.routersim.commands.PermitCommand
+  log      Log matches against this entry
+  <cr>
+
+K:no:permit:ipa:ipa?
+A.B.C.D
+
+! 5th level
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+!END of the file
+EOF

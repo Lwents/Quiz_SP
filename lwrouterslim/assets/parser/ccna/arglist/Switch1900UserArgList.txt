@@ -1,0 +1,42 @@
+!1st level
+?:1
+e:1
+enable,enabl,enab,ena,en:1
+exit,exi,ex:1
+ping,pin,pi,p:1
+show,sho,sh:1
+terminal,termina,termin,termi,term,ter,te:1,2
+
+!2nd level
+cdp,cd:2
+history,histor,histo,hist,his,hi,h:2
+ip:2
+version,versio,versi,vers,ver,ve,v:2
+
+!3rd level
+neighbors,neighbor,neighbo,neighb,neigh,neig,nei,ne,n:3
+
+!4th level
+detail,detai,deta,det,de,d:4
+
+!SUPPORTED COMMANDS
+!1st level
+e?:1
+enable?,enabl?,enab?,ena?,en?:1
+exit?,exi?,ex?:1
+ping?,pin?,pi?,p?:1
+show?,sho?,sh?:1
+terminal?,termina?,termin?,termi?,term?,ter?,te?:1,2
+
+!2nd level
+cdp?,cd?:2
+history?,histor?,histo?,hist?,his?,hi?,h?:2
+ip?:2
+version?,versio?,versi?,vers?,ver?,ve?,v?:2
+
+!3rd level
+neighbors?,neighbor?,neighbo?,neighb?,neigh?,neig?,nei?,ne?,n?:3
+
+!4th level
+detail?,detai?,deta?,det?,de?,d?:4
+

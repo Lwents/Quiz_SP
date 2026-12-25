@@ -1,0 +1,25 @@
+ Routing Process "ospf {0}" with ID {1}
+ Supports only single TOS(TOS0) routes
+ Supports opaque LSA{9}
+ SPF schedule delay 5 secs, Hold time between two SPFs 10 secs
+ Minimum LSA interval 5 secs. Minimum LSA arrival 1 secs
+ LSA group pacing timer 240 secs
+ Interface flood pacing timer 33 msecs
+ Retransmission pacing timer 66 msecs
+ Number of external LSA 0. Checksum Sum 0x000000
+ Number of opaque AS LSA 0. Checksum Sum 0x000000
+ Number of DCbitless external and opaque AS LSA 0
+ Number of DoNotAge external and opaque AS LSA 0
+ Number of areas in this router is {2}. {3} normal {4} stub {5} nssa
+ External flood list length 0
+    Area {6}
+        Number of interfaces in this area is {7}{10}
+        Area has no authentication
+        SPF algorithm executed 5 times
+        Area ranges are
+        Number of LSA {8}. Checksum Sum 0x00F725
+        Number of opaque link LSA 0. Checksum Sum 0x000000
+        Number of DCbitless LSA 0
+        Number of indication LSA 0
+        Number of DoNotAge LSA 0
+        Flood list length 0

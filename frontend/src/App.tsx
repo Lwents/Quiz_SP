@@ -128,6 +128,8 @@ const VerifyEmailPage = loadPage(() => import('./features/auth/pages/VerifyEmail
 const ExamSchedulePage = loadPage(() => import('./features/exam-schedule/pages/ExamSchedulePage').then((m) => ({ default: m.ExamSchedulePage })));
 const QuizListPage = loadPage(() => import('./features/quizzes/pages/QuizListPage').then((m) => ({ default: m.QuizListPage })));
 const QuizPlayerPage = loadPage(() => import('./features/quizzes/pages/QuizPlayerPage').then((m) => ({ default: m.QuizPlayerPage })));
+const ReviewBankPage = loadPage(() => import('./features/quizzes/pages/ReviewBankPage').then((m) => ({ default: m.ReviewBankPage })));
+const WrongQuestionsPage = loadPage(() => import('./features/quizzes/pages/WrongQuestionsPage').then((m) => ({ default: m.WrongQuestionsPage })));
 const ResultPage = loadPage(() => import('./features/quizzes/pages/ResultPage').then((m) => ({ default: m.ResultPage })));
 const DashboardPage = loadPage(() => import('./features/dashboard/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const ProfilePage = loadPage(() => import('./features/accounts/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
@@ -177,6 +179,8 @@ const PageTitleHandler: React.FC = () => {
       document.title = 'Khóa học môn học | Lwent';
     } else if (path.includes('/preview')) {
       document.title = 'Xem trước đề thi | Lwent';
+    } else if (path.startsWith('/review-bank') || path.startsWith('/practice/wrong/')) {
+      document.title = 'Ôn câu sai & đã ghim | Lwent';
     } else if (path.startsWith('/practice/')) {
       document.title = 'Làm bài thi | Lwent';
     } else if (path.startsWith('/practice')) {
@@ -224,7 +228,7 @@ const RequireLogin: React.FC = () => {
   return <Outlet />;
 };
 
-// Giáo viên xem trước đề thay vì làm bài thật
+// Giáo viên và quản trị viên xem trước đề thay vì tạo lượt làm bài thật
 const StudentPracticeGuard: React.FC = () => {
   const { user, initialized } = useAuthStore();
   const location = useLocation();
@@ -233,12 +237,12 @@ const StudentPracticeGuard: React.FC = () => {
     return <div className="py-12 text-center text-slate-500">Đang tải...</div>;
   }
 
-  if (user?.role === 'TEACHER') {
+  if (user?.role === 'TEACHER' || user?.role === 'ADMIN') {
     const match = location.pathname.match(/^\/practice\/([^/]+)$/);
     if (match && match[1]) {
-      return <Navigate to={`/teacher/quizzes/${match[1]}/preview`} replace />;
+      return <Navigate to={`/teacher/quizzes/${match[1]}/preview${location.search}`} replace />;
     }
-    return <Navigate to="/teacher" replace />;
+    return <Navigate to={user.role === 'ADMIN' ? '/admin/analytics?tab=issues' : '/teacher'} replace />;
   }
 
   return <Outlet />;
@@ -320,7 +324,10 @@ function prepareTab(path: string) {
 const AppFrame: React.FC = () => {
   const { pathname } = useLocation();
   const isNetworkLab = pathname.startsWith('/network-lab');
-  const isQuiz = !!useMatch('/practice/:quizId');
+  const matchQuiz = useMatch('/practice/:quizId');
+  const matchWrongPractice = useMatch('/practice/wrong/:subjectId');
+  const matchReviewSession = useMatch('/review-bank/:subjectId');
+  const isQuiz = Boolean(matchQuiz || matchWrongPractice || matchReviewSession);
   const hasTabBar = useAuthStore((state) => state.user?.role === 'STUDENT') && !isQuiz;
   const isLogin = pathname === '/login' || pathname === '/login/' || pathname === '/register' || pathname === '/register/' || pathname.startsWith('/verify-email');
   return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
@@ -392,13 +399,16 @@ export const App: React.FC = () => {
                 <Route path="/tools" element={<ToolsPage />} />
                 <Route path="/tools/ttdpt" element={<TtdptToolsPage />} />
               </Route>
-              {/* Learning pages: administrators run the system and have no part in the courses. */}
-              <Route element={<RoleRoute allowedRoles={['STUDENT', 'TEACHER']} roleLabel="học viên và giáo viên" />}>
+              {/* Learning pages: students & teachers use them daily; administrators can also inspect them when verifying issue reports. */}
+              <Route element={<RoleRoute allowedRoles={['STUDENT', 'TEACHER', 'ADMIN']} roleLabel="học viên, giáo viên và quản trị viên" />}>
                 <Route path="/courses" element={<CourseListPage />} />
                 <Route path="/courses/:subjectId" element={<CourseDetailPage />} />
                 <Route path="/courses/:subjectId/lessons/:lessonId" element={<LessonPlayerPage />} />
                 <Route element={<StudentPracticeGuard />}>
                   <Route path="/practice" element={<QuizListPage />} />
+                  <Route path="/review-bank" element={<ReviewBankPage />} />
+                  <Route path="/review-bank/:subjectId" element={<WrongQuestionsPage />} />
+                  <Route path="/practice/wrong/:subjectId" element={<WrongQuestionsPage />} />
                   <Route path="/practice/:quizId" element={<QuizPlayerPage />} />
                 </Route>
                 <Route path="/answers/:quizId" element={<QuizAnswersPage />} />
@@ -415,6 +425,9 @@ export const App: React.FC = () => {
                 <Route path="/dashboard" element={<DashboardPage />} />
               </Route>
             </Route>
+            <Route element={<RoleRoute allowedRoles={['TEACHER', 'ADMIN']} roleLabel="giáo viên và quản trị viên" />}>
+              <Route path="/teacher/quizzes/:quizId/preview" element={<QuizPreviewPage />} />
+            </Route>
             <Route element={<RoleRoute allowedRoles={['TEACHER']} roleLabel="giáo viên" />}>
               <Route path="/teacher" element={<TeacherDashboardPage />} />
               <Route path="/teacher/subjects" element={<SubjectManagementPage />} />
@@ -423,7 +436,6 @@ export const App: React.FC = () => {
               <Route path="/teacher/answer-access" element={<AnswerAccessPage />} />
               <Route path="/teacher/quizzes/new" element={<QuizEditorPage />} />
               <Route path="/teacher/quizzes/:id/edit" element={<QuizEditorPage />} />
-              <Route path="/teacher/quizzes/:quizId/preview" element={<QuizPreviewPage />} />
               <Route path="/teacher/answer-suggestions" element={<SuggestionReviewPage />} />
             </Route>
             <Route element={<RoleRoute allowedRoles={['ADMIN']} roleLabel="quản trị viên" />}>

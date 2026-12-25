@@ -1,0 +1,252 @@
+!1st level
+K:?
+Exec commands:
+  <1-99>           Session number to resume
+  access-enable    Create a temporary Access-List entry
+  clear            Reset functions
+  connect          Open a terminal connection
+  disable          Turn off privileged commands
+  disconnect       Disconnect an existing network connection
+  enable           Turn on privileged commands
+  exit             Exit from the EXEC
+  help             Description of the interactive help system
+  lock             Lock the terminal
+  login            Log in as a particular user
+  logout           Exit from the EXEC
+  name-connection  Name an existing network connection
+  ping             Send echo messages
+  rcommand         Run command on remote switch
+  resume           Resume an active network connection
+  show             Show running system information
+  systat           Display information about terminal lines
+  telnet           Open a telnet connection
+  terminal         Set terminal line parameters
+  traceroute       Trace route to destination
+  tunnel           Open a tunnel connection
+  where            List active connections 
+
+
+K:disconnect$com.routersim.commands.DisconnectCommand
+  <0-0>  The number of an active network connection
+  WORD   The name of an active network connection
+  <cr>
+
+K:e
+ambiguous
+
+K:e?
+enable exit
+
+K:enable$com.routersim.commands.EnableCommand
+  <0-15>  Enable level
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:ping$com.routersim.commands.PingCommand
+  WORD  Ping destination address or hostname
+  ip    IP echo
+  tag   Tag encapsulated IP echo
+
+K:show$com.routersim.commands.ShowCommand
+  clock              Display the system clock
+  cns                CNS subsystem
+  controllers        Interface controller status
+  env                Environmental facilities
+  errdisable         Error disable
+  etherchannel       EtherChannel information
+  exception          exception informations
+  flash:             display information about flash: file system
+  history            Display the session command history
+  hosts              IP domain-name, lookup style, nameservers, and host table
+  lacp               Port channel information
+  location           Display the system location
+  mac                MAC configuration
+  mac-address-table  MAC forwarding table
+  mls                Show MultiLayer Switching information
+  monitor            Show a SPAN session
+  pagp               Port channel information
+  pm                 Show Port Manager commands
+  queue              Show queue contents
+  queueing           Show queueing configuration
+  radius             Shows radius information
+  rmon               rmon statistics
+  rtr                Response Time Reporter (RTR)
+  sessions           Information about Telnet connections
+  snmp               snmp statistics
+  storm-control      Show packet storm control configuration
+  tacacs             Shows tacacs+ server statistics
+  template           Template information
+  terminal           Display terminal configuration parameters
+  udld               UDLD information
+  users              Display information about terminal lines
+  version            System hardware and software status
+  vlan               VTP VLAN status
+  vmps               VMPS version information
+  vtp                VTP information
+  wrr-queue          WRR queue
+
+K:telnet$com.routersim.commands.TelnetCommand
+  WORD  IP address or hostname of a remote system
+  <cr>
+
+K:variable$com.routersim.commands.TelnetCommand
+
+!2nd level
+K:disconnect:variable$com.routersim.commands.DisconnectCommand
+  <cr>
+ 
+K:disconnect:variable?
+WORD
+
+K:ping:variable$com.routersim.commands.PingCommand
+  <cr>
+
+K:ping:variable?
+WORD
+
+K:show:arp$com.routersim.commands.ShowArpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:cdp$com.routersim.commands.ShowCdpCommand
+  entry      Information for specific neighbor entry
+  interface  CDP interface status and configuration
+  neighbors  CDP neighbor entries
+  traffic    CDP statistics
+  |          Output modifiers
+  <cr>
+    
+K:show:history$com.routersim.commands.ShowHistoryCommand
+  |  Output modifiers
+  <cr>
+
+K:show:hosts$com.routersim.commands.ShowHostsCommand
+  WORD  Hostname for specific information
+  |     Output modifiers
+  <cr>
+
+K:show:ip
+  accounting  The active IP accounting database
+  aliases     IP alias table
+  arp         IP ARP table
+  igmp        IGMP information
+  interface   IP interface status and configuration
+  local       IP local options
+  redirects   IP redirects
+  sockets     Open IP sockets
+  traffic     IP protocol statistics
+
+K:show:sessions$com.routersim.commands.ShowSessionsCommand
+  |  Output modifiers
+  <cr>
+
+K:show:terminal$com.routersim.commands.ShowTerminalCommand
+  |  Output modifiers
+  <cr>
+  
+K:show:users$com.routersim.commands.ShowUsersCommand
+  all   Include information about inactive ports
+  wide  use wide format
+  |     Output modifiers
+  <cr>
+
+K:show:version$com.routersim.commands.ShowVersionCommand
+  |  Output modifiers
+  <cr>
+
+K:show:vlan$com.routersim.commands.ShowVlanCommand
+  <cr>
+
+K:telnet:variable$com.routersim.commands.TelnetCommand
+  /debug             Enable telnet debugging mode
+  /line              Enable telnet line mode
+  /noecho            Disable local echo
+  /quiet             Suppress login/logout messages
+  /route:            Enable telnet source route mode
+  /source-interface  Specify source interface
+  /stream            Enable stream processing
+  <0-65535>          Port number
+  bgp                Border Gateway Protocol (179)
+  chargen            Character generator (19)
+  cmd                Remote commands (rcmd, 514)
+  daytime            Daytime (13)
+  discard            Discard (9)
+  domain             Domain Name Service (53)
+  echo               Echo (7)
+  exec               Exec (rsh, 512)
+  finger             Finger (79)
+  ftp                File Transfer Protocol (21)
+  ftp-data           FTP data connections (used infrequently, 20)
+  gopher             Gopher (70)
+  hostname           NIC hostname server (101)
+  ident              Ident Protocol (113)
+  irc                Internet Relay Chat (194)
+  klogin             Kerberos login (543)
+  kshell             Kerberos shell (544)
+  login              Login (rlogin, 513)
+  lpd                Printer service (515)
+  nntp               Network News Transport Protocol (119)
+  pim-auto-rp        PIM Auto-RP (496)
+  pop2               Post Office Protocol v2 (109)
+  pop3               Post Office Protocol v3 (110)
+  smtp               Simple Mail Transport Protocol (25)
+  sunrpc             Sun Remote Procedure Call (111)
+  syslog             Syslog (514)
+  tacacs             TAC Access Control System (49)
+  talk               Talk (517)
+  telnet             Telnet (23)
+  time               Time (37)
+  uucp               Unix-to-Unix Copy Program (540)
+  whois              Nicname (43)
+  www                World Wide Web (HTTP, 80)
+  <cr>
+
+K:telnet:variable?
+WORD
+
+!3rd level
+K:show:cdp:entry
+  *     all CDP neighbor entries
+  WORD  Name of CDP neighbor entry
+
+K:show:cdp:neighbors$com.routersim.commands.ShowCdpCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Vlan          Catalyst Vlans
+  detail        Show detailed information
+  |             Output modifiers
+  <cr>
+
+K:show:cdp:traffic$com.routersim.commands.ShowCdpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:ip:arp$com.routersim.commands.ShowArpCommand
+  FastEthernet         FastEthernet IEEE 802.3
+  H.H.H                48-bit hardware address of ARP entry
+  Hostname or A.B.C.D  IP address or hostname of ARP entry
+  Null                 Null interface
+  Vlan                 Catalyst Vlans
+  summary              IP ARP table summary
+  |                    Output modifiers
+  <cr>
+
+! 4th level
+K:show:cdp:entry:*$com.routersim.commands.ShowCdpCommand
+  protocol  Protocol information
+  version   Version information
+  |         Output modifiers
+  <cr>
+
+K:show:cdp:entry:*?
+WORD
+
+K:show:cdp:neighbors:detail$com.routersim.commands.ShowCdpCommand
+  |  Output modifiers
+  <cr>
+
+
+!END of the file
+EOF
+

@@ -1,0 +1,6 @@
+Serial{0} is {1}, line protocol is {2}
+  Hardware is PowerQUICC Serial
+{3}  MTU 1500 bytes, BW {4} Kbit, DLY 20000 usec,
+     reliablility 255/255, txload 1/255, rxload 1/255
+  Encapsulation {5}
+  Last clearing of "show interface" counters never

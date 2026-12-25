@@ -1,0 +1,31 @@
+Cisco Internetwork Operating System Software
+IOS (tm) C2950 Software (C2950-I6Q4L2-M), Version 12.1(12c)EA1, RELEASE SOFTWARE
+ (fc1)
+Copyright (c) 1986-2002 by cisco Systems, Inc.
+Compiled Sun 24-Nov-02 23:31 by antonino
+Image text-base: 0x80010000, data-base: 0x80562000
+ 
+ROM: Bootstrap program is CALHOUN boot loader
+ 
+Todd2950A uptime is 20 hours, 31 minutes
+System returned to ROM by power-on
+System image file is "flash:c2950-i6q4l2-mz.121-12c.EA1.bin"
+ 
+cisco WS-C2950-12 (RC32300) processor (revision G0) with 21002K bytes of memory.
+ 
+Processor board ID FHK0648Y1AT
+Last reset from system-reset
+Running Standard Image
+12 FastEthernet/IEEE 802.3 interface(s)
+ 
+32K bytes of flash-simulated non-volatile configuration memory.
+Base ethernet MAC Address: 00:0B:5F:B9:A4:C0
+Motherboard assembly number: 73-5782-11
+Power supply part number: 34-0965-01
+Motherboard serial number: FOC0647090C
+Power supply serial number: DAB06458K23
+Model revision number: G0
+Motherboard revision number: A0
+Model number: WS-C2950-12
+System serial number: FHK0648Y1AT
+Configuration register is 0xF

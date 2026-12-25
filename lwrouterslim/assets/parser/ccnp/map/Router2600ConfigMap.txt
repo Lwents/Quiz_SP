@@ -1,0 +1,3278 @@
+!1st level
+K:?
+Configure commands:
+  aaa                         Authentication, Authorization and Accounting.
+  access-list                 Add an access list entry
+  alias                       Create command alias
+  alps                        Configure Airline Protocol Support
+  appletalk                   Appletalk global configuration commands
+  arap                        Appletalk Remote Access Protocol
+  arp                         Set a static ARP entry
+  async-bootp                 Modify system bootp parameters
+  autonomous-system           Specify local AS number to which we belong
+  banner                      Define a login banner
+  boot                        Modify system boot parameters
+  bridge                      Bridge Group.
+  bstun                       BSTUN global configuration commands
+  buffers                     Adjust system buffer pool parameters
+  busy-message                Display message when connection to host fails
+  call-history-mib            Define call history mib parameters
+  cdp                         Global CDP configuration subcommands
+  chat-script                 Define a modem chat script
+  clock                       Configure time-of-day clock
+  config-register             Define the configuration register
+  controller                  Configure a specific controller
+  decnet                      Global DECnet configuration subcommands
+  default                     Set a command to its defaults
+  default-value               Default character-bits values
+  dial-control-mib            Define Dial Control Mib parameters
+  dial-peer                   Dial Map (Peer) configuration commands
+  dialer                      Dialer watch commands
+  dialer-list                 Create a dialer list entry
+  dlsw                        Data Link Switching global configuration commands
+  dnsix-dmdp                  Provide DMDP service for DNSIX
+  dnsix-nat                   Provide DNSIX service for audit trails
+  downward-compatible-config  Generate a configuration compatible with older
+                              software
+  dspu                        DownStream Physical Unit Command
+  enable                      Modify enable password parameters
+  end                         Exit from configure mode
+  endnode                     SNA APPN endnode command
+  exception                   Exception handling
+  exit                        Exit from configure mode
+  file                        Adjust file system parameters
+  frame-relay                 global frame relay configuration commands
+  gateway                     Gateway
+  gw-accounting               Enable voip gateway accounting.
+  help                        Description of the interactive help system
+  hostname                    Set system's network name
+  interface                   Select an interface to configure
+  ip                          Global IP configuration subcommands
+  ipx                         Novell/IPX global configuration commands
+  key                         Key management
+  lane                        Configure LAN Emulation
+  line                        Configure a terminal line
+  lnm                         IBM Lan Manager
+  locaddr-priority-list       Establish queueing priorities based on LU address
+  location                    Network Management Router location Command
+  logging                     Modify message logging facilities
+  login-string                Define a host-specific login string
+  map-class                   Configure static map class
+  map-list                    Configure static map list
+  memory-size                 Adjust memory size by percentage
+  menu                        Define a user-interface menu
+  modemcap                    Modem Capabilities database
+  mop                         Configure the DEC MOP Server
+  multilink                   PPP multilink global configuration
+  ncia                        Native Client Interface Architecture
+  netbios                     NETBIOS access control filtering
+  no                          Negate a command or set its defaults
+  ntp                         Configure NTP
+  num-exp                     Dial Map Number Expansion configuration commands
+  partition                   Partition device
+  printer                     Define an LPD printer
+  priority-list               Build a priority list
+  privilege                   Command privilege parameters
+  prompt                      Set system's prompt
+  queue-list                  Build a custom queue list
+  resume-string               Define a host-specific resume string
+  rif                         Source-route RIF cache
+  rlogin                      Rlogin configuration commands
+  rmon                        Remote Monitoring
+  route-map                   Create route-map or enter route-map command mode
+  router                      Enable a routing process
+  rsrb                        RSRB LSAP/DSAP filtering
+  rtr                         RTR Base Configuration
+  sap-priority-list           Establish queueing priorities based on SAP and/or 
+			      MAC address(es)
+  scheduler                   Scheduler parameters
+  service                     Modify use of network based services
+  sgbp                        SGBP Stack Group Bidding Protocol configuration
+  smrp                        Simple Multicast Routing Protocol configuration
+			      commands
+  sna                         Network Management Physical Unit Command
+  snmp-server                 Modify SNMP parameters
+  source-bridge               Source-route bridging ring groups
+  stackmaker                  Specify stack name and add its member
+  state-machine               Define a TCP dispatch state machine
+  stun                        STUN global configuration commands
+  subscriber-policy           Subscriber policy
+  tacacs-server               Modify TACACS query parameters
+  terminal-queue              Terminal queue commands
+  tftp-server                 Provide TFTP service for netload requests
+  time-range                  Define time range entries
+  username                    Establish User Name Authentication
+  virtual-profile             Virtual Profile configuration
+  vpdn                        Virtual Private Dialup Network
+  vpdn-group                  VPDN group configuration
+  x25                         X.25 Level 3
+  x29                         X29 commands
+
+K:a?
+aaa   access-list  alarm-interface  alias  appletalk
+arap  arp          async-bootp
+
+K:access-list
+  <1-99>            IP standard access list
+  <100-199>         IP extended access list
+  <1000-1099>       IPX SAP access list
+  <1100-1199>       Extended 48-bit MAC address access list
+  <1200-1299>       IPX summary address access list
+  <1300-1999>       IP standard access list (expanded range)
+  <200-299>         Protocol type-code access list
+  <2000-2699>       IP extended access list (expanded range)
+  <600-699>         Appletalk access list
+  <700-799>         48-bit MAC address access list
+  <800-899>         IPX standard access list
+  <900-999>         IPX extended access list
+  dynamic-extended  Extend the dynamic ACL abolute timer
+  rate-limit        Simple rate-limit specific access list
+
+K:b?
+banner  boot  bridge  buffers  busy-message
+
+K:banner
+  LINE            c banner-text c, where 'c' is a delimiting character
+  exec            Set EXEC process creation banner
+  incoming        Set incoming terminal line banner
+  login           Set login banner
+  motd            Set Message of the Day banner
+  prompt-timeout  Set Message for login authentication timeout
+  slip-ppp        Set Message for SLIP/PPP
+
+K:c?
+call-history-mib  cdp              chat-script  class-map   clock
+cns               config-register  connect      controller
+
+K:cdp
+  advertise-v2      CDP sends version-2 advertisements
+  holdtime          Specify the holdtime (in sec) to be sent in packets
+  source-interface  Insert the interface's IP in all CDP packets
+  timer             Specify the rate at which CDP packets are sent       (in
+                                                                         sec)
+  run
+
+K:config-register
+  <0x0-0xFFFF>  Config register number
+
+K:e
+ambiguous
+
+K:e?
+enable  end  endnode  exception  exit
+
+K:en?
+enable  end  endnode
+
+K:enable
+  last-resort  Define enable action if no TACACS servers respond
+  password     Assign the privileged level password
+  secret       Assign the privileged level secret
+  use-tacacs   Use TACACS to check enable passwords
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:f?
+file  frame-relay
+
+K:frame-relay
+  address    Address Registration with neighbor
+  de-list    Build a classification list to be used in setting the DE bit
+  switching  enable frame relay pvc switching
+
+K:h?
+help  hostname
+
+K:hostname
+  WORD  This system's network name
+
+K:i?
+interface  ip  ipx
+
+K:interface
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  CTunnel            CTunnel interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Group-Async        Async Group interface
+  Lex                Lex interface
+  Loopback           Loopback interface
+  MFR                Multilink Frame Relay bundle interface
+  Multilink          Multilink-group interface
+  Null               Null interface
+  Serial             Serial
+  Tunnel             Tunnel interface
+  Vif                PGM Multicast Host interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  range              interface range command
+
+K:ip
+Global IP configuration subcommands:
+  access-list             Named access-list
+  accounting-list         Select hosts for which IP accounting information is kept
+  accounting-threshold    Sets the maximum number of accounting entries
+  accounting-transits     Sets the maximum number of transit entries
+  address-pool            Specify default IP address pooling mechanism
+  alias                   Alias an IP address to a TCP port
+  as-path                 BGP autonomous system path filter
+  bgp-community           format for BGP community
+  bootp                   Config BOOTP services
+  cef                     Cisco Express Forwarding
+  classless               Follow classless routing forwarding rules
+  community-list          Add a community list entry
+  default-gateway         Specify default gateway (if not routing IP)
+  default-network         Flags networks as candidates for default routes
+  dhcp                    Configure DHCP server and relay parameters
+  dhcp-server             Specify address of DHCP server to use
+  domain-list             Domain name to complete unqualified host names.
+  domain-lookup           Enable IP Domain Name System hostname translation
+  domain-name             Define the default domain name
+  drp                     Director response protocol configuration commands
+  dvmrp                   DVMRP global commands
+  finger                  finger server
+  flow-aggregation        Configure flow aggregation
+  flow-cache              Configure netflow cache parameters
+  flow-export             Specify host/port to send flow statistics
+  forward-protocol        Controls forwarding of physical and directed IP broadcasts
+  ftp                     FTP configuration commands
+  gdp                     Router discovery mechanism
+  gratuitous-arps         Generate gratuitous ARPs for PPP/SLIP peer addresses
+  host                    Add an entry to the ip hostname table
+  host-routing            Enable host-based routing (proxy ARP and redirect)
+  hp-host                 Enable the HP proxy probe service
+  http                    HTTP server configuration
+  local                   Specify local options
+  mroute                  Configure static multicast routes
+  multicast               Global IP Multicast Commands
+  multicast-routing       Enable IP multicast forwarding
+  name-server             Specify address of name server to use
+  nat                     NAT configuration commands
+  ospf                    OSPF
+  pim                     PIM global commands
+  prefix-list             Build a prefix list
+  radius                  RADIUS configuration commands
+  rcmd                    Rcmd commands
+  reflexive-list          Reflexive access list
+  route                   Establish static routes
+  routing                 Enable IP routing
+  rsvp                    Configure static RSVP information
+  sap                     Global IP Multicast SAP Commands
+  sdr                     Global IP Multicast SDR Commands
+  security                Specify system wide security information
+  source-route            Process packets with source routing header options
+  subnet-zero             Allow 'subnet zero' subnets
+  tacacs                  TACACS configuration commands
+  tcp                     Global TCP parameters
+  telnet                  Specify telnet options
+  tftp                    tftp configuration commands
+  trigger-authentication  Trigger-authentication configurations parameters
+  wccp                    Web-Cache Coordination Protocol Commands
+
+K:l?
+line  logging  login-string
+
+K:line
+  <0-70>   First Line number
+  aux      Auxiliary line
+  console  Primary terminal line
+  tty      Terminal controller
+  vty      Virtual terminal
+
+K:login
+  WORD  Name of the host for this login string
+
+K:n?
+netbios  no  ntp
+
+K:no
+  aaa                         Authentication, Authorization and Accounting.
+  access-list                 Add an access list entry
+  alias                       Create command alias
+  alps                        Configure Airline Protocol Support
+  appletalk                   Appletalk global configuration commands
+  arap                        Appletalk Remote Access Protocol
+  arp                         Set a static ARP entry
+  async-bootp                 Modify system bootp parameters
+  autonomous-system           Specify local AS number to which we belong
+  banner                      Define a login banner
+  boot                        Modify system boot parameters
+  bridge                      Bridge Group.
+  bstun                       BSTUN global configuration commands
+  buffers                     Adjust system buffer pool parameters
+  busy-message                Display message when connection to host fails
+  call-history-mib            Define call history mib parameters
+  cdp                         Global CDP configuration subcommands
+  chat-script                 Define a modem chat script
+  clock                       Configure time-of-day clock
+  config-register             Define the configuration register
+  controller                  Configure a specific controller
+  decnet                      Global DECnet configuration subcommands
+  default-value               Default character-bits values
+  dial-control-mib            Define Dial Control Mib parameters
+  dial-peer                   Dial Map (Peer) configuration commands
+  dialer                      Dialer watch commands
+  dialer-list                 Create a dialer list entry
+  dlsw                        Data Link Switching global configuration commands
+  dnsix-dmdp                  Provide DMDP service for DNSIX
+  dnsix-nat                   Provide DNSIX service for audit trails
+  downward-compatible-config  Generate a configuration compatible with older
+                              software
+  dspu                        DownStream Physical Unit Command
+  enable                      Modify enable password parameters
+  end                         Exit from configure mode
+  endnode                     SNA APPN endnode command
+  exception                   Exception handling
+  exit                        Exit from configure mode
+  file                        Adjust file system parameters
+  frame-relay                 global frame relay configuration commands
+  gateway                     Gateway
+  gw-accounting               Enable voip gateway accounting.
+  hostname                    Set system's network name
+  interface                   Select an interface to configure
+  ip                          Global IP configuration subcommands
+  ipx                         Novell/IPX global configuration commands
+  key                         Key management
+  lane                        Configure LAN Emulation
+  line                        Configure a terminal line
+  lnm                         IBM Lan Manager
+  locaddr-priority-list       Establish queueing priorities based on LU address
+  location                    Network Management Router location Command
+  logging                     Modify message logging facilities
+  login-string                Define a host-specific login string
+  map-class                   Configure static map class
+  map-list                    Configure static map list
+  memory-size                 Adjust memory size by percentage
+  menu                        Define a user-interface menu
+  modemcap                    Modem Capabilities database
+  mop                         Configure the DEC MOP Server
+  multilink                   PPP multilink global configuration
+  ncia                        Native Client Interface Architecture
+  netbios                     NETBIOS access control filtering
+  ntp                         Configure NTP
+  num-exp                     Dial Map Number Expansion configuration commands
+  partition                   Partition device
+  printer                     Define an LPD printer
+  priority-list               Build a priority list
+  privilege                   Command privilege parameters
+  prompt                      Set system's prompt
+  queue-list                  Build a custom queue list
+  resume-string               Define a host-specific resume string
+  rif                         Source-route RIF cache
+  rlogin                      Rlogin configuration commands
+  rmon                        Remote Monitoring
+  route-map                   Create route-map or enter route-map command mode
+  router                      Enable a routing process
+  rsrb                        RSRB LSAP/DSAP filtering
+  rtr                         RTR Base Configuration
+  sap-priority-list           Establish queueing priorities based on SAP and/or
+                              MAC address(es)
+  scheduler                   Scheduler parameters
+  service                     Modify use of network based services
+  sgbp                        SGBP Stack Group Bidding Protocol configuration
+  smrp                        Simple Multicast Routing Protocol configuration
+                              commands
+  sna                         Network Management Physical Unit Command
+  snmp-server                 Modify SNMP parameters
+  source-bridge               Source-route bridging ring groups
+  stackmaker                  Specify stack name and add its member
+  state-machine               Define a TCP dispatch state machine
+  stun                        STUN global configuration commands
+  subscriber-policy           Subscriber policy
+  tacacs-server               Modify TACACS query parameters
+  terminal-queue              Terminal queue commands
+  tftp-server                 Provide TFTP service for netload requests
+  time-range                  Define time range entries
+  username                    Establish User Name Authentication
+  virtual-profile             Virtual Profile configuration
+  vpdn                        Virtual Private Dialup Network
+  vpdn-group                  VPDN group configuration
+  x25                         X.25 Level 3
+  x29                         X29 commands
+
+K:p?
+parser     partition         policy-map  printer  priority-list
+privilege  process-max-time  prompt
+
+K:r?
+random-detect-group  regexp     resume-string  rif  rlogin
+rmon                 route-map  router         rtr
+
+K:router
+  bgp                  Border Gateway Protocol (BGP)
+  egp                  Exterior Gateway Protocol (EGP)
+  eigrp                Enhanced Interior Gateway Routing Protocol (EIGRP)
+  igrp                 Interior Gateway Routing Protocol (IGRP)
+  isis                 ISO IS-IS
+  iso-igrp             IGRP for OSI networks
+  mobile               Mobile routes
+  odr                  On Demand stub Routes
+  ospf                 Open Shortest Path First (OSPF)
+  rip                  Routing Information Protocol (RIP)
+  static               Static routes
+  traffic-engineering  Traffic engineered routes
+
+K:s?
+scheduler   service  signaling-class  snmp               snmp-server
+stackmaker  standby  state-machine    subscriber-policy
+
+K:service
+  alignment              Control alignment correction and logging
+  compress-config        Compress the configuration file
+  config                 TFTP load config files
+  dhcp                   Enable DHCP server and relay agent
+  disable-ip-fast-frag   Disable IP particle-based fast fragmentation
+  exec-callback          Enable exec callback
+  exec-wait              Delay EXEC startup on noisy lines
+  finger                 Allow responses to finger requests
+  hide-telnet-addresses  Hide destination addresses in telnet command
+  linenumber             enable line number banner for each exec
+  nagle                  Enable Nagle's congestion control algorithm
+  old-slip-prompts       Allow old scripts to operate with slip/ppp
+  pad                    Enable PAD commands
+  password-encryption    Encrypt system passwords
+  prompt                 Enable mode specific prompt
+  pt-vty-logging         Log significant VTY-Async events
+  sequence-numbers       Stamp logger messages with a sequence number
+  slave-log              Enable log capability of slave IPs
+  tcp-keepalives-in      Generate keepalives on idle incoming network
+                         connections
+  tcp-keepalives-out     Generate keepalives on idle outgoing network
+                         connections
+  tcp-small-servers      Enable small TCP servers (e.g., ECHO)
+  telnet-zeroidle        Set TCP window 0 when connection is idle
+  timestamps             Timestamp debug/log messages
+  udp-small-servers      Enable small UDP servers (e.g., ECHO)
+
+K:username
+  WORD  User name
+
+K:v?
+virtual-profile  virtual-template
+
+
+! 2nd level commands
+K:access-list:number1-99
+  deny    Specify packets to reject
+  permit  Specify packets to forward
+  remark  Access list entry comment
+
+K:access-list:number1-99?
+<1-99>
+
+K:access-list:number100-199
+  deny     Specify packets to reject
+  dynamic  Specify a DYNAMIC list of PERMITs or DENYs
+  permit   Specify packets to forward
+  remark   Access list entry comment
+
+K:access-list:number100-199?
+<100-199>
+
+K:banner:motd$com.routersim.commands.BannerCommand
+  LINE  c banner-text c, where 'c' is a delimiting character
+
+K:banner:login$com.routersim.commands.BannerCommand
+  LINE  c banner-text c, where 'c' is a delimiting character
+
+
+K:cdp:holdtime
+  <10-255>  Length  of time  (in sec) that receiver must keep this packet
+
+K:cdp:run$com.routersim.commands.CdpCommand
+  <cr>
+K:cdp:timer
+  <5-254>  Rate at which CDP packets are sent (in  sec)
+
+K:config-register:0x0101$com.routersim.commands.ConfigRegisterCommand
+  <cr>
+K:config-register:0x2102$com.routersim.commands.ConfigRegisterCommand
+  <cr>
+K:config-register:0x2142$com.routersim.commands.ConfigRegisterCommand
+  <cr>
+K:config-register:0x102$com.routersim.commands.ConfigRegisterCommand
+  <cr>
+K:config-register:0x142$com.routersim.commands.ConfigRegisterCommand
+  <cr>
+
+K:config-register:0x2102?,config-register:0x2142?,config-register:0x102?,config-register:0x142?,config-register:0x0101?
+<0x0-0xFFFF>
+
+K:enable:password
+  0      Specifies an UNENCRYPTED password will follow
+  7      Specifies a HIDDEN password will follow
+  LINE   The UNENCRYPTED (cleartext) 'enable' password
+  level  Set exec level password
+
+K:enable:secret
+  0      Specifies an UNENCRYPTED password will follow
+  5      Specifies an ENCRYPTED secret will follow
+  LINE   The UNENCRYPTED (cleartext) 'enable' secret
+  level  Set exec level password
+
+
+K:frame-relay:switching$com.routersim.commands.FrameSwitchingCommand
+  <cr>
+
+K:hostname:variable?
+WORD
+
+K:hostname:variable$com.routersim.commands.HostnameCommand
+  <cr>
+
+K:interface:fastethernet,interface:fastethernet:0/?,interface:fastethernet0/?
+  <0-1>  FastEthernet interface number
+ 
+K:interface:fastethernet:0?,interface:fastethernet0?
+/
+
+K:interface:fastethernet0/0?,interface:fastethernet:0/0?,interface:fastethernet0/1?,interface:fastethernet:0/1?
+.  :  <0-1>
+
+K:interface:fastethernet0/0.?,interface:fastethernet:0/0.?,interface:fastethernet0/1.?,interface:fastethernet:0/1.?
+  <0-4294967295>  FastEthernet interface number
+
+K:interface:fastethernet0/0.number?,interface:fastethernet:0/0.number?,interface:fastethernet0/1.number?,interface:fastethernet:0/1.number?
+<0-4294967295>
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand,interface:fastethernet0/1$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+  <cr>
+
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand,interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+  <cr>
+
+K:interface:loopback
+  <0-2147483647>  Loopback interface number
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+  <cr>
+K:interface:loopback:number?
+<0-2147483647>
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+  <cr>
+K:interface:loopback:0?
+<0-2147483647>
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+  <cr>
+K:interface:loopbacknumber?
+<0-2147483647>
+
+K:interface:serial:0?,interface:serial0?
+/
+
+K:interface:serial,interface:serial:0/?,interface:serial0/?
+  <0-1>  Serial interface number
+
+
+K:interface:serial0/0?,interface:serial:0/0?,interface:serial0/1?,interface:serial:0/1?
+.  :  <0-1>
+
+K:interface:serial0/0.?,interface:serial:0/0.?,interface:serial0/1.?,interface:serial:0/1.?
+  <0-4294967295>  Serial interface number
+
+
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand,interface:serial:0/0$com.routersim.commands.InterfaceCommand,interface:serial0/1$com.routersim.commands.InterfaceCommand,interface:serial:0/1$com.routersim.commands.InterfaceCommand
+  <cr>
+
+K:interface:serial0/0.number?,interface:serial:0/0.number?,interface:serial0/1.number?,interface:serial:0/1.number?
+<0-4294967295>
+
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand,interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand,interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand,interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+  <cr>
+
+K:interface:serial0/0.number,interface:serial:0/0.number,interface:serial0/1.number,interface:serial:0/1.number
+  multipoint      Treat as a multipoint link
+  point-to-point  Treat as a point-to-point link
+
+
+K:interface:serial0/0.number:point-to-point?,interface:serial:0/0.number:point-to-point?,interface:serial0/1.number:point-to-point?,interface:serial:0/1.number:point-to-point?
+point-to-point
+
+K:ip:access-list
+  extended    Extended Access List
+  log-update  Control access list log updates
+  logging     Control access list logging
+  standard    Standard Access List
+
+K:ip:classless$com.routersim.commands.IPClasslessCommand
+  <cr>
+
+K:ip:default-network
+  A.B.C.D  IP address of default network
+
+K:ip:dhcp
+  conflict          DHCP address conflict parameters
+  database          Configure DHCP database agents
+  excluded-address  Prevent DHCP from assigning certain addresses
+  ping              Specify ping parameters used by DHCP
+  pool              Configure DHCP address pools
+  relay             DHCP relay agent parameters
+K:ip:dhcp?
+dhcp dhcp-server
+
+K:ip:domain-lookup$com.routersim.commands.IpDomainLookupCommand
+  nsap  Enable IP DNS queries for CLNS NSAP addresses
+  <cr>
+
+K:ip:host
+  WORD  Name of host
+
+K:ip:http
+  access-class    Restrict access by access-class
+  authentication  Set http authentication method
+  path            Set base path for HTML
+  port            HTTP port
+  server          Enable HTTP server
+
+K:ip:nat
+  inside       Inside address translation
+  outside      Outside address translation
+  pool         Define pool of addresses
+  service      Special translation for application using non-standard port
+  translation  NAT translation entry configuration
+
+K:ip:route
+  A.B.C.D  Destination prefix
+  profile  Enable IP routing table profile
+  static   Allow static routes
+  vrf      Configure static route for a VPN Routing/Forwarding instance
+
+K:ip:subnet-zero$com.routersim.commands.IpSubnetZeroCommand
+  <cr>
+
+K:line:aux
+  <0-0>  First Line number
+K:line:console
+  <0-0>  First Line number
+
+K:line:vty
+  <0-4>  First Line number
+
+K:line:vty:0
+  <1-4>  Last Line number
+  <cr>
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+  <cr>
+
+K:no:access-list
+  <1-99>       IP standard access list
+  <100-199>    IP extended access list
+  <1000-1099>  IPX SAP access list
+  <1100-1199>  Extended 48-bit MAC address access list
+  <1200-1299>  IPX summary address access list
+  <1300-1999>  IP standard access list (expanded range)
+  <200-299>    Protocol type-code access list
+  <2000-2699>  IP extended access list (expanded range)
+  <300-399>    DECnet access list
+  <600-699>    Appletalk access list
+  <700-799>    48-bit MAC address access list
+  <800-899>    IPX standard access list
+  <900-999>    IPX extended access list
+  rate-limit   Simple rate-limit specific access list
+
+K:no:banner
+  exec            Set EXEC process creation banner
+  incoming        Set incoming terminal line banner
+  login           Set login banner
+  motd            Set Message of the Day banner
+  prompt-timeout  Set Message for login authentication timeout
+  slip-ppp        Set Message for SLIP/PPP
+
+K:no:cdp
+  advertise-v2      CDP sends version-2 advertisements
+  holdtime          Specify the holdtime (in sec) to be sent in packets
+  source-interface  Insert the interface's IP in all CDP packets
+  timer             Specify the rate at which CDP packets are sent       (in
+                                                                         sec)
+  run
+
+K:no:enable
+  last-resort  Define enable action if no TACACS servers respond
+  password     Assign the privileged level password
+  secret       Assign the privileged level secret
+  use-tacacs   Use TACACS to check enable passwords
+
+K:no:frame-relay
+  address    Address Registration with neighbor
+  de-list    Build a classification list to be used in setting the DE bit
+  switching  enable frame relay pvc switching
+
+K:no:hostname$com.routersim.commands.HostnameCommand,no:host$com.routersim.commands.HostnameCommand
+  <cr>
+K:no:host?
+hostname
+
+K:no:ip
+Global IP configuration subcommands:
+  access-list             Named access-list
+  accounting-list         Select hosts for which IP accounting information is
+                          kept
+  accounting-threshold    Sets the maximum number of accounting entries
+  accounting-transits     Sets the maximum number of transit entries
+  address-pool            Specify default IP address pooling mechanism
+  alias                   Alias an IP address to a TCP port
+  as-path                 BGP autonomous system path filter
+  bgp-community           format for BGP community
+  bootp                   Config BOOTP services
+  cef                     Cisco Express Forwarding
+  classless               Follow classless routing forwarding rules
+  community-list          Add a community list entry
+  default-gateway         Specify default gateway (if not routing IP)
+  default-network         Flags networks as candidates for default routes
+  dhcp                    Configure DHCP server and relay parameters
+  dhcp-server             Specify address of DHCP server to use
+  domain-list             Domain name to complete unqualified host names.
+  domain-lookup           Enable IP Domain Name System hostname translation
+  domain-name             Define the default domain name
+  drp                     Director response protocol configuration commands
+  dvmrp                   DVMRP global commands
+  finger                  finger server
+  flow-aggregation        Configure flow aggregation
+  flow-cache              Configure netflow cache parameters
+  flow-export             Specify host/port to send flow statistics
+  forward-protocol        Controls forwarding of physical and directed IP
+                          broadcasts
+  ftp                     FTP configuration commands
+  gdp                     Router discovery mechanism
+  gratuitous-arps         Generate gratuitous ARPs for PPP/SLIP peer addresses
+  host                    Add an entry to the ip hostname table
+  host-routing            Enable host-based routing (proxy ARP and redirect)
+  hp-host                 Enable the HP proxy probe service
+  http                    HTTP server configuration
+  icmp                    ICMP options
+  inspect                 Context-based Access Control Engine
+  local                   Specify local options
+  mobile                  Enable Mobile IP services
+  mroute                  Configure static multicast routes
+  multicast               Global IP Multicast Commands
+  multicast-routing       Enable IP multicast forwarding
+  name-server             Specify address of name server to use
+  nat                     NAT configuration commands
+  ospf                    OSPF
+  pim                     PIM global commands
+  prefix-list             Build a prefix list
+  radius                  RADIUS configuration commands
+  rcmd                    Rcmd commands
+  reflexive-list          Reflexive access list
+  route                   Establish static routes
+  routing                 Enable IP routing
+  rsvp                    Configure static RSVP information
+  sap                     Global IP Multicast SAP Commands
+  sdr                     Global IP Multicast SDR Commands
+  security                Specify system wide security information
+  source-route            Process packets with source routing header options
+  subnet-zero             Allow 'subnet zero' subnets
+  tacacs                  TACACS configuration commands
+  tcp                     Global TCP parameters
+  telnet                  Specify telnet options
+  tftp                    tftp configuration commands
+  trigger-authentication  Trigger-authentication configurations parameters
+  wccp                    Web-Cache Coordination Protocol Commands
+
+K:no:login
+  WORD  Name of the host for this login string
+
+K:no:router
+  bgp                  Border Gateway Protocol (BGP)
+  egp                  Exterior Gateway Protocol (EGP)
+  eigrp                Enhanced Interior Gateway Routing Protocol (EIGRP)
+  igrp                 Interior Gateway Routing Protocol (IGRP)
+  isis                 ISO IS-IS
+  iso-igrp             IGRP for OSI networks
+  mobile               Mobile routes
+  odr                  On Demand stub Routes
+  ospf                 Open Shortest Path First (OSPF)
+  rip                  Routing Information Protocol (RIP)
+  static               Static routes
+  traffic-engineering  Traffic engineered routes
+
+K:no:service
+  alignment              Control alignment correction and logging
+  compress-config        Compress the configuration file
+  config                 TFTP load config files
+  dhcp                   Enable DHCP server and relay agent
+  disable-ip-fast-frag   Disable IP particle-based fast fragmentation
+  exec-callback          Enable exec callback
+  exec-wait              Delay EXEC startup on noisy lines
+  finger                 Allow responses to finger requests
+  hide-telnet-addresses  Hide destination addresses in telnet command
+  linenumber             enable line number banner for each exec
+  nagle                  Enable Nagle's congestion control algorithm
+  old-slip-prompts       Allow old scripts to operate with slip/ppp
+  pad                    Enable PAD commands
+  password-encryption    Encrypt system passwords
+  prompt                 Enable mode specific prompt
+  pt-vty-logging         Log significant VTY-Async events
+  sequence-numbers       Stamp logger messages with a sequence number
+  slave-log              Enable log capability of slave IPs
+  tcp-keepalives-in      Generate keepalives on idle incoming network
+                         connections
+  tcp-keepalives-out     Generate keepalives on idle outgoing network
+                         connections
+  tcp-small-servers      Enable small TCP servers (e.g., ECHO)
+  telnet-zeroidle        Set TCP window 0 when connection is idle
+  timestamps             Timestamp debug/log messages
+  udp-small-servers      Enable small UDP servers (e.g., ECHO)
+
+K:no:username
+  WORD  User name
+
+K:router:bgp$com.routersim.commands.RouterCommand
+  <1-65535>  Autonomous system number
+
+K:router:igrp
+  <1-65535>  Autonomous system number
+
+K:router:isis$com.routersim.commands.RouterCommand
+  WORD  ISO routing area tag
+  <cr>
+
+K:router:eigrp
+  <1-65535>  Autonomous system number
+
+K:router:ospf
+  <1-65535>  Process ID
+
+K:router:rip$com.routersim.commands.RouterCommand
+  <cr>
+
+
+K:service:password-encryption$com.routersim.commands.ServicePasswordEncryptionCommand,service:password$com.routersim.commands.ServicePasswordEncryptionCommand
+  <cr>
+
+K:service:password?
+password-encryption
+
+K:username:var
+  access-class         Restrict access by access-class
+  autocommand          Automatically issue a command after the user logs in
+  callback-dialstring  Callback dialstring
+  callback-line        Associate a specific line with this callback
+  callback-rotary      Associate a rotary group with this callback
+  dnis                 Do not require password when obtained via DNIS
+  nocallback-verify    Do not require authentication after callback
+  noescape             Prevent the user from using an escape character
+  nohangup             Do not disconnect after an automatic command
+  nopassword           No password is required for the user to log in
+  password             Specify the password for the user
+  privilege            Set user privilege level
+  secret               Specify the secret for the user
+  user-maxlinks        Limit the user's number of inbound links
+  <cr>
+
+K:username:var?
+WORD
+
+!3rd level
+K:access-list:number1-99:deny
+  Hostname or A.B.C.D  Address to match
+  any                  Any source host
+  host                 A single host address
+
+K:access-list:number1-99:deny?
+deny
+
+K:access-list:number100-199:deny
+  <0-255>  An IP protocol number
+  ahp      Authentication Header Protocol
+  eigrp    Cisco's EIGRP routing protocol
+  esp      Encapsulation Security Payload
+  gre      Cisco's GRE tunneling
+  icmp     Internet Control Message Protocol
+  igmp     Internet Gateway Message Protocol
+  ip       Any Internet Protocol
+  ipinip   IP in IP tunneling
+  nos      KA9Q NOS compatible IP over IP tunneling
+  ospf     OSPF routing protocol
+  pcp      Payload Compression Protocol
+  pim      Protocol Independent Multicast
+  tcp      Transmission Control Protocol
+  udp      User Datagram Protocol
+
+K:access-list:number100-199:deny?
+deny
+
+K:access-list:number1-99:permit
+  Hostname or A.B.C.D  Address to match
+  any                  Any source host
+  host                 A single host address
+
+K:access-list:number1-99:permit?
+permit
+
+K:access-list:number100-199:permit
+  <0-255>  An IP protocol number
+  ahp      Authentication Header Protocol
+  eigrp    Cisco's EIGRP routing protocol
+  esp      Encapsulation Security Payload
+  gre      Cisco's GRE tunneling
+  icmp     Internet Control Message Protocol
+  igmp     Internet Gateway Message Protocol
+  ip       Any Internet Protocol
+  ipinip   IP in IP tunneling
+  nos      KA9Q NOS compatible IP over IP tunneling
+  ospf     OSPF routing protocol
+  pcp      Payload Compression Protocol
+  pim      Protocol Independent Multicast
+  tcp      Transmission Control Protocol
+  udp      User Datagram Protocol
+
+K:access-list:number100-199:permit?
+permit
+
+K:banner:motd:variable$com.routersim.commands.BannerCommand
+LINE    <cr>
+
+K:banner:motd:variable?
+LINE    <cr>
+
+K:banner:login:variable$com.routersim.commands.BannerCommand
+LINE    <cr>
+
+K:banner:login:variable?
+LINE    <cr>
+
+K:cdp:holdtime:number$com.routersim.commands.CdpCommand
+  <cr>
+
+K:cdp:holdtime:number?
+<10-255>
+
+K:cdp:timer:number$com.routersim.commands.CdpCommand
+  <cr>
+
+K:cdp:timer:number?
+<5-254>
+
+K:enable:password:variable?
+LINE    <cr>
+
+K:enable:password:variable$com.routersim.commands.EnablePasswordCommand
+LINE    <cr>
+
+K:enable:secret:variable?
+LINE    <cr>
+
+K:enable:secret:variable$com.routersim.commands.EnableSecretCommand
+LINE    <cr>
+
+K:ip:access-list:standard
+  <1-99>  Standard IP access-list number
+  WORD    Access-list name
+
+K:ip:default-network:ipa$com.routersim.commands.IpDefaultNetworkCommand
+  <cr>
+
+K:ip:default-network:ipa?
+A.B.C.D
+
+K:ip:dhcp:excluded-address
+  A.B.C.D  Low IP address
+
+K:ip:dhcp:pool
+  WORD  Pool name
+
+K:ip:host:var
+  <0-65535>   Default telnet port number
+  A.B.C.D     Host IP address
+  additional  Append addresses
+
+K:ip:host:var?
+WORD
+
+K:ip:http:server$com.routersim.commands.IpHttpServerCommand
+  <cr>
+
+K:ip:nat:inside
+  destination  Destination address translation
+  source       Source address translation
+
+K:ip:nat:pool
+  WORD  Pool name
+
+K:ip:route:ipa
+  A.B.C.D  Destination prefix mask
+
+K:line:aux:0$com.routersim.commands.LineCommand
+  <cr>
+
+K:line:console:0$com.routersim.commands.LineCommand
+  <cr>
+
+K:line:aux:0?
+<0-0>
+
+K:line:console:0?
+<0-0>
+
+K:line:vty:0?
+<0-4>
+
+K:no:access-list:number$com.routersim.commands.AccessListCommand
+  <cr>
+
+K:no:access-list:number?
+<1-99>
+
+K:no:banner:login$com.routersim.commands.BannerCommand
+  <cr>
+
+K:no:banner:motd$com.routersim.commands.BannerCommand
+  <cr>
+
+K:no:cdp:run$com.routersim.commands.CdpCommand
+  <cr>
+
+K:no:cdp:holdtime$com.routersim.commands.CdpCommand
+  <cr>
+
+K:no:cdp:timer$com.routersim.commands.CdpCommand
+  <cr>
+
+K:no:enable:password$com.routersim.commands.EnablePasswordCommand
+  level  Set exec level password
+  <cr>
+  0      Specifies an UNENCRYPTED password will follow
+  7      Specifies a HIDDEN password will follow
+
+K:no:enable:secret$com.routersim.commands.EnableSecretCommand
+  level  Set exec level password
+  <cr>
+  0      Specifies an UNENCRYPTED password will follow
+  5      Specifies an ENCRYPTED secret will follow
+
+K:no:frame-relay:switching$com.routersim.commands.FrameSwitchingCommand
+  <cr>
+
+K:no:ip:access-list
+  extended    Extended Access List
+  log-update  Control access list log updates
+  logging     Control access list logging
+  standard    Standard Access List
+
+K:no:ip:classless$com.routersim.commands.IPClasslessCommand
+  <cr>
+
+K:no:ip:default-network
+  A.B.C.D  IP address of default network
+
+K:no:ip:dhcp
+  conflict          DHCP address conflict parameters
+  database          Configure DHCP database agents
+  excluded-address  Prevent DHCP from assigning certain addresses
+  ping              Specify ping parameters used by DHCP
+  pool              Configure DHCP address pools
+  relay             DHCP relay agent parameters
+K:no:ip:dhcp?
+dhcp dhcp-server
+
+K:no:ip:domain-lookup$com.routersim.commands.IpDomainLookupCommand
+  nsap  Enable IP DNS queries for CLNS NSAP addresses
+  <cr>
+
+K:no:ip:host
+  WORD  Name of host
+
+K:no:ip:http
+  access-class    Restrict access by access-class
+  authentication  Set http authentication method
+  path            Set base path for HTML
+  port            HTTP port
+  server          Enable HTTP server
+
+K:no:ip:nat
+  inside       Inside address translation
+  outside      Outside address translation
+  pool         Define pool of addresses
+  service      Special translation for application using non-standard port
+  translation  NAT translation entry configuration
+
+K:no:ip:route
+  A.B.C.D  Destination prefix
+  profile  Enable IP routing table profile
+  static   Allow static routes
+  vrf      Configure static route for a VPN Routing/Forwarding instance
+
+K:no:ip:subnet-zero$com.routersim.commands.IpSubnetZeroCommand
+  <cr>
+
+K:no:router:bgp
+  <1-65535>  Autonomous system number
+
+K:no:router:igrp
+  <1-65535>  Autonomous system number
+
+K:no:router:isis$com.routersim.commands.RouterCommand
+  WORD  ISO routing area tag
+  <cr>
+
+K:no:router:eigrp
+  <1-65535>  Autonomous system number
+
+K:no:router:ospf
+  <1-65535>  Process ID
+
+K:no:router:rip$com.routersim.commands.RouterCommand
+  <cr>
+
+K:no:service:password-encryption$com.routersim.commands.ServicePasswordEncryptionCommand,no:service:password$com.routersim.commands.ServicePasswordEncryptionCommand
+  <cr>
+
+K:no:username:variable$com.routersim.commands.UsernamePasswordCommand
+  <cr>
+
+K:no:username:variable?
+WORD
+
+K:router:bgp:number$com.routersim.commands.RouterCommand
+  <cr>
+K:router:bgp:number?
+<1-65535>
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+  <cr>
+K:router:igrp:number?
+<1-65535>
+
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+  <cr>
+
+K:router:eigrp:number?
+<1-65535>
+
+K:router:ospf:number$com.routersim.commands.RouterCommand
+  <cr>
+
+K:router:ospf:number?
+<1-65535>
+
+K:username:var:password
+  0     Specifies an UNENCRYPTED password will follow
+  7     Specifies a HIDDEN password will follow
+  LINE  The UNENCRYPTED (cleartext) user password
+
+K:username:var:password?
+password
+
+
+!4th level
+K:access-list:number1-99:deny:host
+  Hostname or A.B.C.D  Host address
+
+K:access-list:number1-99:deny:host?
+Hostname or A.B.C.D  host
+
+K:access-list:number1-99:deny:ipa
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:access-list:number1-99:deny:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:ip
+  A.B.C.D  Source address
+  any      Any source host
+  host     A single source host
+
+K:access-list:number100-199:deny:ip?
+ip  ipinip
+
+K:access-list:number100-199:deny:tcp
+  A.B.C.D  Source address
+  any      Any source host
+  host     A single source host
+
+K:access-list:number100-199:deny:tcp?
+tcp
+
+K:access-list:number1-99:permit:any$com.routersim.commands.AccessListCommand
+  log  Log matches against this entry
+  <cr>
+
+K:access-list:number1-99:permit:any?
+Hostname or A.B.C.D  any
+
+K:access-list:number1-99:permit:host
+  Hostname or A.B.C.D  Host address
+
+K:access-list:number1-99:permit:host?
+host
+
+K:access-list:number1-99:permit:ipa
+  A.B.C.D  Wildcard bits
+  log      Log matches against this entry
+  <cr>
+
+K:access-list:number1-99:permit:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:icmp
+  A.B.C.D  Source address
+  any      Any source host
+  host     A single source host
+K:access-list:number100-199:permit:icmp?
+icmp
+
+K:access-list:number100-199:permit:ip
+  A.B.C.D  Source address
+  any      Any source host
+  host     A single source host
+K:access-list:number100-199:permit:ip?
+ip  ipinip
+
+K:access-list:number100-199:permit:tcp
+  A.B.C.D  Source address
+  any      Any source host
+  host     A single source host
+K:access-list:number100-199:permit:tcp?
+tcp
+
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+  <cr>
+K:ip:access-list:standard:number1-99?
+<1-99>  WORD
+
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+  <cr>
+K:ip:access-list:standard:var?
+WORD
+
+K:ip:dhcp:excluded-address:ipa$com.routersim.commands.IpDhcpExcludedAddressCommand
+  A.B.C.D  High IP address
+  <cr>
+K:ip:dhcp:excluded-address:ipa?
+A.B.C.D
+
+K:ip:dhcp:pool:variable$com.routersim.commands.IpDhcpPoolCommand
+  <cr>
+K:ip:dhcp:pool:variable?
+WORD
+
+K:ip:host:var:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:ip:host:var:ipa?
+A.B.C.D
+
+K:ip:nat:inside:source
+  list       Specify access list describing local addresses
+  route-map  Specify route-map
+  static     Specify static local->global mapping
+
+K:ip:nat:pool:var
+  A.B.C.D        Start IP address
+  netmask        Specify the network mask
+  prefix-length  Specify the prefix length
+K:ip:nat:pool:var?
+WORD
+
+K:ip:route:ipa:ipa
+  A.B.C.D       Forwarding router's address
+  FastEthernet  FastEthernet IEEE 802.3
+  Loopback      Loopback interface
+  Null          Null interface
+  Serial        Serial
+
+K:line:vty:0:4?
+<1-4>    <cr>
+
+K:no:ip:access-list:standard
+  <1-99>  Standard IP access-list number
+  WORD    Access-list name
+
+K:no:ip:default-network:ipa$com.routersim.commands.IpDefaultNetworkCommand
+  <cr>
+
+K:no:ip:default-network:ipa?
+A.B.C.D
+
+K:no:ip:dhcp:excluded-address
+  A.B.C.D  Low IP address
+  
+K:no:ip:dhcp:pool
+  WORD  Pool name
+
+K:no:ip:host:var$com.routersim.commands.IpHostCommand
+  <0-65535>   Default telnet port number
+  A.B.C.D     Host IP address
+  additional  Append addresses
+  <cr>
+K:no:ip:host:var?
+WORD
+
+K:no:ip:http:server$com.routersim.commands.IpHttpServerCommand
+  <cr>
+
+K:no:ip:nat:inside
+  destination  Destination address translation
+  source       Source address translation
+
+K:no:ip:nat:pool
+  WORD  Pool name
+
+K:no:ip:route:ipa
+  A.B.C.D  Destination prefix mask
+
+K:no:router:bgp:number$com.routersim.commands.RouterCommand
+
+K:no:router:bgp:number?
+<1-65535>
+
+K:no:router:igrp:number$com.routersim.commands.RouterCommand
+
+K:no:router:igrp:number?
+<1-65535>
+
+K:no:router:eigrp:number$com.routersim.commands.RouterCommand
+
+K:no:router:eigrp:number?
+<1-65535>
+
+K:no:router:ospf:number$com.routersim.commands.RouterCommand
+
+K:no:router:ospf:number?
+<1-65535>
+
+K:username:var:password:var$com.routersim.commands.UsernamePasswordCommand
+LINE    <cr>
+
+K:username:var:password:var?
+LINE    <cr>
+
+! 5th level
+K:access-list:number1-99:deny:host:ipa$com.routersim.commands.AccessListCommand
+  log  Log matches against this entry
+  <cr>
+
+K:access-list:number1-99:deny:host:ipa?
+A.B.C.D
+
+K:access-list:number1-99:deny:ipa:ipa$com.routersim.commands.AccessListCommand
+  log  Log matches against this entry
+  <cr>
+
+K:access-list:number1-99:deny:ipa:ipa?
+A.B.C.D
+
+K:access-list:number1-99:permit:host:ipa$com.routersim.commands.AccessListCommand
+  log  Log matches against this entry
+  <cr>
+
+K:access-list:number1-99:permit:host:ipa?
+Hostname or A.B.C.D
+
+K:access-list:number1-99:permit:ipa:ipa$com.routersim.commands.AccessListCommand
+  log  Log matches against this entry
+  <cr>
+
+K:access-list:number1-99:permit:ipa:ipa?
+A.B.C.D
+
+! ****** EXTENDED ******
+K:access-list:number100-199:deny:ip:any
+  A.B.C.D  Destination address
+  any      Any destination host
+  host     A single destination host
+K:access-list:number100-199:deny:ip:any?
+any
+
+K:access-list:number100-199:deny:ip:ipa
+  A.B.C.D  Source wildcard bits
+K:access-list:number100-199:deny:ip:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:any
+  A.B.C.D  Destination address
+  any      Any destination host
+  eq       Match only packets on a given port number
+  gt       Match only packets with a greater port number
+  host     A single destination host
+  lt       Match only packets with a lower port number
+  neq      Match only packets not on a given port number
+  range    Match only packets in the range of port numbers
+K:access-list:number100-199:deny:tcp:any?
+any
+
+K:access-list:number100-199:deny:tcp:host
+  Hostname or A.B.C.D  Source address
+K:access-list:number100-199:deny:tcp:host?
+host
+
+K:access-list:number100-199:deny:tcp:ipa
+  A.B.C.D  Source wildcard bits
+K:access-list:number100-199:deny:tcp:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:icmp:any
+  A.B.C.D  Destination address
+  any      Any destination host
+  host     A single destination host
+K:access-list:number100-199:permit:icmp:any?
+any
+
+K:access-list:number100-199:permit:icmp:ipa
+  A.B.C.D  Source wildcard bits
+K:access-list:number100-199:permit:icmp:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:ip:any
+  A.B.C.D  Destination address
+  any      Any destination host
+  host     A single destination host
+K:access-list:number100-199:permit:ip:any?
+any
+
+K:access-list:number100-199:permit:ip:host
+  Hostname or A.B.C.D  Source address
+K:access-list:number100-199:permit:ip:host?
+host
+
+K:access-list:number100-199:permit:ip:ipa
+  A.B.C.D  Source wildcard bits
+K:access-list:number100-199:permit:ip:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:tcp:any
+  A.B.C.D  Destination address
+  any      Any destination host
+  eq       Match only packets on a given port number
+  gt       Match only packets with a greater port number
+  host     A single destination host
+  lt       Match only packets with a lower port number
+  neq      Match only packets not on a given port number
+  range    Match only packets in the range of port numbers
+K:access-list:number100-199:permit:tcp:any?
+any
+
+K:access-list:number100-199:permit:tcp:host
+  Hostname or A.B.C.D  Source address
+K:access-list:number100-199:permit:tcp:host?
+host
+
+K:ip:dhcp:excluded-address:ipa:ipa$com.routersim.commands.IpDhcpExcludedAddressCommand
+  <cr>
+K:ip:dhcp:excluded-address:ipa:ipa?
+A.B.C.D
+
+K:ip:host:var:ipa:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:ip:host:var:ipa:ipa?
+A.B.C.D
+
+K:ip:nat:inside:source:list
+  <1-199>  Access list number for local addresses
+  WORD     Access list name for local addresses
+
+K:ip:nat:inside:source:static
+  A.B.C.D  Inside local IP address
+  network  Subnet translation
+  tcp      Transmission Control Protocol
+  udp      User Datagram Protocol
+
+K:ip:nat:pool:var:ipa
+  A.B.C.D  End IP address
+K:ip:nat:pool:var:ipa?
+A.B.C.D
+
+K:ip:route:ipa:ipa:ipa$com.routersim.commands.IPRouteCommand
+  <1-255>    Distance metric for this route
+  name       Specify name of the next hop
+  permanent  permanent route
+  tag        Set tag for this route
+  <cr>
+
+K:ip:route:ipa:ipa:loopback
+  <0-2147483647>  Loopback interface number
+
+K:ip:route:ipa:ipa:loopback?
+loopback
+
+K:ip:route:ipa:ipa:loopback:number$com.routersim.commands.IPRouteCommand
+  <1-255>    Distance metric for this route
+  A.B.C.D    Forwarding router's address
+  name       Specify name of the next hop
+  permanent  permanent route
+  tag        Set tag for this route
+  <cr>
+K:ip:route:ipa:ipa:loopback:number?
+<0-2147483647>
+K:ip:route:ipa:ipa:loopback:0$com.routersim.commands.IPRouteCommand
+  <1-255>    Distance metric for this route
+  A.B.C.D    Forwarding router's address
+  name       Specify name of the next hop
+  permanent  permanent route
+  tag        Set tag for this route
+  <cr>
+K:ip:route:ipa:ipa:loopback:0?
+<0-2147483647>
+K:ip:route:ipa:ipa:loopbacknumber$com.routersim.commands.IPRouteCommand
+  <1-255>    Distance metric for this route
+  A.B.C.D    Forwarding router's address
+  name       Specify name of the next hop
+  permanent  permanent route
+  tag        Set tag for this route
+  <cr>
+K:ip:route:ipa:ipa:loopbacknumber?
+<0-2147483647>
+
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+  <cr>
+K:no:ip:access-list:standard:number1-99?
+<1-99>  WORD
+
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+  <cr>
+K:no:ip:access-list:standard:var?
+WORD
+
+K:no:ip:dhcp:excluded-address:ipa$com.routersim.commands.IpDhcpExcludedAddressCommand
+  A.B.C.D  High IP address
+  <cr>
+K:no:ip:dhcp:excluded-address:ipa?
+A.B.C.D
+
+K:no:ip:dhcp:pool:variable$com.routersim.commands.IpDhcpPoolCommand
+  <cr>
+K:no:ip:dhcp:pool:variable?
+WORD
+
+K:no:ip:host:var:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:no:ip:host:var:ipa?
+A.B.C.D
+
+K:no:ip:nat:inside:source
+  list       Specify access list describing local addresses
+  route-map  Specify route-map
+  static     Specify static local->global mapping
+
+K:no:ip:nat:pool:variable$com.routersim.commands.IpNatPoolCommand
+  <cr>
+K:no:ip:nat:pool:variable?
+WORD
+
+K:no:ip:route:ipa:ipa
+  <1-255>       Distance metric for this route
+  A.B.C.D       Forwarding router's address
+  FastEthernet  FastEthernet IEEE 802.3
+  Loopback      Loopback interface
+  Null          Null interface
+  Serial        Serial
+  name          Specify name of the next hop
+  permanent     permanent route
+  tag           Set tag for this route
+  <cr>
+
+!6th level
+K:access-list:number100-199:deny:ip:any:any$com.routersim.commands.AccessListCommand
+  log         Log matches against this entry
+  log-input   Log matches against this entry, including input interface
+  precedence  Match packets with given precedence value
+  time-range  Specify a time-range
+  tos         Match packets with given TOS value
+  <cr>
+K:access-list:number100-199:deny:ip:any:any?
+any
+
+K:access-list:number100-199:deny:ip:any:ipa
+  A.B.C.D  Destination wildcard bits
+K:access-list:number100-199:deny:ip:any:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:ip:ipa:ipa
+  A.B.C.D  Destination address
+  any      Any destination host
+  host     A single destination host
+
+K:access-list:number100-199:deny:ip:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:any:host
+  Hostname or A.B.C.D  Destination address
+K:access-list:number100-199:deny:tcp:any:host?
+host
+
+K:access-list:number100-199:deny:tcp:any:ipa
+  A.B.C.D  Destination wildcard bits
+K:access-list:number100-199:deny:tcp:any:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:host:ipa
+  A.B.C.D  Destination address
+  any      Any destination host
+  eq       Match only packets on a given port number
+  gt       Match only packets with a greater port number
+  host     A single destination host
+  lt       Match only packets with a lower port number
+  neq      Match only packets not on a given port number
+  range    Match only packets in the range of port numbers
+
+K:access-list:number100-199:deny:tcp:host:ipa?
+Hostname or A.B.C.D
+
+K:access-list:number100-199:deny:tcp:ipa:ipa
+  A.B.C.D  Destination address
+  any      Any destination host
+  eq       Match only packets on a given port number
+  gt       Match only packets with a greater port number
+  host     A single destination host
+  lt       Match only packets with a lower port number
+  neq      Match only packets not on a given port number
+  range    Match only packets in the range of port numbers
+K:access-list:number100-199:deny:tcp:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:icmp:any:any
+  <0-255>                      ICMP message type
+  administratively-prohibited  Administratively prohibited
+  alternate-address            Alternate address
+  conversion-error             Datagram conversion
+  dod-host-prohibited          Host prohibited
+  dod-net-prohibited           Net prohibited
+  echo                         Echo (ping)
+  echo-reply                   Echo reply
+  general-parameter-problem    Parameter problem
+  host-isolated                Host isolated
+  host-precedence-unreachable  Host unreachable for precedence
+  host-redirect                Host redirect
+  host-tos-redirect            Host redirect for TOS
+  host-tos-unreachable         Host unreachable for TOS
+  host-unknown                 Host unknown
+  host-unreachable             Host unreachable
+  information-reply            Information replies
+  information-request          Information requests
+  log                          Log matches against this entry
+  log-input                    Log matches against this entry, including input interface
+  mask-reply                   Mask replies
+  mask-request                 Mask requests
+  mobile-redirect              Mobile host redirect
+  net-redirect                 Network redirect
+  net-tos-redirect             Net redirect for TOS
+  net-tos-unreachable          Network unreachable for TOS
+  net-unreachable              Net unreachable
+  network-unknown              Network unknown
+  no-room-for-option           Parameter required but no room
+  option-missing               Parameter required but not present
+  packet-too-big               Fragmentation needed and DF set
+  parameter-problem            All parameter problems
+  port-unreachable             Port unreachable
+  precedence                   Match packets with given precedence value
+  precedence-unreachable       Precedence cutoff
+  protocol-unreachable         Protocol unreachable
+  reassembly-timeout           Reassembly timeout
+  redirect                     All redirects
+  router-advertisement         Router discovery advertisements
+  router-solicitation          Router discovery solicitations
+  source-quench                Source quenches
+  source-route-failed          Source route failed
+  time-exceeded                All time exceededs
+  time-range                   Specify a time-range
+  timestamp-reply              Timestamp replies
+  timestamp-request            Timestamp requests
+  tos                          Match packets with given TOS value
+  traceroute                   Traceroute
+  ttl-exceeded                 TTL exceeded
+  unreachable                  All unreachables
+  <cr>
+K:access-list:number100-199:permit:icmp:any:any?
+any
+
+K:access-list:number100-199:permit:icmp:any:host
+  Hostname or A.B.C.D  Destination address
+K:access-list:number100-199:permit:icmp:any:host?
+host
+
+K:access-list:number100-199:permit:icmp:ipa:ipa
+  A.B.C.D  Destination address
+  any      Any destination host
+  host     A single destination host
+K:access-list:number100-199:permit:icmp:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:ip:any:any$com.routersim.commands.AccessListCommand
+  dscp        Match packets with given dscp value
+  fragments   Check non-initial fragments
+  log         Log matches against this entry
+  log-input   Log matches against this entry, including input interface
+  precedence  Match packets with given precedence value
+  time-range  Specify a time-range
+  tos         Match packets with given TOS value
+  <cr>
+K:access-list:number100-199:permit:ip:any:any?
+any
+
+K:access-list:number100-199:permit:ip:host:ipa
+  A.B.C.D  Destination address
+  any      Any destination host
+  host     A single destination host
+K:access-list:number100-199:permit:ip:host:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:ip:ipa:ipa
+  A.B.C.D  Destination address
+  any      Any destination host
+  host     A single destination host
+K:access-list:number100-199:permit:ip:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:tcp:any:any
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:any?
+any
+
+K:access-list:number100-199:permit:tcp:any:host
+  Hostname or A.B.C.D  Destination address
+K:access-list:number100-199:permit:tcp:any:host?
+host
+
+K:access-list:number100-199:permit:tcp:any:ipa
+  A.B.C.D  Destination wildcard bits
+K:access-list:number100-199:permit:tcp:any:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:tcp:host:ipa
+  A.B.C.D  Destination address
+  any      Any destination host
+  eq       Match only packets on a given port number
+  gt       Match only packets with a greater port number
+  host     A single destination host
+  lt       Match only packets with a lower port number
+  neq      Match only packets not on a given port number
+  range    Match only packets in the range of port numbers
+K:access-list:number100-199:permit:tcp:host:ipa?
+A.B.C.D
+
+K:ip:host:var:ipa:ipa:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:ip:host:var:ipa:ipa:ipa?
+A.B.C.D
+
+K:ip:nat:inside:source:list:number
+  interface  Specify interface for global address
+  pool       Name pool of global addresses
+K:ip:nat:inside:source:list:number?
+<1-199>  WORD
+
+K:ip:nat:inside:source:static:ipa
+  A.B.C.D  Inside global IP address
+K:ip:nat:inside:source:static:ipa?
+A.B.C.D
+
+K:ip:nat:pool:var:ipa:ipa
+  netmask        Specify the network mask
+  prefix-length  Specify the prefix length
+K:ip:nat:pool:var:ipa:ipa?
+A.B.C.D
+
+K:no:ip:dhcp:excluded-address:ipa:ipa$com.routersim.commands.IpDhcpExcludedAddressCommand
+  <cr>
+K:no:ip:dhcp:excluded-address:ipa:ipa?
+A.B.C.D
+
+K:no:ip:nat:inside:source:list
+  <1-199>  Access list number for local addresses
+  WORD     Access list name for local addresses
+
+K:no:ip:nat:inside:source:static
+  A.B.C.D  Inside local IP address
+  network  Subnet translation
+  tcp      Transmission Control Protocol
+  udp      User Datagram Protocol
+
+K:no:ip:route:ipa:ipa:ipa$com.routersim.commands.IPRouteCommand
+  <1-255>    Distance metric for this route
+  name       Specify name of the next hop
+  permanent  permanent route
+  tag        Set tag for this route
+  <cr>
+
+K:no:ip:route:ipa:ipa:loopback
+  <0-2147483647>  Loopback interface number
+
+K:no:ip:route:ipa:ipa:loopback?
+loopback
+
+K:no:ip:route:ipa:ipa:loopback:number$com.routersim.commands.IPRouteCommand
+  <1-255>    Distance metric for this route
+  A.B.C.D    Forwarding router's address
+  name       Specify name of the next hop
+  permanent  permanent route
+  tag        Set tag for this route
+  <cr>
+K:no:ip:route:ipa:ipa:loopback:number?
+<0-2147483647>
+K:no:ip:route:ipa:ipa:loopback:0$com.routersim.commands.IPRouteCommand
+  <1-255>    Distance metric for this route
+  A.B.C.D    Forwarding router's address
+  name       Specify name of the next hop
+  permanent  permanent route
+  tag        Set tag for this route
+  <cr>
+K:no:ip:route:ipa:ipa:loopback:0?
+<0-2147483647>
+K:no:ip:route:ipa:ipa:loopbacknumber$com.routersim.commands.IPRouteCommand
+  <1-255>    Distance metric for this route
+  A.B.C.D    Forwarding router's address
+  name       Specify name of the next hop
+  permanent  permanent route
+  tag        Set tag for this route
+  <cr>
+K:no:ip:route:ipa:ipa:loopbacknumber?
+<0-2147483647>
+
+!7th level
+K:access-list:number100-199:deny:ip:any:ipa:ipa$com.routersim.commands.AccessListCommand
+  log         Log matches against this entry
+  log-input   Log matches against this entry, including input interface
+  precedence  Match packets with given precedence value
+  time-range  Specify a time-range
+  tos         Match packets with given TOS value
+  <cr>
+K:access-list:number100-199:deny:ip:any:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:ip:ipa:ipa:any$com.routersim.commands.AccessListCommand
+  log         Log matches against this entry
+  log-input   Log matches against this entry, including input interface
+  precedence  Match packets with given precedence value
+  time-range  Specify a time-range
+  tos         Match packets with given TOS value
+  <cr>
+K:access-list:number100-199:deny:ip:ipa:ipa:any?
+any
+
+K:access-list:number100-199:deny:ip:ipa:ipa:ipa
+  A.B.C.D  Source wildcard bits
+K:access-list:number100-199:deny:ip:ipa:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:host:ipa:any
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:host:ipa:any?
+any
+
+K:access-list:number100-199:deny:tcp:host:ipa:ipa
+  A.B.C.D  Destination wildcard bits
+K:access-list:number100-199:deny:tcp:host:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:any:host:ipa$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:any:host:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:any:ipa:ipa$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:any:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:any
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:ipa:ipa:any?
+any
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa
+  A.B.C.D  Destination wildcard bits
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:icmp:any:any:echo-reply$com.routersim.commands.AccessListCommand
+  <0-255>                      ICMP message type
+  administratively-prohibited  Administratively prohibited
+  alternate-address            Alternate address
+  conversion-error             Datagram conversion
+  dod-host-prohibited          Host prohibited
+  dod-net-prohibited           Net prohibited
+  echo                         Echo (ping)
+  echo-reply                   Echo reply
+  general-parameter-problem    Parameter problem
+  host-isolated                Host isolated
+  host-precedence-unreachable  Host unreachable for precedence
+  host-redirect                Host redirect
+  host-tos-redirect            Host redirect for TOS
+  host-tos-unreachable         Host unreachable for TOS
+  host-unknown                 Host unknown
+  host-unreachable             Host unreachable
+  information-reply            Information replies
+  information-request          Information requests
+  log                          Log matches against this entry
+  log-input                    Log matches against this entry, including input interface
+  mask-reply                   Mask replies
+  mask-request                 Mask requests
+  mobile-redirect              Mobile host redirect
+  net-redirect                 Network redirect
+  net-tos-redirect             Net redirect for TOS
+  net-tos-unreachable          Network unreachable for TOS
+  net-unreachable              Net unreachable
+  network-unknown              Network unknown
+  no-room-for-option           Parameter required but no room
+  option-missing               Parameter required but not present
+  packet-too-big               Fragmentation needed and DF set
+  parameter-problem            All parameter problems
+  port-unreachable             Port unreachable
+  precedence                   Match packets with given precedence value
+  precedence-unreachable       Precedence cutoff
+  protocol-unreachable         Protocol unreachable
+  reassembly-timeout           Reassembly timeout
+  redirect                     All redirects
+  router-advertisement         Router discovery advertisements
+  router-solicitation          Router discovery solicitations
+  source-quench                Source quenches
+  source-route-failed          Source route failed
+  time-exceeded                All time exceededs
+  time-range                   Specify a time-range
+  timestamp-reply              Timestamp replies
+  timestamp-request            Timestamp requests
+  tos                          Match packets with given TOS value
+  traceroute                   Traceroute
+  ttl-exceeded                 TTL exceeded
+  unreachable                  All unreachables
+  <cr>
+K:access-list:number100-199:permit:icmp:any:any:echo-reply?
+echo-reply
+
+K:access-list:number100-199:permit:icmp:any:any:unreachable$com.routersim.commands.AccessListCommand
+  <0-255>                      ICMP message type
+  administratively-prohibited  Administratively prohibited
+  alternate-address            Alternate address
+  conversion-error             Datagram conversion
+  dod-host-prohibited          Host prohibited
+  dod-net-prohibited           Net prohibited
+  echo                         Echo (ping)
+  echo-reply                   Echo reply
+  general-parameter-problem    Parameter problem
+  host-isolated                Host isolated
+  host-precedence-unreachable  Host unreachable for precedence
+  host-redirect                Host redirect
+  host-tos-redirect            Host redirect for TOS
+  host-tos-unreachable         Host unreachable for TOS
+  host-unknown                 Host unknown
+  host-unreachable             Host unreachable
+  information-reply            Information replies
+  information-request          Information requests
+  log                          Log matches against this entry
+  log-input                    Log matches against this entry, including input interface
+  mask-reply                   Mask replies
+  mask-request                 Mask requests
+  mobile-redirect              Mobile host redirect
+  net-redirect                 Network redirect
+  net-tos-redirect             Net redirect for TOS
+  net-tos-unreachable          Network unreachable for TOS
+  net-unreachable              Net unreachable
+  network-unknown              Network unknown
+  no-room-for-option           Parameter required but no room
+  option-missing               Parameter required but not present
+  packet-too-big               Fragmentation needed and DF set
+  parameter-problem            All parameter problems
+  port-unreachable             Port unreachable
+  precedence                   Match packets with given precedence value
+  precedence-unreachable       Precedence cutoff
+  protocol-unreachable         Protocol unreachable
+  reassembly-timeout           Reassembly timeout
+  redirect                     All redirects
+  router-advertisement         Router discovery advertisements
+  router-solicitation          Router discovery solicitations
+  source-quench                Source quenches
+  source-route-failed          Source route failed
+  time-exceeded                All time exceededs
+  time-range                   Specify a time-range
+  timestamp-reply              Timestamp replies
+  timestamp-request            Timestamp requests
+  tos                          Match packets with given TOS value
+  traceroute                   Traceroute
+  ttl-exceeded                 TTL exceeded
+  unreachable                  All unreachables
+  <cr>
+K:access-list:number100-199:permit:icmp:any:any:unreachable?
+unreachable
+
+K:access-list:number100-199:permit:icmp:any:host:ipa$com.routersim.commands.AccessListCommand
+  <0-255>                      ICMP message type
+  administratively-prohibited  Administratively prohibited
+  alternate-address            Alternate address
+  conversion-error             Datagram conversion
+  dod-host-prohibited          Host prohibited
+  dod-net-prohibited           Net prohibited
+  echo                         Echo (ping)
+  echo-reply                   Echo reply
+  general-parameter-problem    Parameter problem
+  host-isolated                Host isolated
+  host-precedence-unreachable  Host unreachable for precedence
+  host-redirect                Host redirect
+  host-tos-redirect            Host redirect for TOS
+  host-tos-unreachable         Host unreachable for TOS
+  host-unknown                 Host unknown
+  host-unreachable             Host unreachable
+  information-reply            Information replies
+  information-request          Information requests
+  log                          Log matches against this entry
+  log-input                    Log matches against this entry, including input interface
+  mask-reply                   Mask replies
+  mask-request                 Mask requests
+  mobile-redirect              Mobile host redirect
+  net-redirect                 Network redirect
+  net-tos-redirect             Net redirect for TOS
+  net-tos-unreachable          Network unreachable for TOS
+  net-unreachable              Net unreachable
+  network-unknown              Network unknown
+  no-room-for-option           Parameter required but no room
+  option-missing               Parameter required but not present
+  packet-too-big               Fragmentation needed and DF set
+  parameter-problem            All parameter problems
+  port-unreachable             Port unreachable
+  precedence                   Match packets with given precedence value
+  precedence-unreachable       Precedence cutoff
+  protocol-unreachable         Protocol unreachable
+  reassembly-timeout           Reassembly timeout
+  redirect                     All redirects
+  router-advertisement         Router discovery advertisements
+  router-solicitation          Router discovery solicitations
+  source-quench                Source quenches
+  source-route-failed          Source route failed
+  time-exceeded                All time exceededs
+  time-range                   Specify a time-range
+  timestamp-reply              Timestamp replies
+  timestamp-request            Timestamp requests
+  tos                          Match packets with given TOS value
+  traceroute                   Traceroute
+  ttl-exceeded                 TTL exceeded
+  unreachable                  All unreachables
+  <cr>
+K:access-list:number100-199:permit:icmp:any:host:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:icmp:ipa:ipa:host
+  Hostname or A.B.C.D  Destination address
+K:access-list:number100-199:permit:icmp:ipa:ipa:host?
+host
+
+K:access-list:number100-199:permit:ip:host:ipa:ipa
+  A.B.C.D  Destination wildcard bits
+K:access-list:number100-199:permit:ip:host:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:ip:ipa:ipa:any$com.routersim.commands.AccessListCommand
+  log         Log matches against this entry
+  log-input   Log matches against this entry, including input interface
+  precedence  Match packets with given precedence value
+  time-range  Specify a time-range
+  tos         Match packets with given TOS value
+  <cr>
+K:access-list:number100-199:permit:ip:ipa:ipa:any?
+any
+
+K:access-list:number100-199:permit:tcp:any:any:established$com.routersim.commands.AccessListCommand
+  eq          Match only packets on a given port number
+  fin         Match on the FIN bit
+  gt          Match only packets with a greater port number
+  log         Log matches against this entry
+  log-input   Log matches against this entry, including input interface
+  lt          Match only packets with a lower port number
+  neq         Match only packets not on a given port number
+  precedence  Match packets with given precedence value
+  psh         Match on the PSH bit
+  range       Match only packets in the range of port numbers
+  syn         Match on the SYN bit
+  time-range  Specify a time-range
+  tos         Match packets with given TOS value
+  urg         Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:any:established?
+established
+
+K:access-list:number100-199:permit:tcp:any:host:ipa
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:host:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:tcp:any:ipa:ipa
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:tcp:host:ipa:ipa
+  A.B.C.D  Destination wildcard bits
+K:access-list:number100-199:permit:tcp:host:ipa:ipa?
+A.B.C.D
+
+K:ip:host:var:ipa:ipa:ipa:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:ip:host:var:ipa:ipa:ipa:ipa?
+A.B.C.D
+
+K:ip:nat:inside:source:list:number:interface
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  CTunnel            CTunnel interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Group-Async        Async Group interface
+  Lex                Lex interface
+  Loopback           Loopback interface
+  MFR                Multilink Frame Relay bundle interface
+  Multilink          Multilink-group interface
+  Null               Null interface
+  Serial             Serial
+  Tunnel             Tunnel interface
+  Vif                PGM Multicast Host interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  range              interface range command
+K:ip:nat:inside:source:list:number:interface?
+interface
+
+K:ip:nat:inside:source:list:number:pool
+  WORD  Pool name for global addresses
+K:ip:nat:inside:source:list:number:pool?
+pool
+
+K:ip:nat:inside:source:static:ipa:ipa$com.routersim.commands.IpNatCommand
+  extendable  Extend this translation when used
+  no-alias    Do not create an alias for the global address
+  <cr>
+K:ip:nat:inside:source:static:ipa:ipa?
+A.B.C.D
+
+K:ip:nat:pool:var:ipa:ipa:netmask
+  A.B.C.D  Network mask
+K:ip:nat:pool:var:ipa:ipa:netmask?
+netmask
+
+K:no:ip:nat:inside:source:list:number$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:list:number?
+<1-199>  WORD
+
+K:no:ip:nat:inside:source:static:ipa
+  A.B.C.D  Inside global IP address
+K:no:ip:nat:inside:source:static:ipa?
+A.B.C.D
+
+!8th level
+K:access-list:number100-199:deny:ip:ipa:ipa:ipa:ipa$com.routersim.commands.AccessListCommand
+  log         Log matches against this entry
+  log-input   Log matches against this entry, including input interface
+  precedence  Match packets with given precedence value
+  time-range  Specify a time-range
+  tos         Match packets with given TOS value
+  <cr>
+K:access-list:number100-199:deny:ip:ipa:ipa:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:any:host:ipa:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (used infrequently, 20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+K:access-list:number100-199:deny:tcp:any:host:ipa:eq?
+eq
+
+K:access-list:number100-199:deny:tcp:any:ipa:ipa:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (used infrequently, 20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+K:access-list:number100-199:deny:tcp:any:ipa:ipa:eq?
+eq
+
+K:access-list:number100-199:deny:tcp:host:ipa:any:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (used infrequently, 20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+K:access-list:number100-199:deny:tcp:host:ipa:any:eq?
+eq
+
+K:access-list:number100-199:deny:tcp:host:ipa:ipa:ipa
+  ack          Match on the ACK bit
+  dscp         Match packets with given dscp value
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  fragments    Check non-initial fragments
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+
+K:access-list:number100-199:deny:tcp:host:ipa:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:any:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (used infrequently, 20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+K:access-list:number100-199:deny:tcp:ipa:ipa:any:eq?
+eq
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa:ipa$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa:ipa?
+A.B.C.D
+
+
+K:access-list:number100-199:permit:icmp:ipa:ipa:host:ipa$com.routersim.commands.AccessListCommand
+  <0-255>                      ICMP message type
+  administratively-prohibited  Administratively prohibited
+  alternate-address            Alternate address
+  conversion-error             Datagram conversion
+  dod-host-prohibited          Host prohibited
+  dod-net-prohibited           Net prohibited
+  echo                         Echo (ping)
+  echo-reply                   Echo reply
+  general-parameter-problem    Parameter problem
+  host-isolated                Host isolated
+  host-precedence-unreachable  Host unreachable for precedence
+  host-redirect                Host redirect
+  host-tos-redirect            Host redirect for TOS
+  host-tos-unreachable         Host unreachable for TOS
+  host-unknown                 Host unknown
+  host-unreachable             Host unreachable
+  information-reply            Information replies
+  information-request          Information requests
+  log                          Log matches against this entry
+  log-input                    Log matches against this entry, including input interface
+  mask-reply                   Mask replies
+  mask-request                 Mask requests
+  mobile-redirect              Mobile host redirect
+  net-redirect                 Network redirect
+  net-tos-redirect             Net redirect for TOS
+  net-tos-unreachable          Network unreachable for TOS
+  net-unreachable              Net unreachable
+  network-unknown              Network unknown
+  no-room-for-option           Parameter required but no room
+  option-missing               Parameter required but not present
+  packet-too-big               Fragmentation needed and DF set
+  parameter-problem            All parameter problems
+  port-unreachable             Port unreachable
+  precedence                   Match packets with given precedence value
+  precedence-unreachable       Precedence cutoff
+  protocol-unreachable         Protocol unreachable
+  reassembly-timeout           Reassembly timeout
+  redirect                     All redirects
+  router-advertisement         Router discovery advertisements
+  router-solicitation          Router discovery solicitations
+  source-quench                Source quenches
+  source-route-failed          Source route failed
+  time-exceeded                All time exceededs
+  time-range                   Specify a time-range
+  timestamp-reply              Timestamp replies
+  timestamp-request            Timestamp requests
+  tos                          Match packets with given TOS value
+  traceroute                   Traceroute
+  ttl-exceeded                 TTL exceeded
+  unreachable                  All unreachables
+  <cr>
+K:access-list:number100-199:permit:icmp:ipa:ipa:host:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:ip:host:ipa:ipa:ipa$com.routersim.commands.AccessListCommand
+  log         Log matches against this entry
+  log-input   Log matches against this entry, including input interface
+  precedence  Match packets with given precedence value
+  time-range  Specify a time-range
+  tos         Match packets with given TOS value
+  <cr>
+K:access-list:number100-199:permit:ip:host:ipa:ipa:ipa?
+A.B.C.D
+
+K:access-list:number100-199:permit:tcp:any:host:ipa:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (used infrequently, 20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+K:access-list:number100-199:permit:tcp:any:host:ipa:eq?
+eq
+
+K:access-list:number100-199:permit:tcp:any:ipa:ipa:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (used infrequently, 20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+K:access-list:number100-199:permit:tcp:any:ipa:ipa:eq?
+eq
+
+K:access-list:number100-199:permit:tcp:host:ipa:ipa:ipa
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:host:ipa:ipa:ipa?
+A.B.C.D
+
+K:ip:host:var:ipa:ipa:ipa:ipa:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:ip:host:var:ipa:ipa:ipa:ipa:ipa?
+A.B.C.D
+
+K:ip:nat:inside:source:list:number:interface:serial0?
+/
+
+K:ip:nat:inside:source:list:number:interface:serial,ip:nat:inside:source:list:number:interface:serial0/?
+  <0-1>  Serial interface number
+
+K:ip:nat:inside:source:list:number:interface:serial0/0?,ip:nat:inside:source:list:number:interface:serial0/1??
+.  :  <0-1>
+
+K:ip:nat:inside:source:list:number:interface:serial0/0$com.routersim.commands.IpNatCommand,ip:nat:inside:source:list:number:interface:serial0/1$com.routersim.commands.IpNatCommand
+  overload  Overload an address translation
+  <cr>
+
+K:ip:nat:inside:source:list:number:pool:variable$com.routersim.commands.IpNatCommand
+  overload  Overload an address translation
+  <cr>
+
+K:ip:nat:inside:source:list:number:pool:variable?
+WORD
+
+K:ip:nat:pool:var:ipa:ipa:netmask:ipa$com.routersim.commands.IpNatPoolCommand
+  type  Specify the pool type
+  <cr>
+K:ip:nat:pool:var:ipa:ipa:netmask:ipa?
+A.B.C.D
+
+K:no:ip:nat:inside:source:list:number:interface$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:list:number:interface?
+  <cr>
+
+K:no:ip:nat:inside:source:list:number:pool$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:list:number:pool?
+  <cr>
+
+K:no:ip:nat:inside:source:static:ipa:ipa$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:static:ipa:ipa?
+A.B.C.D
+
+!9th level
+K:access-list:number100-199:deny:tcp:any:host:ipa:eq:number$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:any:host:ipa:eq:number?
+<0-65535>
+
+K:access-list:number100-199:deny:tcp:any:host:ipa:eq:telnet$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:any:host:ipa:eq:telnet?
+telnet
+
+K:access-list:number100-199:deny:tcp:any:ipa:ipa:eq:number$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:any:ipa:ipa:eq:number?
+<0-65535>
+K:access-list:number100-199:deny:tcp:any:ipa:ipa:eq:telnet$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:any:ipa:ipa:eq:telnet?
+telnet
+
+K:access-list:number100-199:deny:tcp:host:ipa:any:eq:telnet$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:host:ipa:any:eq:telnet?
+telnet
+K:access-list:number100-199:deny:tcp:host:ipa:any:eq:number$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:host:ipa:any:eq:number?
+  <0-65535>
+
+K:access-list:number100-199:deny:tcp:host:ipa:ipa:ipa:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+
+K:access-list:number100-199:deny:tcp:host:ipa:ipa:ipa:eq?
+eq
+
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:any:eq:number$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:any:eq:number?
+<0-65535>
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:any:eq:telnet$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:any:eq:telnet?
+telnet
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa:ipa:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (used infrequently, 20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa:ipa:eq?
+eq
+
+K:access-list:number100-199:permit:tcp:any:host:ipa:eq:ftp$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:host:ipa:eq:ftp?
+ftp ftp-data
+
+K:access-list:number100-199:permit:tcp:any:host:ipa:eq:http$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:host:ipa:eq:http?
+http
+
+K:access-list:number100-199:permit:tcp:any:host:ipa:eq:www$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:host:ipa:eq:www?
+www
+
+K:access-list:number100-199:permit:tcp:any:ipa:ipa:eq:telnet$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:ipa:ipa:eq:telnet?
+telnet
+K:access-list:number100-199:permit:tcp:any:ipa:ipa:eq:number$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:any:ipa:ipa:eq:number?
+<0-65535>
+
+K:access-list:number100-199:permit:tcp:host:ipa:ipa:ipa:eq
+  <0-65535>    Port number
+  bgp          Border Gateway Protocol (179)
+  chargen      Character generator (19)
+  cmd          Remote commands (rcmd, 514)
+  daytime      Daytime (13)
+  discard      Discard (9)
+  domain       Domain Name Service (53)
+  echo         Echo (7)
+  exec         Exec (rsh, 512)
+  finger       Finger (79)
+  ftp          File Transfer Protocol (21)
+  ftp-data     FTP data connections (used infrequently, 20)
+  gopher       Gopher (70)
+  hostname     NIC hostname server (101)
+  ident        Ident Protocol (113)
+  irc          Internet Relay Chat (194)
+  klogin       Kerberos login (543)
+  kshell       Kerberos shell (544)
+  login        Login (rlogin, 513)
+  lpd          Printer service (515)
+  nntp         Network News Transport Protocol (119)
+  pim-auto-rp  PIM Auto-RP (496)
+  pop2         Post Office Protocol v2 (109)
+  pop3         Post Office Protocol v3 (110)
+  smtp         Simple Mail Transport Protocol (25)
+  sunrpc       Sun Remote Procedure Call (111)
+  syslog       Syslog (514)
+  tacacs       TAC Access Control System (49)
+  talk         Talk (517)
+  telnet       Telnet (23)
+  time         Time (37)
+  uucp         Unix-to-Unix Copy Program (540)
+  whois        Nicname (43)
+  www          World Wide Web (HTTP, 80)
+K:access-list:number100-199:permit:tcp:host:ipa:ipa:ipa:eq?
+eq
+
+K:ip:host:var:ipa:ipa:ipa:ipa:ipa:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:ip:host:var:ipa:ipa:ipa:ipa:ipa:ipa?
+A.B.C.D
+
+K:ip:nat:inside:source:list:number:interface:serial:0?
+/
+
+K:ip:nat:inside:source:list:number:interface:serial:0/?
+  <0-1>  Serial interface number
+
+K:ip:nat:inside:source:list:number:interface:serial:0/0?,ip:nat:inside:source:list:number:interface:serial:0/1?
+.  :  <0-1>
+
+K:ip:nat:inside:source:list:number:interface:serial:0/0$com.routersim.commands.IpNatCommand,ip:nat:inside:source:list:number:interface:serial:0/1$com.routersim.commands.IpNatCommand
+  overload  Overload an address translation
+  <cr>
+
+K:ip:nat:inside:source:list:number:interface:serial0/0:overload$com.routersim.commands.IpNatCommand,ip:nat:inside:source:list:number:interface:serial0/1:overload$com.routersim.commands.IpNatCommand
+  <cr>
+
+K:ip:nat:inside:source:list:number:interface:serial0/0:overload?,ip:nat:inside:source:list:number:interface:serial0/1:overload?
+overload
+
+K:ip:nat:inside:source:list:number:pool:variable:overload$com.routersim.commands.IpNatCommand
+  <cr>
+K:ip:nat:inside:source:list:number:pool:variable:overload?
+overload
+
+K:no:ip:nat:inside:source:list:number:interface:serial$com.routersim.commands.IpNatCommand,no:ip:nat:inside:source:list:number:interface:serial0/0$com.routersim.commands.IpNatCommand,no:ip:nat:inside:source:list:number:interface:serial0/1$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:list:number:interface:serial?,no:ip:nat:inside:source:list:number:interface:serial0/0?,no:ip:nat:inside:source:list:number:interface:serial0/1?
+  <cr>
+
+K:no:ip:nat:inside:source:list:number:pool:variable$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:list:number:pool:variable?
+  <cr>
+
+!10th level
+K:access-list:number100-199:deny:tcp:host:ipa:ipa:ipa:eq:telnet$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  dscp         Match packets with given dscp value
+  established  Match established connections
+  fin          Match on the FIN bit
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:host:ipa:ipa:ipa:eq:telnet?
+telnet
+
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa:ipa:eq:number$com.routersim.commands.AccessListCommand,access-list:number100-199:deny:tcp:ipa:ipa:ipa:ipa:eq:telnet$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa:ipa:eq:number?
+<0-65535>
+K:access-list:number100-199:deny:tcp:ipa:ipa:ipa:ipa:eq:telnet?
+telnet
+
+K:access-list:number100-199:permit:tcp:host:ipa:ipa:ipa:eq:telnet$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:host:ipa:ipa:ipa:eq:telnet?
+telnet
+K:access-list:number100-199:permit:tcp:host:ipa:ipa:ipa:eq:number$com.routersim.commands.AccessListCommand
+  ack          Match on the ACK bit
+  eq           Match only packets on a given port number
+  established  Match established connections
+  fin          Match on the FIN bit
+  gt           Match only packets with a greater port number
+  log          Log matches against this entry
+  log-input    Log matches against this entry, including input interface
+  lt           Match only packets with a lower port number
+  neq          Match only packets not on a given port number
+  precedence   Match packets with given precedence value
+  psh          Match on the PSH bit
+  range        Match only packets in the range of port numbers
+  rst          Match on the RST bit
+  syn          Match on the SYN bit
+  time-range   Specify a time-range
+  tos          Match packets with given TOS value
+  urg          Match on the URG bit
+  <cr>
+K:access-list:number100-199:permit:tcp:host:ipa:ipa:ipa:eq:number?
+<0-65535>
+
+K:ip:host:var:ipa:ipa:ipa:ipa:ipa:ipa:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:ip:host:var:ipa:ipa:ipa:ipa:ipa:ipa:ipa?
+A.B.C.D
+
+K:ip:nat:inside:source:list:number:interface:serial:0/0:overload$com.routersim.commands.IpNatCommand,ip:nat:inside:source:list:number:interface:serial:0/1:overload$com.routersim.commands.IpNatCommand
+  <cr>
+
+K:ip:nat:inside:source:list:number:interface:serial:0/0:overload?,ip:nat:inside:source:list:number:interface:serial:0/1:overload?
+overload
+
+K:no:ip:nat:inside:source:list:number:interface:serial:0/0$com.routersim.commands.IpNatCommand,no:ip:nat:inside:source:list:number:interface:serial:0/1$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:list:number:interface:serial:0/0?,no:ip:nat:inside:source:list:number:interface:serial:0/1?
+  <cr>
+
+K:no:ip:nat:inside:source:list:number:interface:serial0/0:overload$com.routersim.commands.IpNatCommand,no:ip:nat:inside:source:list:number:interface:serial0/1:overload$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:list:number:interface:serial0/0:overload?,no:ip:nat:inside:source:list:number:interface:serial0/1:overload?
+  <cr>
+
+!11th level
+K:ip:host:var:ipa:ipa:ipa:ipa:ipa:ipa:ipa:ipa$com.routersim.commands.IpHostCommand
+  <cr>
+
+K:ip:host:var:ipa:ipa:ipa:ipa:ipa:ipa:ipa:ipa?
+A.B.C.D
+
+! supported commands maps
+K:ip:route:ipa?,ip:route:ipa:ipa?,ip:route:ipa:ipa:ipa?,no:ip:route:ipa?,no:ip:route:ipa:ipa?,no:ip:route:ipa:ipa:ipa?
+A.B.C.D
+
+K:no:ip:nat:inside:source:list:number:interface:serial:0/0:overload$com.routersim.commands.IpNatCommand,no:ip:nat:inside:source:list:number:interface:serial:0/1:overload$com.routersim.commands.IpNatCommand
+  <cr>
+K:no:ip:nat:inside:source:list:number:interface:serial:0/0:overload?,no:ip:nat:inside:source:list:number:interface:serial:0/1:overload?
+  <cr>
+
+
+!END of the file
+EOF
+

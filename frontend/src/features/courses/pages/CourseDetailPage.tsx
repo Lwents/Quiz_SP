@@ -7,7 +7,9 @@ import { SubjectHero } from '../../../shared/components/SubjectCard';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import type { CourseCurriculum } from '../../../shared/types';
 import { ConfirmStartQuizModal, type ConfirmQuizInfo } from '../../quizzes/components/ConfirmStartQuizModal';
+import { fetchQuizAttemptBundle, preloadQuizPlayer } from '../../quizzes/attemptStart';
 import { quizRequest } from '../../quizzes/quizListRequest';
+import { toast } from '../../../shared/stores/toastStore';
 import { CourseRoute } from '../components/CourseRoute';
 import { CourseUnlockPanel, courseLockedInfo } from '../components/CourseUnlockPanel';
 import { getCachedCurriculum, prefetchLesson, setCachedCurriculum } from '../lessonCache';
@@ -22,6 +24,7 @@ export const CourseDetailPage: React.FC = () => {
   const hint = useLocation().state as { name?: string; code?: string } | null;
   const userId = useAuthStore((state) => state.user?.id);
   const isTeacher = useAuthStore((state) => state.user?.role === 'TEACHER');
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
   const [course, setCourse] = useState<CourseCurriculum | null>(() => (subjectId ? getCachedCurriculum(userId, subjectId) : null));
   const [loading, setLoading] = useState(() => !(subjectId && getCachedCurriculum(userId, subjectId)));
   const [locked, setLocked] = useState<{ subjectName?: string } | null>(null);
@@ -80,7 +83,7 @@ export const CourseDetailPage: React.FC = () => {
           {course ? <>
             {course.subject_description && <p className="mt-3 max-w-xl leading-relaxed text-white/90">{course.subject_description}</p>}
             <p className="mt-4 font-semibold">{course.topics.length} chương, {course.total_lessons} bài, {course.total_quizzes} đề trắc nghiệm</p>
-            {!isTeacher && course.completed_lessons > 0 && (
+            {!isTeacher && !isAdmin && course.completed_lessons > 0 && (
               <div className="mt-3 flex items-center gap-3">
                 <div className="h-2 w-52 overflow-hidden rounded-full bg-white/25" role="progressbar" aria-label="Đã học" aria-valuenow={course.progress_percent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${course.progress_percent}%` }} /></div>
                 <span className="font-semibold">{course.completed_lessons}/{course.total_lessons} bài</span>
@@ -106,7 +109,7 @@ export const CourseDetailPage: React.FC = () => {
                 <FileCheck2 className="size-5" /> Luyện đề
               </Link>
               {course.subject_code === 'COMP303' && (
-                <Link to={`/network-lab?subject=${course.subject_id}`} onClick={() => { if (!document.fullscreenElement) void document.documentElement.requestFullscreen().catch(() => {}); }} className={`${action} bg-black/25`}><Network className="size-5" /> Phòng thực hành RouterSim</Link>
+                <Link to={`/network-lab?subject=${course.subject_id}`} className={`${action} bg-black/25`}><Network className="size-5" /> Phòng thực hành RouterSim</Link>
               )}
               {isTeacher && <Link to="/teacher/subjects" className={`${action} bg-black/25`}><Settings className="size-5" /> Sửa bài học</Link>}
             </div>
@@ -119,12 +122,33 @@ export const CourseDetailPage: React.FC = () => {
           <h2 id="route-title" className="mb-6 text-2xl font-extrabold tracking-tight text-slate-900">Lộ trình học</h2>
           {course.topics.length === 0
             ? <p className="rounded-[28px] bg-white px-6 py-14 text-center text-slate-600">Môn này chưa có chương nào.</p>
-            : <CourseRoute course={course} color={subjectLook(course.subject_name, course.subject_code).color} onQuiz={setQuiz} />}
+            : <CourseRoute course={course} color={subjectLook(course.subject_name, course.subject_code).color} onQuiz={(q) => {
+                if (isAdmin || isTeacher) {
+                  void navigate(`/teacher/quizzes/${q.id}/preview`);
+                } else {
+                  setQuiz(q);
+                }
+              }} />}
         </section>
       )}
 
       <ConfirmStartQuizModal isOpen={!!quiz} onClose={() => setQuiz(null)} quiz={quiz}
-        onConfirm={() => { if (quiz) void navigate(`/practice/${quiz.id}`, { state: { returnTo: `/courses/${subjectId}` } }); }} />
+        onConfirm={async () => {
+          if (!quiz) return;
+          const qid = quiz.id;
+          const returnTo = `/courses/${subjectId}`;
+          try {
+            const [, bundle] = await Promise.all([preloadQuizPlayer(), fetchQuizAttemptBundle(qid)]);
+            setQuiz(null);
+            if (bundle.alreadyFinishedAttemptId) {
+              void navigate(`/results/${bundle.alreadyFinishedAttemptId}`, { state: { returnTo } });
+            } else {
+              void navigate(`/practice/${qid}`, { state: { returnTo, preloadedAttempt: bundle } });
+            }
+          } catch (err: any) {
+            toast.error(err.response?.data?.detail?.error?.message || 'Không thể bắt đầu bài làm');
+          }
+        }} />
     </div>
   );
 };

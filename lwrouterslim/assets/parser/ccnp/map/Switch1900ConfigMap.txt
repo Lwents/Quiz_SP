@@ -1,0 +1,464 @@
+!1st level
+K:?
+Configure commands:
+  address-violation            Set address violation action
+  back-pressure                Enable back pressure
+  banner                       Define a login banner
+  bridge-group                 Configure port grouping using bridge groups
+  cdp                          Global CDP configuration subcommands
+  cgmp                         Enable CGMP
+  cluster                      Cluster configuration commands
+  ecc                          Enable enhanced congestion control
+  enable                       Modify enable password parameters
+  end                          Exit from configure mode
+  exit                         Exit from configure mode
+  help                         Description of the interactive help system
+  hostname                     Set the system's network name
+  interface                    Select an interface to configure
+  ip                           Global IP configuration subcommands
+  line                         Configure a terminal line
+  login                        Configure options for logging in
+  mac-address-table            Configure the mac address table
+  monitor-port                 Set port monitoring
+  multicast-store-and-forward  Enables multicast store and forward
+  network-port                 Set the network port
+  no                           Negate a command or set its defaults
+  port-channel                 Configure Fast EtherChannel
+  rip                          Routing information protocol configuration
+  service                      Configuration Command
+  snmp-server                  Modify SNMP parameters
+  spantree                     Spanning tree subsystem
+  spantree-template            Set bridge template parameter
+  storm-control                Configure broadcast storm control parameters
+  switching-mode               Sets the switching mode
+  tacacs-server                Modify TACACS query parameters
+  tftp                         Configure TFTP
+  uplink-fast                  Enable Uplink fast
+  vlan                         VLAN configuration
+  vlan-membership              VLAN membership server configuration
+  vtp                          Global VTP configuration commands
+
+
+K:banner
+  LINE  c banner-text c, where 'c' is a delimiting character
+  motd  Set Message of the Day banner
+
+K:cdp
+  advertise-v2  CDP sends version-2 advertisements
+  holdtime      Specify the holdtime (in sec) to be sent in packets
+  timer         Specify the rate at which CDP packets are sent (in sec)
+  
+K:e
+ambiguous
+
+K:enable
+  password    Assign privileged password
+  secret      Assign privileged password
+  use-tacacs  Use TACACS to check enable passwords
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:hostname
+  WORD  This system's network name  
+
+K:interface
+  Ethernet      IEEE 802.3
+  FastEthernet  FastEthernet IEEE 802.3
+
+K:ip
+  address          Set the IP address of the device
+  default-gateway  Set the default gateway of the device
+  domain-name      Set the domain name of the device
+  http             HTTP server configuration
+  mgmt-vlan        Set the management VLAN of the device
+  name-server      Configure a name server for the device
+
+K:mac-address-table
+  aging-time  Aging time of dynamic addresses
+  permanent   Configure a permanent address
+  restricted  Configure a restricted static address
+
+K:no
+  address-violation            Set address violation action
+  back-pressure                Enable back pressure
+  banner                       Define a login banner
+  bridge-group                 Configure port grouping using bridge groups
+  cdp                          Global CDP configuration subcommands
+  cgmp                         Enable CGMP
+  cluster                      Cluster configuration commands
+  ecc                          Enable enhanced congestion control
+  enable                       Modify enable password parameters
+  end                          Exit from configure mode
+  exit                         Exit from configure mode
+  hostname                     Set the system's network name
+  interface                    Select an interface to configure
+  ip                           Global IP configuration subcommands
+  line                         Configure a terminal line
+  login                        Configure options for logging in
+  mac-address-table            Configure the mac address table
+  monitor-port                 Set port monitoring
+  multicast-store-and-forward  Enables multicast store and forward
+  network-port                 Set the network port
+  port-channel                 Configure Fast EtherChannel
+  rip                          Routing information protocol configuration
+  service                      Configuration Command
+  snmp-server                  Modify SNMP parameters
+  spantree                     Spanning tree subsystem
+  spantree-template            Set bridge template parameter
+  storm-control                Configure broadcast storm control parameters
+  switching-mode               Sets the switching mode
+  tacacs-server                Modify TACACS query parameters
+  tftp                         Configure TFTP
+  uplink-fast                  Enable Uplink fast
+  vlan                         VLAN configuration
+  vlan-membership              VLAN membership server configuration
+  vtp                          Global VTP configuration commands
+
+K:vlan
+  <2-1001>  ISL VLAN index
+  
+K:vtp
+  client       VTP client
+  domain       Set VTP domain name
+  password     Set VTP password
+  pruning      VTP pruning
+  server       VTP server
+  transparent  VTP transparent
+  trap         VTP trap
+    
+
+
+!2nd level
+K:cdp:holdtime
+  <5-255>  Length of time (in sec) that receiver must keep this packet
+
+K:cdp:timer
+  <5-900>  Rate at which CDP packets are sent (in sec)
+
+K:enable:password
+  level  Set exec level password
+ 
+K:enable:secret
+  0      Specifies an UNENCRYPTED password will follow
+  5      Specifies an ENCRYPTED secret will follow
+  LINE   The UNENCRYPTED (clear text) 'enable' password
+  level  Set exec level password
+
+K:interface:ethernet
+  <0-0>  IEEE 802.3
+
+K:interface:ethernet0?,interface:ethernet:0?
+  /
+K:interface:ethernet0/?,interface:ethernet:0/?
+  <1-25>  IEEE 802.3
+
+
+K:interface:ethernet0/1$com.routersim.commands.InterfaceCommand,interface:ethernet0/2$com.routersim.commands.InterfaceCommand,interface:ethernet0/3$com.routersim.commands.InterfaceCommand,interface:ethernet0/4$com.routersim.commands.InterfaceCommand,interface:ethernet0/5$com.routersim.commands.InterfaceCommand,interface:ethernet0/6$com.routersim.commands.InterfaceCommand,interface:ethernet0/7$com.routersim.commands.InterfaceCommand,interface:ethernet0/8$com.routersim.commands.InterfaceCommand,interface:ethernet0/9$com.routersim.commands.InterfaceCommand,interface:ethernet0/10$com.routersim.commands.InterfaceCommand,interface:ethernet0/11$com.routersim.commands.InterfaceCommand,interface:ethernet0/12$com.routersim.commands.InterfaceCommand
+  <cr> 
+
+K:interface:ethernet0/1?,interface:ethernet0/2?,interface:ethernet0/3?,interface:ethernet0/4?,interface:ethernet0/5?,interface:ethernet0/6?,interface:ethernet0/7?,interface:ethernet0/8?,interface:ethernet0/9?,interface:ethernet0/10?,interface:ethernet0/11?,interface:ethernet0/12?
+  <cr> 
+
+K:interface:fastethernet
+  <0-0>  FastEthernet IEEE 802.3
+
+K:interface:fastethernet0?,interface:fastethernet:0?
+  /
+K:interface:fastethernet0/?,interface:fastethernet:0/?
+  <26-27>  FastEthernet IEEE 802.3
+
+K:interface:fastethernet0/26$com.routersim.commands.InterfaceCommand,interface:fastethernet0/27$com.routersim.commands.InterfaceCommand
+  <cr> 
+
+K:interface:fastethernet0/26?,interface:fastethernet0/27?
+  <cr> 
+
+K:ip:address
+  A.B.C.D  IP address
+  <cr>
+
+K:ip:default-gateway
+  A.B.C.D  Default gateway
+
+K:ip:http
+  port    port
+  server  Enable HTTP server
+
+K:mac-address-table:permanent
+  H.H.H  48 bit hardware address
+
+K:no:cdp
+  advertise-v2  CDP sends version-2 advertisements
+  holdtime      Specify the holdtime (in sec) to be sent in packets
+  timer         Specify the rate at which CDP packets are sent (in sec)
+
+K:no:enable
+  password    Assign privileged password
+  secret      Assign privileged password
+  use-tacacs  Use TACACS to check enable passwords
+
+K:no:hostname$com.routersim.commands.HostnameCommand,no:host$com.routersim.commands.HostnameCommand
+  <cr>
+K:no:host?
+hostname
+
+K:no:ip
+  address          Set the IP address of the device
+  default-gateway  Set the default gateway of the device
+  domain-name      Set the domain name of the device
+  http             HTTP server configuration
+  mgmt-vlan        Set the management VLAN of the device
+  name-server      Configure a name server for the device
+
+K:no:mac-address-table
+  aging-time  Aging time of dynamic addresses
+  permanent   Configure a permanent address
+  restricted  Configure a restricted static address
+
+K:no:vlan
+  <2-1001>  ISL VLAN index
+  
+K:vlan:number$com.routersim.commands.VlanCommand
+  ethernet   ethernet
+  fddi       fddi
+  fddi-net   fddi-net
+  mtu        VLAN MTU
+  name       Set VLAN name
+  sde        IEEE 801.10 Said
+  state      VLAN state
+  tlb-1      VLAN Translational Bridge
+  tlb-2      VLAN Translational Bridge
+  tokenring  tokenring
+  tr-net     Token ring net
+  <cr>
+K:vlan:number?
+<2-1001>
+  
+K:vtp:client$com.routersim.commands.VtpClientCommand
+  <cr>
+
+K:vtp:domain
+  <cr>
+
+K:vtp:password
+  <cr>
+  
+K:vtp:server$com.routersim.commands.VtpServerCommand
+  <cr>
+
+
+!3rd level
+K:cdp:holdtime:number$com.routersim.commands.CdpCommand
+  <cr>
+
+K:cdp:holdtime:number?
+<5-255>
+
+K:cdp:timer:number$com.routersim.commands.CdpCommand
+  <cr>
+
+K:cdp:timer:number?
+<5-900>
+
+K:enable:password:level
+  <1-15>  Level number
+
+K:interface:ethernet:0/1$com.routersim.commands.InterfaceCommand,interface:ethernet:0/2$com.routersim.commands.InterfaceCommand,interface:ethernet:0/3$com.routersim.commands.InterfaceCommand,interface:ethernet:0/4$com.routersim.commands.InterfaceCommand,interface:ethernet:0/5$com.routersim.commands.InterfaceCommand,interface:ethernet:0/6$com.routersim.commands.InterfaceCommand,interface:ethernet:0/7$com.routersim.commands.InterfaceCommand,interface:ethernet:0/8$com.routersim.commands.InterfaceCommand,interface:ethernet:0/9$com.routersim.commands.InterfaceCommand,interface:ethernet:0/10$com.routersim.commands.InterfaceCommand,interface:ethernet:0/11$com.routersim.commands.InterfaceCommand,interface:ethernet:0/12$com.routersim.commands.InterfaceCommand,interface:ethernet:0/25$com.routersim.commands.InterfaceCommand
+  <cr> 
+
+K:interface:ethernet:0/1?,interface:ethernet:0/2?,interface:ethernet:0/3?,interface:ethernet:0/4?,interface:ethernet:0/5?,interface:ethernet:0/6?,interface:ethernet:0/7?,interface:ethernet:0/8?,interface:ethernet:0/9?,interface:ethernet:0/10?,interface:ethernet:0/11?,interface:ethernet:0/12?,interface:ethernet:0/25?
+  <cr> 
+
+K:interface:fastethernet:0/26?,interface:fastethernet:0/27?
+  <cr> 
+
+K:interface:fastethernet:0/26$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/27$com.routersim.commands.InterfaceCommand
+  <cr> 
+
+K:ip:http:server$com.routersim.commands.IpHttpServerCommand
+  <cr>
+
+K:mac-address-table:permanent:macaddress
+  Ethernet      IEEE 802.3
+  FastEthernet  FastEthernet IEEE 802.3
+K:mac-address-table:permanent:macaddress?
+H.H.H
+
+K:no:cdp:holdtime$com.routersim.commands.CdpCommand
+  <cr>
+
+K:no:cdp:timer$com.routersim.commands.CdpCommand
+  <cr>
+
+K:no:enable:password
+  level  Set exec level password
+ 
+K:no:enable:secret$com.routersim.commands.EnableSecretCommand
+  0      Specifies an UNENCRYPTED password will follow
+  5      Specifies an ENCRYPTED secret will follow
+  LINE   The UNENCRYPTED (clear text) 'enable' password
+  level  Set exec level password
+  <cr>
+
+K:no:ip:address$com.routersim.commands.IPAddressCommand
+  <cr>
+K:no:ip:default-gateway$com.routersim.commands.DefaultGatewayCommand
+  <cr>
+K:no:ip:http
+  port    port
+  server  Enable HTTP server
+  
+K:no:mac-address-table:permanent
+  H.H.H  48 bit hardware address
+
+K:no:vlan:number$com.routersim.commands.VlanCommand
+  <cr>
+K:no:vlan:number?
+<2-1001>
+
+K:vlan:number:name
+  WORD  Set VLAN name
+
+K:vlan:number:name?
+name
+
+K:vtp:domain:variable$com.routersim.commands.VtpDomainCommand
+  <cr>
+
+K:vtp:password:variable$com.routersim.commands.VtpPasswordCommand
+  <cr>
+
+!4th level
+K:enable:password:level:1
+  WORD  The UNENCRYPTED (clear text) 'enable' password
+  
+K:enable:password:level:15
+  WORD  The UNENCRYPTED (clear text) 'enable' password
+
+K:mac-address-table:permanent:macaddress:ethernet
+  <0-0>  IEEE 802.3
+K:mac-address-table:permanent:macaddress:ethernet?
+ethernet
+
+K:mac-address-table:permanent:macaddress:ethernet0?
+  /
+K:mac-address-table:permanent:macaddress:ethernet0/?
+  <1-25>  IEEE 802.3
+  
+K:mac-address-table:permanent:macaddress:ethernet0/1$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/2$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/3$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/4$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/5$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/6$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/7$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/8$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/9$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/10$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/11$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet0/12$com.routersim.commands.MacAddressTableCommand
+  <cr>
+
+K:mac-address-table:permanent:macaddress:ethernet0/1?,mac-address-table:permanent:macaddress:ethernet0/2?,mac-address-table:permanent:macaddress:ethernet0/3?,mac-address-table:permanent:macaddress:ethernet0/4?,mac-address-table:permanent:macaddress:ethernet0/5?,mac-address-table:permanent:macaddress:ethernet0/6?,mac-address-table:permanent:macaddress:ethernet0/7?,mac-address-table:permanent:macaddress:ethernet0/8?,mac-address-table:permanent:macaddress:ethernet0/9?,mac-address-table:permanent:macaddress:ethernet0/10?,mac-address-table:permanent:macaddress:ethernet0/11?,mac-address-table:permanent:macaddress:ethernet0/12?
+  <cr>
+  
+K:no:enable:password:level
+  <1-15>  Level number
+
+K:no:mac-address-table:permanent:macaddress
+  Ethernet      IEEE 802.3
+  FastEthernet  FastEthernet IEEE 802.3
+K:no:mac-address-table:permanent:macaddress?
+H.H.H
+
+K:vlan:number:name:variable$com.routersim.commands.VlanCommand
+  <cr>
+
+!5th level
+K:mac-address-table:permanent:macaddress:ethernet:0?
+  /
+K:mac-address-table:permanent:macaddress:ethernet:0/?
+  <1-25>  IEEE 802.3
+  
+K:mac-address-table:permanent:macaddress:ethernet:0/1$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/2$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/3$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/4$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/5$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/6$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/7$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/8$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/9$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/10$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/11$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/12$com.routersim.commands.MacAddressTableCommand,mac-address-table:permanent:macaddress:ethernet:0/25$com.routersim.commands.MacAddressTableCommand
+  <cr> 
+
+K:mac-address-table:permanent:macaddress:ethernet:0/1?,mac-address-table:permanent:macaddress:ethernet:0/2?,mac-address-table:permanent:macaddress:ethernet:0/3?,mac-address-table:permanent:macaddress:ethernet:0/4?,mac-address-table:permanent:macaddress:ethernet:0/5?,mac-address-table:permanent:macaddress:ethernet:0/6?,mac-address-table:permanent:macaddress:ethernet:0/7?,mac-address-table:permanent:macaddress:ethernet:0/8?,mac-address-table:permanent:macaddress:ethernet:0/9?,mac-address-table:permanent:macaddress:ethernet:0/10?,mac-address-table:permanent:macaddress:ethernet:0/11?,mac-address-table:permanent:macaddress:ethernet:0/12?,mac-address-table:permanent:macaddress:ethernet:0/25?
+  <cr>
+
+K:no:enable:password:level:1$com.routersim.commands.EnablePasswordCommand
+  <cr>
+  
+K:no:enable:password:level:15$com.routersim.commands.EnablePasswordCommand
+    <cr>
+K:no:ip:http:server$com.routersim.commands.IpHttpServerCommand
+  <cr>
+  
+K:no:mac-address-table:permanent:macaddress:ethernet
+  <0-0>  IEEE 802.3
+K:no:mac-address-table:permanent:macaddress:ethernet?
+ethernet
+
+K:no:mac-address-table:permanent:macaddress:ethernet0?
+  /
+K:no:mac-address-table:permanent:macaddress:ethernet0/?
+  <1-25>  IEEE 802.3
+  
+K:no:mac-address-table:permanent:macaddress:ethernet0/1$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/2$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/3$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/4$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/5$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/6$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/7$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/8$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/9$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/10$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/11$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet0/12$com.routersim.commands.MacAddressTableCommand
+  <cr>
+
+K:no:mac-address-table:permanent:macaddress:ethernet0/1?,no:mac-address-table:permanent:macaddress:ethernet0/2?,no:mac-address-table:permanent:macaddress:ethernet0/3?,no:mac-address-table:permanent:macaddress:ethernet0/4?,no:mac-address-table:permanent:macaddress:ethernet0/5?,no:mac-address-table:permanent:macaddress:ethernet0/6?,no:mac-address-table:permanent:macaddress:ethernet0/7?,no:mac-address-table:permanent:macaddress:ethernet0/8?,no:mac-address-table:permanent:macaddress:ethernet0/9?,no:mac-address-table:permanent:macaddress:ethernet0/10?,no:mac-address-table:permanent:macaddress:ethernet0/11?,no:mac-address-table:permanent:macaddress:ethernet0/12?
+  <cr>
+
+!6th level
+K:no:mac-address-table:permanent:macaddress:ethernet:0?
+  /
+K:no:mac-address-table:permanent:macaddress:ethernet:0/?
+  <1-25>  IEEE 802.3
+  
+K:no:mac-address-table:permanent:macaddress:ethernet:0/1$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/2$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/3$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/4$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/5$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/6$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/7$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/8$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/9$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/10$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/11$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/12$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:permanent:macaddress:ethernet:0/25$com.routersim.commands.MacAddressTableCommand
+  <cr> 
+
+K:no:mac-address-table:permanent:macaddress:ethernet:0/1?,no:mac-address-table:permanent:macaddress:ethernet:0/2?,no:mac-address-table:permanent:macaddress:ethernet:0/3?,no:mac-address-table:permanent:macaddress:ethernet:0/4?,no:mac-address-table:permanent:macaddress:ethernet:0/5?,no:mac-address-table:permanent:macaddress:ethernet:0/6?,no:mac-address-table:permanent:macaddress:ethernet:0/7?,no:mac-address-table:permanent:macaddress:ethernet:0/8?,no:mac-address-table:permanent:macaddress:ethernet:0/9?,no:mac-address-table:permanent:macaddress:ethernet:0/10?,no:mac-address-table:permanent:macaddress:ethernet:0/11?,no:mac-address-table:permanent:macaddress:ethernet:0/12?,no:mac-address-table:permanent:macaddress:ethernet:0/25?
+  <cr>
+
+! supported commands
+K:e?
+ecc  enable  end  exit
+
+K:en?
+enable  end
+
+! variable maps
+K:hostname:variable?
+WORD
+
+K:hostname:variable$com.routersim.commands.HostnameCommand
+  <cr>
+
+K:enable:password:level:15:variable$com.routersim.commands.EnablePasswordCommand
+  <cr>
+K:enable:password:level:15:variable?
+WORD
+
+K:enable:password:level:1:variable$com.routersim.commands.EnablePasswordCommand
+  <cr>
+K:enable:password:level:1:variable?
+WORD
+
+K:enable:secret:variable$com.routersim.commands.EnableSecretCommand
+  <cr>
+  
+K:enable:secret:variable?
+WORD
+
+K:ip:address:ipa
+  A.B.C.D  IP subnet mask
+  
+K:ip:address:ipa:ipa$com.routersim.commands.IPAddressCommand
+  <cr>
+  
+K:ip:address:ipa?,ip:address:ipa:ipa?
+A.B.C.D
+
+K:ip:default-gateway:ipa$com.routersim.commands.DefaultGatewayCommand
+  <cr>
+
+K:ip:default-gateway:ipa?
+A.B.C.D
+
+
+
+!END of the file
+EOF
+

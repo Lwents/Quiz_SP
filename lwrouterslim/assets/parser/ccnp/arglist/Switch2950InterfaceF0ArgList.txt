@@ -1,0 +1,128 @@
+!1st level
+?:1
+cdp,cd:1,2
+d:1
+description,descriptio,descripti,descript,descrip,descri,descr,desc,des,de:1,2
+duplex,duple,dupl,dup,du:1
+end:1
+exit,exi,ex,e:1
+interface,interfac,interfa,interf,inter,inte,int,in:1
+ip:1,2
+no:1
+shutdown,shutdow,shutdo,shutd,shut,shu,sh:1,2
+spanning-tree,spanning-tre,spanning-tr,spanning-t,spanning-,spanning,spannin,spanni,spann,span,spa:1,2
+speed,spee,spe:1
+switchport,switchpor,switchpo,switchp,switch,switc,swit,swi,sw:1,2
+
+
+!2nd level
+10:2
+100:2
+auto,aut,au:2
+access,acces,acce,acc,ac:2,3
+address,addres,addre,addr,add,ad,a:2,3
+enable,enabl,enab,ena,en,e:2,3
+full,ful,fu:2
+fastethernet,fastetherne,fastethern,fastether,fastethe,fasteth,fastet,faste,fast,fas,fa,f:2
+fastethernet0,fastetherne0,fastethern0,fastether0,fastethe0,fasteth0,fastet0,faste0,fast0,fas0,fa0,f0:2
+fastethernet0/,fastetherne0/,fastethern0/,fastether0/,fastethe0/,fasteth0/,fastet0/,faste0/,fast0/,fas0/,fa0/,f0/:2
+fastethernet0/1,fastetherne0/1,fastethern0/1,fastether0/1,fastethe0/1,fasteth0/1,fastet0/1,faste0/1,fast0/1,fas0/1,fa0/1,f0/1:2
+fastethernet0/2,fastetherne0/2,fastethern0/2,fastether0/2,fastethe0/2,fasteth0/2,fastet0/2,faste0/2,fast0/2,fas0/2,fa0/2,f0/2:2
+fastethernet0/3,fastetherne0/3,fastethern0/3,fastether0/3,fastethe0/3,fasteth0/3,fastet0/3,faste0/3,fast0/3,fas0/3,fa0/3,f0/3:2
+fastethernet0/4,fastetherne0/4,fastethern0/4,fastether0/4,fastethe0/4,fasteth0/4,fastet0/4,faste0/4,fast0/4,fas0/4,fa0/4,f0/4:2
+fastethernet0/5,fastetherne0/5,fastethern0/5,fastether0/5,fastethe0/5,fasteth0/5,fastet0/5,faste0/5,fast0/5,fas0/5,fa0/5,f0/5:2
+fastethernet0/6,fastetherne0/6,fastethern0/6,fastether0/6,fastethe0/6,fasteth0/6,fastet0/6,faste0/6,fast0/6,fas0/6,fa0/6,f0/6:2
+fastethernet0/7,fastetherne0/7,fastethern0/7,fastether0/7,fastethe0/7,fasteth0/7,fastet0/7,faste0/7,fast0/7,fas0/7,fa0/7,f0/7:2
+fastethernet0/8,fastetherne0/8,fastethern0/8,fastether0/8,fastethe0/8,fasteth0/8,fastet0/8,faste0/8,fast0/8,fas0/8,fa0/8,f0/8:2
+fastethernet0/9,fastetherne0/9,fastethern0/9,fastether0/9,fastethe0/9,fasteth0/9,fastet0/9,faste0/9,fast0/9,fas0/9,fa0/9,f0/9:2
+fastethernet0/10,fastetherne0/10,fastethern0/10,fastether0/10,fastethe0/10,fasteth0/10,fastet0/10,faste0/10,fast0/10,fas0/10,fa0/10,f0/10:2
+fastethernet0/11,fastetherne0/11,fastethern0/11,fastether0/11,fastethe0/11,fasteth0/11,fastet0/11,faste0/11,fast0/11,fas0/11,fa0/11,f0/11:2
+fastethernet0/12,fastetherne0/12,fastethern0/12,fastether0/12,fastethe0/12,fasteth0/12,fastet0/12,faste0/12,fast0/12,fas0/12,fa0/12,f0/12:2
+half,hal,ha,h:2
+mode,mod,mo,m:2,3
+portfast,portfas,portfa,portf:2,3
+port-security,port-securit,port-securi,port-secur,port-secu,port-sec,port-se,port-s,port-,port,por,po:2,3
+trunk,trun,tru,tr,t:2,3
+vlan,vla,vl:2
+
+!3rd level
+0:3
+0/:3
+0/1:3
+0/2:3
+0/3:3
+0/4:3
+0/5:3
+0/6:3
+0/7:3
+0/8:3
+0/9:3
+0/10:3
+0/11:3
+0/12:3
+allowed,allowe,allow,allo,all,al:3
+mac-address,mac-addres,mac-addre,mac-addr,mac-add,mac-ad,mac-a,mac-,mac:3,4
+maximum,maximu,maxim,maxi,max:3,4
+violation,violatio,violati,violat,viola,viol,vio,vi:3,4
+vlan,vla,vl,v:3,4
+
+!4th level
+shutdown,shutdow,shutdo,shutd,shut,shu,sh:4,5
+sticky,stick,stic,sti,st,s:4,5
+
+!5th level
+except,excep,exce,exc,ex,e:5
+
+!6th level
+2:6
+
+
+
+!SUPPORTED COMMANDS
+!1st level
+cdp?,cd?:1,2
+d?:1
+description?,descriptio?,descripti?,descript?,descrip?,descri?,descr?,desc?,des?,de?:1,2
+duplex?,duple?,dupl?,dup?,du?:1
+end?:1
+exit?,exi?,ex?,e?:1
+no?:1
+ip?:1,2
+no?:1
+shutdown?,shutdow?,shutdo?,shutd?,shut?,shu?,sh?:1,2
+spanning-tree?,spanning-tre?,spanning-tr?,spanning-t?,spanning-?,spanning?,spannin?,spanni?,spann?,span?,spa?:1,2
+speed?,spee?,spe?:1
+switchport?,switchpor?,switchpo?,switchp?,switch?,switc?,swit?,swi?,sw?:1,2
+
+!2nd level
+10?:2
+100?:2
+auto?,aut?,au?:2
+access?,acces?,acce?,acc?,ac?:2,3
+address?,addres?,addre?,addr?,add?,ad?,a?:2,3
+enable?,enabl?,enab?,ena?,en?,e?:2,3
+full?,ful?,fu?:2
+half?,hal?,ha?,h?:2
+mode?,mod?,mo?,m?:2,3
+portfast?,portfas?,portfa?,portf?:2,3
+port-security?,port-securit?,port-securi?,port-secur?,port-secu?,port-sec?,port-se?,port-s?,port-?,port?,por?,po?:2,3
+trunk?,trun?,tru?,tr?,t?:2,3
+
+!3rd level
+allowed?,allowe?,allow?,allo?,all?,al?:3
+mac-address?,mac-addres?,mac-addre?,mac-addr?,mac-add?,mac-ad?,mac-a?,mac-?,mac?:3,4
+maximum?,maximu?,maxim?,maxi?,max?:3,4
+violation?,violatio?,violati?,violat?,viola?,viol?,vio?,vi?:3,4
+vlan?,vla?,vl?,v?:3,4
+
+!4th level
+shutdown?,shutdow?,shutdo?,shutd?,shut?,shu?,sh?:4,5
+sticky?,stick?,stic?,sti?,st?,s?:4,5
+
+!5th level
+except?,excep?,exce?,exc?,ex?,e?:5
+
+!6th level
+2?:6
+
+

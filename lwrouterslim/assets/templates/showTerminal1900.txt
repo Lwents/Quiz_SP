@@ -1,0 +1,8 @@
+RS-232 configuration:
+9600 baud, 8 data bits, 1 stop bits, None  parity
+Autobaud: Enabled
+Modem dialin: Enabled
+Idle time-out: 0
+Modem Init String:
+Silent time: 0
+Password Threshold: 3

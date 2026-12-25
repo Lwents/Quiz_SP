@@ -23,12 +23,20 @@ async function importLocalPins() {
   });
 }
 
+let migratedPromise: Promise<void> | null = null;
+
 async function moveOldPins() {
-  try {
-    await importLocalPins();
-  } catch {
-    // They stay in the browser and are retried next time.
+  if (!migratedPromise) {
+    migratedPromise = importLocalPins().catch(() => {
+      // They stay in the browser and are retried next time.
+      migratedPromise = null;
+    });
   }
+  return migratedPromise;
+}
+
+export function moveOldPinsInBackground() {
+  void moveOldPins();
 }
 
 // Pins belong to one attempt: the same question in another quiz (or a retake) starts unpinned.

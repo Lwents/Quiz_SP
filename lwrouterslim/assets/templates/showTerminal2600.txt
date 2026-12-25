@@ -1,0 +1,26 @@
+Line 0, Location: "", Type: ""
+Length: 24 lines, Width: 80 columns
+Status: Ready, Active
+Capabilities: none
+Modem state: Ready
+Group codes:    0
+Special Chars: Escape  Hold  Stop  Start  Disconnect  Activation
+                ^^x    none   -     -       none
+Timeouts:      Idle EXEC    Idle Session   Modem Answer  Session   Dispatch
+                never         never                        none     not set
+                            Idle Session Disconnect Warning
+                              never
+                            Login-sequence User Response
+                             00:00:30
+                            Autoselect Initial Wait
+                              not set
+Modem type is unknown.
+Session limit is not set.
+Time since activation: 00:01:03
+Editing is {0}.
+History is enabled, history size is {1}.
+DNS resolution in show commands is enabled
+Full user help is disabled
+Allowed transports are lat pad v120 mop telnet rlogin nasi.  Preferred is lat.
+No output characters are padded
+No special data dispatching characters

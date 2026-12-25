@@ -1,2 +1,8 @@
-*
-!quiz-server
+target
+tools
+Dockerfile
+Dockerfile.release
+.dockerignore
+quiz-server
+ttdpt-runtime.env
+media

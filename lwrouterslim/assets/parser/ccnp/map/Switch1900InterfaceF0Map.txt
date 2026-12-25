@@ -1,0 +1,196 @@
+!1st level
+K:?
+Interface configuration commands:
+  cdp                 Cdp interface subcommands
+  description         Interface specific description
+  duplex              Configure duplex operation
+  exit                Exit from interface configuration mode
+  help                Description of the interactive help system
+  no                  Negate a command or set its defaults
+  pagp-port-priority  PAgP hot standby port priority
+  port                Perform switch port configuration
+  shutdown            Shutdown the selected interface
+  spantree            Spanning tree subsystem
+  spantree-option     Set STP port option parameter
+  trunk               Set DISL trunk state
+  trunk-vlan          Trunk VLANs
+  vlan-membership     VLAN membership configuration
+  vtp                 Global VTP configuration commands
+
+K:cdp
+  enable  Enable CDP on interface
+K:d
+ambiguous
+
+K:description
+  WORD  Line up to 80 characters describing the interface
+
+K:duplex
+  auto               Enable auto duplex configuration
+  full               Force full duplex operation
+  full-flow-control  Force full duplex with flow control
+  half               Force half duplex operation
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:no
+  cdp                 Cdp interface subcommands
+  description         Interface specific description
+  duplex              Configure duplex operation
+  exit                Exit from interface configuration mode
+  pagp-port-priority  PAgP hot standby port priority
+  port                Perform switch port configuration
+  shutdown            Shutdown the selected interface
+  spantree            Spanning tree subsystem
+  spantree-option     Set STP port option parameter
+  trunk               Set DISL trunk state
+  trunk-vlan          Trunk VLANs
+  vlan-membership     VLAN membership configuration
+  vtp                 Global VTP configuration commands
+    
+K:port
+  block   Forwarding of unknown uni/multi cast addresses
+  secure  Configure an interface to be a secure port
+
+K:shutdown$com.routersim.commands.ShutdownCommand
+  <cr>
+
+K:trunk
+  auto         Set DISL state to AUTO
+  desirable    Set DISL state to DESIRABLE
+  nonegotiate  Set DISL state to NONEGOTIATE
+  off          Set DISL state to OFF
+  on           Set DISL state to ON
+
+K:vlan-membership
+  dynamic  Set VLAN membership type as dynamic
+  static   Set VLAN membership type as static
+
+!2nd level 
+K:cdp:enable$com.routersim.commands.CdpCommand
+  <cr>
+K:description:var$com.routersim.commands.DescriptionCommand
+LINE    <cr>
+
+K:description:var?
+LINE    <cr>
+
+K:duplex:full$com.routersim.commands.DuplexCommand
+  <cr>
+
+K:interface:ethernet
+  <0-0>  IEEE 802.3
+
+K:interface:ethernet0?,interface:ethernet:0?
+  /
+K:interface:ethernet0/?,interface:ethernet:0/?
+  <1-25>  IEEE 802.3
+
+K:interface:ethernet0/1$com.routersim.commands.InterfaceCommand,interface:ethernet0/2$com.routersim.commands.InterfaceCommand,interface:ethernet0/3$com.routersim.commands.InterfaceCommand,interface:ethernet0/4$com.routersim.commands.InterfaceCommand,interface:ethernet0/5$com.routersim.commands.InterfaceCommand,interface:ethernet0/6$com.routersim.commands.InterfaceCommand,interface:ethernet0/7$com.routersim.commands.InterfaceCommand,interface:ethernet0/8$com.routersim.commands.InterfaceCommand,interface:ethernet0/9$com.routersim.commands.InterfaceCommand,interface:ethernet0/10$com.routersim.commands.InterfaceCommand,interface:ethernet0/11$com.routersim.commands.InterfaceCommand,interface:ethernet0/12$com.routersim.commands.InterfaceCommand
+  <cr> 
+
+K:interface:ethernet0/1?,interface:ethernet0/2?,interface:ethernet0/3?,interface:ethernet0/4?,interface:ethernet0/5?,interface:ethernet0/6?,interface:ethernet0/7?,interface:ethernet0/8?,interface:ethernet0/9?,interface:ethernet0/10?,interface:ethernet0/11?,interface:ethernet0/12?
+  <cr> 
+
+K:interface:fastethernet
+  <0-0>  FastEthernet IEEE 802.3
+
+K:interface:fastethernet0?,interface:fastethernet:0?
+  /
+K:interface:fastethernet0/?,interface:fastethernet:0/?
+  <26-27>  FastEthernet IEEE 802.3
+
+K:interface:fastethernet0/26$com.routersim.commands.InterfaceCommand,interface:fastethernet0/27$com.routersim.commands.InterfaceCommand
+  <cr> 
+
+K:interface:fastethernet0/26?,interface:fastethernet0/27?
+  <cr> 
+K:no:cdp	
+  enable  Enable CDP on interface
+K:no:description$com.routersim.commands.DescriptionCommand
+  <cr>
+
+K:no:port
+  block   Forwarding of unknown uni/multi cast addresses
+  secure  Configure an interface to be a secure port
+  
+K:no:shutdown$com.routersim.commands.ShutdownCommand
+  <cr>
+  
+K:no:vlan-membership$com.routersim.commands.VlanMembershipCommand
+  <cr>
+
+K:port:secure$com.routersim.commands.PortSecureCommand
+  max-mac-count  Maximum number of addresses allowed on the port
+  <cr>
+
+K:trunk:auto$com.routersim.commands.TrunkCommand
+  <cr>
+
+K:trunk:on$com.routersim.commands.TrunkCommand
+  <cr>
+
+K:trunk:off$com.routersim.commands.TrunkCommand
+  <cr>
+
+K:vlan-membership:static
+  <1-1005>  ISL VLAN index
+
+!3rd level
+K:interface:ethernet:0/1$com.routersim.commands.InterfaceCommand,interface:ethernet:0/2$com.routersim.commands.InterfaceCommand,interface:ethernet:0/3$com.routersim.commands.InterfaceCommand,interface:ethernet:0/4$com.routersim.commands.InterfaceCommand,interface:ethernet:0/5$com.routersim.commands.InterfaceCommand,interface:ethernet:0/6$com.routersim.commands.InterfaceCommand,interface:ethernet:0/7$com.routersim.commands.InterfaceCommand,interface:ethernet:0/8$com.routersim.commands.InterfaceCommand,interface:ethernet:0/9$com.routersim.commands.InterfaceCommand,interface:ethernet:0/10$com.routersim.commands.InterfaceCommand,interface:ethernet:0/11$com.routersim.commands.InterfaceCommand,interface:ethernet:0/12$com.routersim.commands.InterfaceCommand,interface:ethernet:0/25$com.routersim.commands.InterfaceCommand
+  <cr> 
+
+K:interface:ethernet:0/1?,interface:ethernet:0/2?,interface:ethernet:0/3?,interface:ethernet:0/4?,interface:ethernet:0/5?,interface:ethernet:0/6?,interface:ethernet:0/7?,interface:ethernet:0/8?,interface:ethernet:0/9?,interface:ethernet:0/10?,interface:ethernet:0/11?,interface:ethernet:0/12?,interface:ethernet:0/25?
+  <cr> 
+
+K:interface:fastethernet:0/26?,interface:fastethernet:0/27?
+  <cr> 
+
+K:interface:fastethernet:0/26$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/27$com.routersim.commands.InterfaceCommand
+  <cr>
+
+K:no:cdp:enable$com.routersim.commands.CdpCommand
+  <cr>
+
+K:no:port:secure$com.routersim.commands.PortSecureCommand
+  max-mac-count  Maximum number of addresses allowed on the port
+  <cr>
+  
+K:no:vlan-membership:variable$com.routersim.commands.VlanMembershipCommand
+  <cr>
+K:no:vlan-membership:variable?
+  <cr>
+
+K:port:secure:max-mac-count
+  <1-132>  Maximum mac address count for this secure port
+
+K:vlan-membership:static:number$com.routersim.commands.VlanMembershipCommand
+  <cr>
+
+K:vlan-membership:static:number?
+<1-1005>
+
+!4th level
+K:no:port:secure:max-mac-count
+  <1-132>  Maximum mac address count for this secure port
+  
+K:port:secure:max-mac-count:number$com.routersim.commands.PortSecureCommand
+  <cr>
+
+K:port:secure:max-mac-count:number?
+<1-132>
+
+!5th level
+K:no:port:secure:max-mac-count:number$com.routersim.commands.PortSecureCommand
+  <cr>
+K:no:port:secure:max-mac-count:number?
+<1-132>
+
+!multiple maps
+K:d?
+description duplex
+
+!END of the file
+EOF
+

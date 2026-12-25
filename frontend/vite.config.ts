@@ -4,8 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, path.resolve(import.meta.dirname, '..'), ['BACKEND_', 'TTDPT_BACKEND', 'KHO_']);
-  const toolPort = (process.env.TTDPT_BACKEND || env.TTDPT_BACKEND) === 'backend' ? 8000 : 8001;
+  const env = loadEnv(mode, path.resolve(import.meta.dirname, '..'), ['BACKEND_', 'TTDPT_', 'KHO_']);
+  const toolPort = Number(process.env.TTDPT_TOOL_PORT || env.TTDPT_TOOL_PORT || 8001);
   const upstream = new URL(process.env.BACKEND_UPSTREAM || env.BACKEND_UPSTREAM || 'http://localhost:8001');
   const khoUpstream = process.env.KHO_UPSTREAM || env.KHO_UPSTREAM || '';
   const prefix = upstream.pathname.replace(/\/$/, '');

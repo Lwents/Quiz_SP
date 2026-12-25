@@ -2,6 +2,12 @@ export type DeviceKind = 'pc' | 'switch' | 'router' | 'netconnect';
 export type SwitchModel = '1900' | '2950' | '3550';
 export type LabPreset = 'one-router' | 'switch' | 'two-routers' | 'three-routers' | 'four-routers' | 'blank';
 
+export interface StaticRoute {
+  dest: string;
+  mask: string;
+  nextHop: string;
+}
+
 export interface Port {
   name: string;
   ip: string;
@@ -9,6 +15,8 @@ export interface Port {
   enabled: boolean;
   clockRate?: number;
   description?: string;
+  vlan?: number;
+  switchportMode?: 'access' | 'trunk';
 }
 
 export interface Device {
@@ -21,7 +29,28 @@ export interface Device {
   ports: Port[];
   gateway: string;
   ripNetworks: string[];
-  startupConfig?: { name: string; ports: Port[]; ripNetworks: string[] };
+  ripVersion?: 1 | 2;
+  ripAutoSummary?: boolean;
+  staticRoutes?: StaticRoute[];
+  enableSecret?: string;
+  enablePassword?: string;
+  bannerMotd?: string;
+  vlans?: Record<number, string>;
+  vlanIp?: { ip: string; mask: string; enabled: boolean };
+  startupConfig?: {
+    name: string;
+    ports: Port[];
+    ripNetworks: string[];
+    ripVersion?: 1 | 2;
+    ripAutoSummary?: boolean;
+    staticRoutes?: StaticRoute[];
+    enableSecret?: string;
+    enablePassword?: string;
+    bannerMotd?: string;
+    gateway?: string;
+    vlans?: Record<number, string>;
+    vlanIp?: { ip: string; mask: string; enabled: boolean };
+  };
 }
 
 export interface Endpoint { deviceId: string; port: string }
@@ -238,6 +267,53 @@ function hasRip(device: Device, port: Port): boolean {
   return Boolean(info && ripEnabledFor(device, info.network));
 }
 
+export function maskPrefix(mask: string): number | null {
+  const bits = ipNumber(mask);
+  if (bits === null) return null;
+  if (bits === 0) return 0;
+  const maskBits = bits.toString(2).padStart(32, '0');
+  if (!/^1+0*$/.test(maskBits)) return null;
+  return maskBits.indexOf('0') < 0 ? 32 : maskBits.indexOf('0');
+}
+
+export function routeMatches(ip: string, dest: string, mask: string): number | null {
+  const ipVal = ipNumber(ip);
+  const destVal = ipNumber(dest);
+  const maskVal = ipNumber(mask);
+  const prefix = maskPrefix(mask);
+  if (ipVal === null || destVal === null || maskVal === null || prefix === null) return null;
+  return ((ipVal & maskVal) >>> 0) === ((destVal & maskVal) >>> 0) ? prefix : null;
+}
+
+export function staticRouteNeighbor(topology: Topology, router: Device, targetIp: string): Device | null {
+  const routes = router.staticRoutes ?? [];
+  let best: { route: StaticRoute; prefix: number } | null = null;
+  for (const route of routes) {
+    const prefix = routeMatches(targetIp, route.dest, route.mask);
+    if (prefix !== null && (!best || prefix > best.prefix)) best = { route, prefix };
+  }
+  if (!best) return null;
+  const hop = best.route.nextHop;
+  // Support both next-hop IP (e.g. 192.168.1.2) and exit interface (e.g. S0/0, F0/1).
+  if (ipNumber(hop) !== null) {
+    for (const port of router.ports) {
+      if (!port.enabled || !port.ip || !sameNetwork(port.ip, port.mask, hop, port.mask)) continue;
+      const peer = findOnLan(topology, { deviceId: router.id, port: port.name }, hop);
+      const next = peer && topology.devices.find(d => d.id === peer.deviceId && d.kind === 'router');
+      if (next) return next;
+    }
+    return null;
+  }
+  const outPort = router.ports.find(p => p.name.toUpperCase() === hop.toUpperCase() && p.enabled);
+  if (!outPort) return null;
+  for (const peer of lanPeers(topology, { deviceId: router.id, port: outPort.name })) {
+    const next = topology.devices.find(d => d.id === peer.deviceId && d.kind === 'router' && d.id !== router.id);
+    const peerPort = next?.ports.find(p => p.name === peer.port && p.enabled);
+    if (next && peerPort) return next;
+  }
+  return null;
+}
+
 function traceOneWay(topology: Topology, source: Device, target: Device): PingResult {
   const sourcePort = source.ports[0];
   const targetPort = target.ports[0];
@@ -259,7 +335,9 @@ function traceOneWay(topology: Topology, source: Device, target: Device): PingRe
   const gatewayPoint = findOnLan(topology, sourcePoint, source.gateway);
   const firstRouter = topology.devices.find(device => device.id === gatewayPoint?.deviceId);
   if (!firstRouter || firstRouter.kind !== 'router') return fail('Không tìm thấy router gateway trên LAN.', 'Kiểm tra IP cổng router, trạng thái cổng và dây nối PC–router/switch.');
-  const queue: { device: Device; path: string[]; crossedRouter: boolean }[] = [{ device: firstRouter, path: [...path, firstRouter.name], crossedRouter: false }];
+  const queue: { device: Device; path: string[]; crossedRouter: boolean; viaStatic: boolean }[] = [
+    { device: firstRouter, path: [...path, firstRouter.name], crossedRouter: false, viaStatic: false },
+  ];
   const visited = new Set<string>();
   while (queue.length) {
     const step = queue.shift()!;
@@ -269,11 +347,17 @@ function traceOneWay(topology: Topology, source: Device, target: Device): PingRe
     visited.add(current.id);
     for (const port of current.ports) {
       if (!port.enabled || !port.ip || !sameNetwork(port.ip, port.mask, targetPort.ip, targetPort.mask)) continue;
-      if (step.crossedRouter && !hasRip(current, port)) continue;
+      if (step.crossedRouter && !step.viaStatic && !hasRip(current, port)) continue;
       if (findOnLan(topology, { deviceId: current.id, port: port.name }, targetPort.ip)) {
         return { ok: true, path: [...step.path, target.name], message: 'Ping thành công.', why: `Router chuyển gói tới mạng ${targetInfo.network}/${targetInfo.prefix}; tuyến đi và dây nối đều hợp lệ.` };
       }
     }
+    // 1. Check static routes first (AD = 1 < RIP AD = 120).
+    const staticNext = staticRouteNeighbor(topology, current, targetPort.ip);
+    if (staticNext && !visited.has(staticNext.id)) {
+      queue.push({ device: staticNext, path: [...step.path, staticNext.name], crossedRouter: true, viaStatic: true });
+    }
+    // 2. Check dynamic RIP neighbors.
     for (const port of current.ports) {
       if (!port.enabled || !port.ip || !hasRip(current, port)) continue;
       const peers = lanPeers(topology, { deviceId: current.id, port: port.name });
@@ -282,11 +366,11 @@ function traceOneWay(topology: Topology, source: Device, target: Device): PingRe
         const neighborPort = getPort(topology, peer);
         if (!neighbor || neighbor.kind !== 'router' || neighbor.id === current.id || !neighborPort?.enabled || !neighborPort.ip || visited.has(neighbor.id)) continue;
         if (!sameNetwork(port.ip, port.mask, neighborPort.ip, neighborPort.mask) || !hasRip(neighbor, neighborPort)) continue;
-        queue.push({ device: neighbor, path: [...step.path, neighbor.name], crossedRouter: true });
+        queue.push({ device: neighbor, path: [...step.path, neighbor.name], crossedRouter: true, viaStatic: false });
       }
     }
   }
-  return fail('Router chưa có đường đến mạng đích.', `Đích thuộc ${targetInfo.network}/${targetInfo.prefix}. Kiểm tra RIP trên mạng nối các router và mạng LAN đích; dùng show ip route để xem đường học được.`);
+  return fail('Router chưa có đường đến mạng đích.', `Đích thuộc ${targetInfo.network}/${targetInfo.prefix}. Kiểm tra định tuyến tĩnh (ip route) hoặc RIP trên các router; dùng show ip route để xem đường học được.`);
 }
 
 export function simulatePing(topology: Topology, sourceId: string, targetIp: string): PingResult {
@@ -335,6 +419,11 @@ export function simulateRouterPing(topology: Topology, routerId: string, targetI
     if (visited.has(router.id)) continue;
     visited.add(router.id);
     if (router.id === target.device.id && target.port.enabled) return { ok: true, path, message: 'Ping thành công.', why: 'IP đích thuộc cổng đang bật của router.' };
+    // Follow static routes (AD 1) before RIP neighbors.
+    const staticNext = staticRouteNeighbor(topology, router, targetIp);
+    if (staticNext && !visited.has(staticNext.id)) {
+      queue.push({ router: staticNext, path: [...path, staticNext.name] });
+    }
     for (const port of router.ports) {
       if (!port.enabled || !networkInfo(port.ip, port.mask)) continue;
       const peers = lanPeers(topology, { deviceId: router.id, port: port.name });

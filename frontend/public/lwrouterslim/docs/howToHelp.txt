@@ -1,0 +1,21 @@
+install a license?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=1%docs\help\standalonelicense.htm
+remove a license?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=2%docs\help\standaloneremove.htm
+load a network layout?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=3%docs\help\loadsuggest.htm
+places devices on Net Vis?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=4%docs\help\device_list.html
+create my own network?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=5%docs\help\createown.htm
+disconnect devices?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=6%docs\help\disconnect.htm
+remove a device from a network?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=7%docs\help\remove.htm
+clear all devices off a network?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=8%docs\help\clear.htm
+select a lab?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=9%docs\help\selectlab.htm
+enter configurations?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=10%docs\help\console.htm
+open the Network Visualizer pop-up menu?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=11%docs\help\RSNV_popup.htm
+open the console pop-up menu?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=12%docs\help\console_popup.htm
+register and sign in with Net Connect?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=13%docs\help\net_connect_registration.html
+add a Net Connect contact?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=14%docs\help\net_connect_contacts.html
+connect networks with Net Connect?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=15%docs\help\net_connect_connecting_networks.html
+create a Net Assessment Template?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=16%docs\help\Net_Assessement_-_Template.htm
+edit values in Net Assessment?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=17%docs\help\Net_Assessment_-_Edit_Values.htm
+create a Test network?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=18%docs\help\Net_Assessment_-_Create_A_Test_Network.htm
+assess a Test network?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=19%docs\help\Net_Assessment_-_Assessing_A_Test_Network.htm
+view an assessment report?%%http://www.routersim.com/Video/ccna5/Version 5.0 Videos.html?movie=20%docs\help\Net_Assessment_-_Assessment_Report.htm
+ 

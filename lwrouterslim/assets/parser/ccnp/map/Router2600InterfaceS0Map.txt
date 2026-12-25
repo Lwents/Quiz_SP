@@ -1,0 +1,1338 @@
+!1st level
+K:?
+Interface configuration commands:
+  access-expression   Build a bridge boolean access expression
+  appletalk           Appletalk interface subcommands
+  arp                 Set arp type (arpa, probe, snap) or timeout
+  asp                 ASP interface subcommands
+  autodetect          Autodetect Encapsulations on Serial interface
+  backup              Modify backup parameters
+  bandwidth           Set bandwidth informational parameter
+  bridge-group        Transparent bridging interface parameters
+  bsc                 BSC interface subcommands
+  bstun               BSTUN interface subcommands
+  carrier-delay       Specify delay for interface transitions
+  cdp                 CDP interface subcommands
+  clock               Configure serial interface clock
+  custom-queue-list   Assign a custom queue list to an interface
+  decnet              Interface DECnet config commands
+  default             Set a command to its defaults
+  delay               Specify interface throughput delay
+  description         Interface specific description
+  dialer              Dial-on-demand routing (DDR) commands
+  dialer-group        Assign interface to dialer-list
+  dlsw                DLSw Interface Subcommands
+  down-when-looped    Force looped serial interface down
+  dspu                Down Stream PU
+  dxi                 ATM-DXI configuration commands
+  encapsulation       Set encapsulation type for an interface
+  exit                Exit from interface configuration mode
+  fair-queue          Enable Fair Queuing on an Interface
+  frame-relay         Set frame relay parameters
+  fras                DLC Switch Interface Command
+  full-duplex         Configure full-duplex operational mode
+  h323-gateway        Configure H323 Gateway
+  half-duplex         Configure half-duplex and related commands
+  help                Description of the interactive help system
+  hold-queue          Set hold queue depth
+  idle-character      Set idle character type
+  ignore-dcd          ignore dcd
+  invert              Serial invert modes
+  ip                  Interface Internet Protocol config commands
+  ipx                 Novell/IPX interface subcommands
+  keepalive           Enable keepalive
+  lan-name            LAN Name command
+  llc2                LLC2 Interface Subcommands
+  load-interval       Specify interval for load calculation for an interface
+  locaddr-priority    Assign a priority group
+  logging             Configure logging for interface
+  loopback            Configure internal loopback on an interface
+  mac-address         Manually set interface MAC address
+  map-group           Configure static map group
+  mop                 DEC MOP server commands
+  mtu                 Set the interface Maximum Transmission Unit (MTU)
+  multilink-group     Put interface in a multilink bundle
+  netbios             Use a defined NETBIOS access list or enable name-caching
+  no                  Negate a command or set its defaults
+  nrzi-encoding       Enable use of NRZI encoding
+  ntp                 Configure NTP
+  ppp                 Point-to-Point Protocol
+  priority-group      Assign a priority group to an interface
+  pulse-time          Enables pulsing of DTR during resets
+  random-detect       Enable Weighted Random Early Detection (WRED) on an
+                      Interface
+  rate-limit          Rate Limit
+  sap-priority        Assign a priority group
+  sdllc               Configure SDLC to LLC2 translation
+  serial              serial interface commands
+  shutdown            Shutdown the selected interface
+  smds                Modify SMDS parameters
+  smrp                Simple Multicast Routing Protocol interface subcommands
+  sna                 SNA pu configuration
+  snapshot            Configure snapshot support on the interface
+  snmp                Modify SNMP interface parameters
+  stun                STUN interface subcommands
+  timeout             Define timeout values for this interface
+  traffic-shape       Enable Traffic Shaping on an Interface or Sub-Interface
+  transmit-interface  Assign a transmit interface to a receive-only interface
+  tx-queue-limit      Configure card level transmit queue limit    
+
+K:bandwidth
+  <1-10000000>  Bandwidth in kilobits
+  inherit       Specify how bandwidth is inherited
+
+K:cdp
+  enable  Enable CDP on interface
+
+K:clock
+  rate  Configure serial interface clock speed
+
+K:description
+  LINE  Up to 80 characters describing this interface
+
+K:d
+ambiguous
+
+K:d?
+dampening  dce-terminal-timing-enable  default   delay             description
+dialer     dialer-group                diffserv  down-when-looped  dxi
+
+K:e
+ambiguous
+
+K:e?
+encapsulation  exit
+
+K:encapsulation
+  atm-dxi      ATM-DXI encapsulation
+  frame-relay  Frame Relay networks
+  hdlc         Serial HDLC synchronous
+  lapb         LAPB (X.25 Level 2)
+  ppp          Point-to-Point protocol
+  smds         Switched Megabit Data Service (SMDS)
+  x25          X.25
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:frame-relay
+  accounting             Special accounting instruction
+  address-reg            ELMI address registration
+  broadcast-queue        Define a broadcast queue and transmit rate
+  class                  Define a map class on the interface
+  congestion-management  Enable Frame Relay congestion management
+  de-group               Associate a DE group with a DLCI
+  fragment               Enable end-to-end fragmentation for all PVCs
+  interface-dlci         Define a DLCI on an interface/subinterface
+  interface-queue        configure PVC interface queueing
+  intf-type              Configure a FR DTE/DCE/NNI interface
+  inverse-arp            Enable/disable FR inverse ARP
+  ip                     Frame Relay Internet Protocol config commands
+  lmi-n391dte            set full status polling counter
+  lmi-n392dce            LMI error threshold
+  lmi-n392dte            LMI error threshold
+  lmi-n393dce            set LMI monitored event count
+  lmi-n393dte            set LMI monitored event count
+  lmi-t392dce            set DCE polling verification timer
+  lmi-type               Use CISCO-ANSI-CCITT type LMI
+  local-dlci             Set source DLCI when LMI is not supported
+  map                    Map a protocol address to a DLCI address
+  multicast-dlci         Set DLCI of a multicast group
+  policing               Enable Frame Relay policing
+  priority-dlci-group    Define a priority group of DLCIs
+  qos-autosense          enable QOS autosense
+  route                  frame relay route for pvc switching
+  traffic-shaping        Enable Frame Relay Traffic Shaping
+  traps-maximum          set max traps FR generates at link up or when getting
+                         LMI Full Status message
+
+K:ip
+Interface IP configuration subcommands:
+  access-group        Specify access control for packets
+  accounting          Enable IP accounting on this interface
+  address             Set the IP address of an interface
+  authentication      authentication subcommands
+  bandwidth-percent   Set EIGRP bandwidth limit
+  broadcast-address   Set the broadcast address of an interface
+  cgmp                Enable/disable CGMP
+  directed-broadcast  Enable forwarding of directed broadcasts
+  dvmrp               DVMRP interface commands
+  hello-interval      Configures IP-EIGRP hello interval
+  helper-address      Specify a destination address for UDP broadcasts
+  hold-time           Configures IP-EIGRP hold time
+  igmp                IGMP interface commands
+  inspect             Apply inspect name
+  irdp                ICMP Router Discovery Protocol
+  load-sharing        Style of load sharing
+  mask-reply          Enable sending ICMP Mask Reply messages
+  mobile              Mobile IP support
+  mroute-cache        Enable switching cache for incoming multicast packets
+  mtu                 Set IP Maximum Transmission Unit
+  multicast           IP multicast interface commands
+  nat                 NAT interface commands
+  nhrp                NHRP interface subcommands
+  ospf                OSPF interface commands
+  pim                 PIM interface commands
+  policy              Enable policy routing
+  probe               Enable HP Probe support
+  proxy-arp           Enable proxy ARP
+  rarp-server         Enable RARP server for static arp entries
+  redirects           Enable sending ICMP Redirect messages
+  rip                 Router Information Protocol
+  route-cache         Enable fast-switching cache for outgoing packets
+  router              IP router interface commands
+  rsvp                RSVP interface commands
+  rtp                 RTP parameters
+  sap                 Session Advertisement Protocol interface commands
+  sdr                 Session Directory Protocol interface commands
+  security            DDN IP Security Option
+  split-horizon       Perform split horizon
+  summary-address     Perform address summarization
+  tcp                 TCP header compression parameters
+  unnumbered          Enable IP processing without an explicit address
+  unreachables        Enable sending ICMP Unreachable messages
+  verify              Enable per packet validation
+  wccp                WCCP interface commands
+
+K:isis
+  adjacency-filter              Filter IS-IS adjacencies
+  circuit-type                  Configure circuit type for interface
+  csnp-interval                 Set CSNP interval in seconds
+  hello-interval                Set Hello interval in seconds
+  hello-multiplier              Set multiplier for Hello holding time
+  lsp-interval                  Set LSP transmission interval
+  mesh-group                    Set ISIS mesh group
+  metric                        Configure the metric for interface
+  password                      Configure the authentication password for interface
+  priority                      Set priority for Designated Router election
+  retransmit-interval           Set per-LSP retransmission interval
+  retransmit-throttle-interval  Set interface LSP retransmission interval
+
+K:keepalive$com.routersim.commands.KeepaliveCommand
+  <0-32767>  Keepalive period (default 10 seconds)
+  <cr>
+
+K:no
+  access-expression   Build a bridge boolean access expression
+  appletalk           Appletalk interface subcommands
+  arp                 Set arp type (arpa, probe, snap) or timeout
+  asp                 ASP interface subcommands
+  autodetect          Autodetect Encapsulations on Serial interface
+  backup              Modify backup parameters
+  bandwidth           Set bandwidth informational parameter
+  bridge-group        Transparent bridging interface parameters
+  bsc                 BSC interface subcommands
+  bstun               BSTUN interface subcommands
+  carrier-delay       Specify delay for interface transitions
+  cdp                 CDP interface subcommands
+  clock               Configure serial interface clock
+  compress            Set serial interface for compression
+  custom-queue-list   Assign a custom queue list to an interface
+  decnet              Interface DECnet config commands
+  delay               Specify interface throughput delay
+  description         Interface specific description
+  dialer              Dial-on-demand routing (DDR) commands
+  down-when-looped    Force looped serial interface down
+  dspu                Down Stream PU
+  dxi                 ATM-DXI configuration commands
+  encapsulation       Set encapsulation type for an interface
+  fair-queue          Enable Fair Queuing on an Interface
+  fras                DLC Switch Interface Command
+  full-duplex         Configure full-duplex operational mode
+  h323-gateway        Configure H323 Gateway
+  half-duplex         Configure half-duplex and related commands
+  hold-queue          Set hold queue depth
+  idle-character      Set idle character type
+  ignore-dcd          ignore dcd
+  invert              Serial invert modes
+  ip                  Interface Internet Protocol config commands
+  ipx                 Novell/IPX interface subcommands
+  keepalive           Enable keepalive
+  lan-name            LAN Name command
+  llc2                LLC2 Interface Subcommands
+  load-interval       Specify interval for load calculation for an interface
+  locaddr-priority    Assign a priority group
+  logging             Configure logging for interface
+  loopback            Configure internal loopback on an interface
+  mac-address         Manually set interface MAC address
+  mop                 DEC MOP server commands
+  mtu                 Set the interface Maximum Transmission Unit (MTU)
+  netbios             Use a defined NETBIOS access list or enable name-caching
+  nrzi-encoding       Enable use of NRZI encoding
+  ntp                 Configure NTP
+  ppp                 Point-to-Point Protocol
+  priority-group      Assign a priority group to an interface
+  pulse-time          Enables pulsing of DTR during resets
+  random-detect       Enable Weighted Random Early Detection (WRED) on an
+                      Interface
+  rate-limit          Rate Limit
+  sap-priority        Assign a priority group
+  sdllc               Configure SDLC to LLC2 translation
+  serial              serial interface commands
+  shutdown            Shutdown the selected interface
+  smds                Modify SMDS parameters
+  smrp                Simple Multicast Routing Protocol interface subcommands
+  sna                 SNA pu configuration
+  snapshot            Configure snapshot support on the interface
+  snmp                Modify SNMP interface parameters
+  stun                STUN interface subcommands
+  timeout             Define timeout values for this interface
+  traffic-shape       Enable Traffic Shaping on an Interface or Sub-Interface
+  transmit-interface  Assign a transmit interface to a receive-only interface
+  tx-queue-limit      Configure card level transmit queue limit    
+
+
+K:ppp
+  authentication  Set PPP link authentication method
+  bridge          Enable PPP bridge translation
+  chap            Set CHAP authentication parameters
+  compression     Enable PPP Compression control negotiation
+  lcp             PPP LCP configuration
+  max-bad-auth    Allow multiple authentication failures
+  multilink       Make interface multilink capable
+  pap             Set PAP authentication parameters
+  quality         Set minimum Link Quality before link is down
+  reliable-link   Use LAPB with PPP to provide a reliable link
+  timeout         Set PPP timeout parameters
+  use-tacacs      Use TACACS to verify PPP authentications
+
+K:shutdown$com.routersim.commands.ShutdownCommand
+  <cr>
+
+!2nd level 
+K:bandwidth:number?
+<1-10000000>
+
+K:bandwidth:number$com.routersim.commands.BandwidthCommand
+  <cr>
+K:cdp:enable$com.routersim.commands.CdpCommand
+  <cr>
+K:clock:rate
+        Speed (bits per second)
+  1200
+  2400
+  4800
+  9600
+  14400
+  19200
+  28800
+  32000
+  38400
+  56000
+  57600
+  64000
+  72000
+  115200
+  125000
+  128000
+  148000
+  500000
+  800000
+  1000000
+  1300000
+  2000000
+  4000000
+   
+  <300-4000000>    Choose clockrate from list above
+
+
+K:description:variable$com.routersim.commands.DescriptionCommand,description:variable?
+LINE    <cr>
+
+K:encapsulation:frame-relay$com.routersim.commands.EncapsulationCommand
+  ietf  Use RFC1490/RFC2427 encapsulation
+  <cr>
+
+K:encapsulation:hdlc$com.routersim.commands.EncapsulationCommand
+  <cr>
+
+K:encapsulation:ppp$com.routersim.commands.EncapsulationCommand
+  <cr>
+
+K:frame-relay:interface-dlci
+  <16-1007>  Define a switched or locally terminated DLCI
+  
+K:frame-relay:intf-type
+  dce  Configure a FR DCE
+  dte  Configure a FR DTE
+  nni  Configure a FR NNI
+
+K:frame-relay:lmi-type
+  cisco
+  ansi
+  q933a
+
+K:frame-relay:map
+  clns  ISO CLNS
+  ip    IP
+  llc2  llc2
+
+K:frame-relay:route
+  <16-1007>  input dlci to be switched
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:ip:access-group
+  <1-199>      IP access list (standard or extended)
+  <1300-2699>  IP expanded access list (standard or extended)
+  WORD         Access-list name
+
+K:ip:address
+  A.B.C.D     IP address
+  negotiated  IP Address negotiated over PPP or via DHCP
+
+K:ip:bandwidth-percent,ip:bandwidth
+  eigrp  Enhanced Interior Gateway Routing Protocol (EIGRP)
+K:ip:bandwidth?
+bandwidth-percent
+
+K:ip:hello-interval
+  eigrp  Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:ip:helper-address
+  A.B.C.D  IP destination address
+
+K:ip:hold-time
+  eigrp  Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:ip:nat
+  inside   Inside interface for address translation
+  outside  Outside interface for address translation
+
+K:ip:ospf
+  authentication       Enable authentication
+  authentication-key   Authentication password (key)
+  cost                 Interface cost
+  database-filter      Filter OSPF LSA during synchronization and flooding
+  dead-interval        Interval after which a neighbor is declared dead
+  demand-circuit       OSPF demand circuit
+  hello-interval       Time between HELLO packets
+  message-digest-key   Message digest authentication password (key)
+  network              Network type
+  priority             Router priority
+  retransmit-interval  Time between retransmitting lost link state advertisements
+  transmit-delay       Link state transmit delay
+
+K:ip:router
+  isis  IS-IS Routing for IP
+
+K:ip:route-cache$com.routersim.commands.IpRouteCacheCommand
+  cef             Enable Cisco Express Forwarding
+  flow            Enable Flow fast-switching cache
+  policy          Enable fast-switching policy cache for outgoing packets
+  same-interface  Enable fast-switching on the same interface
+  <cr>
+
+K:ip:summary-address
+eigrp Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:isis:priority
+  <0-127>  Priority value
+
+K:no:bandwidth$com.routersim.commands.BandwidthCommand
+  <cr>
+K:no:cdp
+  enable  Enable CDP on interface
+K:no:clock
+  rate  Configure serial interface clock speed
+
+K:no:description$com.routersim.commands.DescriptionCommand
+  <cr>
+
+K:no:encapsulation
+  atm-dxi      ATM-DXI encapsulation
+  frame-relay  Frame Relay networks
+  hdlc         Serial HDLC synchronous
+  lapb         LAPB (X.25 Level 2)
+  ppp          Point-to-Point protocol
+  smds         Switched Megabit Data Service (SMDS)
+  x25          X.25
+  <cr>
+
+K:no:frame-relay
+  accounting             Special accounting instruction
+  address-reg            ELMI address registration
+  broadcast-queue        Define a broadcast queue and transmit rate
+  class                  Define a map class on the interface
+  congestion-management  Enable Frame Relay congestion management
+  de-group               Associate a DE group with a DLCI
+  fragment               Enable end-to-end fragmentation for all PVCs
+  interface-dlci         Define a DLCI on an interface/subinterface
+  interface-queue        configure PVC interface queueing
+  intf-type              Configure a FR DTE/DCE/NNI interface
+  inverse-arp            Enable/disable FR inverse ARP
+  ip                     Frame Relay Internet Protocol config commands
+  lmi-n391dte            set full status polling counter
+  lmi-n392dce            LMI error threshold
+  lmi-n392dte            LMI error threshold
+  lmi-n393dce            set LMI monitored event count
+  lmi-n393dte            set LMI monitored event count
+  lmi-t392dce            set DCE polling verification timer
+  lmi-type               Use CISCO-ANSI-CCITT type LMI
+  local-dlci             Set source DLCI when LMI is not supported
+  map                    Map a protocol address to a DLCI address
+  multicast-dlci         Set DLCI of a multicast group
+  policing               Enable Frame Relay policing
+  priority-dlci-group    Define a priority group of DLCIs
+  qos-autosense          enable QOS autosense
+  route                  frame relay route for pvc switching
+  traffic-shaping        Enable Frame Relay Traffic Shaping
+  traps-maximum          set max traps FR generates at link up or when getting
+                         LMI Full Status message
+
+K:no:ip
+Interface IP configuration subcommands:
+  access-group        Specify access control for packets
+  accounting          Enable IP accounting on this interface
+  address             Set the IP address of an interface
+  authentication      authentication subcommands
+  bandwidth-percent   Set EIGRP bandwidth limit
+  broadcast-address   Set the broadcast address of an interface
+  cgmp                Enable/disable CGMP
+  directed-broadcast  Enable forwarding of directed broadcasts
+  dvmrp               DVMRP interface commands
+  hello-interval      Configures IP-EIGRP hello interval
+  helper-address      Specify a destination address for UDP broadcasts
+  hold-time           Configures IP-EIGRP hold time
+  igmp                IGMP interface commands
+  inspect             Apply inspect name
+  irdp                ICMP Router Discovery Protocol
+  load-sharing        Style of load sharing
+  mask-reply          Enable sending ICMP Mask Reply messages
+  mobile              Mobile IP support
+  mroute-cache        Enable switching cache for incoming multicast packets
+  mtu                 Set IP Maximum Transmission Unit
+  multicast           IP multicast interface commands
+  nat                 NAT interface commands
+  nhrp                NHRP interface subcommands
+  ospf                OSPF interface commands
+  pim                 PIM interface commands
+  policy              Enable policy routing
+  probe               Enable HP Probe support
+  proxy-arp           Enable proxy ARP
+  rarp-server         Enable RARP server for static arp entries
+  redirects           Enable sending ICMP Redirect messages
+  rip                 Router Information Protocol
+  route-cache         Enable fast-switching cache for outgoing packets
+  router              IP router interface commands
+  rsvp                RSVP interface commands
+  rtp                 RTP parameters
+  sap                 Session Advertisement Protocol interface commands
+  sdr                 Session Directory Protocol interface commands
+  security            DDN IP Security Option
+  split-horizon       Perform split horizon
+  summary-address     Perform address summarization
+  tcp                 TCP header compression parameters
+  unnumbered          Enable IP processing without an explicit address
+  unreachables        Enable sending ICMP Unreachable messages
+  verify              Enable per packet validation
+  wccp                WCCP interface commands
+
+K:no:isis
+  adjacency-filter              Filter IS-IS adjacencies
+  circuit-type                  Configure circuit type for interface
+  csnp-interval                 Set CSNP interval in seconds
+  hello-interval                Set Hello interval in seconds
+  hello-multiplier              Set multiplier for Hello holding time
+  lsp-interval                  Set LSP transmission interval
+  mesh-group                    Set ISIS mesh group
+  metric                        Configure the metric for interface
+  password                      Configure the authentication password for interface
+  priority                      Set priority for Designated Router election
+  retransmit-interval           Set per-LSP retransmission interval
+  retransmit-throttle-interval  Set interface LSP retransmission interval
+
+K:no:keepalive$com.routersim.commands.KeepaliveCommand
+  <0-32767>  Keepalive period (default 10 seconds)
+  <cr>
+
+K:no:ppp
+  authentication  Set PPP link authentication method
+  bridge          Enable PPP bridge translation
+  chap            Set CHAP authentication parameters
+  compression     Enable PPP Compression control negotiation
+  lcp             PPP LCP configuration
+  max-bad-auth    Allow multiple authentication failures
+  multilink       Make interface multilink capable
+  pap             Set PAP authentication parameters
+  quality         Set minimum Link Quality before link is down
+  reliable-link   Use LAPB with PPP to provide a reliable link
+  timeout         Set PPP timeout parameters
+  use-tacacs      Use TACACS to verify PPP authentications
+
+K:no:shutdown$com.routersim.commands.ShutdownCommand,n:shutdown$com.routersim.commands.ShutdownCommand
+  <cr>
+  
+K:ppp:authentication
+  chap     Challenge Handshake Authentication Protocol (CHAP)
+  ms-chap  Microsoft Challenge Handshake Authentication Protocol (MS-CHAP)
+  pap      Password Authentication Protocol (PAP)
+
+K:router:isis$com.routersim.commands.RouterCommand
+K:router:rip$com.routersim.commands.RouterCommand
+
+!3rd level
+K:clock:rate:number?
+<300-4000000>
+
+K:clock:rate:number$com.routersim.commands.ClockRateCommand
+  <cr>
+
+K:encapsulation:frame-relay:ietf$com.routersim.commands.EncapsulationCommand
+  <cr>
+  
+K:frame-relay:interface-dlci:number$com.routersim.commands.FrameInterfaceDlciCommand
+  ppp       Use RFC1973 Encapsulation to support PPP over FR
+  switched  Define a switched DLCI
+  <cr>
+
+K:frame-relay:interface-dlci:number?
+<16-1007>
+
+K:frame-relay:intf-type:dce$com.routersim.commands.FrameIntfTypeCommand
+  <cr>
+
+K:frame-relay:lmi-type:cisco$com.routersim.commands.FrameLmiTypeCommand
+  <cr>
+
+K:frame-relay:lmi-type:ansi$com.routersim.commands.FrameLmiTypeCommand
+  <cr>
+
+K:frame-relay:lmi-type:q933a$com.routersim.commands.FrameLmiTypeCommand
+  <cr>
+
+K:frame-relay:map:ip
+  A.B.C.D  Protocol specific address
+
+K:frame-relay:route:number
+  interface  outgoing interface for pvc switching
+
+K:frame-relay:route:number?
+<16-1007>
+
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand,interface:s:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand,interface:s:0/1$com.routersim.commands.InterfaceCommand
+
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:s:0/0.number
+K:interface:s:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand,interface:s:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand,interface:s:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:ip:access-group:number1-199
+  in   inbound packets
+  out  outbound packets
+
+K:ip:access-group:number1-199?
+<1-199>  WORD
+
+K:ip:access-group:number1300-2699
+  in   inbound packets
+  out  outbound packets
+
+K:ip:access-group:number1300-2699?
+<1300-2699>  WORD
+
+K:ip:access-group:var
+  in   inbound packets
+  out  outbound packets
+
+K:ip:access-group:var?
+WORD
+
+K:ip:address:ipa
+  A.B.C.D  IP subnet mask
+
+K:ip:address:ipa?
+A.B.C.D
+
+K:ip:bandwidth-percent:eigrp,ip:bandwidth:eigrp
+  <1-65535>  Autonomous system number
+
+K:ip:hello-interval:eigrp
+  <1-65535>  Autonomous system number
+
+K:ip:helper-address:ipa$com.routersim.commands.IpHelperAddressCommand
+  <cr>
+K:ip:helper-address:ipa?
+A.B.C.D
+
+K:ip:hold-time:eigrp
+  <1-65535>  Autonomous system number
+
+K:ip:nat:inside$com.routersim.commands.IpNatInterfaceCommand
+  <cr>
+
+K:ip:nat:outside$com.routersim.commands.IpNatInterfaceCommand
+  <cr>
+
+K:isis:priority:number$com.routersim.commands.IsisPriorityCommand
+  level-1  Specify priority for level-1 routing
+  level-2  Specify priority for level-2 routing
+  <cr>
+
+K:ip:ospf:authentication$com.routersim.commands.IpOspfAuthenticationCommand
+  message-digest  Use message-digest authentication
+  null            Use no authentication
+  <cr>
+
+K:ip:ospf:authentication-key
+  <0-7>  Encryption type (0 for not yet encrypted, 7 for proprietary)
+
+K:ip:ospf:cost
+  <1-65535>  Cost
+
+K:ip:ospf:dead-interval
+  <1-65535>  Seconds
+
+K:ip:ospf:hello-interval
+  <1-65535>  Seconds
+
+K:ip:ospf:message-digest-key
+  <1-255>  Key ID
+
+K:ip:ospf:retransmit-interval
+  <1-65535>  Seconds
+
+K:ip:ospf:transmit-delay
+  <1-65535>  Seconds
+
+K:ip:ospf:priority
+  <0-255>  Priority
+
+K:ip:router:isis$com.routersim.commands.IpRouterIsisCommand
+  WORD  Routing process tag
+  <cr>
+
+K:ip:summary-address:eigrp
+<1-65535> Autonomous system number
+
+K:isis:priority:number?
+<0-127>
+
+K:line:aux:0$com.routersim.commands.LineCommand
+  <cr>
+
+K:line:console:0$com.routersim.commands.LineCommand
+  <cr>
+
+K:no:cdp:enable$com.routersim.commands.CdpCommand
+  <cr>
+
+K:no:clock:rate$com.routersim.commands.ClockRateCommand
+  <cr>
+
+K:no:encapsulation:frame-relay$com.routersim.commands.EncapsulationCommand
+  ietf  Use RFC1490/RFC2427 encapsulation
+  <cr>
+
+K:no:encapsulation:hdlc$com.routersim.commands.EncapsulationCommand
+  <cr>
+
+K:no:encapsulation:ppp$com.routersim.commands.EncapsulationCommand
+  <cr>
+
+K:no:frame-relay:map
+  clns  ISO CLNS
+  ip    IP
+  llc2  llc2
+
+K:no:ip:access-group
+  <1-199>      IP access list (standard or extended)
+  <1300-2699>  IP expanded access list (standard or extended)
+  WORD         Access-list name
+  in           inbound packets
+  out          outbound packets
+
+K:no:ip:address$com.routersim.commands.IPAddressCommand
+  A.B.C.D     IP address
+  negotiated  IP Address negotiated over PPP or via DHCP
+  <cr>
+
+K:no:ip:bandwidth-percent
+  eigrp  Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:no:ip:hello-interval
+  eigrp  Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:no:ip:helper-address$com.routersim.commands.IpHelperAddressCommand
+  A.B.C.D  IP destination address
+  <cr>
+
+K:no:ip:hold-time
+  eigrp  Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:no:ip:nat
+  inside   Inside interface for address translation
+  outside  Outside interface for address translation
+
+K:no:ip:ospf
+  authentication       Enable authentication
+  authentication-key   Authentication password (key)
+  cost                 Interface cost
+  database-filter      Filter OSPF LSA during synchronization and flooding
+  dead-interval        Interval after which a neighbor is declared dead
+  demand-circuit       OSPF demand circuit
+  hello-interval       Time between HELLO packets
+  message-digest-key   Message digest authentication password (key)
+  network              Network type
+  priority             Router priority
+  retransmit-interval  Time between retransmitting lost link state advertisements
+  transmit-delay       Link state transmit delay
+
+K:no:ip:route-cache$com.routersim.commands.IpRouteCacheCommand
+  cef             Enable Cisco Express Forwarding
+  flow            Enable Flow fast-switching cache
+  policy          Enable fast-switching policy cache for outgoing packets
+  same-interface  Enable fast-switching on the same interface
+  <cr>
+
+K:no:ip:router
+  isis  IS-IS Routing for IP
+
+K:no:ip:summary-address
+eigrp Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:no:isis:priority$com.routersim.commands.IsisPriorityCommand
+  <0-127>  Priority value
+  level-1  Specify priority for level-1 routing
+  level-2  Specify priority for level-2 routing
+  <cr>
+
+K:no:ppp:authentication
+  chap     Challenge Handshake Authentication Protocol (CHAP)
+  ms-chap  Microsoft Challenge Handshake Authentication Protocol (MS-CHAP)
+  pap      Password Authentication Protocol (PAP)
+
+K:ppp:authentication:chap$com.routersim.commands.PppAuthenticationChapCommand
+  <cr>
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+K:router:bgp:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:frame-relay:map:ip:ipa
+  <16-1007>  DLCI
+K:frame-relay:map:ip:ipa?
+A.B.C.D
+
+K:frame-relay:route:number:interface
+  MFR     Multilink Frame Relay bundle interface
+  Serial  Serial
+  Tunnel  Tunnel interface
+  
+K:frame-relay:route:number:interface?
+interface
+
+K:ip:access-group:number1-199:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:number1-199:in?
+in
+K:ip:access-group:number1-199:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:number1-199:out?
+out
+
+K:ip:access-group:number1300-2699:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:number1300-2699:in?
+in
+K:ip:access-group:number1300-2699:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:number1300-2699:out?
+out
+
+K:ip:access-group:var:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:var:in?
+in
+K:ip:access-group:var:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:var:out?
+out
+
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:ip:address:ipa:ipa?
+A.B.C.D
+
+K:ip:address:ipa:ipa$com.routersim.commands.IPAddressCommand
+  secondary  Make this IP address a secondary address
+  <cr>
+
+K:ip:bandwidth-percent:eigrp:number,ip:bandwidth:eigrp:number
+  <1-999999>  Maximum bandwidth percentage that EIGRP may use
+
+K:ip:bandwidth-percent:eigrp:number?,ip:bandwidth:eigrp:number?
+<1-65535>
+
+K:ip:dhcp:pool:variable$com.routersim.commands.IpDhcpPoolCommand
+
+K:ip:hello-interval:eigrp:number
+  <1-65535>  Seconds between hello transmissions
+
+K:ip:hello-interval:eigrp:number?
+<1-65535>
+
+K:ip:hold-time:eigrp:number
+  <1-65535>  Seconds before neighbor is considered down
+
+K:ip:hold-time:eigrp:number?
+<1-65535>
+
+K:ip:ospf:authentication:message-digest$com.routersim.commands.IpOspfAuthenticationCommand
+  <cr>
+K:ip:ospf:authentication:null$com.routersim.commands.IpOspfAuthenticationCommand
+  <cr>
+
+K:ip:ospf:authentication-key:number
+  LINE  The OSPF password (key)
+K:ip:ospf:authentication-key:number?
+<0-7>
+
+K:ip:ospf:cost:number$com.routersim.commands.IpOspfCostCommand
+  <cr>
+K:ip:ospf:cost:number?
+<1-65535>
+
+K:ip:ospf:dead-interval:number$com.routersim.commands.IpOspfDeadIntervalCommand
+  <cr>
+K:ip:ospf:dead-interval:number?
+<1-65535>
+
+K:ip:ospf:hello-interval:number$com.routersim.commands.IpOspfHelloIntervalCommand
+  <cr>
+K:ip:ospf:hello-interval:number?
+<1-65535>
+
+K:ip:ospf:message-digest-key:number
+  md5  Use MD5 algorithm
+K:ip:ospf:message-digest-key:number?
+<1-255>
+
+K:ip:ospf:retransmit-interval:number$com.routersim.commands.IpOspfRetransmitIntervalCommand
+  <cr>
+K:ip:ospf:retransmit-interval:number?
+<1-65535>
+
+K:ip:ospf:transmit-delay:number$com.routersim.commands.IpOspfTransmitDelayCommand
+  <cr>
+K:ip:ospf:transmit-delay:number?
+<1-65535>
+
+K:ip:ospf:priority:number$com.routersim.commands.IpOspfPriorityCommand
+  <cr>
+
+K:ip:ospf:priority:number?
+<0-255>
+
+K:ip:summary-address:eigrp:number
+A.B.C.D IP address
+
+K:ip:summary-address:eigrp:number?
+<1-65535>
+
+K:isis:priority:number:level-1$com.routersim.commands.IsisPriorityCommand
+  <cr>
+
+K:isis:priority:number:level-1?
+level-1
+
+K:isis:priority:number:level-2$com.routersim.commands.IsisPriorityCommand
+  <cr>
+
+K:isis:priority:number:level-2?
+level-2
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+K:no:encapsulation:frame-relay:ietf$com.routersim.commands.EncapsulationCommand
+  <cr>
+
+K:no:frame-relay:map:ip
+  A.B.C.D  Protocol specific address
+  
+K:no:ip:access-group:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:in?
+WORD in
+
+K:no:ip:access-group:number1-199
+  in   inbound packets
+  out  outbound packets
+K:no:ip:access-group:number1-199?
+<1-199>  WORD
+
+K:no:ip:access-group:number1300-2699
+  in   inbound packets
+  out  outbound packets
+K:no:ip:access-group:number1300-2699?
+<1300-2699>  WORD
+
+K:no:ip:access-group:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:out?
+WORD out
+
+K:no:ip:access-group:var
+  in   inbound packets
+  out  outbound packets
+K:no:ip:access-group:var?
+WORD
+
+K:no:ip:bandwidth-percent:eigrp
+  <1-65535>  Autonomous system number
+
+K:no:ip:hello-interval:eigrp
+  <1-65535>  Autonomous system number
+
+K:no:ip:helper-address:ipa$com.routersim.commands.IpHelperAddressCommand
+  <cr>
+K:no:ip:helper-address:ipa?
+A.B.C.D
+
+K:no:ip:hold-time:eigrp
+  <1-65535>  Autonomous system number
+
+K:no:ip:nat:inside$com.routersim.commands.IpNatInterfaceCommand
+  <cr>
+
+K:no:ip:nat:outside$com.routersim.commands.IpNatInterfaceCommand
+  <cr>
+
+K:no:ip:summary-address:eigrp
+<1-65535> Autonomous system number
+
+K:no:isis:priority:number$com.routersim.commands.IsisPriorityCommand
+  level-1  Specify priority for level-1 routing
+  level-2  Specify priority for level-2 routing
+  <cr>
+
+K:no:isis:priority:number?
+<0-127>
+
+K:no:isis:priority:level-1$com.routersim.commands.IsisPriorityCommand
+  <cr>
+
+K:no:isis:priority:level-1?
+level-1
+
+K:no:isis:priority:level-2$com.routersim.commands.IsisPriorityCommand
+  <cr>
+
+K:no:isis:priority:level-2?
+level-2
+
+K:no:ip:ospf:authentication$com.routersim.commands.IpOspfAuthenticationCommand
+  <cr>
+
+K:no:ip:ospf:authentication-key$com.routersim.commands.IpOspfAuthenticationKeyCommand
+  <cr>
+
+K:no:ip:ospf:cost$com.routersim.commands.IpOspfCostCommand
+  <cr>
+
+K:no:ip:ospf:dead-interval$com.routersim.commands.IpOspfDeadIntervalCommand
+  <cr>
+
+K:no:ip:ospf:hello-interval$com.routersim.commands.IpOspfHelloIntervalCommand
+  <cr>
+
+K:no:ip:ospf:message-digest-key,no:ip:ospf:message-digest
+  <1-255>  Key ID
+K:no:ip:ospf:message-digest?
+message-digest-key
+
+K:no:ip:ospf:retransmit-interval$com.routersim.commands.IpOspfRetransmitIntervalCommand
+  <cr>
+
+K:no:ip:ospf:transmit-delay$com.routersim.commands.IpOspfTransmitDelayCommand
+  <cr>
+
+K:no:ip:ospf:priority$com.routersim.commands.IpOspfPriorityCommand
+  <cr>
+
+K:no:ip:router:isis$com.routersim.commands.IpRouterIsisCommand
+  WORD  Routing process tag
+  <cr>
+
+K:no:ppp:authentication:chap$com.routersim.commands.PppAuthenticationChapCommand
+  <cr>
+
+!5th level
+K:frame-relay:map:ip:ipa:number
+  broadcast            Broadcasts should be forwarded to this address
+  cisco                Use CISCO Encapsulation
+  compress             Enable TCP/IP and RTP/IP header compression
+  ietf                 Use RFC1490 Encapsulation
+  nocompress           Do not compress TCP/IP headers
+  payload-compression  Use payload compression
+  rtp                  RTP header compression parameters
+  tcp                  TCP header compression parameters
+  <cr>
+K:frame-relay:map:ip:ipa:number?
+<16-1007>
+
+K:frame-relay:route:number:interface:serial
+  <0-1>  Serial interface number
+  
+K:frame-relay:route:number:interface:serial?
+serial
+
+K:frame-relay:route:number:interface:serial0?
+/
+
+K:frame-relay:route:number:interface:serial0/?
+  <0-1>  Serial interface number
+
+K:frame-relay:route:number:interface:serial0/0?,frame-relay:route:number:interface:serial0/0?
+:  <0-1>
+
+K:frame-relay:route:number:interface:serial0/0,frame-relay:route:number:interface:serial0/1
+  <16-1007>  output dlci to use when switching
+
+K:ip:address:ipa:ipa:secondary$com.routersim.commands.IPAddressCommand
+  <cr>
+
+K:ip:address:ipa:ipa:secondary?
+secondary
+
+K:ip:bandwidth-percent:eigrp:number:number$com.routersim.commands.IpBandwidthPercentCommand,ip:bandwidth:eigrp:number:number$com.routersim.commands.IpBandwidthPercentCommand
+  <cr>
+
+K:ip:bandwidth-percent:eigrp:number:number?,ip:bandwidth:eigrp:number:number?
+<1-999999>
+
+K:ip:hello-interval:eigrp:number:number$com.routersim.commands.IpHelloIntervalCommand
+  <cr>
+
+K:ip:hello-interval:eigrp:number:number?
+<1-65535>
+
+K:ip:hold-time:eigrp:number:number$com.routersim.commands.IpHoldTimeCommand
+  <cr>
+
+K:ip:hold-time:eigrp:number:number?
+<1-65535>
+
+K:ip:ospf:authentication-key:number:variable$com.routersim.commands.IpOspfAuthenticationKeyCommand,ip:ospf:authentication:number:variable$com.routersim.commands.IpOspfAuthenticationKeyCommand
+LINE    <cr>
+
+K:ip:ospf:authentication-key:number:variable?,ip:ospf:authentication:number:variable?
+LINE    <cr>
+
+K:ip:ospf:message-digest-key:number:md5
+  <0-7>  Encryption type (0 for not yet encrypted, 7 for proprietary)
+
+K:ip:ospf:message-digest-key:number:md5?
+md5
+
+K:ip:summary-address:eigrp:number:ipa
+A.B.C.D IP network mask
+
+K:ip:summary-address:eigrp:number:ipa?
+A.B.C.D
+
+K:no:frame-relay:map:ip:ipa$com.routersim.commands.FrameRelayMapCommand
+  <cr>
+K:no:frame-relay:map:ip:ipa?
+A.B.C.D
+
+K:no:ip:access-group:number1-199:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:number1-199:in?
+in
+
+K:no:ip:access-group:number1-199:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:number1-199:out?
+out
+
+K:no:ip:access-group:number1300-2699:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:number1300-2699:in?
+in
+
+K:no:ip:access-group:number1300-2699:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:number1300-2699:out?
+out
+
+K:no:ip:access-group:var:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:var:in?
+in
+
+K:no:ip:access-group:var:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:var:out?
+out
+
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:no:ip:bandwidth-percent:eigrp:number$com.routersim.commands.IpBandwidthPercentCommand
+  <cr>
+
+K:no:ip:bandwidth-percent:eigrp:number?
+<1-65535>
+
+K:no:ip:hello-interval:eigrp:number$com.routersim.commands.IpHelloIntervalCommand
+  <cr>
+
+K:no:ip:hello-interval:eigrp:number?
+<1-65535>
+
+K:no:ip:hold-time:eigrp:number$com.routersim.commands.IpHoldTimeCommand
+  <cr>
+
+K:no:ip:hold-time:eigrp:number?
+<1-65535>
+
+K:no:ip:ospf:message-digest-key:number$com.routersim.commands.IpOspfMD5KeyCommand,no:ip:ospf:message-digest:number$com.routersim.commands.IpOspfMD5KeyCommand
+  <cr>
+K:no:ip:ospf:message-digest-key:number?,no:ip:ospf:message-digest:number?
+<1-255>
+
+K:no:ip:summary-address:eigrp:number
+A.B.C.D IP address
+
+K:no:ip:summary-address:eigrp:number?
+<1-65535>
+
+K:no:isis:priority:number:level-1$com.routersim.commands.IsisPriorityCommand
+  <cr>
+
+K:no:isis:priority:number:level-1?
+level-1
+
+K:no:isis:priority:number:level-2$com.routersim.commands.IsisPriorityCommand
+  <cr>
+
+K:no:isis:priority:number:level-2?
+level-2
+
+! 6th level
+K:frame-relay:map:ip:ipa:number:ietf
+  broadcast            Broadcasts should be forwarded to this address
+  cisco                Use CISCO Encapsulation
+  ietf                 Use RFC1490 Encapsulation
+  nocompress           Do not compress TCP/IP headers
+  payload-compression  Use payload compression
+  <cr>
+K:frame-relay:map:ip:ipa:number:ietf?
+ietf
+
+K:frame-relay:route:number:interface:serial:0?
+/
+
+K:frame-relay:route:number:interface:serial:0/?
+  <0-1>  Serial interface number
+
+K:frame-relay:route:number:interface:serial:0/0?,frame-relay:route:number:interface:serial:0/1?
+:  <0-1>
+
+K:frame-relay:route:number:interface:serial:0/0,frame-relay:route:number:interface:serial:0/1
+  <16-1007>  output dlci to use when switching
+
+
+K:frame-relay:route:number:interface:serial0/0:number$com.routersim.commands.FrameRouteCommand
+  <cr>
+
+K:frame-relay:route:number:interface:serial0/1:number$com.routersim.commands.FrameRouteCommand
+  <cr>
+
+K:frame-relay:route:number:interface:serial0/0:number?,K:frame-relay:route:number:interface:serial0/1:number?
+<16-1007>
+
+K:ip:summary-address:eigrp:number:ipa:ipa$com.routersim.commands.IpSummaryAddressCommand
+  <cr>
+
+K:ip:summary-address:eigrp:number:ipa:ipa?
+A.B.C.D
+
+K:no:ip:summary-address:eigrp:number:ipa
+A.B.C.D IP network mask
+
+K:no:ip:summary-address:eigrp:number:ipa?
+A.B.C.D
+
+! 7th level
+K:frame-relay:map:ip:ipa:number:ietf:broadcast$com.routersim.commands.FrameRelayMapCommand
+  broadcast            Broadcasts should be forwarded to this address
+  cisco                Use CISCO Encapsulation
+  ietf                 Use RFC1490 Encapsulation
+  nocompress           Do not compress TCP/IP headers
+  payload-compression  Use payload compression
+  <cr>
+K:frame-relay:map:ip:ipa:number:ietf:broadcast?
+broadcast
+
+K:frame-relay:route:number:interface:serial:0/0:number$com.routersim.commands.FrameRouteCommand
+  <cr>
+
+K:frame-relay:route:number:interface:serial:0/1:number$com.routersim.commands.FrameRouteCommand
+  <cr>
+
+K:frame-relay:route:number:interface:serial:0/0:number?,K:frame-relay:route:number:interface:serial0/1:number?
+<16-1007>
+
+K:ip:ospf:message-digest-key:number:md5:number
+  LINE  The OSPF password (key)
+
+K:ip:ospf:message-digest-key:number:md5:number?
+<0-7>
+
+K:ip:ospf:message-digest-key:number:md5:number:variable$com.routersim.commands.IpOspfMD5KeyCommand
+LINE    <cr>
+
+K:ip:ospf:message-digest-key:number:md5:number:variable?
+LINE    <cr>
+
+K:no:ip:summary-address:eigrp:number:ipa:ipa$com.routersim.commands.IpSummaryAddressCommand
+  <cr>
+
+K:no:ip:summary-address:eigrp:number:ipa:ipa?
+A.B.C.D
+
+!multiple maps
+
+
+K:n:s,n:s?,no:s
+ambiguous
+
+K:no:s?
+shutdown
+
+
+!END of the file
+EOF
+
+
+
+
+
+

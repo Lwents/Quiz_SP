@@ -11,38 +11,50 @@ interface AuthState {
   initAuth: () => void;
 }
 
+function readStoredAuth(): Pick<AuthState, 'user' | 'token' | 'refreshToken' | 'initialized'> {
+  try {
+    const userStr = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    const refreshToken = localStorage.getItem('refreshToken');
+    if (userStr && token) {
+      return { user: JSON.parse(userStr), token, refreshToken, initialized: true };
+    }
+  } catch {
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    localStorage.removeItem('refreshToken');
+  }
+  return { user: null, token: null, refreshToken: null, initialized: true };
+}
+
+function clearTabCaches() {
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i -= 1) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith('tab_cache_v1:')) sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
-  user: null,
-  token: null,
-  refreshToken: null,
-  initialized: false,
+  ...readStoredAuth(),
   setAuth: (user, token, refreshToken) => {
+    clearTabCaches();
     localStorage.setItem('user', JSON.stringify(user));
     localStorage.setItem('token', token);
     localStorage.setItem('refreshToken', refreshToken);
     set({ user, token, refreshToken, initialized: true });
   },
   logout: () => {
+    clearTabCaches();
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
     set({ user: null, token: null, refreshToken: null, initialized: true });
   },
   initAuth: () => {
-    const userStr = localStorage.getItem('user');
-    const token = localStorage.getItem('token');
-    const refreshToken = localStorage.getItem('refreshToken');
-    if (userStr && token) {
-      try {
-        set({ user: JSON.parse(userStr), token, refreshToken, initialized: true });
-      } catch {
-        localStorage.removeItem('user');
-        localStorage.removeItem('token');
-        localStorage.removeItem('refreshToken');
-        set({ user: null, token: null, refreshToken: null, initialized: true });
-      }
-    } else {
-      set({ user: null, token: null, refreshToken: null, initialized: true });
-    }
+    set(readStoredAuth());
   },
 }));

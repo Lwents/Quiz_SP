@@ -2,7 +2,7 @@
 
 Hệ thống Website Full-stack hoàn chỉnh phục vụ thi và luyện tập trắc nghiệm trực tuyến theo đúng đặc tả kiến trúc hiện đại, type-safe và mở rộng linh hoạt:
 - **Frontend** dùng React 19, TypeScript, Vite, Tailwind CSS v4, Lucide React, Zustand và React Router v7.
-- **Backend** dùng Rust trong `server/`, với axum và SQLx.
+- **Backend** dùng Rust trong `backend/`, với axum và SQLx.
 - **Database** dùng PostgreSQL 16 Alpine (UUID, JSONB).
 - **DevOps**: Docker, Docker Compose đa container, Nginx alpine reverse proxy.
 
@@ -86,11 +86,11 @@ Mã Rust và hướng dẫn chạy riêng nằm tại [backend/tools/ttdpt-auto]
 docker compose --profile ttdpt up -d --build
 ```
 
-Nginx và Vite mặc định chuyển `/api/v1/tools/ttdpt/` đến dịch vụ Rust `server` (cổng 8001 trên máy).
+Nginx và Vite mặc định chuyển `/api/v1/tools/ttdpt/` đến dịch vụ Rust `backend` (cổng 8001 trên máy).
 
 Khi `BACKEND_UPSTREAM` trỏ tới VPS, frontend local ở cổng `5173` chuyển các API QuizSP thông thường tới VPS. Công cụ TTDPT kiểm tra phiên đăng nhập qua API xác thực của VPS và chạy trong Docker local. Để bật công cụ trên website, cấu hình các biến trên tại VPS và dùng `compose.production.yaml`. Mật khẩu Learning2ne1 được dùng cho phiên Chrome tạm. Thư mục ảnh và dữ liệu của phiên nằm trong volume `ttdpt_results` của máy chạy công cụ.
 
-Trong **Bổ sung đáp án**, backend Rust hỗ trợ gửi đề xuất và duyệt thủ công. Chức năng kiểm chứng tự động của bản Python chưa có trong Rust.
+Trong **Bổ sung đáp án**, backend Rust hỗ trợ gửi đề xuất và duyệt thủ công.
 
 ---
 
@@ -99,6 +99,6 @@ Trong **Bổ sung đáp án**, backend Rust hỗ trợ gửi đề xuất và du
 Hệ thống đi kèm bộ kiểm thử tự động cho Scoring Engine:
 
 ```bash
-cd server
+cd backend
 cargo test --locked
 ```

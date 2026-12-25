@@ -1,0 +1,163 @@
+!1st level
+K:?
+DHCP pool configuration commands:
+  bootfile             Boot file name
+  client-identifier    Client identifier
+  client-name          Client name
+  default-router       Default routers
+  dns-server           DNS servers
+  domain-name          Domain name
+  exit                 Exit from DHCP pool configuration mode
+  hardware-address     Client hardware address
+  host                 Client IP address and mask
+  lease                Address lease time
+  netbios-name-server  NetBIOS (WINS) name servers
+  netbios-node-type    NetBIOS node type
+  network              Network number and mask
+  next-server          Next server in boot process
+  no                   Negate a command or set its defaults
+  option               Raw DHCP options
+
+K:default-router
+  Hostname or A.B.C.D  Router's name or IP address
+
+K:dns-server
+  Hostname or A.B.C.D  Server's name or IP address
+
+K:domain-name
+  WORD  Domain name
+
+K:e
+ambiguous
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:netbios-name-server
+  Hostname or A.B.C.D  Server's name or IP address
+
+K:network
+  A.B.C.D  Network number in dotted-decimal notation
+
+K:no
+  bootfile             Boot file name
+  client-identifier    Client identifier
+  client-name          Client name
+  default-router       Default routers
+  dns-server           DNS servers
+  domain-name          Domain name
+  exit                 Exit from DHCP pool configuration mode
+  hardware-address     Client hardware address
+  host                 Client IP address and mask
+  lease                Address lease time
+  netbios-name-server  NetBIOS (WINS) name servers
+  netbios-node-type    NetBIOS node type
+  network              Network number and mask
+  next-server          Next server in boot process
+  option               Raw DHCP options
+
+! 2nd level
+K:default-router:ipa$com.routersim.commands.DefaultRouterCommand
+  Hostname or A.B.C.D  Router's name or IP address
+  <cr>
+K:default-router:ipa?
+A.B.C.D
+
+K:dns-server:ipa$com.routersim.commands.DnsServerCommand
+  Hostname or A.B.C.D  Server's name or IP address
+  <cr>
+K:dns-server:ipa?
+A.B.C.D
+
+K:domain-name:variable$com.routersim.commands.DomainNameCommand
+  <cr>
+K:domain-name:variable?
+WORD
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:netbios-name-server:ipa$com.routersim.commands.NetbiosNameServerCommand
+  Hostname or A.B.C.D  Server's name or IP address
+  <cr>
+K:netbios-name-server:ipa?
+A.B.C.D
+
+K:network:ipa$com.routersim.commands.NetworkCommand
+  /nn or A.B.C.D  Network mask or prefix length
+  <cr>
+K:network:ipa?
+A.B.C.D
+
+K:no:default-router$com.routersim.commands.DefaultRouterCommand
+  <cr>
+
+K:no:dns-server$com.routersim.commands.DnsServerCommand
+  <cr>
+
+K:no:domain-name$com.routersim.commands.DomainNameCommand
+  <cr>
+
+K:no:netbios-name-server$com.routersim.commands.NetbiosNameServerCommand
+  <cr>
+
+K:no:network$com.routersim.commands.NetworkCommand
+  <cr>
+  
+K:router:isis$com.routersim.commands.RouterCommand
+K:router:rip$com.routersim.commands.RouterCommand
+
+!3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:line:aux:0$com.routersim.commands.LineCommand
+K:line:console:0$com.routersim.commands.LineCommand
+
+K:network:ipa:ipa$com.routersim.commands.NetworkCommand
+  <cr>
+K:network:ipa:ipa?
+IP prefix mask
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+K:router:bgp:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:ip:dhcp:pool:variable$com.routersim.commands.IpDhcpPoolCommand
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+!5th level
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+!END of the file
+EOF
+

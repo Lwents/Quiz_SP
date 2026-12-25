@@ -1,0 +1,22 @@
+Serial{0} is {1}, line protocol is {2}
+  Hardware is PowerQUICC Serial{3}{4}
+  MTU 1500 bytes, BW {5} Kbit, DLY 20000 0.
+     reliablility 255/255, txload 1/255, rxload 1/255
+  Encapsulation {6}, loopback not set
+  Keepalive{8}
+  FR SVC disabled, LAPF state down
+{7}  Broadcast queue 0/64, broadcasts sent/dropped 0/0, interface broadcasts 0
+  Last input 00:00:05, output 00:00:05, output hang never
+  Last clearing of "show interface" counters never
+  Queueing strategy: fifo
+  Output queue 0/40, 152 drops; input queue 0/75, 0 drops
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     5 packets input, 66 bytes, 0 no buffer
+     Received 3 broadcasts, 0 runts, 0 giants, 0 throttles
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored, 0 abort
+     155 packets output, 46550 bytes, 0 underruns
+     0 output errors, 0 collisions, 33 interface resets
+     0 output buffer failures, 0 output buffers swapped out
+     37 carrier transitions
+     DCD=up  DSR=up  DTR=up  RTS=up  CTS=up

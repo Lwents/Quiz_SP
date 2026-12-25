@@ -1,0 +1,592 @@
+!1st level
+K:?
+Interface configuration commands:
+  access-expression   Build a bridge boolean access expression
+  appletalk           Appletalk interface subcommands
+  arp                 Set arp type (arpa, probe, snap) or timeout
+  backup              Modify backup parameters
+  bandwidth           Set bandwidth informational parameter
+  bridge-group        Transparent bridging interface parameters
+  carrier-delay       Specify delay for interface transitions
+  cdp                 CDP interface subcommands
+  cmns                OSI CMNS
+  custom-queue-list   Assign a custom queue list to an interface
+  decnet              Interface DECnet config commands
+  default             Set a command to its defaults
+  delay               Specify interface throughput delay
+  description         Interface specific description
+  dspu                Down Stream PU
+  exit                Exit from interface configuration mode
+  fair-queue          Enable Fair Queuing on an Interface
+  fras                DLC Switch Interface Command
+  full-duplex         Configure full-duplex operational mode
+  h323-gateway        Configure H323 Gateway
+  half-duplex         Configure half-duplex and related commands
+  help                Description of the interactive help system
+  hold-queue          Set hold queue depth
+  ip                  Interface Internet Protocol config commands
+  ipx                 Novell/IPX interface subcommands
+  keepalive           Enable keepalive
+  lan-name            LAN Name command
+  llc2                LLC2 Interface Subcommands
+  load-interval       Specify interval for load calculation for an interface
+  locaddr-priority    Assign a priority group
+  logging             Configure logging for interface
+  loopback            Configure internal loopback on an interface
+  mac-address         Manually set interface MAC address
+  media-type          Interface media type
+  mop                 DEC MOP server commands
+  mtu                 Set the interface Maximum Transmission Unit (MTU)
+  multilink-group     Put interface in a multilink bundle
+  netbios             Use a defined NETBIOS access list or enable name-caching
+  no                  Negate a command or set its defaults
+  ntp                 Configure NTP
+  priority-group      Assign a priority group to an interface
+  random-detect       Enable Weighted Random Early Detection (WRED) on an
+                      Interface
+  rate-limit          Rate Limit
+  sap-priority        Assign a priority group
+  shutdown            Shutdown the selected interface
+  media-type          Interface media type
+  mop                 DEC MOP server commands
+  mtu                 Set the interface Maximum Transmission Unit (MTU)
+  multilink-group     Put interface in a multilink bundle
+  netbios             Use a defined NETBIOS access list or enable name-caching
+  no                  Negate a command or set its defaults
+  ntp                 Configure NTP
+  priority-group      Assign a priority group to an interface
+  random-detect       Enable Weighted Random Early Detection (WRED) on an
+                      Interface
+  rate-limit          Rate Limit
+  sap-priority        Assign a priority group
+  shutdown            Shutdown the selected interface
+  smrp                Simple Multicast Routing Protocol interface subcommands
+  sna                 SNA pu configuration
+  snapshot            Configure snapshot support on the interface
+  snmp                Modify SNMP interface parameters
+  speed               Configure speed operation.
+  standby             Hot standby interface subcommands
+  timeout             Define timeout values for this interface
+  traffic-shape       Enable Traffic Shaping on an Interface or Sub-Interface
+  transmit-interface  Assign a transmit interface to a receive-only interface
+  tx-queue-limit      Configure card level transmit queue limit    
+
+
+K:bandwidth
+  <1-10000000>  Bandwidth in kilobits
+
+K:cdp
+  enable  Enable CDP on interface
+
+K:d?
+dampening  default  delay  description  diffserv
+duplex
+
+K:description
+  LINE  Up to 80 characters describing this interface
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:ip
+Interface IP configuration subcommands:
+  access-group        Specify access control for packets
+  accounting          Enable IP accounting on this interface
+  address             Set the IP address of an interface
+  authentication      authentication subcommands
+  bandwidth-percent   Set EIGRP bandwidth limit
+  broadcast-address   Set the broadcast address of an interface
+  cgmp                Enable/disable CGMP
+  directed-broadcast  Enable forwarding of directed broadcasts
+  dvmrp               DVMRP interface commands
+  hello-interval      Configures IP-EIGRP hello interval
+  helper-address      Specify a destination address for UDP broadcasts
+  hold-time           Configures IP-EIGRP hold time
+  igmp                IGMP interface commands
+  inspect             Apply inspect name
+  irdp                ICMP Router Discovery Protocol
+  load-sharing        Style of load sharing
+  mask-reply          Enable sending ICMP Mask Reply messages
+  mobile              Mobile IP support
+  mroute-cache        Enable switching cache for incoming multicast packets
+  mtu                 Set IP Maximum Transmission Unit
+  multicast           IP multicast interface commands
+  nat                 NAT interface commands
+  nhrp                NHRP interface subcommands
+  ospf                OSPF interface commands
+  pim                 PIM interface commands
+  policy              Enable policy routing
+  probe               Enable HP Probe support
+  proxy-arp           Enable proxy ARP
+  rarp-server         Enable RARP server for static arp entries
+  redirects           Enable sending ICMP Redirect messages
+  rip                 Router Information Protocol
+  route-cache         Enable fast-switching cache for outgoing packets
+  rsvp                RSVP interface commands
+  rtp                 RTP parameters
+  sap                 Session Advertisement Protocol interface commands
+  sdr                 Session Directory Protocol interface commands
+  security            DDN IP Security Option
+  split-horizon       Perform split horizon
+  summary-address     Perform address summarization
+  tcp                 TCP header compression parameters
+  unnumbered          Enable IP processing without an explicit address
+  unreachables        Enable sending ICMP Unreachable messages
+  verify              Enable per packet validation
+  wccp                WCCP interface commands
+      
+K:no
+  access-expression   Build a bridge boolean access expression
+  appletalk           Appletalk interface subcommands
+  arp                 Set arp type (arpa, probe, snap) or timeout
+  backup              Modify backup parameters
+  bandwidth           Set bandwidth informational parameter
+  bridge-group        Transparent bridging interface parameters
+  carrier-delay       Specify delay for interface transitions
+  cdp                 CDP interface subcommands
+  cmns                OSI CMNS
+  custom-queue-list   Assign a custom queue list to an interface
+  decnet              Interface DECnet config commands
+  delay               Specify interface throughput delay
+  description         Interface specific description
+  dspu                Down Stream PU
+  fair-queue          Enable Fair Queuing on an Interface
+  fras                DLC Switch Interface Command
+  full-duplex         Configure full-duplex operational mode
+  h323-gateway        Configure H323 Gateway
+  half-duplex         Configure half-duplex and related commands
+  hold-queue          Set hold queue depth
+  ip                  Interface Internet Protocol config commands
+  ipx                 Novell/IPX interface subcommands
+  keepalive           Enable keepalive
+  lan-name            LAN Name command
+  llc2                LLC2 Interface Subcommands
+  load-interval       Specify interval for load calculation for an interface
+  locaddr-priority    Assign a priority group
+  logging             Configure logging for interface
+  loopback            Configure internal loopback on an interface
+  mac-address         Manually set interface MAC address
+  media-type          Interface media type
+  mop                 DEC MOP server commands
+  mtu                 Set the interface Maximum Transmission Unit (MTU)
+  netbios             Use a defined NETBIOS access list or enable name-caching
+  ntp                 Configure NTP
+  priority-group      Assign a priority group to an interface
+  random-detect       Enable Weighted Random Early Detection (WRED) on an
+                      Interface
+  rate-limit          Rate Limit
+  sap-priority        Assign a priority group
+  shutdown            Shutdown the selected interface
+  smrp                Simple Multicast Routing Protocol interface subcommands
+  sna                 SNA pu configuration
+  snapshot            Configure snapshot support on the interface
+  snmp                Modify SNMP interface parameters
+  speed               Configure speed operation.
+  standby             Hot standby interface subcommands
+  timeout             Define timeout values for this interface
+  traffic-shape       Enable Traffic Shaping on an Interface or Sub-Interface
+  transmit-interface  Assign a transmit interface to a receive-only interface
+  tx-queue-limit      Configure card level transmit queue limit    
+
+K:shutdown$com.routersim.commands.ShutdownCommand
+  <cr>
+
+!2nd level 
+K:cdp:enable$com.routersim.commands.CdpCommand
+  <cr>
+
+K:description:variable$com.routersim.commands.DescriptionCommand,description:variable?
+LINE    <cr>
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:ip:access-group
+  <1-199>      IP access list (standard or extended)
+  <1300-2699>  IP expanded access list (standard or extended)
+  WORD         Access-list name
+
+K:ip:address
+  A.B.C.D     IP address
+
+K:ip:nat
+  inside   Inside interface for address translation
+  outside  Outside interface for address translation
+
+K:ip:ospf
+  authentication       Enable authentication
+  authentication-key   Authentication password (key)
+  cost                 Interface cost
+  database-filter      Filter OSPF LSA during synchronization and flooding
+  dead-interval        Interval after which a neighbor is declared dead
+  demand-circuit       OSPF demand circuit
+  hello-interval       Time between HELLO packets
+  message-digest-key   Message digest authentication password (key)
+  network              Network type
+  priority             Router priority
+  retransmit-interval  Time between retransmitting lost link state advertisements
+  transmit-delay       Link state transmit delay
+
+K:ip:route-cache$com.routersim.commands.IpRouteCacheCommand
+  cef             Enable Cisco Express Forwarding
+  flow            Enable Flow fast-switching cache
+  policy          Enable fast-switching policy cache for outgoing packets
+  same-interface  Enable fast-switching on the same interface
+  <cr>
+
+K:ip:summary-address
+eigrp Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:no:cdp
+  enable  Enable CDP on interface
+
+K:no:description$com.routersim.commands.DescriptionCommand
+  <cr>
+
+K:no:ip
+Interface IP configuration subcommands:
+  access-group        Specify access control for packets
+  accounting          Enable IP accounting on this interface
+  address             Set the IP address of an interface
+  authentication      authentication subcommands
+  bandwidth-percent   Set EIGRP bandwidth limit
+  broadcast-address   Set the broadcast address of an interface
+  cgmp                Enable/disable CGMP
+  directed-broadcast  Enable forwarding of directed broadcasts
+  dvmrp               DVMRP interface commands
+  hello-interval      Configures IP-EIGRP hello interval
+  helper-address      Specify a destination address for UDP broadcasts
+  hold-time           Configures IP-EIGRP hold time
+  igmp                IGMP interface commands
+  inspect             Apply inspect name
+  irdp                ICMP Router Discovery Protocol
+  load-sharing        Style of load sharing
+  mask-reply          Enable sending ICMP Mask Reply messages
+  mobile              Mobile IP support
+  mroute-cache        Enable switching cache for incoming multicast packets
+  mtu                 Set IP Maximum Transmission Unit
+  multicast           IP multicast interface commands
+  nat                 NAT interface commands
+  nhrp                NHRP interface subcommands
+  ospf                OSPF interface commands
+  pim                 PIM interface commands
+  policy              Enable policy routing
+  probe               Enable HP Probe support
+  proxy-arp           Enable proxy ARP
+  rarp-server         Enable RARP server for static arp entries
+  redirects           Enable sending ICMP Redirect messages
+  rip                 Router Information Protocol
+  route-cache         Enable fast-switching cache for outgoing packets
+  rsvp                RSVP interface commands
+  rtp                 RTP parameters
+  sap                 Session Advertisement Protocol interface commands
+  sdr                 Session Directory Protocol interface commands
+  security            DDN IP Security Option
+  split-horizon       Perform split horizon
+  summary-address     Perform address summarization
+  tcp                 TCP header compression parameters
+  unnumbered          Enable IP processing without an explicit address
+  unreachables        Enable sending ICMP Unreachable messages
+  verify              Enable per packet validation
+  wccp                WCCP interface commands  
+
+
+K:no:shutdown$com.routersim.commands.ShutdownCommand,n:shutdown$com.routersim.commands.ShutdownCommand
+  <cr>
+
+K:no:s?
+shutdown
+
+K:router:rip$com.routersim.commands.RouterCommand
+
+!3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand,interface:s:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand,interface:s:0/1$com.routersim.commands.InterfaceCommand
+
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand,interface:s:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand,interface:s:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:ip:access-group:number1-199
+  in   inbound packets
+  out  outbound packets
+
+K:ip:access-group:number1-199?
+<1-199>  WORD
+
+K:ip:access-group:number1300-2699
+  in   inbound packets
+  out  outbound packets
+
+K:ip:access-group:number1300-2699?
+<1300-2699>  WORD
+
+K:ip:access-group:var
+  in   inbound packets
+  out  outbound packets
+
+K:ip:access-group:var?
+WORD
+
+K:ip:address:ipa
+  A.B.C.D  IP subnet mask
+
+K:ip:address:ipa?
+A.B.C.D
+
+K:ip:nat:inside$com.routersim.commands.IpNatInterfaceCommand
+  <cr>
+
+K:ip:nat:outside$com.routersim.commands.IpNatInterfaceCommand
+  <cr>
+
+K:ip:ospf:priority
+  <0-255>  Priority
+
+K:ip:summary-address:eigrp
+<1-65535> Autonomous system number
+
+K:line:aux:0$com.routersim.commands.LineCommand
+  <cr>
+
+K:line:console:0$com.routersim.commands.LineCommand
+  <cr>
+
+K:no:cdp:enable$com.routersim.commands.CdpCommand
+  <cr>
+
+K:no:ip:access-group
+  <1-199>      IP access list (standard or extended)
+  <1300-2699>  IP expanded access list (standard or extended)
+  WORD         Access-list name
+  in           inbound packets
+  out          outbound packets
+  
+K:no:ip:address$com.routersim.commands.IPAddressCommand
+  A.B.C.D     IP address
+  <cr>
+
+K:no:ip:nat
+  inside   Inside interface for address translation
+  outside  Outside interface for address translation
+
+K:no:ip:ospf
+  authentication       Enable authentication
+  authentication-key   Authentication password (key)
+  cost                 Interface cost
+  database-filter      Filter OSPF LSA during synchronization and flooding
+  dead-interval        Interval after which a neighbor is declared dead
+  demand-circuit       OSPF demand circuit
+  hello-interval       Time between HELLO packets
+  message-digest-key   Message digest authentication password (key)
+  network              Network type
+  priority             Router priority
+  retransmit-interval  Time between retransmitting lost link state advertisements
+  transmit-delay       Link state transmit delay
+
+
+K:no:ip:route-cache$com.routersim.commands.IpRouteCacheCommand
+  cef             Enable Cisco Express Forwarding
+  flow            Enable Flow fast-switching cache
+  policy          Enable fast-switching policy cache for outgoing packets
+  same-interface  Enable fast-switching on the same interface
+  <cr>
+
+K:no:ip:summary-address
+eigrp Enhanced Interior Gateway Routing Protocol (EIGRP)
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:ip:access-group:number1-199:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:number1-199:in?
+in
+K:ip:access-group:number1-199:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:number1-199:out?
+out
+
+K:ip:access-group:number1300-2699:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:number1300-2699:in?
+in
+K:ip:access-group:number1300-2699:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:number1300-2699:out?
+out
+
+K:ip:access-group:var:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:var:in?
+in
+K:ip:access-group:var:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:ip:access-group:var:out?
+out
+
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:ip:address:ipa:ipa$com.routersim.commands.IPAddressCommand
+  secondary  Make this IP address a secondary address
+  <cr>
+
+K:ip:address:ipa:ipa?
+A.B.C.D
+
+K:ip:ospf:priority:number$com.routersim.commands.IpOspfPriorityCommand
+  <cr>
+
+K:ip:ospf:priority:number?
+<0-255>
+
+K:ip:summary-address:eigrp:number
+A.B.C.D IP address
+
+K:ip:summary-address:eigrp:number?
+<1-65535>
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+K:no:ip:access-group:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:in?
+WORD in
+
+K:no:ip:access-group:number1-199
+  in   inbound packets
+  out  outbound packets
+K:no:ip:access-group:number1-199?
+<1-199>  WORD
+
+K:no:ip:access-group:number1300-2699
+  in   inbound packets
+  out  outbound packets
+K:no:ip:access-group:number1300-2699?
+<1300-2699>  WORD
+
+K:no:ip:access-group:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:out?
+WORD out
+
+K:no:ip:access-group:var
+  in   inbound packets
+  out  outbound packets
+K:no:ip:access-group:var?
+WORD
+
+K:no:ip:ospf:priority$com.routersim.commands.IpOspfPriorityCommand
+  <cr>
+
+K:no:ip:summary-address:eigrp
+<1-65535> Autonomous system number
+
+! 5th level
+K:ip:address:ipa:ipa:secondary$com.routersim.commands.IPAddressCommand
+  <cr>
+
+K:ip:address:ipa:ipa:secondary?
+secondary
+
+K:ip:summary-address:eigrp:number:ipa
+A.B.C.D IP network mask
+
+K:ip:summary-address:eigrp:number:ipa?
+A.B.C.D
+
+K:no:ip:access-group:number1-199:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:number1-199:in?
+in
+
+K:no:ip:access-group:number1-199:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:number1-199:out?
+out
+
+K:no:ip:access-group:number1300-2699:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:number1300-2699:in?
+in
+
+K:no:ip:access-group:number1300-2699:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:number1300-2699:out?
+out
+
+K:no:ip:access-group:var:in$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:var:in?
+in
+
+K:no:ip:access-group:var:out$com.routersim.commands.IpAccessGroupCommand
+  <cr>
+K:no:ip:access-group:var:out?
+out
+
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:no:ip:nat:inside$com.routersim.commands.IpNatInterfaceCommand
+  <cr>
+
+K:no:ip:nat:outside$com.routersim.commands.IpNatInterfaceCommand
+  <cr>
+
+K:no:ip:summary-address:eigrp:number
+A.B.C.D IP address
+
+K:no:ip:summary-address:eigrp:number?
+<1-65535>
+
+! 6th level
+K:ip:summary-address:eigrp:number:ipa:ipa$com.routersim.commands.IpSummaryAddressCommand
+  <cr>
+
+K:ip:summary-address:eigrp:number:ipa:ipa?
+A.B.C.D
+
+K:no:ip:summary-address:eigrp:number:ipa
+A.B.C.D IP network mask
+
+K:no:ip:summary-address:eigrp:number:ipa?
+A.B.C.D
+
+! 7th level
+K:no:ip:summary-address:eigrp:number:ipa:ipa$com.routersim.commands.IpSummaryAddressCommand
+  <cr>
+
+K:no:ip:summary-address:eigrp:number:ipa:ipa?
+A.B.C.D
+
+!multiple maps
+K:n:s,n:s?,no:s
+ambiguous
+
+ 
+!END of the file
+EOF
+

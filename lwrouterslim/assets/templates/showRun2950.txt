@@ -1,0 +1,70 @@
+Building configuration...
+
+Current configuration : 866 bytes
+!
+version 12.1
+no service pad
+service timestamps debug uptime
+service timestamps log uptime
+{0}
+!
+hostname {1}
+!
+{2}!
+ip subnet-zero
+{3}
+spanning-tree extend system-id
+!
+!
+interface FastEthernet0/1
+{4}
+!
+interface FastEthernet0/2
+{5}
+!
+interface FastEthernet0/3
+{6}
+!
+interface FastEthernet0/4
+{7}
+!
+interface FastEthernet0/5
+{8}
+!
+interface FastEthernet0/6
+{9}
+!
+interface FastEthernet0/7
+{10}
+!
+interface FastEthernet0/8
+{11}
+!
+interface FastEthernet0/9
+{12}
+!
+interface FastEthernet0/10
+{13}
+!
+interface FastEthernet0/11
+{14}
+!
+interface FastEthernet0/12
+{15}
+!
+interface Vlan1
+{16}
+!
+{22}
+ip http server
+!
+{17}
+{18}
+!
+line con 0
+{19}
+line vty 0 15
+{20}
+!
+{21}
+end

@@ -1,0 +1,14 @@
+ 
+Directory of flash:/
+ 
+    2  -rwx     2664051   Mar 01 1993 00:03:17  c2950-i6q4l2-mz.121-11.EA1.bin
+    3  -rwx           5   Mar 01 1993 01:10:31  private-config.text
+    5  -rwx        1078   Mar 01 1993 01:10:31  config.text
+    6  -rwx         856   Mar 13 1993 18:21:02  vlan.dat
+    7  drwx         704   Mar 01 1993 00:03:54  html
+   19  -rwx         109   Mar 01 1993 00:03:55  info
+   20  -rwx         109   Mar 01 1993 00:03:55  info.ver
+   21  -rwx     2774747   Mar 01 1993 21:11:31  c2950-i6q4l2-mz.121-12c.EA1.bin
+   22  -rwx         312   Mar 01 1993 00:01:53  env_vars
+ 
+7741440 bytes total (1003520 bytes free)

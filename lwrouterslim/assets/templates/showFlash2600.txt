@@ -1,0 +1,7 @@
+ 
+System flash directory:
+File  Length   Name/status
+  1   6973004  c2600-bin-mz.122-13.T1.bin
+[6973068 bytes used, 891252 available, 7864320 total]
+8192K bytes of processor board System flash (Read/Write)
+ 

@@ -1,0 +1,318 @@
+!1st level
+K:?
+Line configuration commands:
+  absolute-timeout            Set absolute timeout for line disconnection
+  access-class                Filter connections based on an IP access list
+  activation-character        Define the activation character
+  arap                        Appletalk Remote Access Protocol
+  autocommand                 Automatically execute an EXEC command
+  autocommand-options         Autocommand options
+  autohangup                  Automatically hangup when last connection closes
+  autoselect                  Set line to autoselect
+  data-character-bits         Size of characters being handled
+  databits                    Set number of data bits per character
+  default                     Set a command to its defaults
+  disconnect-character        Define the disconnect character
+  dispatch-character          Define the dispatch character
+  dispatch-machine            Reference a TCP dispatch state machine
+  dispatch-timeout            Set the dispatch timer
+  domain-lookup               Enable domain lookups in show commands
+  editing                     Enable command line editing
+  escape-character            Change the current line's escape character
+  exec                        Start an EXEC process
+  exec-banner                 Enable the display of the EXEC banner
+  exec-character-bits         Size of characters to the command exec
+  exec-timeout                Set the EXEC timeout
+  exit                        Exit from line configuration mode
+  flowcontrol                 Set the flow control
+  flush-at-activation         Clear input stream at activation
+  full-help                   Provide help to unprivileged user
+  help                        Description of the interactive help system
+  history                     Enable and control the command history function
+  hold-character              Define the hold character
+  insecure                    Mark line as 'insecure' for LAT
+  international               Enable international 8-bit character support
+  ip                          IP options
+  length                      Set number of lines on a screen
+  location                    Enter terminal location description
+  lockable                    Allow users to lock a line
+  logging                     Modify message logging facilities
+  login                       Enable password checking
+  logout-warning              Set Warning countdown for absolute timeout of
+                              line
+  modem                       Configure the Modem Control Lines
+  monitor                     Copy debug output to the current terminal line
+  motd-banner                 Enable the display of the MOTD banner
+  no                          Negate a command or set its defaults
+  notify                      Inform users of output from concurrent sessions
+  ntp                         Configure NTP
+  padding                     Set padding for a specified output character
+  parity                      Set terminal parity
+  password                    Set a password
+  private                     Configuration options that user can set will
+                              remain in effect between terminal sessions
+  privilege                   Change privilege level for line
+  refuse-message              Define a refuse banner
+  rotary                      Add line to a rotary group
+  rxspeed                     Set the receive speed
+  script                      specify event related chat scripts to run on the
+                              line
+  session-disconnect-warning  Set warning countdown for session-timeout
+  session-limit               Set maximum number of sessions
+  session-timeout             Set interval for closing connection when there is
+                              no input traffic
+  special-character-bits      Size of the escape (and other special) characters
+  speed                       Set the transmit and receive speeds
+  start-character             Define the start character
+  stop-character              Define the stop character
+  stopbits                    Set async line stop bits
+  telnet                      Telnet protocol-specific configuration
+  terminal-type               Set the terminal type
+  timeout                     Timeouts for the line
+  transport                   Define transport protocols for line
+  txspeed                     Set the transmit speeds
+  vacant-message              Define a vacant banner
+  width                       Set width of the display terminal
+  x25                         X25 protocol-specific configuration
+
+K:access-class
+  <1-199>      IP access list
+  <1300-2699>  IP expanded access list
+  WORD         Access-list name
+
+
+K:e
+ambiguous
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exec-timeout
+  <0-35791>  Timeout in minutes
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:logging
+  synchronous  Synchronized message output
+
+K:login$com.routersim.commands.LoginCommand
+  local   Local password checking
+  tacacs  Use tacacs server for password checking
+  <cr>
+
+K:no
+  absolute-timeout            Set absolute timeout for line disconnection
+  access-class                Filter connections based on an IP access list
+  activation-character        Define the activation character
+  arap                        Appletalk Remote Access Protocol
+  autocommand                 Automatically execute an EXEC command
+  autocommand-options         Autocommand options
+  autohangup                  Automatically hangup when last connection closes
+  autoselect                  Set line to autoselect
+  data-character-bits         Size of characters being handled
+  databits                    Set number of data bits per character
+  disconnect-character        Define the disconnect character
+  dispatch-character          Define the dispatch character
+  dispatch-machine            Reference a TCP dispatch state machine
+  dispatch-timeout            Set the dispatch timer
+  domain-lookup               Enable domain lookups in show commands
+  editing                     Enable command line editing
+  escape-character            Change the current line's escape character
+  exec                        Start an EXEC process
+  exec-banner                 Enable the display of the EXEC banner
+  exec-character-bits         Size of characters to the command exec
+  exec-timeout                Set the EXEC timeout
+  flowcontrol                 Set the flow control
+  flush-at-activation         Clear input stream at activation
+  full-help                   Provide help to unprivileged user
+  history                     Enable and control the command history function
+  hold-character              Define the hold character
+  insecure                    Mark line as 'insecure' for LAT
+  international               Enable international 8-bit character support
+  ip                          IP options
+  length                      Set number of lines on a screen
+  location                    Enter terminal location description
+  lockable                    Allow users to lock a line
+  logging                     Modify message logging facilities
+  login                       Enable password checking
+  logout-warning              Set Warning countdown for absolute timeout of
+                              line
+  modem                       Configure the Modem Control Lines
+  monitor                     Copy debug output to the current terminal line
+  motd-banner                 Enable the display of the MOTD banner
+  notify                      Inform users of output from concurrent sessions
+  ntp                         Configure NTP
+  padding                     Set padding for a specified output character
+  parity                      Set terminal parity
+  password                    Set a password
+  private                     Configuration options that user can set will
+                              remain in effect between terminal sessions
+  privilege                   Change privilege level for line
+  refuse-message              Define a refuse banner
+  rotary                      Add line to a rotary group
+  rxspeed                     Set the receive speed
+  script                      specify event related chat scripts to run on the
+                              line
+  session-disconnect-warning  Set warning countdown for session-timeout
+  session-limit               Set maximum number of sessions
+  session-timeout             Set interval for closing connection when there is
+                              no input traffic
+  special-character-bits      Size of the escape (and other special) characters
+  speed                       Set the transmit and receive speeds
+  start-character             Define the start character
+  stop-character              Define the stop character
+  stopbits                    Set async line stop bits
+  telnet                      Telnet protocol-specific configuration
+  terminal-type               Set the terminal type
+  timeout                     Timeouts for the line
+  transport                   Define transport protocols for line
+  txspeed                     Set the transmit speeds
+  vacant-message              Define a vacant banner
+  width                       Set width of the display terminal
+  x25                         X25 protocol-specific configuration
+
+K:password
+  0     Specifies an UNENCRYPTED password will follow
+  7     Specifies a HIDDEN password will follow
+  LINE  The UNENCRYPTED (cleartext) line password
+
+
+! 2nd level
+K:access-class:number
+  in   Filter incoming connections
+  out  Filter outgoing connections
+
+K:access-class:number?
+<1-199>  WORD
+
+K:exec-timeout:number$com.routersim.commands.ExecTimeoutCommand
+  <0-2147483>  Timeout in seconds
+  <cr>
+
+K:exec-timeout:number?
+<0-35791>
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+
+K:logging:synchronous$com.routersim.commands.LoggingSynchronousCommand
+  level  Severity level to output asynchronously
+  limit  Messages queue size
+  <cr>
+
+K:no:access-class
+  <1-199>      IP access list
+  <1300-2699>  IP expanded access list
+  WORD         Access-list name
+  in           Filter incoming connections
+  out          Filter outgoing connections
+
+K:no:login$com.routersim.commands.LoginCommand
+  local   Local password checking
+  tacacs  Use tacacs server for password checking
+  <cr>
+
+K:no:password$com.routersim.commands.PasswordCommand
+  <cr>
+
+K:router:isis$com.routersim.commands.RouterCommand
+K:router:rip$com.routersim.commands.RouterCommand
+
+!3rd level
+K:access-class:number:in$com.routersim.commands.AccessClassCommand
+  vrf-also  Same access list is applied for all VRFs
+  <cr>
+
+K:access-class:number:in?
+in
+
+K:access-class:number:out$com.routersim.commands.AccessClassCommand
+  <cr>
+
+K:access-class:number:out?
+out
+K:exec-timeout:number:number$com.routersim.commands.ExecTimeoutCommand
+  <cr>
+
+K:exec-timeout:number:number?
+<0-2147483>
+
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:line:aux:0$com.routersim.commands.LineCommand
+K:line:console:0$com.routersim.commands.LineCommand
+
+
+K:no:access-class:number
+  in           Filter incoming connections
+  out          Filter outgoing connections
+
+K:no:access-class:number?
+<1-199>  WORD
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+K:router:bgp:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:ip:dhcp:pool:variable$com.routersim.commands.IpDhcpPoolCommand
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+K:no:access-class:number:in$com.routersim.commands.AccessClassCommand
+  <cr>
+
+K:no:access-class:number:in?
+in
+
+K:no:access-class:number:out$com.routersim.commands.AccessClassCommand
+  <cr>
+
+K:no:access-class:number:out?
+out
+
+!5th level
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+!multiple maps
+K:e?
+editing       escape-character  exec  exec-banner  exec-character-bits
+exec-timeout  exit
+
+! variable maps
+K:password:variable?
+LINE    <cr>
+
+K:password:variable$com.routersim.commands.PasswordCommand
+LINE    <cr>
+
+!END of the file
+EOF
+

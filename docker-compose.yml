@@ -17,8 +17,8 @@ services:
       timeout: 5s
       retries: 5
 
-  server:
-    build: ./server
+  backend:
+    build: ./backend
     restart: unless-stopped
     environment:
       POSTGRES_SERVER: db
@@ -49,7 +49,7 @@ services:
       - media_data:/app/media
       - integration_secrets:/app/private
     networks: [default, ttdpt_network]
-    mem_limit: 256m
+    mem_limit: 1g
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
 
@@ -77,12 +77,12 @@ services:
     container_name: quiz_sp_frontend
     restart: unless-stopped
     environment:
-      TTDPT_BACKEND: ${TTDPT_BACKEND:-server}
-      BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://server:8000}
+      TTDPT_BACKEND: ${TTDPT_BACKEND:-backend}
+      BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://backend:8000}
     ports:
       - "127.0.0.1:5173:80"
     depends_on:
-      - server
+      - backend
 
 volumes:
   postgres_data:

@@ -1,0 +1,18 @@
+   Port  VLAN    Membership Type     Port  VLAN    Membership Type
+   -----------------------------     -----------------------------
+   1     {0}       Static
+   2     {1}       Static
+   3     {2}       Static
+   4     {3}       Static
+   5     {4}       Static
+   6     {5}       Static
+   7     {6}       Static
+   8     {7}       Static
+   9     {8}       Static
+   10    {9}       Static
+   11    {10}       Static
+   12    {11}       Static
+ 
+   AUI      1       Static
+   A     {12}       Static
+   B     {13}       Static

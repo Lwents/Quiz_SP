@@ -1,0 +1,10 @@
+Cisco Catalyst 1900/2820 Enterprise Edition Software
+Version V9.00.04
+Copyright (c) Cisco Systems, Inc.  1993-1999
+1900Switch uptime is 1day(s) 22hour(s) 32minute(s) 44second(s)
+cisco Catalyst 1900 (486sxl) processor with 2048K/1024K bytes of memory
+Hardware board revision is 5
+Upgrade Status: No upgrade currently in progress.
+Config File Status: No configuration upload/download is in progress
+15 Fixed Ethernet/IEEE 802.3 interface(s)
+Base Ethernet Address: 00-30-80-C7-BE-C0

@@ -1,0 +1,10 @@
+IP Address: {0}
+Subnet Mask: {1}
+Default Gateway: {2}
+Management VLAN:  1
+Domain name:
+Name server 1: 0.0.0.0
+Name server 2: 0.0.0.0
+HTTP server : Enabled
+HTTP port :  80
+RIP : Enabled

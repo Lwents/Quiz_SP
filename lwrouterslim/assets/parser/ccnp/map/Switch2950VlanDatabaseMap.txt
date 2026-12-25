@@ -1,0 +1,154 @@
+!1st level
+K:?
+VLAN database editing buffer manipulation commands:
+  abort  Exit mode without applying the changes
+  apply  Apply current changes and bump revision number
+  exit   Apply changes, bump revision number, and exit mode
+  no     Negate a command or set its defaults
+  reset  Abandon current changes and reread current database
+  show   Show database information
+  vlan   Add, delete, or modify values associated with a single VLAN
+  vtp    Perform VTP administrative functions.
+
+K:a
+ambiguous
+
+K:a?
+abort  apply
+
+K:apply$com.routersim.commands.ApplyCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:no
+  abort  Exit mode without applying the changes
+  apply  Apply current changes and bump revision number
+  exit   Apply changes, bump revision number, and exit mode
+  reset  Abandon current changes and reread current database
+  show   Show database information
+  vlan   Add, delete, or modify values associated with a single VLAN
+  vtp    Perform VTP administrative functions.
+
+K:v
+ambiguous
+
+K:v?
+vlan  vtp
+  
+K:vlan
+  <1-1005>  ISL VLAN index
+
+K:vtp
+  client       Set the device to client mode.
+  domain       Set the name of the VTP administrative domain.
+  password     Set the password for the VTP administrative domain.
+  pruning      Set the administrative domain to permit pruning.
+  server       Set the device to server mode.
+  transparent  Set the device to transparent mode.
+  v2-mode      Set the administrative domain to V2 mode.
+
+!2nd level
+K:no:vlan
+  <1-1005>  ISL VLAN index
+
+K:no:vtp
+  client       Set the device to client mode.
+  password     Set the password for the VTP administrative domain.
+  pruning      Set the administrative domain to permit pruning.
+  transparent  Set the device to transparent mode.
+  v2-mode      Set the administrative domain to V2 mode.
+  
+K:vlan:number
+  are        Maximum number of All Route Explorer hops for this VLAN
+  backupcrf  Backup CRF mode of the VLAN
+  bridge     Bridging characteristics of the VLAN
+  media      Media type of the VLAN
+  mtu        VLAN Maximum Transmission Unit
+  name       Ascii name of the VLAN
+  parent     ID number of the Parent VLAN of FDDI or Token Ring type VLANs
+  ring       Ring number of FDDI or Token Ring type VLANs
+  said       IEEE 802.10 SAID
+  state      Operational state of the VLAN
+  ste        Maximum number of Spanning Tree Explorer hops for this VLAN
+  stp        Spanning tree characteristics of the VLAN
+  tb-vlan1   ID number of the first translational VLAN for this VLAN (or zero
+             if none)
+  tb-vlan2   ID number of the second translational VLAN for this VLAN (or zero
+             if none)
+  <cr>
+
+K:vlan:number?
+<1-1005>
+
+K:vtp:client$com.routersim.commands.VtpClientCommand
+  <cr>
+
+K:vtp:domain
+  WORD  The ascii name for the VTP administrative domain.
+
+K:vtp:server$com.routersim.commands.VtpServerCommand
+  <cr>
+
+!3rd level
+K:no:vlan:number$com.routersim.commands.VlanCommand
+  are        Maximumn number of All Route Explorer hops for this VLAN (or zero if none specified)
+  backupcrf  Backup CRF mode of the VLAN
+  bridge     Bridging characteristics of the VLAN
+  media      Media type of the VLAN
+  mtu        VLAN Maximum Transmission Unit
+  name       Ascii name of the VLAN
+  parent     ID number of the Parent VLAN of FDDI or Token Ring type VLANs
+  ring       Ring number of FDDI or Token Ring type VLANs
+  said       IEEE 802.10 SAID
+  state      Operational state of the VLAN
+  ste        Maximumn number of Spanning Tree Explorer hops for this VLAN (or zero if none
+             specified)
+  stp        Spanning tree characteristics of the VLAN
+  tb-vlan1   ID number of the first translational VLAN for this VLAN (or zero if none)
+  tb-vlan2   ID number of the second translational VLAN for this VLAN (or zero if none)
+  <cr>
+K:no:vlan:number?
+<1-1005>
+
+K:no:vtp:client$com.routersim.commands.VtpClientCommand
+  <cr>
+  
+K:vlan:number:name
+  WORD  The ascii name for the VLAN
+K:vlan:number:name?
+name
+
+K:vtp:domain:variable$com.routersim.commands.VtpDomainCommand
+  password  Set the password for the VTP administrative domain.
+  <cr>
+K:vtp:domain:variable?
+WORD
+  
+!4th level
+K:vlan:number:name:variable$com.routersim.commands.VlanCommand
+  are        Maximum number of All Route Explorer hops for this VLAN
+  backupcrf  Backup CRF mode of the VLAN
+  bridge     Bridging characteristics of the VLAN
+  media      Media type of the VLAN
+  mtu        VLAN Maximum Transmission Unit
+  parent     ID number of the Parent VLAN of FDDI or Token Ring type VLANs
+  ring       Ring number of FDDI or Token Ring type VLANs
+  said       IEEE 802.10 SAID
+  state      Operational state of the VLAN
+  ste        Maximum number of Spanning Tree Explorer hops for this VLAN
+  stp        Spanning tree characteristics of the VLAN
+  tb-vlan1   ID number of the first translational VLAN for this VLAN (or zero
+             if none)
+  tb-vlan2   ID number of the second translational VLAN for this VLAN (or zero
+             if none)
+  <cr>
+
+K:vlan:number:name:variable?
+WORD
+
+
+!END of the file
+EOF
+

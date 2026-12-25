@@ -1,0 +1,782 @@
+!1st level
+K:?
+Exec Commands:
+  <1-99>           Session number to resume
+  access-enable    Create a temporary Access-List entry
+  access-template  Create a temporary Access-List entry
+  archive          manage archive files
+  cd               Change current directory
+  clear            Reset functions
+  clock            Manage the system clock
+  cns              CNS subsystem
+  configure        Enter configuration mode
+  connect          Open a terminal connection
+  copy             Copy from one file to another
+  debug            Debugging functions (see also 'undebug')
+  delete           Delete a file
+  dir              List files on a filesystem
+  disable          Turn off privileged commands
+  disconnect       Disconnect an existing network connection
+  dot1x            IEEE 802.1X commands
+  enable           Turn on privileged commands
+  erase            Erase a filesystem
+  exit             Exit from the EXEC
+  format           Format a filesystem
+  fsck             Fsck a filesystem
+  help             Description of the interactive help system
+  lock             Lock the terminal
+  login            Log in as a particular user
+  logout           Exit from the EXEC
+  mkdir            Create new directory
+  more             Display the contents of a file
+  name-connection  Name an existing network connection
+  no               Disable debugging functions
+  ping             Send echo messages
+  pwd              Display current working directory
+  rcommand         Run command on remote switch
+  reload           Halt and perform a cold restart
+  rename           Rename a file
+  resume           Resume an active network connection
+  rmdir            Remove existing directory
+  rsh              Execute a remote command
+  send             Send a message to other tty lines
+  setup            Run the SETUP command facility
+  show             Show running system information
+  systat           Display information about terminal lines
+  telnet           Open a telnet connection
+  terminal         Set terminal line parameters
+  test             Test subsystems, memory, and interfaces
+  traceroute       Trace route to destination
+  tunnel           Open a tunnel connection
+  udld             UDLD protocol commands
+  undebug          Disable debugging functions (see also 'debug')
+  verify           Verify a file
+  vlan             Configure VLAN parameters
+  vmps             VMPS actions
+  vtp              Configure global VTP state
+  where            List active connections
+  write            Write running configuration to memory, network, or terminal
+
+K:clear
+  access-list        Clear access list statistical information
+  access-template    Access-template
+  arp-cache          Clear the entire ARP cache
+  cdp                Reset cdp information
+  cgmp               Reset CGMP information
+  controllers        Clear interface controller info
+  counters           Clear counters on one or all interfaces
+  host               Delete host table entries
+  interface          Clear the hardware logic on an interface
+  ip                 IP
+  line               Reset a terminal line
+  logging            Clear logging buffer
+  mac-address-table  MAC forwarding table
+  tcp                Clear a TCP connection or statistics
+  vmps               VMPS statistics
+  vtp                Clear VTP items
+
+K:configure$com.routersim.commands.ConfigCommand
+  memory             Configure from NV memory
+  network            Configure from a TFTP network host
+  overwrite-network  Overwrite NV memory from TFTP network host
+  terminal           Configure from the terminal
+  <cr>
+
+K:copy
+  /erase          Erase destination file system.
+  bs:             Copy from bs: file system
+  flash:          Copy from flash: file system
+  ftp:            Copy from ftp: file system
+  null:           Copy from null: file system
+  nvram:          Copy from nvram: file system
+  rcp:            Copy from rcp: file system
+  running-config  Copy from current system configuration
+  startup-config  Copy from startup configuration
+  system:         Copy from system: file system
+  tftp:           Copy from tftp: file system
+  xmodem:         Copy from xmodem: file system
+  ymodem:         Copy from ymodem: file system
+  zflash:         Copy from zflash: file system
+
+K:d
+ambiguous
+
+K:d?
+debug  delete  dir  disable  disconnect
+dot1x
+
+K:delete
+  nvram  NVRAM configuration
+  vtp    Reset VTP configuration to defaults
+
+K:dir
+  /all     List all files
+  bs:      Directory or file name
+  flash:   Directory or file name
+  null:    Directory or file name
+  nvram:   Directory or file name
+  system:  Directory or file name
+  <cr>
+
+K:disable$com.routersim.commands.DisableCommand
+  <0-15>  Privilege level to go to
+  <cr>
+
+K:disconnect$com.routersim.commands.DisconnectCommand
+  <0-0>  The number of an active network connection
+  WORD   The name of an active network connection
+  <cr>
+
+K:e?
+enable  erase  exit 
+
+K:erase
+  flash:          Filesystem to be erased
+  nvram:          Filesystem to be erased
+  startup-config  Erase contents of configuration memory
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:ping$com.routersim.commands.PingCommand
+  WORD  Ping destination address or hostname
+  ip    IP echo
+  tag   Tag encapsulated IP echo
+  <cr>
+    
+K:reload$com.routersim.commands.ReloadCommand
+  <cr>
+
+K:show$com.routersim.commands.ShowCommand
+  access-lists       List access lists
+  accounting         Accounting data for active sessions
+  aliases            Display alias commands
+  arp                ARP table
+  boot               show boot attributes
+  buffers            Buffer pool statistics
+  cdp                CDP information
+  clock              Display the system clock
+  cluster            Cluster information
+  cns                CNS subsystem
+  configuration      Contents of Non-Volatile memory
+  controllers        Interface controller status
+  debugging          State of each debugging option
+  dhcp               Dynamic Host Configuration Protocol status
+  dot1x              IEEE 802.1X information
+  dtp                DTP information
+  env                Environmental facilities
+  errdisable         Error disable
+  etherchannel       EtherChannel information
+  exception          exception informations
+  file               Show filesystem information
+  flash:             display information about flash: file system
+  history            Display the session command history
+  hosts              IP domain-name, lookup style, nameservers, and host table
+  html               HTML helper commands
+  interfaces         Interface status and configuration
+  ip                 IP information
+  lacp               Port channel information
+  line               TTY line information
+  location           Display the system location
+  logging            Show the contents of logging buffers
+  mac                MAC configuration
+  mac-address-table  MAC forwarding table
+  memory             Memory statistics
+  mls                Show MultiLayer Switching information
+  monitor            Show a SPAN session
+  mvr                Show mvr global parameters
+  ntp                Network time protocol
+  pagp               Port channel information
+  pm                 Show Port Manager commands
+  port-security      Show secure port information
+  post               Power On Self Test results
+  privilege          Show current privilege level
+  processes          Active process statistics
+  queue              Show queue contents
+  queueing           Show queueing configuration
+  radius             Shows radius information
+  registry           Function registry information
+  reload             Scheduled reload information
+  rhosts             Remote-host+user equivalences
+  rmon               rmon statistics
+  rps                Show color of RPS led
+  rtr                Response Time Reporter (RTR)
+  running-config     Current operating configuration
+  sessions           Information about Telnet connections
+  snmp               snmp statistics
+  spanning-tree      Spanning tree topology
+  stacks             Process stack utilization
+  standby            Hot Standby Router Protocol (HSRP) information
+  startup-config     Contents of startup configuration
+  storm-control      Show packet storm control configuration
+  subsys             Show subsystem information
+  system             Show the system configuration
+  tacacs             Shows tacacs+ server statistics
+  tcp                Status of TCP connections
+  tech-support       Show system information for Tech-Support
+  template           Template information
+  terminal           Display terminal configuration parameters
+  time-range         Time range
+  udld               UDLD information
+  users              Display information about terminal lines
+  version            System hardware and software status
+  vlan               VTP VLAN status
+  vmps               VMPS version information
+  vtp                VTP information
+  wrr-queue          WRR queue
+
+K:telnet$com.routersim.commands.TelnetCommand
+  WORD  IP address or hostname of a remote system
+  <cr>
+
+K:terminal
+  data-character-bits     Size of characters being handled
+  databits                Set number of data bits per character
+  default                 Set a command to its defaults
+  domain-lookup           Enable domain lookups in show commands
+  download                Put line into 'download' mode
+  editing                 Enable command line editing
+  escape-character        Change the current line's escape character
+  exec                    Configure EXEC
+  exec-character-bits     Size of characters to the command exec
+  flowcontrol             Set the flow control
+  full-help               Provide help to unprivileged user
+  help                    Description of the interactive help system
+  history                 Enable and control the command history function
+  international           Enable international 8-bit character support
+  ip                      IP options
+  length                  Set number of lines on a screen
+  monitor                 Copy debug output to the current terminal line
+  no                      Negate a command or set its defaults
+  notify                  Inform users of output from concurrent sessions
+  padding                 Set padding for a specified output character
+  parity                  Set terminal parity
+  rxspeed                 Set the receive speed
+  special-character-bits  Size of the escape (and other special) characters
+  speed                   Set the transmit and receive speeds
+  start-character         Define the start character
+  stop-character          Define the stop character
+  stopbits                Set async line stop bits
+  terminal-type           Set the terminal type
+  transport               Define transport protocols for line
+  txspeed                 Set the transmit speeds
+  width                   Set width of the display terminal
+
+K:variable$com.routersim.commands.TelnetCommand
+
+K:vlan
+  database  Configure VLAN database
+
+K:write
+  erase     Erase NV memory
+  memory    Write to NV memory
+  network   Write to network TFTP server
+  terminal  Write to terminal
+  <cr>
+
+!2nd level
+K:clear:mac-address-table$com.routersim.commands.ClearMacAddressTableCommand
+  address    mac address name
+  dynamic    Clear 802.1d dynamic addresses
+  interface  interface name
+  secure     Clear secure addresses
+  static     Clear static addresses
+  vlan       vlan number
+  <cr>
+ 
+K:configure:terminal$com.routersim.commands.ConfigCommand,configure:te$com.routersim.commands.ConfigCommand,configure:t$com.routersim.commands.ConfigCommand
+  <cr>
+
+K:configure:te?,configure:t?
+terminal
+
+  
+K:copy:running-config
+  bs:             Copy to bs: file system
+  flash:          Copy to flash: file system
+  ftp:            Copy to ftp: file system
+  null:           Copy to null: file system
+  nvram:          Copy to nvram: file system
+  rcp:            Copy to rcp: file system
+  running-config  Update (merge with) current system configuration
+  startup-config  Copy to startup configuration
+  system:         Copy to system: file system
+  tftp:           Copy to tftp: file system
+  xmodem:         Copy to xmodem: file system
+  ymodem:         Copy to ymodem: file system
+  zflash:         Copy to zflash: file system
+
+
+K:delete:nvram$com.routersim.commands.DeleteNVRAMCommand
+  <cr>
+
+K:delete:vtp$com.routersim.commands.DeleteVTPCommand
+  <cr>
+
+K:dir:flash$com.routersim.commands.ShowFlashCommand
+  <cr>
+  
+K:disconnect:variable$com.routersim.commands.DisconnectCommand
+  <cr>
+ 
+K:disconnect:variable?
+WORD
+
+K:erase:startup-config$com.routersim.commands.EraseStartCommand
+  <cr>
+
+K:ping:variable$com.routersim.commands.PingCommand
+  <cr>
+
+K:ping:variable?
+WORD
+
+K:show:arp$com.routersim.commands.ShowArpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:cdp$com.routersim.commands.ShowCdpCommand
+  entry      Information for specific neighbor entry
+  interface  CDP interface status and configuration
+  neighbors  CDP neighbor entries
+  traffic    CDP statistics
+  |          Output modifiers
+  <cr>
+
+K:show:flash$com.routersim.commands.ShowFlashCommand
+  |  Output modifiers
+  <cr>
+    
+K:show:history$com.routersim.commands.ShowHistoryCommand
+  <cr>
+  
+K:show:hosts$com.routersim.commands.ShowHostsCommand
+  WORD  Hostname for specific information
+  |     Output modifiers
+  <cr>
+
+K:show:interfaces$com.routersim.commands.ShowInterfaceCommand
+  FastEthernet    FastEthernet IEEE 802.3
+  Null            Null interface
+  Vlan            Catalyst Vlans
+  accounting      Show interface accounting
+  capabilities    Show interface capabilities information
+  counters        Show interface counters
+  crb             Show interface routing/bridging info
+  description     Show interface description
+  etherchannel    Show interface etherchannel information
+  fair-queue      Show interface Weighted Fair Queueing (WFQ) info
+  flowcontrol     Show interface flowcontrol information
+  irb             Show interface routing/bridging info
+  mac-accounting  Show interface MAC accounting info
+  precedence      Show interface precedence accounting info
+  private-vlan    Show interface private vlan information
+  pruning         Show interface trunk VTP pruning information
+  random-detect   Show interface Weighted Random Early Detection (WRED) info
+  rate-limit      Show interface rate-limit info
+  shape           Show interface Traffic Shape info
+  stats           Show interface packets & octets, in & out, by switching path
+  status          Show interface line status
+  switchport      Show interface switchport information
+  trunk           Show interface trunk information
+  |               Output modifiers
+  <cr>
+
+K:show:ip
+  access-lists  List IP access lists
+  accounting    The active IP accounting database
+  aliases       IP alias table
+  arp           IP ARP table
+  igmp          IGMP information
+  interface     IP interface status and configuration
+  local         IP local options
+  nat           IP NAT information
+  redirects     IP redirects
+  sockets       Open IP sockets
+  traffic       IP protocol statistics
+
+K:show:mac-address-table$com.routersim.commands.ShowMacAddressTableCommand
+  address     mac address name
+  aging-time  Show address aging time
+  count       Show address count
+  dynamic     Show 802.1d dynamic addresses
+  interface   interface name
+  secure      Show secure addresses
+  self        Show system self addresses
+  static      Show static addresses
+  vlan        vlan name
+  |           Output modifiers
+  <cr>
+
+K:show:port-security$com.routersim.commands.ShowPortSecurityCommand
+  address    Show secure address
+  interface  Show secure interface
+  |          Output modifiers
+  <cr>
+
+K:show:running-config$com.routersim.commands.ShowRunningConfigCommand
+  interface  Show interface configuration
+  map-class  Show map class information
+  vlan       Show L2 VLAN information
+  |          Output modifiers
+  <cr>
+        
+K:show:sessions$com.routersim.commands.ShowSessionsCommand
+  |  Output modifiers
+  <cr>
+
+K:show:spanning-tree$com.routersim.commands.ShowSpanningTreeCommand
+  active             Report on active interfaces only
+  backbonefast       Show spanning tree backbonefast status
+  blockedports       Show blocked ports
+  bridge             Status and configuration of this bridge
+  detail             Detailed information
+  inconsistentports  Show inconsistent ports
+  interface          Spanning Tree interface status and configuration
+  pathcost           Show Spanning pathcost options
+  root               Status and configuration of the root bridge
+  summary            Summary of port states
+  uplinkfast         Show spanning tree uplinkfast status
+  vlan               VLAN Switch Spanning Trees
+  |                  Output modifiers
+  <cr>
+
+K:show:startup-config$com.routersim.commands.ShowStartupConfigCommand
+  |  Output modifiers
+  <cr>
+
+K:show:terminal$com.routersim.commands.ShowTerminalCommand
+  |  Output modifiers
+  <cr>
+
+K:show:users$com.routersim.commands.ShowUsersCommand
+  all   Include information about inactive ports
+  wide  use wide format
+  |     Output modifiers
+  <cr>
+
+K:show:version$com.routersim.commands.ShowVersionCommand
+  |  Output modifiers
+  <cr>
+
+K:show:vlan$com.routersim.commands.ShowVlanCommand
+  brief         VTP all VLAN status in brief
+  id            VTP VLAN status by VLAN id
+  ifindex       SNMP ifIndex
+  name          VTP VLAN status by VLAN name
+  private-vlan  Private VLAN information
+  remote-span   Remote SPAN VLANs
+  |             Output modifiers
+  <cr>
+
+K:show:vtp
+  counters  VTP statistics
+  status    VTP domain status
+
+K:telnet:variable$com.routersim.commands.TelnetCommand
+  /debug             Enable telnet debugging mode
+  /line              Enable telnet line mode
+  /noecho            Disable local echo
+  /quiet             Suppress login/logout messages
+  /route:            Enable telnet source route mode
+  /source-interface  Specify source interface
+  /stream            Enable stream processing
+  <0-65535>          Port number
+  bgp                Border Gateway Protocol (179)
+  chargen            Character generator (19)
+  cmd                Remote commands (rcmd, 514)
+  daytime            Daytime (13)
+  discard            Discard (9)
+  domain             Domain Name Service (53)
+  echo               Echo (7)
+  exec               Exec (rsh, 512)
+  finger             Finger (79)
+  ftp                File Transfer Protocol (21)
+  ftp-data           FTP data connections (used infrequently, 20)
+  gopher             Gopher (70)
+  hostname           NIC hostname server (101)
+  ident              Ident Protocol (113)
+  irc                Internet Relay Chat (194)
+  klogin             Kerberos login (543)
+  kshell             Kerberos shell (544)
+  login              Login (rlogin, 513)
+  lpd                Printer service (515)
+  nntp               Network News Transport Protocol (119)
+  pim-auto-rp        PIM Auto-RP (496)
+  pop2               Post Office Protocol v2 (109)
+  pop3               Post Office Protocol v3 (110)
+  smtp               Simple Mail Transport Protocol (25)
+  sunrpc             Sun Remote Procedure Call (111)
+  syslog             Syslog (514)
+  tacacs             TAC Access Control System (49)
+  talk               Talk (517)
+  telnet             Telnet (23)
+  time               Time (37)
+  uucp               Unix-to-Unix Copy Program (540)
+  whois              Nicname (43)
+  www                World Wide Web (HTTP, 80)
+  <cr>
+
+K:telnet:variable?
+WORD
+
+K:terminal:editing$com.routersim.commands.TerminalEditingCommand
+  <cr>
+
+K:terminal:monitor$com.routersim.commands.TerminalMonitorCommand
+  <cr>
+
+K:terminal:no
+  data-character-bits     Size of characters being handled
+  databits                Set number of data bits per character
+  domain-lookup           Enable domain lookups in show commands
+  download                Put line into 'download' mode
+  editing                 Enable command line editing
+  escape-character        Change the current line's escape character
+  exec                    Configure EXEC
+  exec-character-bits     Size of characters to the command exec
+  flowcontrol             Set the flow control
+  full-help               Provide help to unprivileged user
+  history                 Enable and control the command history function
+  international           Enable international 8-bit character support
+  ip                      IP options
+  length                  Set number of lines on a screen
+  monitor                 Copy debug output to the current terminal line
+  notify                  Inform users of output from concurrent sessions
+  padding                 Set padding for a specified output character
+  parity                  Set terminal parity
+  rxspeed                 Set the receive speed
+  special-character-bits  Size of the escape (and other special) characters
+  speed                   Set the transmit and receive speeds
+  start-character         Define the start character
+  stop-character          Define the stop character
+  stopbits                Set async line stop bits
+  terminal-type           Set the terminal type
+  transport               Define transport protocols for line
+  txspeed                 Set the transmit speeds
+  width                   Set width of the display terminal
+
+K:vlan:database$com.routersim.commands.VlanDatabaseCommand
+  <cr>
+
+!3rd level
+K:clear:mac-address-table:dynamic$com.routersim.commands.ClearMacAddressTableCommand
+  address    mac address name
+  interface  interface name
+  vlan       vlan number
+  <cr>
+
+K:clear:mac-address-table:static$com.routersim.commands.ClearMacAddressTableCommand
+  address    mac address name
+  interface  interface name
+  vlan       vlan number
+  <cr>
+
+K:copy:running-config:startup-config$com.routersim.commands.CopyRunStartCommand
+  <cr>
+
+K:show:cdp:entry
+  *     all CDP neighbor entries
+  WORD  Name of CDP neighbor entry
+
+K:show:cdp:interface$com.routersim.commands.ShowCdpInterfaceCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Vlan          Catalyst Vlans
+  detail        Show detailed information
+  |             Output modifiers
+  <cr>
+
+K:show:cdp:neighbors$com.routersim.commands.ShowCdpCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Vlan          Catalyst Vlans
+  detail        Show detailed information
+  |             Output modifiers
+  <cr>
+
+K:show:cdp:traffic$com.routersim.commands.ShowCdpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:interfaces:fastethernet
+  <0-2>  FastEthernet interface number
+
+K:show:interfaces:fastethernet0?,show:interfaces:fastethernet:0?
+  /
+K:show:interfaces:fastethernet0/?,show:interfaces:fastethernet:0/?
+  <0-12>  FastEthernet interface number
+
+K:show:interfaces:fastethernet0/1$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/2$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/3$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/4$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/5$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/6$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/7$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/8$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/9$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/10$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/11$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/12$com.routersim.commands.ShowInterfaceCommand
+  accounting      Show interface accounting
+  capabilities    Show interface capabilities information
+  counters        Show interface counters
+  crb             Show interface routing/bridging info
+  description     Show interface description
+  etherchannel    Show interface etherchannel information
+  fair-queue      Show interface Weighted Fair Queueing (WFQ) info
+  flowcontrol     Show interface flowcontrol information
+  irb             Show interface routing/bridging info
+  mac-accounting  Show interface MAC accounting info
+  precedence      Show interface precedence accounting info
+  private-vlan    Show interface private vlan information
+  pruning         Show interface trunk VTP pruning information
+  random-detect   Show interface Weighted Random Early Detection (WRED) info
+  rate-limit      Show interface rate-limit info
+  shape           Show interface Traffic Shape info
+  stats           Show interface packets & octets, in & out, by switching path
+  status          Show interface line status
+  switchport      Show interface switchport information
+  trunk           Show interface trunk information
+  |               Output modifiers
+  <cr>
+
+K:show:interfaces:fastethernet0/1?,show:interfaces:fastethernet0/2?,show:interfaces:fastethernet0/3?,show:interfaces:fastethernet0/4?,show:interfaces:fastethernet0/5?,show:interfaces:fastethernet0/6?,show:interfaces:fastethernet0/7?,show:interfaces:fastethernet0/8?,show:interfaces:fastethernet0/9?,show:interfaces:fastethernet0/10?,show:interfaces:fastethernet0/11?,show:interfaces:fastethernet0/12?,show:interfaces:fastethernet0/25?
+  <cr> 
+
+K:show:interfaces:vlan
+  <1-1000>  VLAN interface number
+K:show:interfaces:vlan?
+VLAN
+
+K:show:ip:arp$com.routersim.commands.ShowArpCommand
+  FastEthernet         FastEthernet IEEE 802.3
+  H.H.H                48-bit hardware address of ARP entry
+  Hostname or A.B.C.D  IP address or hostname of ARP entry
+  Null                 Null interface
+  Vlan                 Catalyst Vlans
+  summary              IP ARP table summary
+  |                    Output modifiers
+  <cr>
+
+K:show:ip:interface
+  FastEthernet  FastEthernet IEEE 802.3
+  Null          Null interface
+  VLAN          Switch VLAN Virtual Interface
+  brief         Brief summary of IP status and configuration
+  |             Output modifiers
+  <cr>
+
+K:show:mac-address-table:dynamic$com.routersim.commands.ShowMacAddressTableCommand
+  address    mac address name
+  interface  interface name
+  vlan       vlan name
+  |          Output modifiers
+  <cr>
+
+K:show:mac-address-table:static$com.routersim.commands.ShowMacAddressTableCommand
+  address    mac address name
+  interface  interface name
+  vlan       vlan name
+  |          Output modifiers
+  <cr>
+
+K:show:vtp:counters$com.routersim.commands.ShowVtpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:vtp:status$com.routersim.commands.ShowVtpCommand
+  |  Output modifiers
+  <cr>
+
+K:terminal:no:editing$com.routersim.commands.TerminalEditingCommand
+  <cr>
+
+K:terminal:no:monitor$com.routersim.commands.TerminalMonitorCommand
+  <cr>
+
+K:write:memory$com.routersim.commands.WriteMemoryCommand
+  <cr>
+
+!4th level
+K:show:cdp:entry:*$com.routersim.commands.ShowCdpCommand
+  protocol  Protocol information
+  version   Version information
+  |         Output modifiers
+  <cr>
+
+K:show:cdp:entry:*?
+WORD
+
+K:show:cdp:neighbors:detail$com.routersim.commands.ShowCdpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:interfaces:fastethernet:0/1$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/2$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/3$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/4$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/5$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/6$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/7$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/8$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/9$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/10$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/11$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/12$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/25$com.routersim.commands.ShowInterfaceCommand
+  accounting      Show interface accounting
+  capabilities    Show interface capabilities information
+  counters        Show interface counters
+  crb             Show interface routing/bridging info
+  description     Show interface description
+  etherchannel    Show interface etherchannel information
+  fair-queue      Show interface Weighted Fair Queueing (WFQ) info
+  flowcontrol     Show interface flowcontrol information
+  irb             Show interface routing/bridging info
+  mac-accounting  Show interface MAC accounting info
+  precedence      Show interface precedence accounting info
+  private-vlan    Show interface private vlan information
+  pruning         Show interface trunk VTP pruning information
+  random-detect   Show interface Weighted Random Early Detection (WRED) info
+  rate-limit      Show interface rate-limit info
+  shape           Show interface Traffic Shape info
+  stats           Show interface packets & octets, in & out, by switching path
+  status          Show interface line status
+  switchport      Show interface switchport information
+  trunk           Show interface trunk information
+  |               Output modifiers
+  <cr> 
+
+K:show:interfaces:fastethernet:0/1?,show:interfaces:fastethernet:0/2?,show:interfaces:fastethernet:0/3?,show:interfaces:fastethernet:0/4?,show:interfaces:fastethernet:0/5?,show:interfaces:fastethernet:0/6?,show:interfaces:fastethernet:0/7?,show:interfaces:fastethernet:0/8?,show:interfaces:fastethernet:0/9?,show:interfaces:fastethernet:0/10?,show:interfaces:fastethernet:0/11?,show:interfaces:fastethernet:0/12?
+  <cr> 
+
+K:show:interfaces:fastethernet0/1:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/2:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/3:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/4:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/5:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/6:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/7:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/8:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/9:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/10:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/11:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/12:switchport$com.routersim.commands.ShowInterfaceCommand
+  |  Output modifiers
+  <cr>
+  
+K:show:interfaces:vlan:number$com.routersim.commands.ShowInterfaceCommand
+  accounting      Show interface accounting
+  crb             Show interface routing/bridging info
+  fair-queue      Show interface Weighted Fair Queueing (WFQ) info
+  flow-control    Show flow control information
+  irb             Show interface routing/bridging info
+  link-trap       Show interface traps on no link
+  mac-accounting  Show interface MAC accounting info
+  precedence      Show interface precedence accounting info
+  random-detect   Show interface Weighted Random Early Detection (WRED) info
+  rate-limit      Show interface rate-limit info
+  switchport      L2 interface information
+  type            Show vlan types
+  |               Output modifiers
+  <cr>
+K:show:interfaces:vlan:number?
+.  <1-1000>
+
+K:show:ip:interface:brief$com.routersim.commands.ShowIpInterfaceBriefCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Null          Null interface
+  VLAN          Switch VLAN Virtual Interface
+  |             Output modifiers
+  <cr>
+  
+K:show:ip:interface:vlan
+  <1-1000>  VLAN interface number
+K:show:interfaces:vlan?
+VLAN
+
+!5th level
+K:show:cdp:entry:*:protocol$com.routersim.commands.ShowCdpCommand
+  |         Output modifiers
+  <cr>
+
+K:show:interfaces:fastethernet:0/1:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/2:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/3:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/4:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/5:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/6:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/7:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/8:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/9:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/10:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/11:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/12:switchport$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/25:switchport$com.routersim.commands.ShowInterfaceCommand
+  |  Output modifiers
+  <cr>
+  
+K:show:ip:interface:vlan:number$com.routersim.commands.ShowIpInterfaceCommand
+  |               Output modifiers
+  <cr>
+K:show:ip:interface:vlan:number?
+.  <1-1000>
+
+
+!END of the file
+EOF
+

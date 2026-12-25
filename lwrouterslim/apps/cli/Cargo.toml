@@ -1,0 +1,19 @@
+[package]
+name = "lwrouterslim-cli"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "lwrouterslim-cli"
+path = "src/main.rs"
+
+[dependencies]
+lw-contracts = { workspace = true }
+lw-core = { workspace = true }
+lw-rsm-codec = { workspace = true }
+lw-sim-engine = { workspace = true }
+lw-ios-cli = { workspace = true }
+lw-net-detective = { workspace = true }
+lw-net-assessment = { workspace = true }
+clap = { workspace = true }

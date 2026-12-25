@@ -1,0 +1,62 @@
+!1st level
+?:1
+aggregate-address,aggregate-addres,aggregate-addre,aggregate-addr,aggregate-add,aggregate-ad,aggregate-a,aggregate-,aggregate,aggregat,aggrega,aggreg,aggre,aggr,agg,ag:1,2
+auto-summary,auto-summar,auto-summa,auto-summ,auto-sum,auto-su,auto-s,auto-,auto,aut:1,2
+end:1
+exit,exi,ex,e:1
+interface,interfac,interfa,interf,inter,inte,int,in:1
+ip:1,2
+line,lin,li:1
+n,ne:1
+neighbor,neighbo,neighb,neigh,neig,nei:1,2
+network,networ,netwo,netw,net:1,2
+no:1
+router,route,rout,rou,ro,r:1,2
+synchronization,synchronizatio,synchronizati,synchronizat,synchroniza,synchroniz,synchroni,synchron,synchro,synchr,synch,sync,syn,sy,s:1
+
+!2nd level
+access-list,access-lis,access-li,access-l:2,3
+aux,au,a:2
+bgp,bg,b:2
+console,consol,conso,cons,con,co,c:2
+dhcp:2
+eigrp,eigr,eig,ei,e:2
+fastethernet,fastetherne,fastethern,fastether,fastethe,fasteth,fastet,faste,fast,fas,fa,f:2
+fastethernet0/0,fastetherne0/0,fastethern0/0,fastether0/0,fastethe0/0,fasteth0/0,fastet0/0,faste0/0,fast0/0,fas0/0,fa0/0,f0/0:2
+fastethernet0/1,fastetherne0/1,fastethern0/1,fastether0/1,fastethe0/1,fasteth0/1,fastet0/1,faste0/1,fast0/1,fas0/1,fa0/1,f0/1:2
+isis,isi:2
+igrp,igr,ig:2
+loopback,loobac,looba,loopb,loop,loo,lo:2
+ospf,osp,os:2
+rip,ri,r:2,3
+serial,seria,seri,ser,se,s:2
+serial0/0,seria0/0,seri0/0,ser0/0,se0/0,s0/0:2
+serial0/1,seria0/1,seri0/1,ser0/1,se0/1,s0/1:2
+synchronization,synchronizatio,synchronizati,synchronizat,synchroniza,synchroniz,synchroni,synchron,synchro,synchr,synch,sync,syn,sy:2
+vty,vt,v:2
+
+!3rd level
+0:3
+0/0:3
+0/1:3
+pool:3
+standard,standar,standa,stand,stan,sta,st,s:3,4
+
+!4th level
+4:4
+
+!SUPPORTED COMMANDS
+!1st level
+aggregate-address?,aggregate-addres?,aggregate-addre?,aggregate-addr?,aggregate-add?,aggregate-ad?,aggregate-a?,aggregate-?,aggregate?,aggregat?,aggrega?,aggreg?,aggre?,aggr?,agg?,ag?:1,2
+auto-summary?,auto-summar?,auto-summa?,auto-summ?,auto-sum?,auto-su?,auto-s?,auto-?,auto?,aut?:1,2
+end?:1
+exit?,exi?,ex?,e?:1
+n?:1
+ne?:1
+neighbor?,neighbo?,neighb?,neigh?,neig?,nei?:1,2
+network?,networ?,netwo?,netw?,net?:1,2
+no?:1
+synchronization?,synchronizatio?,synchronizati?,synchronizat?,synchroniza?,synchroniz?,synchroni?,synchron?,synchro?,synchr?,synch?,sync?,syn?,sy?,s?:1,2
+
+
+

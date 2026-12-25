@@ -89,5 +89,5 @@ export function whenLabel(days: number): string {
   return `Còn ${days} ngày`;
 }
 
-export const scheduleRequest = tabRequest(examApi.overview);
-export const subjectsRequest = tabRequest(examApi.subjects);
+export const scheduleRequest = tabRequest(examApi.overview, 'exam-schedule');
+export const subjectsRequest = tabRequest(examApi.subjects, 'exam-subjects');

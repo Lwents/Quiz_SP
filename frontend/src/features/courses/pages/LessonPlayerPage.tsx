@@ -1,5 +1,6 @@
 import { subjectStyle } from '../../../shared/components/SubjectArt';
 import { ConfirmStartQuizModal, ConfirmQuizInfo } from "../../quizzes/components/ConfirmStartQuizModal";
+import { fetchQuizAttemptBundle, preloadQuizPlayer } from "../../quizzes/attemptStart";
 import { LessonOutline } from '../components/LessonOutline';
 import { isNetworkLabTopic } from '../contentKinds';
 import { LessonVideo } from '../components/LessonVideo';
@@ -471,6 +472,7 @@ export const LessonPlayerPage: React.FC = () => {
   const { user } = useAuthStore();
   const userId = user?.id;
   const isTeacher = user?.role === 'TEACHER';
+  const isAdmin = user?.role === 'ADMIN';
   const autoEditHints = isTeacher && new URLSearchParams(search).get('editHints') === '1';
   const rawStartTime = Number(new URLSearchParams(search).get('t'));
   const initialVideoTime = Number.isFinite(rawStartTime) && rawStartTime > 0 ? rawStartTime : undefined;
@@ -488,6 +490,10 @@ export const LessonPlayerPage: React.FC = () => {
   const recordedViewIdRef = useRef<string | null>(null);
 
   const handleOpenQuizConfirm = useCallback((qz: { id: string; title: string; duration_minutes: number; pass_score?: number }) => {
+    if (isAdmin || isTeacher) {
+      navigate(`/teacher/quizzes/${qz.id}/preview`);
+      return;
+    }
     setSelectedQuizForConfirm({
       id: qz.id,
       title: qz.title,
@@ -495,17 +501,26 @@ export const LessonPlayerPage: React.FC = () => {
       pass_score: qz.pass_score,
     });
     setQuizModalOpen(true);
-  }, []);
+  }, [isAdmin, isTeacher, navigate]);
 
   const handlePrefetchLesson = useCallback((targetLessonId: string) => {
     prefetchLesson(userId, targetLessonId);
   }, [userId]);
 
-  const handleConfirmStart = () => {
-    if (selectedQuizForConfirm) {
-      const qid = selectedQuizForConfirm.id;
+  const handleConfirmStart = async () => {
+    if (!selectedQuizForConfirm) return;
+    const qid = selectedQuizForConfirm.id;
+    const returnTo = `/courses/${subjectId}/lessons/${lessonId}`;
+    try {
+      const [, bundle] = await Promise.all([preloadQuizPlayer(), fetchQuizAttemptBundle(qid)]);
       setQuizModalOpen(false);
-      navigate(`/practice/${qid}`, { state: { returnTo: `/courses/${subjectId}/lessons/${lessonId}` } });
+      if (bundle.alreadyFinishedAttemptId) {
+        navigate(`/results/${bundle.alreadyFinishedAttemptId}`, { state: { returnTo } });
+      } else {
+        navigate(`/practice/${qid}`, { state: { returnTo, preloadedAttempt: bundle } });
+      }
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail?.error?.message || 'Không thể bắt đầu bài làm');
     }
   };
 
@@ -592,9 +607,9 @@ export const LessonPlayerPage: React.FC = () => {
     );
   }, [lesson?.id, pathname]);
 
-  // Record one lesson view when the student/viewer opens this lesson (never on hover prefetch).
+  // Record one lesson view when the student/viewer opens this lesson (skip admin inspection).
   useEffect(() => {
-    if (!lesson || !lessonId || lesson.id !== lessonId || !user) return;
+    if (!lesson || !lessonId || lesson.id !== lessonId || !user || isAdmin) return;
     if (recordedViewIdRef.current === lessonId) return;
     recordedViewIdRef.current = lessonId;
 
@@ -727,23 +742,39 @@ export const LessonPlayerPage: React.FC = () => {
   return (
     <div className="subject-theme" style={themeStyle}>
       {/* Thanh quản lý cho quản trị viên và giáo viên của môn */}
-      {isTeacher && (
+      {(isTeacher || isAdmin) && (
         <div className="bg-slate-900 text-white px-4 py-2.5 border-b border-indigo-500/30 shadow-xs">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span className="font-semibold text-indigo-200">Chế độ xem trước:</span>
-              <span className="text-slate-300 hidden sm:inline">Bạn đang xem bài học này dưới góc nhìn học viên.</span>
+              <span className="font-semibold text-indigo-200">
+                {isAdmin ? 'Chế độ kiểm tra (Quản trị viên):' : 'Chế độ xem trước:'}
+              </span>
+              <span className="text-slate-300 hidden sm:inline">
+                {isAdmin
+                  ? 'Bạn đang xem bài giảng ở chế độ chỉ đọc để đối chiếu báo lỗi.'
+                  : 'Bạn đang xem bài học này dưới góc nhìn học viên.'}
+              </span>
             </div>
 
             <div className="flex items-center gap-2">
-              <Link
-                to={`/teacher/subjects`}
-                className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md font-bold transition flex items-center gap-1.5"
-              >
-                <Settings className="w-3 h-3" />
-                Quản trị môn học & Sửa bài
-              </Link>
+              {isAdmin ? (
+                <Link
+                  to="/admin/analytics?tab=issues"
+                  className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md font-bold transition flex items-center gap-1.5"
+                >
+                  <Flag className="w-3 h-3" />
+                  Quay lại Báo lỗi người dùng
+                </Link>
+              ) : (
+                <Link
+                  to={`/teacher/subjects`}
+                  className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-md font-bold transition flex items-center gap-1.5"
+                >
+                  <Settings className="w-3 h-3" />
+                  Quản trị môn học & Sửa bài
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -766,12 +797,14 @@ export const LessonPlayerPage: React.FC = () => {
                   <Clock className="size-4" /> {lesson.duration_minutes} phút
                 </span>
               </div>
-              <button type="button" disabled={completing || loading} aria-pressed={lesson.is_completed}
-                onClick={handleToggleComplete}
-                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-(--subject) px-4 font-bold text-white transition-colors hover:bg-(--subject-dark) aria-pressed:bg-(--subject-soft) aria-pressed:text-(--subject-dark) disabled:opacity-60">
-                {lesson.is_completed ? <CheckCircle2 className="size-4" /> : <Check className="size-4" />}
-                {lesson.is_completed ? 'Đã hoàn thành' : <><span className="hidden sm:inline">Đánh dấu hoàn thành</span><span className="sm:hidden">Hoàn thành</span></>}
-              </button>
+              {!isAdmin && (
+                <button type="button" disabled={completing || loading} aria-pressed={lesson.is_completed}
+                  onClick={handleToggleComplete}
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full bg-(--subject) px-4 font-bold text-white transition-colors hover:bg-(--subject-dark) aria-pressed:bg-(--subject-soft) aria-pressed:text-(--subject-dark) disabled:opacity-60">
+                  {lesson.is_completed ? <CheckCircle2 className="size-4" /> : <Check className="size-4" />}
+                  {lesson.is_completed ? 'Đã hoàn thành' : <><span className="hidden sm:inline">Đánh dấu hoàn thành</span><span className="sm:hidden">Hoàn thành</span></>}
+                </button>
+              )}
             </div>
             <div>
               {showTopic && <p className="mb-1 text-sm font-semibold text-(--subject)">{topicLabel}</p>}
@@ -781,7 +814,7 @@ export const LessonPlayerPage: React.FC = () => {
               <p className="border-l-[3px] border-(--subject) pl-4 text-base leading-relaxed text-slate-600">{summary}</p>
             )}
             {showNetworkLab && (
-                <Link to={`/network-lab?subject=${subjectId}`} onClick={() => { if (!document.fullscreenElement) void document.documentElement.requestFullscreen().catch(() => {}); }} className="inline-flex items-center gap-2 rounded-xl bg-(--subject) px-4 py-2.5 text-sm font-bold text-white hover:bg-(--subject-dark)">
+                <Link to={`/network-lab?subject=${subjectId}`} className="inline-flex items-center gap-2 rounded-xl bg-(--subject) px-4 py-2.5 text-sm font-bold text-white hover:bg-(--subject-dark)">
                   <PlayCircle className="h-4 w-4" /> Mở phòng thực hành mạng
                 </Link>
               )}
@@ -849,7 +882,7 @@ export const LessonPlayerPage: React.FC = () => {
                   onClick={() => handleOpenQuizConfirm(lesson.quiz_info!)}
                   className="px-4 py-2 bg-(--subject) hover:bg-(--subject-dark) text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer"
                 >
-                  <span>Làm bài kiểm tra ngay</span>
+                  <span>{isAdmin || isTeacher ? 'Xem trước đề kiểm tra' : 'Làm bài kiểm tra ngay'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -859,28 +892,30 @@ export const LessonPlayerPage: React.FC = () => {
           {/* Bottom Actions & Prev/Next Navigation */}
           <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-              <button
-                type="button"
-                onClick={handleToggleComplete}
-                disabled={completing || loading}
-                className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-xs ${
-                  lesson.is_completed
-                    ? 'bg-(--subject-soft) text-(--subject-dark) hover:bg-(--subject-line)'
-                    : 'bg-(--subject) hover:bg-(--subject-dark) text-white'
-                }`}
-              >
-                {lesson.is_completed ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>Đã học xong bài này</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>Đánh dấu hoàn thành bài học</span>
-                  </>
-                )}
-              </button>
+              {!isAdmin && (
+                <button
+                  type="button"
+                  onClick={handleToggleComplete}
+                  disabled={completing || loading}
+                  className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-xs ${
+                    lesson.is_completed
+                      ? 'bg-(--subject-soft) text-(--subject-dark) hover:bg-(--subject-line)'
+                      : 'bg-(--subject) hover:bg-(--subject-dark) text-white'
+                  }`}
+                >
+                  {lesson.is_completed ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Đã học xong bài này</span>
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>Đánh dấu hoàn thành bài học</span>
+                    </>
+                  )}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => useIssueReportStore.getState().openReport({

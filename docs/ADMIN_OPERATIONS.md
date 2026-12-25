@@ -84,12 +84,11 @@ practice reports, notices, and the existing backup/restore screen.
 
 ## Data and verification
 
-New tables are created by the existing `app.seed` startup step; no existing user
+New tables are created by the embedded SQLx migrations in `backend/migrations/` at `quiz-server` startup; no existing user
 columns are rewritten. Operational tables are included in database backups.
 Older backups can omit these new tables and initialize them empty on restore.
 Health metrics describe what the backend process sees, not guaranteed container
 or VPS resource quotas.
 
-Run backend tests with a private signing key supplied through the environment:
-`python -m pytest -q -k 'not trio'` from `backend`, and build with
+Run backend tests from `backend` with `cargo test --locked`, and build the frontend with
 `npm --prefix frontend run build`. Do not use production credentials in tests.

@@ -1,0 +1,14 @@
+Serial0/{0} is {1}, line protocol is {2}
+  Checksums enabled, MTU 1500, Encapsulation HDLC
+  ERPDUs enabled, min. interval 10 msec.
+  RDPDUs enabled, min. interval 100 msec., Addr Mask enabled
+  Congestion Experienced bit set at 4 packets
+  CLNS fast switching enabled
+  CLNS SSE switching disabled
+  DEC compatibility mode OFF for this interface
+  Next ESH/ISH in 18 seconds
+  Routing Protocol: IS-IS
+    Circuit Type: level-1-2
+    Interface number {3}, local circuit ID {4}
+{5}
+    Next IS-IS Hello in 2 seconds

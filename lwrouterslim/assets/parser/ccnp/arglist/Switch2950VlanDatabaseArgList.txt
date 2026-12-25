@@ -1,0 +1,29 @@
+!1st level
+?:1
+a:1
+apply,appl,app,ap:1
+exit,exi,ex,e:1
+no:1
+v:1
+vlan,vla,vl:1,2
+vtp,vt:1,2
+
+!2nd level
+client,clien,clien,clie,cli,cl,c:2,3
+domain,domai,doma,dom,do,d:2
+server,serve,serv,ser,se,s:2
+
+!SUPPORTED COMMANDS
+!1st level
+a?:1
+apply?,appl?,app?,ap?:1
+exit?,exi?,ex?,e?:1
+no?:1
+v?:1
+vlan?,vla?,vl?:1,2
+vtp?,vt?:1,2
+
+!2nd level
+client?,clien?,clien?,clie?,cli?,cl?,c?:2,3
+domain?,domai?,doma?,dom?,do?,d?:2
+server?,serve?,serv?,ser?,se?,s?:2

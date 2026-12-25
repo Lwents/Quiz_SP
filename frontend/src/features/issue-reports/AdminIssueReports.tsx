@@ -37,6 +37,35 @@ const CATEGORY_LABELS: Record<IssueReportItem['category'], string> = {
 
 const SAFE_PATH = /^\/[a-zA-Z0-9/_?=&%-]*$/;
 
+function resolveIssueLinks(item: IssueReportItem): { primaryPath: string | null; quizPreviewPath: string | null } {
+  const validPath = Boolean(item.page_path && SAFE_PATH.test(item.page_path));
+  const questionSuffix = item.question_id ? `?question=${encodeURIComponent(item.question_id)}` : '';
+  const quizPreviewPath = item.quiz_id ? `/teacher/quizzes/${item.quiz_id}/preview${questionSuffix}` : null;
+
+  if (!validPath) {
+    return { primaryPath: quizPreviewPath, quizPreviewPath: null };
+  }
+
+  // Reports from an active quiz attempt redirect straight to the read-only preview on the exact question.
+  if (item.page_path.startsWith('/practice/') && quizPreviewPath) {
+    return { primaryPath: quizPreviewPath, quizPreviewPath: null };
+  }
+
+  // Reports from a result page append ?question=<id> so the page highlights and scrolls right to it.
+  if (item.page_path.startsWith('/results/') && item.question_id && !item.page_path.includes('question=')) {
+    const sep = item.page_path.includes('?') ? '&' : '?';
+    return {
+      primaryPath: `${item.page_path}${sep}question=${encodeURIComponent(item.question_id)}`,
+      quizPreviewPath,
+    };
+  }
+
+  return {
+    primaryPath: item.page_path,
+    quizPreviewPath: quizPreviewPath && quizPreviewPath !== item.page_path ? quizPreviewPath : null,
+  };
+}
+
 export const AdminIssueReports: React.FC = () => {
   const [filter, setFilter] = useState<'ALL' | 'OPEN' | 'RESOLVED'>('OPEN');
   const [items, setItems] = useState<IssueReportItem[]>([]);
@@ -161,7 +190,7 @@ export const AdminIssueReports: React.FC = () => {
         <div className="space-y-3">
           {items.map((item) => {
             const busy = busyId === item.id;
-            const validPath = item.page_path && SAFE_PATH.test(item.page_path);
+            const { primaryPath, quizPreviewPath } = resolveIssueLinks(item);
             return (
               <article key={item.id} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -210,12 +239,26 @@ export const AdminIssueReports: React.FC = () => {
                   {item.context_label && (
                     <span>Ngữ cảnh: <strong className="text-slate-700">{item.context_label}</strong></span>
                   )}
-                  {validPath && (
+                  {primaryPath && (
                     <Link
-                      to={item.page_path}
+                      to={primaryPath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={primaryPath}
                       className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline"
                     >
                       Mở trang lỗi <ExternalLink className="size-3" />
+                    </Link>
+                  )}
+                  {quizPreviewPath && (
+                    <Link
+                      to={quizPreviewPath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={quizPreviewPath}
+                      className="inline-flex items-center gap-1 font-semibold text-emerald-700 hover:underline"
+                    >
+                      Xem đề &amp; đáp án <ExternalLink className="size-3" />
                     </Link>
                   )}
                 </div>

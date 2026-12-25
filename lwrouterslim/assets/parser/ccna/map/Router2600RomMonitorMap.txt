@@ -1,0 +1,44 @@
+!1st level
+K:?
+alias               set and display aliases command
+boot                boot up an external process
+break               set/show/clear the breakpoint
+confreg             configuration register utility
+cont                continue executing a downloaded image
+context             display the context of a loaded image
+cookie              display contents of cookie PROM in hex
+dev                 list the device table
+dir                 list files in file system
+dis                 display instruction stream
+dnld                serial download a program module
+frame               print out a selected stack frame
+help                monitor builtin command help
+history             monitor command history
+meminfo             main memory information
+repeat              repeat a monitor command
+reset               system reset
+set                 display the monitor variables
+stack               produce a stack trace
+sync                write monitor environment to NVRAM
+sysret              print out info from last system return
+tftpdnld            tftp image download
+unalias             unset an alias
+unset               unset a monitor variable
+xmodem              x/ymodem image download
+
+K:confreg
+
+K:reset$com.routersim.commands.ResetCommand	
+
+!2nd level
+K:confreg:0x0101$com.routersim.commands.ConfigRegisterCommand
+K:confreg:0x2102$com.routersim.commands.ConfigRegisterCommand
+K:confreg:0x2142$com.routersim.commands.ConfigRegisterCommand
+K:confreg:0x102$com.routersim.commands.ConfigRegisterCommand
+K:confreg:0x142$com.routersim.commands.ConfigRegisterCommand
+
+
+
+!END of the file
+EOF
+

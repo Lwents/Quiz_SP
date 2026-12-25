@@ -1,0 +1,83 @@
+!1st level
+K:?
+Exec commands:
+  enable    Turn on privileged commands
+  exit      Exit from the EXEC
+  help      Description of the interactive help system
+  ping      Send echo messages
+  session   Tunnel to module
+  show      Show running system information
+  terminal  Set terminal line parameters
+
+K:e
+ambiguous
+
+K:e?
+enable exit
+
+K:enable$com.routersim.commands.EnableCommand
+  <1-15>  Level number
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:ping
+  WORD  Ping destination address or Hostname
+
+K:show$com.routersim.commands.ShowCommand
+  cdp       cdp information
+  history   Display the session command history
+  ip        Display IP configuration
+  tacacs    Shows tacacs+ server configuration
+  terminal  Display console/RS-232 port configuration
+  usage     Display usage summaries
+  version   System hardware and software status
+
+K:terminal
+  databits  Set number of data bits per character
+  parity    Set terminal parity
+  speed     Set transmit and receive speeds
+  stopbits  Set asynch line stop bits
+  <cr>
+
+
+!2nd level   
+K:ping:variable$com.routersim.commands.PingCommand
+  <cr>
+K:ping:variable?
+WORD
+
+K:show:cdp$com.routersim.commands.ShowCdpCommand
+  interface  cdp interface status and configuration
+  neighbors  CDP neighbor entries
+  <cr>
+    
+K:show:history$com.routersim.commands.ShowHistoryCommand
+  <cr>
+  
+K:show:ip$com.routersim.commands.ShowIpCommand
+  <cr>
+
+K:show:terminal$com.routersim.commands.ShowTerminalCommand
+  <cr>
+
+K:show:version$com.routersim.commands.ShowVersionCommand
+  <cr>
+
+!3rd level
+K:show:cdp:neighbors$com.routersim.commands.ShowCdpCommand
+  Ethernet      IEEE 802.3
+  FastEthernet  FastEthernet IEEE 802.3
+  detail        Show detailed information
+  <cr>  
+
+! 4th level
+K:show:cdp:neighbors:detail$com.routersim.commands.ShowCdpCommand
+  |  Output modifiers
+  <cr>
+
+
+!END of the file
+EOF
+

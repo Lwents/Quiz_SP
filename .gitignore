@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 *.class
@@ -10,6 +10,7 @@ venv/
 node_modules/
 dist/
 .output/
+.wrangler/
 *.tsbuildinfo
 
 # Environment and Secrets (CRITICAL - DO NOT COMMIT)
@@ -35,7 +36,9 @@ backend/media/
 *.log
 .DS_Store
 Thumbs.db
+backend/target/
 backend/tools/ttdpt-auto/target/
+lwrouterslim/target/
 
 # Compiled production binary staged by CI
 /backend/quiz-server

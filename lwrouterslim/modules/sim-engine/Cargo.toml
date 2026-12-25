@@ -1,0 +1,9 @@
+[package]
+name = "lw-sim-engine"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[dependencies]
+lw-contracts = { workspace = true }
+lw-core = { workspace = true }

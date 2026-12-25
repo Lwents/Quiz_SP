@@ -4,7 +4,7 @@ Frontend: Cloudflare Pages project `lwent`. Backend and PostgreSQL: Docker Compo
 
 ## GitHub Actions
 
-`.github/workflows/deploy.yml` runs Rust formatting, Clippy, tests, a Linux x86-64 release build and a Docker smoke test with isolated PostgreSQL, then tests and builds the frontend on pull requests. Pushes to `main` and manual workflow runs also deploy the backend and then publish the frontend.
+`.github/workflows/deploy-backend.yml` runs Rust formatting, Clippy, tests, a Linux x86-64 release build and a Docker smoke test with isolated PostgreSQL, then deploys the backend on pushes to `main` and manual runs. `.github/workflows/deploy-frontend.yml` tests, builds, and publishes the frontend to Cloudflare Pages.
 
 Repository variables:
 

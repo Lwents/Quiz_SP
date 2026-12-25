@@ -40,11 +40,11 @@ html[data-way='right']::view-transition-new(root) { animation-name: page-from-le
 @keyframes page-to-right { to { opacity: 0; transform: translateX(64px); } }
 
 /* ---- Ways out (see exitMotion.ts) ---- */
-.exit-ghost { pointer-events: none !important; animation: exit-fade 200ms ease-in forwards !important; }
+.exit-ghost { pointer-events: none !important; will-change: opacity, transform; animation: exit-fade 180ms ease-in forwards !important; }
 .exit-ghost * { animation: none !important; }
 .exit-ghost.animate-in:not(.inset-0):not(.return-to-trigger) { animation-name: exit-pop !important; }
 .exit-ghost.slide-in-from-left { animation-name: exit-left !important; }
-.exit-ghost > .animate-in { animation: exit-pop 200ms ease-in forwards !important; }
+.exit-ghost > .animate-in { will-change: opacity, transform; animation: exit-pop 180ms ease-in forwards !important; }
 .exit-ghost > .slide-in-from-left { animation-name: exit-left !important; }
 .exit-ghost > .slide-in-from-right { animation-name: exit-right !important; }
 @keyframes exit-fade { to { opacity: 0; } }
@@ -94,8 +94,8 @@ html[data-reader='turn']::view-transition-new(root) { animation-duration: 310ms;
 html[data-quiz-motion] [data-quiz-overlay] { visibility: hidden; }
 html[data-quiz-motion]::view-transition-old(root),
 html[data-quiz-motion]::view-transition-new(root) {
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(.23,.78,.25,1);
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(.22,.82,.25,1);
 }
 html[data-quiz-motion='open']::view-transition-new(root),
 html[data-quiz-motion='close']::view-transition-old(root) {
@@ -106,13 +106,13 @@ html[data-quiz-motion='close']::view-transition-old(root) {
 html[data-quiz-motion='submit']::view-transition-new(root) {
   transform-origin: var(--quiz-origin);
   animation-name: quiz-result-bloom;
-  animation-duration: 540ms;
+  animation-duration: 440ms;
   animation-timing-function: cubic-bezier(.22,.9,.25,1);
   z-index: 2;
 }
 html[data-quiz-motion='submit']::view-transition-old(root) {
   animation-name: quiz-handin;
-  animation-duration: 420ms;
+  animation-duration: 340ms;
   animation-timing-function: cubic-bezier(.4,0,.2,1);
 }
 html[data-quiz-motion='close']::view-transition-old(root) {
@@ -125,13 +125,13 @@ html[data-quiz-motion='close']::view-transition-new(root) {
 }
 html[data-quiz-motion='open']::view-transition-old(root) { animation-direction: reverse; }
 @keyframes quiz-expand {
-  0% { opacity: 0; transform: scale(.045); border-radius: 90px; }
-  24% { opacity: 1; }
+  0% { opacity: 0; transform: scale(.06); border-radius: 48px; }
+  22% { opacity: 1; }
   100% { opacity: 1; transform: none; border-radius: 0; }
 }
 @keyframes quiz-result-bloom {
-  0% { opacity: 0; transform: scale(.06); border-radius: 84px; }
-  22% { opacity: 1; }
+  0% { opacity: 0; transform: scale(.08); border-radius: 48px; }
+  20% { opacity: 1; }
   100% { opacity: 1; transform: none; border-radius: 0; }
 }
 @keyframes quiz-handin {

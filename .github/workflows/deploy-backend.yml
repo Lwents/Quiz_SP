@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths:
-      - 'server/**'
       - 'backend/**'
       - 'compose.production.yaml'
       - 'scripts/test-rust-release.sh'
@@ -12,7 +11,6 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - 'server/**'
       - 'backend/**'
       - 'compose.production.yaml'
       - 'scripts/test-rust-release.sh'
@@ -43,28 +41,32 @@ jobs:
             ~/.cargo/registry/index/
             ~/.cargo/registry/cache/
             ~/.cargo/git/db/
-            server/target/
-            !server/target/**/incremental
-          key: ${{ runner.os }}-cargo-1.99.0-${{ hashFiles('server/Cargo.lock') }}
+            backend/target/
+            !backend/target/**/incremental
+          key: ${{ runner.os }}-cargo-1.99.0-${{ hashFiles('backend/Cargo.lock') }}
           restore-keys: |
             ${{ runner.os }}-cargo-1.99.0-
       - name: Check formatting
-        working-directory: server
+        working-directory: backend
         run: cargo fmt --check
       - name: Lint
-        working-directory: server
+        working-directory: backend
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Test
-        working-directory: server
+        working-directory: backend
         run: cargo test --locked
       - name: Build Rust release
-        working-directory: server
-        run: |
-          cargo build --release --locked --package quiz-server
-          install -m 755 target/release/quiz-server ../backend/quiz-server
+        working-directory: backend
+        run: cargo build --release --locked --package quiz-server
       - name: Test packaged Rust API and migrations
         run: |
-          docker build -t quiz-server:ci backend
+          set -euo pipefail
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          install -m 644 backend/Dockerfile.release "$stage/Dockerfile"
+          printf '*\n!quiz-server\n' > "$stage/.dockerignore"
+          install -m 755 backend/target/release/quiz-server "$stage/quiz-server"
+          docker build -t quiz-server:ci "$stage"
           bash scripts/test-rust-release.sh
       - name: Prepare TTDPT answer verification account
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -103,9 +105,18 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/quiz-sp-deploy
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/quiz-sp-deploy ~/.ssh/known_hosts
-          tar -czf - compose.production.yaml backend/Dockerfile backend/.dockerignore \
-            backend/quiz-server backend/ttdpt-runtime.env \
-            backend/tools/ttdpt-auto/{.dockerignore,Dockerfile,Cargo.toml,Cargo.lock,src,assets,quizsp.config.json} \
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          mkdir -p "$stage/backend/tools/ttdpt-auto"
+          install -m 600 compose.production.yaml "$stage/compose.production.yaml"
+          install -m 644 backend/Dockerfile.release "$stage/backend/Dockerfile"
+          printf '*\n!quiz-server\n' > "$stage/backend/.dockerignore"
+          install -m 755 backend/target/release/quiz-server "$stage/backend/quiz-server"
+          install -m 600 backend/ttdpt-runtime.env "$stage/backend/ttdpt-runtime.env"
+          for item in .dockerignore Dockerfile Cargo.toml Cargo.lock src assets quizsp.config.json; do
+            cp -a "backend/tools/ttdpt-auto/$item" "$stage/backend/tools/ttdpt-auto/$item"
+          done
+          tar -czf - -C "$stage" . \
             | ssh -i ~/.ssh/quiz-sp-deploy -o BatchMode=yes -o StrictHostKeyChecking=yes \
               -o ConnectTimeout=20 "root@$VPS_HOST" deploy-backend
       - name: Remove temporary verification credentials

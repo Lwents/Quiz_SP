@@ -1,0 +1,1943 @@
+!1st level
+K:?
+Exec commands:
+  access-enable    Create a temporary Access-List entry
+  access-profile   Apply user-profile to interface
+  access-template  Create a temporary Access-List entry
+  archive          manage archive files
+  audio-prompt     load ivr prompt
+  bfe              For manual emergency modes setting
+  cd               Change current directory
+  clear            Reset functions
+  clock            Manage the system clock
+  configure        Enter configuration mode
+  connect          Open a terminal connection
+  copy             Copy from one file to another
+  debug            Debugging functions (see also 'undebug')
+  delete           Delete a file
+  dir              List files on a filesystem
+  disable          Turn off privileged commands
+  disconnect       Disconnect an existing network connection
+  enable           Turn on privileged commands
+  erase            Erase a filesystem
+  exit             Exit from the EXEC
+  help             Description of the interactive help system
+  isdn             Make/disconnect an isdn data call on a BRI interface
+  lock             Lock the terminal
+  login            Log in as a particular user
+  logout           Exit from the EXEC
+  more             Display the contents of a file
+  mrinfo           Request neighbor and version information from a multicast
+		   router
+  mstat            Show statistics after multiple multicast traceroutes
+  mtrace           Trace reverse multicast path from destination to 
+		   source
+  name-connection  Name an existing network connection
+  ncia             Start/Stop NCIA Server
+  no               Disable debugging functions
+  pad              Open a X.29 PAD connection
+  ping             Send echo messages
+  ppp              Start IETF Point-to-Point Protocol (PPP)
+  pwd              Display current working directory
+  reload           Halt and perform a cold restart
+  resume           Resume an active network connection
+  rlogin           Open an rlogin connection
+  rsh              Execute a remote command
+  sdlc             Send SDLC test frames
+  send             Send a message to other tty lines
+  set              Set system parameter (not config)
+  setup            Run the SETUP command facility
+  show             Show running system information
+  slip             Start Serial-line IP (SLIP)
+  start-chat       Start a chat-script on a line
+  systat           Display information about terminal lines
+  telnet           Open a telnet connection
+  terminal         Set terminal line parameters
+  test             Test subsystems, memory, and interfaces
+  traceroute       Trace route to destination
+  tunnel           Open a tunnel connection
+  undebug          Disable debugging functions (see also 'debug')
+  undelete         Undelete a file
+  upgrade          Upgrade firmware
+  verify           Verify a file
+  where            List active connections
+  write            Write running configuration to memory, network, or terminal
+  x28              Become an X.28 PAD
+  x3               Set X.3 parameters on PAD
+
+
+K:a?
+access-enable  access-profile  access-template  archive
+
+K:b?
+bfe
+
+K:c?
+cd       clear  clock  cns  configure
+connect  copy
+
+K:cl?
+clear  clock
+
+K:co?
+configure connect copy
+
+K:c
+ambiguous
+
+K:co
+ambiguous
+
+K:clear
+  access-list        Clear access list statistical information
+  access-template    Access-template
+  adjacency          Adjacent nodes
+  aim                Clear Advanced Interface Module
+  arp-cache          Clear the entire ARP cache
+  cdp                Reset cdp information
+  clns               CLNS
+  controller         Clear controller
+  counters           Clear counters on one or all interfaces
+  dialer             Clear dialer statistics
+  frame-relay-inarp  Clear inverse ARP entries from the map table
+  host               Delete host table entries
+  interface          Clear the hardware logic on an interface
+  ip                 IP
+  isis               Clear IS-IS data structures
+  line               Reset a terminal line
+  logging            Clear logging buffer
+  rif-cache          Clear the entire RIF cache
+  snapshot           Clear Snapshot timers
+  tcp                Clear a TCP connection or statistics
+  x25                Clear X.25 circuits
+
+
+K:clock
+  set  Set the time and date
+
+K:configure$com.routersim.commands.ConfigCommand
+  memory             Configure from NV memory
+  network            Configure from a TFTP network host
+  overwrite-network  Overwrite NV memory from TFTP network host
+  terminal           Configure from the terminal
+  <cr>
+
+K:copy
+  /erase          Erase destination file system.
+  flash:          Copy from flash: file system
+  ftp:            Copy from ftp: file system
+  null:           Copy from null: file system
+  nvram:          Copy from nvram: file system
+  rcp:            Copy from rcp: file system
+  running-config  Copy from current system configuration
+  startup-config  Copy from startup configuration
+  system:         Copy from system: file system
+  tftp:           Copy from tftp: file system
+  xmodem:         Copy from xmodem: file system
+  ymodem:         Copy from ymodem: file system
+
+
+K:d?
+debug  delete  dir  disable  disconnect
+
+K:d
+ambiguous
+
+K:debug
+  aaa                 AAA Authentication, Authorization and Accounting
+  access-expression   Boolean access expression
+  adjacency           adjacency
+  alarm-interface     Alarm Interface Card events
+  all                 Enable all debugging
+  apple               Appletalk information
+  arap                Appletalk Remote Access
+  arp                 IP ARP and HP Probe transactions
+  async               Async interface information
+  backup              Backup events
+  bgp                 BGP information
+  callback            Callback activity
+  cca                 CCA activity
+  cdapi               CDAPI information
+  cdp                 CDP information
+  chat                Chat scripts activity
+  cns                 CNS subsys debugs
+  compress            COMPRESS traffic
+  condition           Condition
+  confmodem           Modem configuration database
+  conn                Connection Manager information
+  cops                COPS
+  crm                 Carrier Resource Manager info
+  custom-queue        Custom output queueing
+  dampening           Dampening
+  dhcp                DHCP client activity
+  dialer              Dial on Demand
+  diffserv            DiffServ COPS Client
+  dnsix               Dnsix information
+  domain              Domain Name System
+  dxi                 atm-dxi information
+  eigrp               EIGRP Protocol information
+  entry               Incoming queue entries
+  ethernet-interface  Ethernet network interface events
+  fastethernet        Fast Ethernet interface information
+  frame-relay         Frame Relay
+  interface           interface
+  ip                  IP information
+  ipx                 Novell/IPX information
+  lapb                LAPB protocol transactions
+  list                Set interface or/and access list for the next debug
+                      command
+  llc2                LLC2 type II Information
+  modem               Modem control/process activation
+  mop                 DECnet MOP server events
+  nhrp                NHRP protocol
+  ntp                 NTP information
+  nvram               Debug NVRAM behavior
+  packet              Log unknown packets
+  pad                 X25 PAD protocol
+  ppp                 PPP (Point to Point Protocol) information
+  printer             LPD printer protocol
+  priority            Priority output queueing
+  qdm                 QoS Device Manager
+  radius              RADIUS protocol
+  rapi                Debug Role API
+  rif                 RIF cache transactions
+  rtr                 SAA debug
+  scp                 SCP debugging
+  serial              Serial interface information
+  smf                 Software MAC filter
+  snapshot            Snapshot activity
+  snmp                SNMP information
+  spanning-tree       Spanning tree debugging
+  standby             Hot Standby Router Protocol (HSRP)
+  tacacs              TACACS authentication and authorization
+  tbridge             Transparent Bridging
+  telnet              Incoming telnet connections
+  template            Template activity
+  tftp                TFTP debugging
+  tgrm                Trunk Group Resource Manager info
+  token               Token Ring information
+  track               Tracking
+  tunnel              Generic Tunnel Interface
+  udptn               UDPtn async data transport
+  v120                V120 information
+  vlan                vLAN information
+  vprofile            Virtual Profile information
+  vrrp                Debug Virtual Router Redundancy Protocol
+  vtemplate           Virtual Template information
+  x25                 X.25, CMNS and XOT information
+  x28                 X28 mode
+
+K:disable$com.routersim.commands.DisableCommand
+  <0-15>  Privilege level to go to
+  <cr>
+
+K:disconnect$com.routersim.commands.DisconnectCommand
+  <0-0>  The number of an active network connection
+  qdm    Disconnect QDM web-based clients
+
+K:e
+ambiguous
+
+K:e?
+enable  erase  exit
+
+K:erase
+  flash:          Filesystem to be erased
+  nvram:          Filesystem to be erased
+  startup-config  Erase contents of configuration memory
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:l?
+*lo=logout  lock  login  logout
+
+K:logout$com.routersim.commands.LogoutCommand
+  <cr>
+
+K:n?
+name-connection  no
+
+K:no
+  debug  Disable debugging functions (see also 'undebug')
+
+K:p?
+*p=ping  pad  ping  ppp  pwd
+
+K:ping$com.routersim.commands.PingCommand
+  WORD       Ping destination address or hostname
+  appletalk  Appletalk echo
+  decnet     DECnet echo
+  ip         IP echo
+  ipx        Novell/IPX echo
+  srb        srb echo
+  tag        Tag encapsulated IP echo
+  <cr>
+
+K:r?
+*r=resume  reload  rename  restart  resume
+rlogin     rsh
+
+K:reload$com.routersim.commands.ReloadCommand
+  LINE    Reason for reload
+  at      Reload at a specific time/date
+  cancel  Cancel pending reload
+  in      Reload after a time interval
+  <cr>
+
+K:s?
+*s=show  send        setup   show  slip
+squeeze  start-chat  systat
+
+K:show$com.routersim.commands.ShowCommand
+  access-expression  List access expression
+  access-lists       List access lists
+  accounting         Accounting data for active sessions
+  adjacency          Adjacent nodes
+  aliases            Display alias commands
+  alps               Alps information
+  appletalk          AppleTalk information
+  arap               Show Appletalk Remote Access statistics
+  arp                ARP table
+  async              Information on terminal lines used as router interfaces
+  backup             Backup status
+  bridge             Bridge Forwarding/Filtering Database [verbose]
+  bsc                BSC interface information
+  bstun              BSTUN interface information
+  buffers            Buffer pool statistics
+  c2600              Show c2600 information
+  call               Show Calls
+  cdp                CDP information
+  cef                Cisco Express Forwarding
+  clock              Display the system clock
+  cls                DLC user information
+  compress           Show compression statistics
+  configuration      Contents of Non-Volatile memory
+  context            Show context information
+  controllers        Interface controller status
+  debugging          State of each debugging option
+  decnet             DECnet information
+  dhcp               Dynamic Host Configuration Protocol status
+  diag               Show diagnostic information for port adapters/modules
+  dial-peer          Dial Plan Mapping Table for, e.g. VoIP Peers
+  dialer             Dialer parameters and statistics
+  dialplan           Voice telephony dial plan
+  dlsw               Data Link Switching information
+  dnsix              Shows Dnsix/DMDP information
+  drip               DRiP DB
+  dspu               Display DSPU information
+  dxi                atm-dxi information
+  entry              Queued terminal entries
+  environment        Environmental monitor statistics
+  exception          exception informations
+  fax                Show calls stored in the history table for fax
+  file               Show filesystem information
+  flash:             display information about flash: file system
+  frame-relay        Frame-Relay information
+  fras               FRAS Information
+  fras-host          FRAS Host Information
+  gateway            Show status of gateway
+  history            Display the session command history
+  hosts              IP domain-name, lookup style, nameservers, and host table
+  html               HTML helper commands
+  interfaces         Interface status and configuration
+  ip                 IP information
+  ipx                Novell IPX information
+  key                Key information
+  line               TTY line information
+  llc2               IBM LLC2 circuit information
+  lnm                IBM LAN manager
+  local-ack          Local Acknowledgement virtual circuits
+  location           Display the system location
+  logging            Show the contents of logging buffers
+  memory             Memory statistics
+  modemcap           Show Modem Capabilities database
+  ncia               Native Client Interface Architecture
+  netbios-cache      NetBIOS name cache contents
+  ntp                Network time protocol
+  num-exp            Number Expansion (Speed Dial) information
+  pas                Port Adaptor Information
+  pci                PCI Information
+  ppp                PPP parameters and statistics
+  printers           Show LPD printer information
+  privilege          Show current privilege level
+  processes          Active process statistics
+  protocols          Active network routing protocols
+  qllc               Display qllc-llc2 and qllc-sdlc conversion information
+  queue              Show queue contents
+  queueing           Show queueing configuration
+  registry           Function registry information
+  reload             Scheduled reload information
+  rhosts             Remote-host+user equivalences
+  rif                RIF cache entries
+  rmon               rmon statistics
+  route-map          route-map information
+  rtr                Response Time Reporter (RTR)
+  running-config     Current operating configuration
+  sdllc              Display sdlc - llc2 conversion information
+  sessions           Information about Telnet connections
+  sgbp               SGBP group information
+  smds               SMDS information
+  smf                Software MAC filter
+  smrp               Simple Multicast Routing Protocol (SMRP) information
+  sna                Display SNA host information
+  snapshot           Snapshot parameters and statistics
+  snmp               snmp statistics
+  source-bridge      Source-bridge parameters and statistics
+  spanning-tree      Spanning tree topology
+  sscop              SSCOP
+  stacks             Process stack utilization
+  standby            Hot standby protocol information
+  startup-config     Contents of startup configuration
+  stun               STUN status and configuration
+  subscriber-policy  Subscriber policy
+  subsys             Show subsystem information
+  tacacs             Shows tacacs+ server statistics
+  tcp                Status of TCP connections
+  tech-support       Show system information for Tech-Support
+  terminal           Display terminal configuration parameters
+  time-range         Time range
+  traffic-shape      traffic rate shaping configuration
+  users              Display information about terminal lines
+  version            System hardware and software status
+  vlans              Virtual LANs Information
+  voice              Voice port configuration & stats
+  vpdn               VPDN information
+  whoami             Info on current tty line
+  x25                X.25 information
+  x29                X.29 information
+
+K:t?
+telnet  terminal  test  traceroute  tunnel
+
+K:telnet$com.routersim.commands.TelnetCommand
+  WORD  IP address or hostname of a remote system
+  <cr> 
+
+K:terminal
+  autohangup              Automatically hangup when last connection closes
+  data-character-bits     Size of characters being handled
+  databits                Set number of data bits per character
+  default                 Set a command to its defaults
+  dispatch-character      Define the dispatch character
+  dispatch-timeout        Set the dispatch timer
+  domain-lookup           Enable domain lookups in show commands
+  download                Put line into 'download' mode
+  editing                 Enable command line editing
+  escape-character        Change the current line's escape character
+  exec-character-bits     Size of characters to the command exec
+  flowcontrol             Set the flow control
+  full-help               Provide help to unprivileged user
+  help                    Description of the interactive help system
+  history                 Enable and control the command history function
+  hold-character          Define the hold character
+  international           Enable international 8-bit character support
+  ip                      IP options
+  length                  Set number of lines on a screen
+  monitor                 Copy debug output to the current terminal line
+  no                      Negate a command or set its defaults
+  notify                  Inform users of output from concurrent sessions
+  padding                 Set padding for a specified output character
+  parity                  Set terminal parity
+  rxspeed                 Set the receive speed
+  special-character-bits  Size of the escape (and other special) characters
+  speed                   Set the transmit and receive speeds
+  start-character         Define the start character
+  stop-character          Define the stop character
+  stopbits                Set async line stop bits
+  telnet                  Telnet protocol-specific configuration
+  terminal-type           Set the terminal type
+  transport               Define transport protocols for line
+  txspeed                 Set the transmit speeds
+  width                   Set width of the display terminal
+
+K:traceroute
+  WORD       Trace route to destination address or hostname
+  appletalk  AppleTalk Trace
+  clns       ISO CLNS Trace
+  ip         IP Trace
+  ipv6       IPv6 Trace
+  ipx        IPX Trace
+  <cr>
+
+K:u?
+*u=undebug  *un=undebug  udptn  undebug  upgrade
+
+K:undebug
+  aaa                 AAA Authentication, Authorization and Accounting
+  access-expression   Boolean access expression
+  adjacency           adjacency
+  alarm-interface     Alarm Interface Card events
+  all                 Enable all debugging
+  apple               Appletalk information
+  arap                Appletalk Remote Access
+  arp                 IP ARP and HP Probe transactions
+  async               Async interface information
+  backup              Backup events
+  bgp                 BGP information
+  callback            Callback activity
+  cca                 CCA activity
+  cdapi               CDAPI information
+  cdp                 CDP information
+  chat                Chat scripts activity
+  cns                 CNS subsys debugs
+  compress            COMPRESS traffic
+  condition           Condition
+  confmodem           Modem configuration database
+  conn                Connection Manager information
+  cops                COPS
+  crm                 Carrier Resource Manager info
+  custom-queue        Custom output queueing
+  dampening           Dampening
+  dhcp                DHCP client activity
+  dialer              Dial on Demand
+  diffserv            DiffServ COPS Client
+  dnsix               Dnsix information
+  domain              Domain Name System
+  dxi                 atm-dxi information
+  eigrp               EIGRP Protocol information
+  entry               Incoming queue entries
+  ethernet-interface  Ethernet network interface events
+  fastethernet        Fast Ethernet interface information
+  frame-relay         Frame Relay
+  interface           interface
+  ip                  IP information
+  ipx                 Novell/IPX information
+  lapb                LAPB protocol transactions
+  list                Set interface or/and access list for the next debug
+                      command
+  llc2                LLC2 type II Information
+  modem               Modem control/process activation
+  mop                 DECnet MOP server events
+  nhrp                NHRP protocol
+  ntp                 NTP information
+  nvram               Debug NVRAM behavior
+  packet              Log unknown packets
+  pad                 X25 PAD protocol
+  ppp                 PPP (Point to Point Protocol) information
+  printer             LPD printer protocol
+  priority            Priority output queueing
+  qdm                 QoS Device Manager
+  radius              RADIUS protocol
+  rapi                Debug Role API
+  rif                 RIF cache transactions
+  rtr                 SAA debug
+  scp                 SCP debugging
+  serial              Serial interface information
+  smf                 Software MAC filter
+  snapshot            Snapshot activity
+  snmp                SNMP information
+  spanning-tree       Spanning tree debugging
+  standby             Hot Standby Router Protocol (HSRP)
+  tacacs              TACACS authentication and authorization
+  tbridge             Transparent Bridging
+  telnet              Incoming telnet connections
+  template            Template activity
+  tftp                TFTP debugging
+  tgrm                Trunk Group Resource Manager info
+  token               Token Ring information
+  track               Tracking
+  tunnel              Generic Tunnel Interface
+  udptn               UDPtn async data transport
+  v120                V120 information
+  vlan                vLAN information
+  vprofile            Virtual Profile information
+  vrrp                Debug Virtual Router Redundancy Protocol
+  vtemplate           Virtual Template information
+  x25                 X.25, CMNS and XOT information
+  x28                 X28 mode
+
+
+K:variable$com.routersim.commands.TelnetCommand
+
+K:w
+ambiguous
+
+K:w?
+*w=where  where  write
+
+K:write$com.routersim.commands.WriteMemoryCommand
+  erase     Erase NV memory
+  memory    Write to NV memory
+  network   Write to network TFTP server
+  terminal  Write to terminal
+  <cr>
+
+
+!2nd level
+K:clear:access-lists
+  counters  Clear access list counters
+
+K:clear:cdp
+  counters  Clear CDP counters
+  table     Clear cdp table
+ 
+K:clear:ip
+  access-list             Clear access list statistical information
+  access-template         Access-template
+  accounting              Clear IP accounting database
+  bgp                     Clear BGP connections
+  cache                   Delete cache table entries
+  cef                     Cisco Express Forwarding info
+  cgmp                    Cisco Group Management Protocol (CGMP)
+  dhcp                    Delete items from the DHCP database
+  drp                     Clear director responder counters
+  dvmrp                   DVMRP
+  eigrp                   Clear IP-EIGRP
+  flow                    Clear flow information
+  igmp                    IGMP clear commands
+  mroute                  Delete multicast route table entries
+  mtag                    Clear multicast TIB entries
+  nhrp                    NHRP cache
+  ospf                    OSPF clear commands
+  pim                     PIM
+  prefix-list             Prefix-list
+  redirect                Redirect cache
+  route                   Delete route table entries
+  rsvp                    RSVP
+  rtp                     RTP/UDP/IP header-compression statistics
+  sdr                     Session Directory (SDPv2) cache
+  trigger-authentication  Clear trigger-authentication host table
+  wccp                    Reset wccp information
+
+K:clock:set,clock:s,clock:se
+  hh:mm:ss  Current Time
+
+K:clock:se?,clock:s?
+set
+
+K:configure:terminal$com.routersim.commands.ConfigCommand
+  <cr>
+
+K:copy:flash
+  flash:          Copy to flash: file system
+  ftp:            Copy to ftp: file system
+  null:           Copy to null: file system
+  nvram:          Copy to nvram: file system
+  rcp:            Copy to rcp: file system
+  running-config  Update (merge with) current system configuration
+  startup-config  Copy to startup configuration
+  system:         Copy to system: file system
+  tftp:           Copy to tftp: file system
+  xmodem:         Copy to xmodem: file system
+  ymodem:         Copy to ymodem: file system
+
+K:copy:running-config
+  flash:          Copy to flash: file system
+  ftp:            Copy to ftp: file system
+  null:           Copy to null: file system
+  nvram:          Copy to nvram: file system
+  rcp:            Copy to rcp: file system
+  running-config  Update (merge with) current system configuration
+  startup-config  Copy to startup configuration
+  system:         Copy to system: file system
+  tftp:           Copy to tftp: file system
+  xmodem:         Copy to xmodem: file system
+  ymodem:         Copy to ymodem: file system
+
+K:copy:startup-config
+  flash:          Copy to flash: file system
+  ftp:            Copy to ftp: file system
+  null:           Copy to null: file system
+  nvram:          Copy to nvram: file system
+  rcp:            Copy to rcp: file system
+  running-config  Update (merge with) current system configuration
+  startup-config  Copy to startup configuration
+  system:         Copy to system: file system
+  tftp:           Copy to tftp: file system
+  xmodem:         Copy to xmodem: file system
+  ymodem:         Copy to ymodem: file system
+
+K:copy:tftp
+  flash:          Copy to flash: file system
+  ftp:            Copy to ftp: file system
+  null:           Copy to null: file system
+  nvram:          Copy to nvram: file system
+  rcp:            Copy to rcp: file system
+  running-config  Update (merge with) current system configuration
+  startup-config  Copy to startup configuration
+  system:         Copy to system: file system
+  tftp:           Copy to tftp: file system
+  xmodem:         Copy to xmodem: file system
+  ymodem:         Copy to ymodem: file system
+
+K:debug:cdp
+  adjacency  CDP neighbor info
+  events     CDP events
+  ip         CDP ip info
+  packets    CDP packet-related information
+
+K:debug:ip
+  access-list             IP access-list operations
+  bgp                     BGP information
+  cache                   IP cache operations
+  cef                     IP CEF operations
+  cgmp                    CGMP protocol activity
+  dhcp                    Dynamic Host Configuration Protocol
+  drp                     Director response protocol
+  dvmrp                   DVMRP protocol activity
+  eigrp                   IP-EIGRP information
+  error                   IP error debugging
+  flow                    IP Flow switching operations
+  ftp                     FTP dialogue
+  html                    HTML connections
+  http                    HTTP connections
+  icmp                    ICMP transactions
+  igmp                    IGMP protocol activity
+  interface               IP interface configuration changes
+  mbgp                    MBGP information
+  mcache                  IP multicast cache operations
+  mhbeat                  IP multicast heartbeat monitoring
+  mpacket                 IP multicast packet debugging
+  mrm                     IP Multicast Routing Monitor
+  mrouting                IP multicast routing table activity
+  msdp                    Multicast Source Discovery Protocol (MSDP)
+  mtag                    IP multicast tagswitching activity
+  nat                     NAT events
+  nbar                    StILE - traffic classification Engine
+  ospf                    OSPF information
+  packet                  General IP debugging and IPSO security transactions
+  peer                    IP peer address activity
+  pgm                     PGM Reliable Transport Protocol
+  pim                     PIM protocol activity
+  policy                  Policy routing
+  rgmp                    RGMP protocol activity
+  rip                     RIP protocol transactions
+  routing                 Routing table events
+  rsvp                    RSVP protocol activity
+  rtp                     RTP information
+  sd                      Session Directory (SD)
+  security                IP security options
+  snat                    Stateful NAT events
+  socket                  Socket event
+  tcp                     TCP information
+  tempacl                 IP temporary ACL
+  trigger-authentication  Trigger authentication
+  udp                     UDP based transactions
+  urd                     URL RenDezvous (URD)
+  wccp                    WCCP information
+
+K:disconnect:variable$com.routersim.commands.DisconnectCommand
+ <cr>
+
+K:erase:startup-config$com.routersim.commands.EraseStartCommand
+  <cr>
+
+K:no:debug
+  aaa                 AAA Authentication, Authorization and Accounting
+  access-expression   Boolean access expression
+  adjacency           adjacency
+  alarm-interface     Alarm Interface Card events
+  all                 Enable all debugging
+  apple               Appletalk information
+  arap                Appletalk Remote Access
+  arp                 IP ARP and HP Probe transactions
+  async               Async interface information
+  backup              Backup events
+  bgp                 BGP information
+  callback            Callback activity
+  cca                 CCA activity
+  cdapi               CDAPI information
+  cdp                 CDP information
+  chat                Chat scripts activity
+  cns                 CNS subsys debugs
+  compress            COMPRESS traffic
+  condition           Condition
+  confmodem           Modem configuration database
+  conn                Connection Manager information
+  cops                COPS
+  crm                 Carrier Resource Manager info
+  custom-queue        Custom output queueing
+  dampening           Dampening
+  dhcp                DHCP client activity
+  dialer              Dial on Demand
+  diffserv            DiffServ COPS Client
+  dnsix               Dnsix information
+  domain              Domain Name System
+  dxi                 atm-dxi information
+  eigrp               EIGRP Protocol information
+  entry               Incoming queue entries
+  ethernet-interface  Ethernet network interface events
+  fastethernet        Fast Ethernet interface information
+  frame-relay         Frame Relay
+  interface           interface
+  ip                  IP information
+  ipx                 Novell/IPX information
+  lapb                LAPB protocol transactions
+  list                Set interface or/and access list for the next debug
+                      command
+  llc2                LLC2 type II Information
+  modem               Modem control/process activation
+  mop                 DECnet MOP server events
+  nhrp                NHRP protocol
+  ntp                 NTP information
+  nvram               Debug NVRAM behavior
+  packet              Log unknown packets
+  pad                 X25 PAD protocol
+  ppp                 PPP (Point to Point Protocol) information
+  printer             LPD printer protocol
+  priority            Priority output queueing
+  qdm                 QoS Device Manager
+  radius              RADIUS protocol
+  rapi                Debug Role API
+  rif                 RIF cache transactions
+  rtr                 SAA debug
+  scp                 SCP debugging
+  serial              Serial interface information
+  smf                 Software MAC filter
+  snapshot            Snapshot activity
+  snmp                SNMP information
+  spanning-tree       Spanning tree debugging
+  standby             Hot Standby Router Protocol (HSRP)
+  tacacs              TACACS authentication and authorization
+  tbridge             Transparent Bridging
+  telnet              Incoming telnet connections
+  template            Template activity
+  tftp                TFTP debugging
+  tgrm                Trunk Group Resource Manager info
+  token               Token Ring information
+  track               Tracking
+  tunnel              Generic Tunnel Interface
+  udptn               UDPtn async data transport
+  v120                V120 information
+  vlan                vLAN information
+  vprofile            Virtual Profile information
+  vrrp                Debug Virtual Router Redundancy Protocol
+  vtemplate           Virtual Template information
+  x25                 X.25, CMNS and XOT information
+  x28                 X28 mode
+
+K:reload:cancel$com.routersim.commands.ReloadCommand
+  <cr>
+
+K:reload:interfaces
+Delay before reload (mmm or hhh:mm)
+
+K:reload:interfaces?
+in
+
+K:show:access-
+ambiguous
+
+K:show:access-?
+access-expression  access-lists
+
+
+K:show:access-lists$com.routersim.commands.ShowAccessListCommand
+  <1-2699>    ACL number
+  WORD        ACL name
+  rate-limit  Show rate-limit access lists
+  |           Output modifiers
+  <cr>
+
+K:show:arp$com.routersim.commands.ShowArpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:cdp$com.routersim.commands.ShowCdpCommand
+  entry      Information for specific neighbor entry
+  interface  CDP interface status and configuration
+  neighbors  CDP neighbor entries
+  traffic    CDP statistics
+  |          Output modifiers
+  <cr>
+
+K:show:clock$com.routersim.commands.ShowClockCommand
+  detail  Display detailed information
+  |       Output modifiers
+  <cr>
+
+K:show:controllers$com.routersim.commands.ShowControllersCommand
+  Async         Async interface
+  E1            E1 controller internal state
+  FastEthernet  FastEthernet IEEE 802.3
+  J1            J1 controller internal state
+  Serial        Serial
+  T1            T1 controller internal state
+  async         Async UART internal info
+  |             Output modifiers
+  <cr>
+
+K:show:flash$com.routersim.commands.ShowFlashCommand
+  all       show all possible flash info
+  chips     show flash chip information
+  detailed  show flash detailed directory
+  err       show flash chip erase and write retries
+  summary   show flash partition summary
+  |         Output modifiers
+  <cr>
+
+K:show:frame-relay
+  end-to-end     Frame-relay end-to-end VC information
+  ip             show frame relay IP statistics
+  lmi            show frame relay lmi statistics
+  map            Frame-Relay map table
+  pvc            show frame relay pvc statistics
+  qos-autosense  show frame relay qos-autosense information
+  route          show frame relay route
+  traffic        Frame-Relay protocol statistics
+  vofr           Show frame-relay VoFR statistics
+
+K:show:h
+ambiguous
+
+K:show:history$com.routersim.commands.ShowHistoryCommand
+  |  Output modifiers
+  <cr>
+
+K:show:hosts$com.routersim.commands.ShowHostsCommand
+  WORD  Hostname for specific information
+  |     Output modifiers
+  <cr>
+  
+K:show:i
+ambiguous
+
+K:show:i?
+idb  interfaces  ip  ipx
+
+K:show:interfaces$com.routersim.commands.ShowInterfaceCommand,show:interface$com.routersim.commands.ShowInterfaceCommand
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  CTunnel            CTunnel interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Loopback           Loopback interface
+  MFR                Multilink Frame Relay bundle interface
+  Multilink          Multilink-group interface
+  Null               Null interface
+  Serial             Serial
+  Tunnel             Tunnel interface
+  Vif                PGM Multicast Host interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  accounting         Show interface accounting
+  crb                Show interface routing/bridging info
+  dampening          Show interface dampening info
+  description        Show interface description
+  irb                Show interface routing/bridging info
+  mac-accounting     Show interface MAC accounting info
+  mpls-exp           Show interface MPLS experimental accounting info
+  precedence         Show interface precedence accounting info
+  rate-limit         Show interface rate-limit info
+
+K:show:ip
+  access-lists            List IP access lists
+  accounting              The active IP accounting database
+  aliases                 IP alias table
+  arp                     IP ARP table
+  as-path-access-list     List AS path access lists
+  bgp                     BGP information
+  cache                   IP fast-switching route cache
+  cef                     Cisco Express Forwarding
+  community-list          List community-list
+  dhcp                    Show items in the DHCP database
+  drp                     Director response protocol
+  dvmrp                   DVMRP information
+  eigrp                   IP-EIGRP show commands
+  extcommunity-list       List extended-community list
+  flow                    NetFlow switching
+  igmp                    IGMP information
+  interface               IP interface status and configuration
+  irdp                    ICMP Router Discovery Protocol
+  local                   IP local options
+  masks                   Masks associated with a network
+  mcache                  IP multicast fast-switching cache
+  mpacket                 Display possible duplicate multicast packets
+  mrm                     IP Multicast Routing Monitor information
+  mroute                  IP multicast routing table
+  msdp                    Multicast Source Discovery Protool (MSDP)
+  mtag                    IP Multicast Tagswitching TIB
+  nat                     IP NAT information
+  nbar                    Network-Based Application Recognition
+  nhrp                    NHRP information
+  ospf                    OSPF information
+  pgm                     PGM Reliable Transport Protocol
+  pim                     PIM information
+  policy                  Policy routing
+  prefix-list             List IP prefix lists
+  protocols               IP routing protocol process parameters and statistics
+  redirects               IP redirects
+  rip                     IP RIP show commands
+  route                   IP routing table
+  rpf                     Display RPF information for multicast source
+  rsvp                    RSVP information
+  rtp                     RTP/UDP/IP header-compression statistics
+  sap                     Session Announcement Protocol cache
+  snat                    IP NAT SNAT information
+  sockets                 Open IP sockets
+  tcp                     TCP/IP header-compression statistics
+  traffic                 IP protocol statistics
+  trigger-authentication  Trigger-authentication host table
+  vrf                     VPN Routing/Forwarding instance information
+  wccp                    WCCP information
+
+
+K:show:protocols$com.routersim.commands.ShowProtocolsCommand
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  CTunnel            CTunnel interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Lex                Lex interface
+  Loopback           Loopback interface
+  MFR                Multilink Frame Relay bundle interface
+  Multilink          Multilink-group interface
+  Null               Null interface
+  Serial             Serial
+  Tunnel             Tunnel interface
+  Vif                PGM Multicast Host interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  |                  Output modifiers
+  <cr>
+
+K:show:running-config$com.routersim.commands.ShowRunningConfigCommand
+  interface  Show interface configuration
+  |          Output modifiers
+  <cr>
+
+K:show:sessions$com.routersim.commands.ShowSessionsCommand
+  |  Output modifiers
+  <cr>
+
+K:show:s
+ambiguous
+
+K:show:s?
+scp             sessions           slm            smds    smf
+snapshot        snmp               spanning-tree  stacks  standby
+startup-config  subscriber-policy  subsys
+
+K:show:startup-config$com.routersim.commands.ShowStartupConfigCommand
+  |  Output modifiers
+  <cr>
+
+K:show:terminal$com.routersim.commands.ShowTerminalCommand
+  |  Output modifiers
+  <cr>
+
+K:show:users$com.routersim.commands.ShowUsersCommand
+  all   Include information about inactive ports
+  wide  use wide format
+  |     Output modifiers
+  <cr>
+
+K:show:version$com.routersim.commands.ShowVersionCommand
+  |  Output modifiers
+  <cr>
+
+K:telnet:variable$com.routersim.commands.TelnetCommand
+  /debug             Enable telnet debugging mode
+  /ipv4              Force use of IP version 4
+  /ipv6              Force use of IP version 6
+  /line              Enable telnet line mode
+  /noecho            Disable local echo
+  /quiet             Suppress login/logout messages
+  /route:            Enable telnet source route mode
+  /source-interface  Specify source interface
+  /stream            Enable stream processing
+  /terminal-type     Set terminal type
+  <0-65535>          Port number
+  bgp                Border Gateway Protocol (179)
+  chargen            Character generator (19)
+  cmd                Remote commands (rcmd, 514)
+  daytime            Daytime (13)
+  discard            Discard (9)
+  domain             Domain Name Service (53)
+  echo               Echo (7)
+  exec               Exec (rsh, 512)
+  finger             Finger (79)
+  ftp                File Transfer Protocol (21)
+  ftp-data           FTP data connections (20)
+  gopher             Gopher (70)
+  hostname           NIC hostname server (101)
+  ident              Ident Protocol (113)
+  irc                Internet Relay Chat (194)
+  klogin             Kerberos login (543)
+  kshell             Kerberos shell (544)
+  login              Login (rlogin, 513)
+  lpd                Printer service (515)
+  nntp               Network News Transport Protocol (119)
+  pim-auto-rp        PIM Auto-RP (496)
+  pop2               Post Office Protocol v2 (109)
+  pop3               Post Office Protocol v3 (110)
+  smtp               Simple Mail Transport Protocol (25)
+  sunrpc             Sun Remote Procedure Call (111)
+  syslog             Syslog (514)
+  tacacs             TAC Access Control System (49)
+  talk               Talk (517)
+  telnet             Telnet (23)
+  time               Time (37)
+  uucp               Unix-to-Unix Copy Program (540)
+  whois              Nicname (43)
+  www                World Wide Web (HTTP, 80)
+  <cr>
+
+K:telnet:variable?
+WORD
+
+K:terminal:editing$com.routersim.commands.TerminalEditingCommand
+  <cr>
+
+K:terminal:history
+  size  Set history buffer size
+  <cr>
+
+K:terminal:monitor$com.routersim.commands.TerminalMonitorCommand
+  <cr>
+
+K:terminal:no
+  autohangup              Automatically hangup when last connection closes
+  data-character-bits     Size of characters being handled
+  databits                Set number of data bits per character
+  dispatch-character      Define the dispatch character
+  dispatch-timeout        Set the dispatch timer
+  domain-lookup           Enable domain lookups in show commands
+  download                Put line into 'download' mode
+  editing                 Enable command line editing
+  escape-character        Change the current line's escape character
+  exec-character-bits     Size of characters to the command exec
+  flowcontrol             Set the flow control
+  full-help               Provide help to unprivileged user
+  history                 Enable and control the command history function
+  hold-character          Define the hold character
+  international           Enable international 8-bit character support
+  ip                      IP options
+  length                  Set number of lines on a screen
+  monitor                 Copy debug output to the current terminal line
+  notify                  Inform users of output from concurrent sessions
+  padding                 Set padding for a specified output character
+  parity                  Set terminal parity
+  rxspeed                 Set the receive speed
+  special-character-bits  Size of the escape (and other special) characters
+  speed                   Set the transmit and receive speeds
+  start-character         Define the start character
+  stop-character          Define the stop character
+  stopbits                Set async line stop bits
+  telnet                  Telnet protocol-specific configuration
+  terminal-type           Set the terminal type
+  transport               Define transport protocols for line
+  txspeed                 Set the transmit speeds
+  width                   Set width of the display terminal
+
+K:traceroute:ip
+  WORD  Trace route to destination address or hostname
+  <cr>
+
+K:traceroute:ip?
+WORD  ip  ipv6  ipx
+
+K:traceroute:var$com.routersim.commands.TraceRouteCommand
+  <cr>
+K:traceroute:var?
+WORD
+
+K:undebug:all$com.routersim.commands.UndebugAllCommand
+  <cr>
+
+K:write:memory$com.routersim.commands.WriteMemoryCommand
+  <cr>
+
+
+!3rd level
+K:clear:access-lists:counters$com.routersim.commands.ClearAccessListCountersCommand
+  <0-199>  Access list number
+  WORD     Access list name
+  <cr>
+
+K:clear:cdp:counters$com.routersim.commands.ClearCdpCountersCommand
+  <cr>
+
+K:clear:ip:nat
+  statistics   Clear translation statistics
+  translation  Clear dynamic translation
+
+K:clear:ip:route
+  *        Delete all routes
+  A.B.C.D  Destination network route to delete
+
+K:copy:flash:tftp$com.routersim.commands.CopyFlashTftpCommand
+  <cr>
+
+K:copy:running-config:tftp$com.routersim.commands.CopyRunTftpCommand
+  <cr>
+
+K:copy:running-config:startup-config$com.routersim.commands.CopyRunStartCommand
+  <cr>
+
+K:copy:startup-config:running-config$com.routersim.commands.CopyStartRunCommand
+  <cr>
+
+K:copy:tftp:flash$com.routersim.commands.CopyTftpFlashCommand
+  <cr>
+
+K:copy:tftp:running-config$com.routersim.commands.CopyTftpRunCommand
+  <cr>
+
+K:debug:cdp:packets$com.routersim.commands.DebugCdpPacketsCommand,debug:cdp:packet$com.routersim.commands.DebugCdpPacketsCommand
+  <cr>
+K:debug:cdp:packet?
+packets
+
+K:debug:ip:nat$com.routersim.commands.DebugIpNatCommand
+  <1-99>    Access list
+  detailed  NAT detailed events
+  <cr>
+
+K:debug:ip:ospf
+  adj             OSPF adjacency events
+  database-timer  OSPF database timer
+  events          OSPF events
+  flood           OSPF flooding
+  lsa-generation  OSPF lsa generation
+  packet          OSPF packets
+  retransmission  OSPF retransmission events
+  spf             OSPF spf
+  tree            OSPF database tree
+
+K:debug:ip:packet$com.routersim.commands.DebugIpPacketCommand
+  <1-199>      Access list
+  <1300-2699>  Access list (expanded range)
+  detail       Print more debugging detail
+  <cr>
+
+K:debug:ip:rip$com.routersim.commands.DebugIpRipCommand
+  database  RIP database events
+  events    RIP protocol events
+  trigger   RIP trigger extension
+  <cr>
+
+K:debug:ip:igrp
+  events        IGRP protocol events
+  transactions  IGRP protocol transactions
+
+K:no:debug:all$com.routersim.commands.UndebugAllCommand
+  <cr>
+
+K:no:debug:cdp
+  adjacency  CDP neighbor info
+  events     CDP events
+  ip         CDP ip info
+  packets    CDP packet-related information
+
+K:no:debug:ip
+  access-list             IP access-list operations
+  bgp                     BGP information
+  cache                   IP cache operations
+  cef                     IP CEF operations
+  cgmp                    CGMP protocol activity
+  dhcp                    Dynamic Host Configuration Protocol
+  drp                     Director response protocol
+  dvmrp                   DVMRP protocol activity
+  eigrp                   IP-EIGRP information
+  error                   IP error debugging
+  flow                    IP Flow switching operations
+  ftp                     FTP dialogue
+  html                    HTML connections
+  http                    HTTP connections
+  icmp                    ICMP transactions
+  igmp                    IGMP protocol activity
+  interface               IP interface configuration changes
+  mbgp                    MBGP information
+  mcache                  IP multicast cache operations
+  mhbeat                  IP multicast heartbeat monitoring
+  mpacket                 IP multicast packet debugging
+  mrm                     IP Multicast Routing Monitor
+  mrouting                IP multicast routing table activity
+  msdp                    Multicast Source Discovery Protocol (MSDP)
+  mtag                    IP multicast tagswitching activity
+  nat                     NAT events
+  nbar                    StILE - traffic classification Engine
+  ospf                    OSPF information
+  packet                  General IP debugging and IPSO security transactions
+  peer                    IP peer address activity
+  pgm                     PGM Reliable Transport Protocol
+  pim                     PIM protocol activity
+  policy                  Policy routing
+  rgmp                    RGMP protocol activity
+  rip                     RIP protocol transactions
+  routing                 Routing table events
+  rsvp                    RSVP protocol activity
+  rtp                     RTP information
+  sd                      Session Directory (SD)
+  security                IP security options
+  snat                    Stateful NAT events
+  socket                  Socket event
+  tcp                     TCP information
+  tempacl                 IP temporary ACL
+  trigger-authentication  Trigger authentication
+  udp                     UDP based transactions
+  urd                     URL RenDezvous (URD)
+  wccp                    WCCP information
+
+K:reload:interfaces:number$com.routersim.commands.ReloadCommand
+  LINE  Reason for reload
+  <cr>
+
+K:show:access-lists:number$com.routersim.commands.ShowAccessListCommand
+  |           Output modifiers
+  <cr>
+
+K:show:access-lists:number?
+<1-2699>  WORD
+
+K:show:access-lists:var$com.routersim.commands.ShowAccessListCommand
+  |           Output modifiers
+  <cr>
+
+K:show:access-lists:var?
+WORD
+
+K:show:cdp:entry
+  *     all CDP neighbor entries
+  WORD  Name of CDP neighbor entry
+
+
+K:show:cdp:interface$com.routersim.commands.ShowCdpInterfaceCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Serial        Serial
+  |             Output modifiers
+  <cr>
+
+K:show:cdp:neighbors$com.routersim.commands.ShowCdpCommand
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  CTunnel            CTunnel interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Lex                Lex interface
+  MFR                Multilink Frame Relay bundle interface
+  Multilink          Multilink-group interface
+  Serial             Serial
+  Tunnel             Tunnel interface
+  Vif                PGM Multicast Host interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  detail             Show detailed information
+  |                  Output modifiers
+  <cr>
+
+K:show:cdp:traffic$com.routersim.commands.ShowCdpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:controllers:fastethernet,show:controllers:fastethernet0/?
+  <0-1>  FastEthernet interface number
+ 
+K:show:controllers:fastethernet0?
+/
+
+K:show:controllers:fastethernet0/0?,show:controllers:fastethernet0/1?
+.  :  <0-1>
+
+K:show:controllers:fastethernet0/0$com.routersim.commands.ShowControllersCommand,show:controllers:fastethernet0/1$com.routersim.commands.ShowControllersCommand
+  <cr>
+
+K:show:controllers:serial0?
+/
+
+K:show:controllers:serial,show:controllers:serial0/?
+  <0-1>  Serial interface number
+
+K:show:controllers:serial0/0?,show:controllers:serial0/1?
+.  :  <0-1>
+
+K:show:controllers:serial0/0$com.routersim.commands.ShowControllersCommand,show:controllers:serial0/1$com.routersim.commands.ShowControllersCommand
+  <cr>
+
+K:show:frame-relay:lmi$com.routersim.commands.ShowFrameLmiCommand
+  interface
+  |  Output modifiers
+  <cr>
+
+K:show:frame-relay:map$com.routersim.commands.ShowFrameMapCommand
+  |  Output modifiers
+  <cr>
+
+K:show:frame-relay:pvc$com.routersim.commands.ShowFramePvcCommand
+  interface
+  <16-1022>  DLCI
+  |          Output modifiers
+  <cr>
+
+K:show:interfaces:fastethernet,show:interfaces:fastethernet0/?
+  <0-1>  FastEthernet interface number
+ 
+K:show:interfaces:fastethernet0?
+/
+
+K:show:interfaces:fastethernet0/0?,show:interfaces:fastethernet0/1?
+.  :  <0-1>
+
+K:show:interfaces:fastethernet0/0$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet0/1$com.routersim.commands.ShowInterfaceCommand
+  <cr>
+
+K:show:interfaces:loopback
+  <0-2147483647>  Loopback interface number
+
+K:show:interfaces:loopbacknumber$com.routersim.commands.ShowInterfaceCommand
+  <cr>
+
+K:show:interfaces:loopbacknumber?
+<0-2147483647>
+
+K:show:interfaces:serial0?
+/
+
+K:show:interfaces:serial,show:interfaces:serial:0/?,show:interfaces:serial0/?
+  <0-1>  Serial interface number
+
+K:show:interfaces:serial0/0?,show:interfaces:serial0/1?
+.  :  <0-1>
+
+K:show:interfaces:serial0/0$com.routersim.commands.ShowInterfaceCommand,show:interfaces:serial0/1$com.routersim.commands.ShowInterfaceCommand
+  <cr>
+
+K:show:ip:access-lists$com.routersim.commands.ShowIpAccessListCommand
+  <1-199>      Access list number
+  <1300-2699>  Access list number (expanded range)
+  WORD         Access list name
+  |            Output modifiers
+  <cr>
+
+K:show:ip:arp$com.routersim.commands.ShowArpCommand
+  Async                Async interface
+  BVI                  Bridge-Group Virtual Interface
+  CTunnel              CTunnel interface
+  Dialer               Dialer interface
+  FastEthernet         FastEthernet IEEE 802.3
+  H.H.H                48-bit hardware address of ARP entry
+  Hostname or A.B.C.D  IP address or hostname of ARP entry
+  Lex                  Lex interface
+  Loopback             Loopback interface
+  MFR                  Multilink Frame Relay bundle interface
+  Multilink            Multilink-group interface
+  Null                 Null interface
+  Serial               Serial
+  Tunnel               Tunnel interface
+  Vif                  PGM Multicast Host interface
+  Virtual-Template     Virtual Template interface
+  Virtual-TokenRing    Virtual TokenRing
+  |                    Output modifiers
+  <cr>
+
+K:show:ip:eigrp
+  interfaces  IP-EIGRP interfaces
+  neighbors   IP-EIGRP neighbors
+  topology    IP-EIGRP Topology Table
+  traffic     IP-EIGRP Traffic Statistics
+
+K:show:ip:interface$com.routersim.commands.ShowIpInterfaceCommand
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  CTunnel            CTunnel interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Lex                Lex interface
+  Loopback           Loopback interface
+  MFR                Multilink Frame Relay bundle interface
+  Multilink          Multilink-group interface
+  Null               Null interface
+  Serial             Serial
+  Tunnel             Tunnel interface
+  Vif                PGM Multicast Host interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  brief              Brief summary of IP status and configuration
+  |                  Output modifiers
+  <cr>
+
+K:show:ip:nat
+  statistics   Clear translation statistics
+  translation  Clear dynamic translation
+
+K:show:ip:ospf$com.routersim.commands.ShowIpOspfCommand
+  <1-4294967295>       Process ID number
+  border-routers       Border and Boundary Router Information
+  database             Database summary
+  flood-list           Link state flood list
+  interface            Interface information
+  mpls                 MPLS related information
+  neighbor             Neighbor list
+  request-list         Link state request list
+  retransmission-list  Link state retransmission list
+  sham-links           Sham link information
+  summary-address      Summary-address redistribution Information
+  virtual-links        Virtual link information
+  |                    Output modifiers
+  <cr>
+
+
+K:show:ip:protocols$com.routersim.commands.ShowIPProtocolsCommand
+  summary  Short form answer
+  vrf      Display protocols for a VPN Routing/Forwarding instance
+  |        Output modifiers
+  <cr>
+
+K:show:ip:route$com.routersim.commands.ShowIPRouteCommand
+  Hostname or A.B.C.D  Network to display information about or hostname
+  bgp                  Border Gateway Protocol (BGP)
+  connected            Connected
+  egp                  Exterior Gateway Protocol (EGP)
+  eigrp                Enhanced Interior Gateway Routing Protocol (EIGRP)
+  igrp                 Interior Gateway Routing Protocol (IGRP)
+  isis                 ISO IS-IS
+  list                 IP Access list
+  mobile               Mobile routes
+  odr                  On Demand stub Routes
+  ospf                 Open Shortest Path First (OSPF)
+  profile              IP routing table profile
+  rip                  Routing Information Protocol (RIP)
+  static               Static routes
+  summary              Summary of all routes
+  supernets-only       Show supernet entries only
+  traffic-engineering  Traffic engineered routes
+  |                    Output modifiers
+  <cr>
+
+K:terminal:history:size
+  <0-256>  Size of history buffer
+
+K:terminal:no:editing$com.routersim.commands.TerminalEditingCommand
+  <cr>
+K:terminal:no:monitor$com.routersim.commands.TerminalMonitorCommand
+  <cr>
+
+K:traceroute:ip:var$com.routersim.commands.TraceRouteCommand
+  <cr>
+K:traceroute:ip:var?
+WORD
+
+
+! 4th level
+K:clear:ip:nat:statistics$com.routersim.commands.ClearIpNatStatisticsCommand
+  <cr>
+
+K:clear:ip:nat:translations,clear:ip:nat:trans
+  *        Delete all dynamic translations
+  inside   Inside addresses (and ports)
+  outside  Outside addresses (and ports)
+  tcp      Transmission Control Protocol
+  udp      User Datagram Protocol
+K:clear:ip:nat:trans?
+translation
+
+K:clear:ip:route:*$com.routersim.commands.ClearIpRouteCommand
+  <cr>
+K:clear:ip:route:*?
+*
+
+K:clear:ip:route:ipa
+  A.B.C.D  Destination network mask
+  <cr>
+K:clear:ip:route:ipa?
+A.B.C.D
+
+K:debug:ip:igrp:events$com.routersim.commands.DebugIpIgrpEventsCommand
+  A.B.C.D  IP address of neighbor
+  <cr>
+K:debug:ip:igrp:transactions$com.routersim.commands.DebugIpIgrpTransactionsCommand,debug:ip:igrp:trans$com.routersim.commands.DebugIpIgrpTransactionsCommand
+  A.B.C.D  IP address of neighbor
+  <cr>
+K:debug:ip:igrp:trans?
+transactions
+
+K:debug:ip:ospf:adj$com.routersim.commands.DebugIpOspfEventsCommand
+  <cr>
+
+K:debug:ip:rip:database$com.routersim.commands.DebugIpRipDatabaseCommand
+  <cr>
+
+K:debug:ip:rip:events$com.routersim.commands.DebugIpRipEventsCommand
+  <cr>
+
+K:debug:ip:rip:trigger$com.routersim.commands.DebugIpRipTriggerCommand
+  <cr>
+
+K:no:debug:cdp:packets$com.routersim.commands.DebugCdpPacketsCommand,no:debug:cdp:packet$com.routersim.commands.DebugCdpPacketsCommand
+  <cr>
+K:no:debug:cdp:packet?
+packets
+
+K:no:debug:ip:igrp
+  events        IGRP protocol events
+  transactions  IGRP protocol transactions
+
+K:no:debug:ip:nat$com.routersim.commands.DebugIpNatCommand
+  <1-99>    Access list
+  detailed  NAT detailed events
+  <cr>
+
+K:no:debug:ip:packet$com.routersim.commands.DebugIpPacketCommand
+  <1-199>      Access list
+  <1300-2699>  Access list (expanded range)
+  detail       Print more debugging detail
+  <cr>
+
+K:no:debug:ip:ospf
+  adj             OSPF adjacency events
+  database-timer  OSPF database timer
+  events          OSPF events
+  flood           OSPF flooding
+  lsa-generation  OSPF lsa generation
+  packet          OSPF packets
+  retransmission  OSPF retransmission events
+  spf             OSPF spf
+  tree            OSPF database tree
+
+K:no:debug:ip:rip$com.routersim.commands.DebugIpRipCommand
+  database  RIP database events
+  events    RIP protocol events
+  trigger   RIP trigger extension
+  <cr>
+
+K:show:cdp:entry:*$com.routersim.commands.ShowCdpCommand
+  protocol  Protocol information
+  version   Version information
+  |         Output modifiers
+  <cr>
+
+K:show:cdp:entry:*?
+WORD
+
+K:show:cdp:neighbors:detail$com.routersim.commands.ShowCdpCommand
+  |  Output modifiers
+  <cr>
+
+K:show:controllers:fastethernet:0/?
+  <0-1>  FastEthernet interface number
+ 
+K:show:controllers:fastethernet:0?
+/
+
+K:show:controllers:fastethernet:0/0?,show:controllers:fastethernet:0/1?
+.  :  <0-1>
+
+K:show:controllers:fastethernet:0/0$com.routersim.commands.ShowControllersCommand,show:controllers:fastethernet:0/1$com.routersim.commands.ShowControllersCommand
+  <cr>
+
+K:show:controllers:serial:0?
+/
+
+K:show:controllers:serial:0/?
+  <0-1>  Serial interface number
+
+K:show:controllers:serial:0/0?,show:controllers:serial:0/1?
+.  :  <0-1>
+
+K:show:controllers:serial:0/0$com.routersim.commands.ShowControllersCommand,show:controllers:serial:0/1$com.routersim.commands.ShowControllersCommand
+  <cr>
+
+K:show:interfaces:fastethernet:0/?
+  <0-1>  FastEthernet interface number
+ 
+K:show:interfaces:fastethernet:0?
+/
+
+K:show:interfaces:fastethernet:0/0?,show:interfaces:fastethernet:0/1?
+.  :  <0-1>
+
+K:show:interfaces:fastethernet:0/0$com.routersim.commands.ShowInterfaceCommand,show:interfaces:fastethernet:0/1$com.routersim.commands.ShowInterfaceCommand
+  <cr>
+
+K:show:interfaces:loopback:number$com.routersim.commands.ShowInterfaceCommand
+  <cr>
+K:show:interfaces:loopback:number?
+<0-2147483647>
+K:show:interfaces:loopback:0$com.routersim.commands.ShowInterfaceCommand
+  <cr>
+K:show:interfaces:loopback:0?
+<0-2147483647>
+
+K:show:interfaces:serial:0?
+/
+
+K:show:interfaces:serial:0/?
+  <0-1>  Serial interface number
+
+K:show:interfaces:serial:0/0?,show:interfaces:serial:0/1?
+.  :  <0-1>
+
+K:show:interfaces:serial:0/0$com.routersim.commands.ShowInterfaceCommand,show:interfaces:serial:0/1$com.routersim.commands.ShowInterfaceCommand
+  <cr>
+
+K:show:ip:eigrp:neighbors$com.routersim.commands.ShowIpEigrpNeighborsCommand
+  <1-65535>          AS Number
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  CTunnel            CTunnel interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Lex                Lex interface
+  Loopback           Loopback interface
+  MFR                Multilink Frame Relay bundle interface
+  Multilink          Multilink-group interface
+  Null               Null interface
+  Serial             Serial
+  Tunnel             Tunnel interface
+  Vif                PGM Multicast Host interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  detail             Show detailed peer information
+  static             Show static peer information
+  |                  Output modifiers
+  <cr>
+
+K:show:ip:eigrp:topology$com.routersim.commands.ShowIpEigrpTopologyCommand
+  <1-65535>        AS Number
+  A.B.C.D          IP prefix <network>/<length>, e.g., 192.168.0.0/16
+  A.B.C.D          Network to display information about
+  active           Show only active entries
+  all-links        Show all links in topology table
+  detail-links     Show all links in topology table
+  pending          Show only entries pending transmission
+  summary          Show a summary of the topology table
+  zero-successors  Show only zero successor entries
+  |                Output modifiers
+  <cr>
+
+K:show:ip:interface:brief$com.routersim.commands.ShowIpInterfaceBriefCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Loopback      Loopback interface
+  Null          Null interface
+  Serial        Serial
+  |             Output modifiers
+  <cr>
+
+K:show:ip:nat:statistics$com.routersim.commands.ShowIpNatStatisticsCommand
+  <cr>
+
+K:show:ip:nat:translations$com.routersim.commands.ShowIpNatTranslationsCommand,show:ip:nat:trans$com.routersim.commands.ShowIpNatTranslationsCommand
+  <cr>
+K:show:ip:nat:trans?
+translations
+
+K:show:ip:ospf:database$com.routersim.commands.ShowIpOspfDatabaseCommand
+  adv-router        Advertising Router link states
+  asbr-summary      ASBR summary link states
+  database-summary  Summary of database
+  external          External link states
+  network           Network link states
+  nssa-external     NSSA External link states
+  opaque-area       Opaque Area link states
+  opaque-as         Opaque AS link states
+  opaque-link       Opaque Link-Local link states
+  router            Router link states
+  self-originate    Self-originated link states
+  summary           Network summary link states
+  |                 Output modifiers
+  <cr>
+
+K:show:ip:ospf:database?
+database
+
+K:show:ip:ospf:interface$com.routersim.commands.ShowIpOspfInterfaceCommand
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  CTunnel            CTunnel interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Lex                Lex interface
+  Loopback           Loopback interface
+  MFR                Multilink Frame Relay bundle interface
+  Multilink          Multilink-group interface
+  Null               Null interface
+  Serial             Serial
+  Tunnel             Tunnel interface
+  Vif                PGM Multicast Host interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  |                  Output modifiers
+  <cr>
+
+K:show:ip:ospf:interface?
+interface
+
+K:show:ip:ospf:neighbor$com.routersim.commands.ShowIpOspfNeighborCommand
+  Async                Async interface
+  BVI                  Bridge-Group Virtual Interface
+  CTunnel              CTunnel interface
+  Dialer               Dialer interface
+  FastEthernet         FastEthernet IEEE 802.3
+  Hostname or A.B.C.D  Neighbor ID
+  Lex                  Lex interface
+  Loopback             Loopback interface
+  MFR                  Multilink Frame Relay bundle interface
+  Multilink            Multilink-group interface
+  Null                 Null interface
+  Serial               Serial
+  Tunnel               Tunnel interface
+  Vif                  PGM Multicast Host interface
+  Virtual-Template     Virtual Template interface
+  Virtual-TokenRing    Virtual TokenRing
+  detail               detail of all neighbors
+  |                    Output modifiers
+  <cr>
+
+K:show:ip:ospf:neighbor?
+neighbor
+
+
+K:show:ip:ospf:number$com.routersim.commands.ShowIpOspfCommand
+  <0-4294967295>       OSPF area ID as a decimal number
+  A.B.C.D              OSPF area ID in IP address format
+  border-routers       Border and Boundary Router Information
+  database             Database summary
+  flood-list           Link state flood list
+  interface            Interface information
+  mpls                 MPLS related information
+  neighbor             Neighbor list
+  request-list         Link state request list
+  retransmission-list  Link state retransmission list
+  sham-links           Sham link information
+  summary-address      Summary-address redistribution Information
+  virtual-links        Virtual link information
+  |                    Output modifiers
+  <cr>
+
+K:show:ip:ospf:number?
+<1-4294967295>
+
+K:show:ip:rip:database$com.routersim.commands.ShowIpRipDatabaseCommand
+  A.B.C.D  Network to display information about
+  |        Output modifiers
+  <cr>
+
+K:show:ip:route:igrp$com.routersim.commands.ShowIPRouteCommand
+  <1-65535>  Autonomous system number
+  |          Output modifiers
+  <cr>
+K:show:ip:route:igrp?
+igrp
+
+K:show:ip:route:rip$com.routersim.commands.ShowIPRouteCommand
+  |  Output modifiers
+  <cr>
+K:show:ip:route:rip?
+rip
+
+K:show:ip:route:var$com.routersim.commands.ShowIPRouteCommand
+  A.B.C.D          Network mask
+  longer-prefixes  Show route matching the specified Network/Mask pair only
+  |                Output modifiers
+  <cr>
+
+K:show:ip:route:var?$com.routersim.commands.ShowIPRouteCommand
+Hostname or A.B.C.D  
+
+K:terminal:history:size:number$com.routersim.commands.TerminalHistorySizeCommand
+  <cr>
+
+K:terminal:history:size:number?
+<0-256>
+
+!5th level
+K:clear:ip:nat:translations:*$com.routersim.commands.ClearIpNatTranslationsCommand,clear:ip:nat:trans:*$com.routersim.commands.ClearIpNatTranslationsCommand
+  <cr>
+
+K:clear:ip:nat:translations:*?,clear:ip:nat:trans:*?
+*
+
+K:clear:ip:route:ipa:ipa$com.routersim.commands.ClearIpRouteCommand
+  <cr>
+K:clear:ip:route:ipa:ipa?
+A.B.C.D
+
+K:no:debug:ip:igrp:events$com.routersim.commands.DebugIpIgrpEventsCommand
+  A.B.C.D  IP address of neighbor
+  <cr>
+K:no:debug:ip:igrp:transactions$com.routersim.commands.DebugIpIgrpTransactionsCommand
+  A.B.C.D  IP address of neighbor
+  <cr>
+
+K:no:debug:ip:ospf:adj$com.routersim.commands.DebugIpOspfEventsCommand
+  <cr>
+
+K:no:debug:ip:rip:database$com.routersim.commands.DebugIpRipDatabaseCommand
+  <cr>
+
+K:no:debug:ip:rip:events$com.routersim.commands.DebugIpRipEventsCommand
+  <cr>
+
+K:no:debug:ip:rip:trigger$com.routersim.commands.DebugIpRipTriggerCommand
+  <cr>
+
+K:show:cdp:entry:*:protocol$com.routersim.commands.ShowCdpCommand
+  |         Output modifiers
+  <cr>
+
+K:show:ip:ospf:interface:fastethernet,show:ip:ospf:interface:fastethernet0/?
+  <0-1>  FastEthernet interface number
+ 
+K:show:ip:ospf:interface:fastethernet0?
+/
+
+K:show:ip:ospf:interface:fastethernet0/0?,show:ip:ospf:interface:fastethernet0/1?
+.  :  <0-1>
+
+K:show:ip:ospf:interface:fastethernet0/0$com.routersim.commands.ShowIpOspfInterfaceCommand,show:ip:ospf:interface:fastethernet0/1$com.routersim.commands.ShowIpOspfInterfaceCommand
+  <cr>
+
+! 6th level
+K:clock:set:time:day:month:year$com.routersim.commands.ClockSetCommand
+  <cr>
+
+!multiple maps
+
+
+!special maps
+K:clock:set:time?
+hh:mm:ss
+
+K:clock:set:time,clock:s:time,clock:se:time
+  <1-31>  Day of the month
+  MONTH   Month of the year
+
+
+K:clock:set:time:day?,clock:se:time:day?,clock:s:time:day?
+<1-31>
+
+K:clock:set:time:day,clock:se:time:day,clock:s:time:day
+  MONTH   Month of the year
+
+  
+K:clock:set:time:day:month,clock:se:time:day:month,clock:s:time:day:month
+  <1993-2035>  Year
+    
+K:clock:set:time:day:month:year?,clock:se:time:day:month:year?,clock:s:time:day:month:year?
+<1993-2035>
+
+K:clock:set:time:day:month:year$com.routersim.commands.ClockSetCommand
+  <cr>
+K:clock:se:time:day:month:year$com.routersim.commands.ClockSetCommand
+  <cr>
+K:clock:s:time:day:month:year$com.routersim.commands.ClockSetCommand
+  <cr>
+
+K:ping:variable$com.routersim.commands.PingCommand
+  <cr>
+K:ping:variable?
+WORD
+
+K:ping:variable$com.routersim.commands.PingCommand
+  <cr>
+
+K:show:ip:ospf:interface:fastethernet:0/?
+  <0-1>  FastEthernet interface number
+ 
+K:show:ip:ospf:interface:fastethernet:0?
+/
+
+K:show:ip:ospf:interface:fastethernet:0/0?,show:ip:ospf:interface:fastethernet:0/1?
+.  :  <0-1>
+
+K:show:ip:ospf:interface:fastethernet:0/0$com.routersim.commands.ShowIpOspfInterfaceCommand,show:ip:ospf:interface:fastethernet:0/1$com.routersim.commands.ShowIpOspfInterfaceCommand
+  <cr>
+
+!END of the file
+EOF
+
+
+
+

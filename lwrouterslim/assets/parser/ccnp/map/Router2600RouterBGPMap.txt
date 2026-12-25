@@ -1,0 +1,327 @@
+!1st level
+K:?
+Router configuration commands:
+  address-family       Enter Address Family command mode
+  aggregate-address    Configure BGP aggregate entries
+  auto-summary         Enable automatic network number summarization
+  bgp                  BGP specific commands
+  default              Set a command to its defaults
+  default-information  Control distribution of default information
+  default-metric       Set metric of redistributed routes
+  distance             Define an administrative distance
+  distribute-list      Filter networks in routing updates
+  exit                 Exit from routing protocol configuration mode
+  help                 Description of the interactive help system
+  maximum-paths        Forward packets over multiple paths
+  neighbor             Specify a neighbor router
+  network              Specify a network to announce via BGP
+  no                   Negate a command or set its defaults
+  redistribute         Redistribute information from another routing protocol
+  synchronization      Perform IGP synchronization
+  table-map            Map external entry attributes into routing table
+  timers               Adjust routing timers
+
+K:aggregate-address
+  A.B.C.D  Aggregate address
+
+K:auto-summary$com.routersim.commands.AutoSummaryCommand
+  <cr>
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:n?
+neighbor  network  no
+
+K:ne?
+neighbor  network
+
+K:neighbor
+  A.B.C.D  Neighbor address
+  WORD     Neighbor tag
+
+K:network
+  A.B.C.D  Network number 
+
+K:no
+  address-family       Enter Address Family command mode
+  aggregate-address    Configure BGP aggregate entries
+  auto-summary         Enable automatic network number summarization
+  bgp                  BGP specific commands
+  default-information  Control distribution of default information
+  default-metric       Set metric of redistributed routes
+  distance             Define an administrative distance
+  distribute-list      Filter networks in routing updates
+  maximum-paths        Forward packets over multiple paths
+  neighbor             Specify a neighbor router
+  network              Specify a network to announce via BGP
+  redistribute         Redistribute information from another routing protocol
+  synchronization      Perform IGP synchronization
+  table-map            Map external entry attributes into routing table
+  timers               Adjust routing timers
+
+K:synchronization$com.routersim.commands.SynchronizationCommand
+  <cr>
+
+!2nd level
+K:aggregate-address:ipa
+  A.B.C.D  Aggregate mask
+K:aggregate-address:ipa?
+A.B.C.D
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:neighbor:ipa
+  activate                 Enable the Address Family for this Neighbor
+  advertise-map            specify route-map for conditional advertisement
+  advertisement-interval   Minimum interval between sending BGP routing updates
+  allowas-in               Accept as-path with my AS present in it
+  capability               Advertise capability to the peer
+  default-originate        Originate default route to this neighbor
+  description              Neighbor specific description
+  disable-connected-check  One-hop away EBGP peer using loopback address
+  distribute-list          Filter updates to/from this neighbor
+  dmzlink-bw               Propagate the DMZ link bandwidth
+  ebgp-multihop            Allow EBGP neighbors not on directly connected
+                           networks
+  filter-list              Establish BGP filters
+  local-as                 Specify a local-as number
+  maximum-prefix           Maximum number of prefix accept from this peer
+  next-hop-self            Disable the next hop calculation for this neighbor
+  next-hop-unchanged       Propagate the iBGP paths's next hop unchanged for
+                           this neighbor
+  password                 Set a password
+  peer-group               Member of the peer-group
+  prefix-list              Filter updates to/from this neighbor
+  remote-as                Specify a BGP neighbor
+  remove-private-AS        Remove private AS number from outbound updates
+  route-map                Apply route map to neighbor
+  route-reflector-client   Configure a neighbor as Route Reflector client
+  send-community           Send Community attribute to this neighbor
+  send-label               Send NLRI + MPLS Label to this peer
+  shutdown                 Administratively shut down this neighbor
+  soft-reconfiguration     Per neighbor soft reconfiguration
+  timers                   BGP per neighbor timers
+  translate-update         Translate Update to MBGP format
+  unsuppress-map           Route-map to selectively unsuppress suppressed
+                           routes
+  update-source            Source of routing updates
+  version                  Set the BGP version to match a neighbor
+  weight                   Set default weight for routes from this neighbor
+
+K:neighbor:ipa?
+A.B.C.D  WORD
+
+K:network:ipa
+  backdoor   Specify a BGP backdoor route
+  mask       Network mask
+  route-map  Route-map to modify the attributes
+  <cr>
+
+K:network:ipa?
+A.B.C.D
+
+K:no:aggregate-address
+  A.B.C.D  Aggregate address
+
+K:no:auto-summary$com.routersim.commands.AutoSummaryCommand
+  <cr>
+
+K:no:neighbor
+  A.B.C.D  Neighbor address
+  WORD     Neighbor tag
+
+
+K:no:network
+  A.B.C.D  Network number
+
+K:no:synchronization$com.routersim.commands.SynchronizationCommand
+  <cr>
+
+K:router:isis$com.routersim.commands.RouterCommand
+K:router:rip$com.routersim.commands.RouterCommand
+
+
+!3rd level
+K:aggregate-address:ipa:ipa$com.routersim.commands.AggregateAddressCommand
+  advertise-map  Set condition to advertise attribute
+  as-set         Generate AS set path information
+  attribute-map  Set attributes of aggregate
+  route-map      Set parameters of aggregate
+  summary-only   Filter more specific routes from updates
+  suppress-map   Conditionally filter more specific routes from updates
+  <cr>
+K:aggregate-address:ipa:ipa?
+A.B.C.D
+
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:line:aux:0$com.routersim.commands.LineCommand
+K:line:console:0$com.routersim.commands.LineCommand
+
+K:neighbor:ipa:remote-as
+  <1-65535>  AS of remote neighbor
+
+K:neighbor:ipa:remote-as?
+remote-as
+
+K:network:ipa:mask
+  A.B.C.D  Network mask
+
+K:network:ipa:mask?
+mask
+
+K:no:aggregate-address:ipa
+  A.B.C.D  Aggregate mask
+K:no:aggregate-address:ipa?
+A.B.C.D
+
+K:no:neighbor:ipa
+  activate                 Enable the Address Family for this Neighbor
+  advertise-map            specify route-map for conditional advertisement
+  advertisement-interval   Minimum interval between sending BGP routing updates
+  allowas-in               Accept as-path with my AS present in it
+  capability               Advertise capability to the peer
+  default-originate        Originate default route to this neighbor
+  description              Neighbor specific description
+  disable-connected-check  One-hop away EBGP peer using loopback address
+  distribute-list          Filter updates to/from this neighbor
+  dmzlink-bw               Propagate the DMZ link bandwidth
+  ebgp-multihop            Allow EBGP neighbors not on directly connected
+                           networks
+  filter-list              Establish BGP filters
+  local-as                 Specify a local-as number
+  maximum-prefix           Maximum number of prefix accept from this peer
+  next-hop-self            Disable the next hop calculation for this neighbor
+  next-hop-unchanged       Propagate the iBGP paths's next hop unchanged for
+                           this neighbor
+  password                 Set a password
+  peer-group               Member of the peer-group
+  prefix-list              Filter updates to/from this neighbor
+  remote-as                Specify a BGP neighbor
+  remove-private-AS        Remove private AS number from outbound updates
+  route-map                Apply route map to neighbor
+  route-reflector-client   Configure a neighbor as Route Reflector client
+  send-community           Send Community attribute to this neighbor
+  send-label               Send NLRI + MPLS Label to this peer
+  shutdown                 Administratively shut down this neighbor
+  soft-reconfiguration     Per neighbor soft reconfiguration
+  timers                   BGP per neighbor timers
+  translate-update         Translate Update to MBGP format
+  unsuppress-map           Route-map to selectively unsuppress suppressed
+                           routes
+  update-source            Source of routing updates
+  version                  Set the BGP version to match a neighbor
+  weight                   Set default weight for routes from this neighbor
+
+K:no:neighbor:ipa?
+A.B.C.D  WORD
+
+K:no:network:ipa
+  backdoor   Specify a BGP backdoor route
+  mask       Network mask
+  route-map  Route-map to modify the attributes
+  <cr>
+
+K:no:network:ipa?
+A.B.C.D
+
+K:no:router:rip$com.routersim.commands.RouterCommand
+  <cr>
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+K:router:bgp:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:ip:dhcp:pool:variable$com.routersim.commands.IpDhcpPoolCommand
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+K:neighbor:ipa:remote-as:number$com.routersim.commands.NeighborCommand
+  <cr>
+
+K:neighbor:ipa:remote-as:number?
+<1-65535>
+
+K:network:ipa:mask:ipa$com.routersim.commands.NetworkCommand
+  backdoor   Specify a BGP backdoor route
+  route-map  Route-map to modify the attributes
+  <cr>
+
+K:network:ipa:mask:ipa?
+A.B.C.D
+
+K:no:aggregate-address:ipa:ipa$com.routersim.commands.AggregateAddressCommand
+  advertise-map  Set condition to advertise attribute
+  as-set         Generate AS set path information
+  attribute-map  Set attributes of aggregate
+  route-map      Set parameters of aggregate
+  summary-only   Filter more specific routes from updates
+  suppress-map   Conditionally filter more specific routes from updates
+  <cr>
+K:no:aggregate-address:ipa:ipa?
+A.B.C.D
+
+K:no:neighbor:ipa:remote-as
+  <1-65535>  AS of remote neighbor
+
+K:no:neighbor:ipa:remote-as?
+remote-as
+
+K:no:network:ipa:mask
+  A.B.C.D  Network mask
+
+K:no:network:ipa:mask?
+mask
+
+!5th level
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:no:neighbor:ipa:remote-as:number$com.routersim.commands.NeighborCommand
+  <cr>
+
+K:no:neighbor:ipa:remote-as:number?
+<1-65535>
+
+K:no:network:ipa:mask:ipa$com.routersim.commands.NetworkCommand
+  backdoor   Specify a BGP backdoor route
+  route-map  Route-map to modify the attributes
+  <cr>
+
+K:no:network:ipa:mask:ipa?
+A.B.C.D
+
+
+!END of the file
+EOF
+

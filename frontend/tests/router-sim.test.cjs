@@ -140,3 +140,59 @@ checkNativeFixture(require('./fixtures/router-sim-native-lab2.json'),'week34-two
  assert(runHostCommand(topology,'pc1','exit').close);
  console.log('Host commands match native Windows 2000 console captures, including unsupported ipconfig, ping, tracert and default telnet.');
 }
+
+// New native CCNA commands: static routing, default route, RIP v2, show controllers, traceroute, erase/reload, switch VLAN CLI.
+{
+ const {runSwitchCommand}=require(root+'/src/features/network-lab/switchCommands.ts');
+ const topology=buildTeacherExample('week34-two-router-guide');
+ // Disable RIP on both routers so ping MUST fail until static routes are added.
+ for(const r of topology.devices.filter(d=>d.kind==='router')) r.ripNetworks=[];
+ assert(!simulatePing(topology,'pc1','192.168.1.150').ok,'ping should fail without RIP or static routes');
+
+ const apply=(devId,state,input)=>{
+  const res=runRouterCommand(topology,devId,state,input);assert(res,`${devId}: ${input}`);
+  topology.devices[topology.devices.findIndex(d=>d.id===devId)]=res.device;
+  return res;
+ };
+ let s1={mode:'config',port:'F0/0'};
+ s1=apply('r1',s1,'ip route 192.168.1.128 255.255.255.192 192.168.1.66').state;
+ let s2={mode:'config',port:'F0/0'};
+ s2=apply('r2',s2,'ip route 0.0.0.0 0.0.0.0 192.168.1.65').state;
+ assert(simulatePing(topology,'pc1','192.168.1.150').ok,'ping must succeed via static route + default route');
+ const r1Routes=routerRouteTable(topology,'r1');
+ assert(r1Routes.some(l=>l.startsWith('S     192.168.1.128 [1/0] via 192.168.1.66')));
+ const r2Routes=routerRouteTable(topology,'r2');
+ assert(r2Routes.some(l=>l.includes('Gateway of last resort is 192.168.1.65')));
+ assert(r2Routes.some(l=>l.startsWith('S*    0.0.0.0/0 [1/0] via 192.168.1.65')));
+
+ // show controllers serial 0/0 (DCE with clock) & traceroute on router
+ const ctrl=apply('r1',{mode:'privileged',port:'F0/0'},'sh cont s0/0');
+ assert(ctrl.output.some(l=>l.includes('DCE V.35, clock rate 64000')));
+ const tr=apply('r1',{mode:'privileged',port:'F0/0'},'traceroute 192.168.1.150');
+ assert(tr.output.some(l=>l.includes('192.168.1.66')) && tr.output.some(l=>l.includes('192.168.1.150')));
+
+ // RIP v2 + no auto-summary + enable secret + banner motd
+ apply('r1',{mode:'config',port:'F0/0'},'enable secret cisco123');
+ apply('r1',{mode:'config',port:'F0/0'},'banner motd #Authorized Only#');
+ let ripState=apply('r1',{mode:'config',port:'F0/0'},'router rip').state;
+ ripState=apply('r1',ripState,'version 2').state;
+ ripState=apply('r1',ripState,'network 192.168.1.0').state;
+ ripState=apply('r1',ripState,'no auto-summary').state;
+ const runCfg=apply('r1',{mode:'privileged',port:'F0/0'},'sh run').output;
+ assert(runCfg.includes(' version 2') && runCfg.includes(' no auto-summary') && runCfg.some(l=>l.startsWith('ip route 192.168.1.128')) && runCfg.some(l=>l.includes('Authorized Only')));
+
+ // Switch CLI (Fa0/1, VLAN, SVI, default-gateway)
+ const swTopo=buildTeacherExample('week1-switch');
+ const swId=swTopo.devices.find(d=>d.kind==='switch').id;
+ const occ=new Set(swTopo.cables.flatMap(c=>[`${c.a.deviceId}:${c.a.port}`,`${c.b.deviceId}:${c.b.port}`]));
+ let swState={mode:'config',port:'P1'};
+ const runSw=(cmd)=>{const r=runSwitchCommand(swTopo,swId,swState,cmd,occ);swTopo.devices[swTopo.devices.findIndex(d=>d.id===swId)]=r.device;swState=r.state;return r;};
+ runSw('vlan 10');runSw('name SALES');runSw('exit');
+ runSw('int fa0/1');runSw('switchport access vlan 10');runSw('exit');
+ runSw('int vlan 1');runSw('ip address 192.168.1.254 255.255.255.0');runSw('no shut');runSw('exit');
+ runSw('ip default-gateway 192.168.1.1');runSw('end');
+ const vlanOut=runSw('show vlan brief').output;
+ assert(vlanOut.some(l=>l.includes('10') && l.includes('SALES') && l.includes('Fa0/1')));
+ assert(runSw('show version').output.some(l=>l.includes('2950')));
+ console.log('Static routing, default route, RIP v2, show controllers, traceroute and Switch VLAN CLI passed.');
+}

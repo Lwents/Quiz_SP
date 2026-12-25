@@ -12,4 +12,4 @@ export async function loadCourses(): Promise<{ subjects: Subject[]; courses: Cou
   return { subjects, courses: courses.filter((course) => course !== null) };
 }
 
-export const coursesRequest = tabRequest(loadCourses);
+export const coursesRequest = tabRequest(loadCourses, 'courses');

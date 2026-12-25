@@ -1,0 +1,13 @@
+!1st level
+
+K:exit$com.routersim.commands.ExitCommand
+K:ping$com.routersim.commands.PingCommand
+K:ping:variable$com.routersim.commands.PingCommand
+K:telnet$com.routersim.commands.TelnetCommand
+K:telnet:variable$com.routersim.commands.TelnetCommand
+K:tracert$com.routersim.commands.TraceRouteCommand
+K:tracert:variable$com.routersim.commands.TraceRouteCommand
+
+!END of the file
+EOF
+

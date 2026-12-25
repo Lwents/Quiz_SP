@@ -1,8 +1,9 @@
 import { ResultHero } from '../components/ResultHero';
 import { fetchPinnedIds, setPin } from '../../pins/api';
+import { invalidateWrongQuestionsCache } from '../wrongQuestionsClient';
 import { toast } from '../../../shared/stores/toastStore';
 import { useIssueReportStore } from '../../../shared/stores/issueReportStore';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useDeferredValue, startTransition } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
 import { MathText } from '../../../shared/components/MathText';
@@ -10,6 +11,7 @@ import { apiClient } from '../../../shared/api/client';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { AttemptResult } from '../../../shared/types';
 import { QuestionContent } from '../../../shared/components/QuestionContent';
+import { whenPageTransitionIdle } from '../../../shared/motion/pageMotion';
 import {
   CheckCircle2,
   XCircle,
@@ -214,22 +216,57 @@ const AnswerReviewSummary: React.FC<AnswerReviewSummaryProps> = React.memo(({ re
   );
 });
 
+const INITIAL_REVIEW_BATCH = 8;
+const REVIEW_BATCH_STEP = 16;
+
+const hasAnswerValue = (answer: unknown): boolean => {
+  if (answer === null || answer === undefined) return false;
+  if (typeof answer === 'string') return answer.trim().length > 0;
+  if (Array.isArray(answer)) return answer.some(hasAnswerValue);
+  if (typeof answer === 'object') return Object.values(answer).some(hasAnswerValue);
+  return true;
+};
+
 export const ResultPage: React.FC = () => {
   const { attemptId } = useParams<{ attemptId: string }>();
   const navigate = useNavigate();
-  const origin = useLocation().state?.returnTo;
+  const location = useLocation();
+  const navState = location.state as {
+    returnTo?: string;
+    preloadedResult?: AttemptResult;
+    preloadedPinned?: Record<string, boolean>;
+  } | null;
+  const origin = navState?.returnTo;
+  const userId = useAuthStore((state) => state.user?.id);
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
+  const reportedQuestionId = useMemo(
+    () => new URLSearchParams(location.search).get('question'),
+    [location.search],
+  );
   const [backPath, backLabel] = origin === '/dashboard' ? ['/dashboard', 'Lịch sử làm bài']
     : origin === '/profile?tab=stats' ? ['/profile?tab=stats', 'Tiến độ của tôi']
+    : typeof origin === 'string' && origin.startsWith('/practice?subject=') ? [origin, 'Danh sách bài tập']
+    : isAdmin ? ['/admin/analytics?tab=issues', 'Quay lại Báo lỗi người dùng']
     : ['/practice', 'Danh sách bài tập'];
-  const userId = useAuthStore((state) => state.user?.id);
-  const [result, setResult] = useState<AttemptResult | null>(null);
-  const [loading, setLoading] = useState(true);
+  const initialResult: AttemptResult | null =
+    navState && navState.preloadedResult?.id === attemptId ? (navState.preloadedResult ?? null) : null;
+  const [result, setResult] = useState<AttemptResult | null>(initialResult);
+  const [loading, setLoading] = useState(!initialResult);
   const [filterMode, setFilterMode] = useState<'all' | 'wrong' | 'answered-wrong' | 'correct' | 'pinned'>('all');
-  const [pinned, setPinned] = useState<Record<string, boolean>>({});
+  const deferredFilterMode = useDeferredValue(filterMode);
+  const [pinned, setPinned] = useState<Record<string, boolean>>(() =>
+    navState && navState.preloadedResult?.id === attemptId && navState.preloadedPinned ? navState.preloadedPinned : {},
+  );
+  const [visibleCount, setVisibleCount] = useState(INITIAL_REVIEW_BATCH);
 
   useEffect(() => {
     if (!userId || !attemptId) return;
+    if (result?.id === attemptId) {
+      setLoading(false);
+      return;
+    }
     let active = true;
+    setLoading(true);
     apiClient.get<AttemptResult>(`/attempts/${attemptId}/result`).then(({ data }) => {
       if (active) setResult(data);
     }).catch((err) => {
@@ -238,20 +275,24 @@ export const ResultPage: React.FC = () => {
       navigate(backPath, { replace: true });
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [attemptId, userId, navigate, backPath]);
+  }, [attemptId, userId, navigate, backPath, result?.id]);
 
   useEffect(() => {
-    if (attemptId) fetchPinnedIds(attemptId).then(setPinned).catch(() => {});
-  }, [attemptId]);
+    if (!attemptId) return;
+    if (navState?.preloadedResult?.id === attemptId && navState.preloadedPinned) return;
+    fetchPinnedIds(attemptId).then(setPinned).catch(() => {});
+  }, [attemptId, navState?.preloadedResult?.id, navState?.preloadedPinned]);
 
   const togglePin = (questionId: string) => {
     if (!result || !attemptId) return;
     const next = !pinned[questionId];
     setPinned((prev) => ({ ...prev, [questionId]: next }));
-    setPin(attemptId, questionId, next).catch(() => {
-      setPinned((prev) => ({ ...prev, [questionId]: !next }));
-      toast.error('Chưa lưu được ghim, thử lại nhé.');
-    });
+    setPin(attemptId, questionId, next)
+      .then(() => invalidateWrongQuestionsCache())
+      .catch(() => {
+        setPinned((prev) => ({ ...prev, [questionId]: !next }));
+        toast.error('Chưa lưu được ghim, thử lại nhé.');
+      });
   };
 
   const reviews = useMemo(() => result?.questions_review || [], [result?.questions_review]);
@@ -260,6 +301,61 @@ export const ResultPage: React.FC = () => {
     reviews.forEach((item, index) => map.set(item.question.id, index + 1));
     return map;
   }, [reviews]);
+
+  const answeredWrong = useMemo(
+    () => reviews.filter((item) => (item.is_correct === 'false' || item.is_correct === 'partial') && hasAnswerValue(item.user_answer)),
+    [reviews],
+  );
+  const answeredWrongIds = useMemo(() => new Set(answeredWrong.map((item) => item.question.id)), [answeredWrong]);
+  const pinnedCount = useMemo(() => reviews.filter((item) => pinned[item.question.id]).length, [reviews, pinned]);
+
+  const filteredReviews = useMemo(() => reviews.filter((item) => {
+    if (deferredFilterMode === 'pinned') return Boolean(pinned[item.question.id]);
+    if (deferredFilterMode === 'answered-wrong') return answeredWrongIds.has(item.question.id);
+    if (deferredFilterMode === 'correct') return item.is_correct === 'true';
+    if (deferredFilterMode === 'wrong') return item.is_correct !== 'true';
+    return true;
+  }), [reviews, deferredFilterMode, pinned, answeredWrongIds]);
+
+  // Render the first batch immediately for an instant ViewTransition frame, then stream the rest after transition settles.
+  useEffect(() => {
+    const total = filteredReviews.length;
+    const reportedIdx = reportedQuestionId
+      ? filteredReviews.findIndex((item) => item.question.id === reportedQuestionId)
+      : -1;
+    const initialCount = reportedIdx >= 0 ? Math.max(INITIAL_REVIEW_BATCH, reportedIdx + 2) : INITIAL_REVIEW_BATCH;
+    if (total <= initialCount) {
+      setVisibleCount(total);
+      return;
+    }
+    setVisibleCount(initialCount);
+    let cancelled = false;
+    let rafId = 0;
+    const step = () => {
+      if (cancelled) return;
+      startTransition(() => {
+        setVisibleCount((prev) => {
+          const next = Math.min(total, prev + REVIEW_BATCH_STEP);
+          if (next < total) rafId = window.requestAnimationFrame(step);
+          return next;
+        });
+      });
+    };
+    const cancelIdle = whenPageTransitionIdle(() => {
+      if (!cancelled) rafId = window.requestAnimationFrame(step);
+    }, 80);
+    return () => {
+      cancelled = true;
+      cancelIdle();
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [filteredReviews, reportedQuestionId]);
+
+  useEffect(() => {
+    if (!reportedQuestionId || loading || !result) return;
+    const el = document.getElementById(`review-q-${reportedQuestionId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [reportedQuestionId, loading, result, visibleCount]);
 
   if (loading || !result) {
     return (
@@ -272,23 +368,7 @@ export const ResultPage: React.FC = () => {
     );
   }
 
-  const hasAnswer = (answer: unknown): boolean => {
-    if (answer === null || answer === undefined) return false;
-    if (typeof answer === 'string') return answer.trim().length > 0;
-    if (Array.isArray(answer)) return answer.some(hasAnswer);
-    if (typeof answer === 'object') return Object.values(answer).some(hasAnswer);
-    return true;
-  };
-  const answeredWrong = reviews.filter((item) =>
-    (item.is_correct === 'false' || item.is_correct === 'partial') && hasAnswer(item.user_answer));
-  const answeredWrongIds = new Set(answeredWrong.map((item) => item.question.id));
-  const filteredReviews = reviews.filter((item) => {
-    if (filterMode === 'pinned') return Boolean(pinned[item.question.id]);
-    if (filterMode === 'answered-wrong') return answeredWrongIds.has(item.question.id);
-    if (filterMode === 'correct') return item.is_correct === 'true';
-    if (filterMode === 'wrong') return item.is_correct !== 'true';
-    return true;
-  });
+  const visibleReviews = filteredReviews.slice(0, visibleCount);
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10">
@@ -353,7 +433,7 @@ export const ResultPage: React.FC = () => {
                 aria-pressed={filterMode === 'pinned'}
                 className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg transition cursor-pointer ${filterMode === 'pinned' ? 'bg-amber-500 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
               >
-                <Bookmark className="w-3.5 h-3.5" /> Đã ghim ({reviews.filter((item) => pinned[item.question.id]).length})
+                <Bookmark className="w-3.5 h-3.5" /> Đã ghim ({pinnedCount})
               </button>
             </div>
           </div>
@@ -361,14 +441,18 @@ export const ResultPage: React.FC = () => {
           <div className="space-y-5">
             {filterMode === 'answered-wrong' && filteredReviews.length === 0 && <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">Không có câu đã trả lời sai trong lượt làm này.</p>}
             {filterMode === 'pinned' && filteredReviews.length === 0 && <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">Lượt làm này chưa có câu nào được ghim.</p>}
-            {filteredReviews.map((rev) => {
+            {visibleReviews.map((rev) => {
               const isCorrect = rev.is_correct === 'true';
               const isPartial = rev.is_correct === 'partial';
               const qId = rev.question.id;
+              const isReported = Boolean(reportedQuestionId && qId === reportedQuestionId);
               return (
                 <div
                   key={qId}
-                  className={`bg-white rounded-2xl border p-6 transition-all shadow-xs ${
+                  id={`review-q-${qId}`}
+                  className={`review-card-opt bg-white rounded-2xl border p-6 transition-all shadow-xs ${
+                    isReported ? 'ring-2 ring-rose-500 ring-offset-2 ' : ''
+                  }${
                     isCorrect
                       ? 'border-emerald-200/80 bg-emerald-50/15'
                       : isPartial
@@ -378,7 +462,14 @@ export const ResultPage: React.FC = () => {
                 >
                   {/* Question Header Status */}
                   <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
-                    <span className="font-bold text-sm text-slate-800">Câu {reviewNumberById.get(qId) ?? 0}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-slate-800">Câu {reviewNumberById.get(qId) ?? 0}</span>
+                      {isReported && (
+                        <span className="rounded-md bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700">
+                          Câu hỏi được báo lỗi
+                        </span>
+                      )}
+                    </div>
                     <div className="flex items-center gap-2">
                       <button
                         type="button"

@@ -1,0 +1,61 @@
+!1st level
+?:1
+default-router,default-route,default-rout,default-rou,default-ro,default-r,default-,default,defaul,defau,defa,defa,def,de:1,2
+dns-server,dns-serve,dns-serv,dns-ser,dns-se,dns-s,dns-,dns,dn:1,2
+domain-name,domain-nam,domain-na,domain-n,domain-,domain,domai,doma,dom,do:1,2
+e:1
+end:1
+exit,exi:1
+interface,interfac,interfa,interf,inter,inte,int,in:1
+ip:1,2
+line,lin,li:1
+netbios-name-server,netbios-name-serve,netbios-name-serv,netbios-name-ser,netbios-name-se,netbios-name-s,netbios-name-,netbios-name,netbios-nam,netbios-na:1,2
+network,networ,netwo,netw:1,2
+no:1
+router,route,rout,rou,ro,r:1,2
+
+
+!2nd level
+access-list,access-lis,access-li,access-l:2
+aux,au,a:2
+bgp,bg,b:2
+console,consol,conso,cons,con,co,c:2
+dhcp:2
+eigrp,eigr,eig,ei,e:2
+fastethernet,fastetherne,fastethern,fastether,fastethe,fasteth,fastet,faste,fast,fas,fa,f:2
+fastethernet0/0,fastetherne0/0,fastethern0/0,fastether0/0,fastethe0/0,fasteth0/0,fastet0/0,faste0/0,fast0/0,fas0/0,fa0/0,f0/0:2
+fastethernet0/1,fastetherne0/1,fastethern0/1,fastether0/1,fastethe0/1,fasteth0/1,fastet0/1,faste0/1,fast0/1,fas0/1,fa0/1,f0/1:2
+isis,isi:2
+igrp,igr,ig:2
+loopback,loobac,looba,loopb,loop,loo,lo:2
+ospf,osp,os:2
+rip,ri:2
+serial,seria,seri,ser,se,s:2
+serial0/0,seria0/0,seri0/0,ser0/0,se0/0,s0/0:2
+serial0/1,seria0/1,seri0/1,ser0/1,se0/1,s0/1:2
+vty,vt,v:2
+
+!3rd level
+0:3
+0/0:3
+0/1:3
+pool:3
+standard,standar,standa,stand,stan,sta,st,s:3,4
+
+!4th level
+4:4
+
+
+!SUPPORTED COMMANDS
+!1st level
+default-router?,default-route?,default-rout?,default-rou?,default-ro?,default-r?,default-?,default?,defaul?,defau?,defa?,defa?,def?,de?:1,2
+dns-server?,dns-serve?,dns-serv?,dns-ser?,dns-se?,dns-s?,dns-?,dns?,dn?:1,2
+domain-name?,domain-nam?,domain-na?,domain-n?,domain-?,domain?,domai?,doma?,dom?,do?:1,2
+end?:1
+exit?,exi?:1
+netbios-name-server?,netbios-name-serve?,netbios-name-serv?,netbios-name-ser?,netbios-name-se?,netbios-name-s?,netbios-name-?,netbios-name?,netbios-nam?,netbios-na?:1,2
+network?,networ?,netwo?,netw?:1,2
+no?:1
+
+!2nd level
+

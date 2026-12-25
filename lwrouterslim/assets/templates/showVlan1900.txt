@@ -1,0 +1,17 @@
+VLAN Name             Status     Ports
+--------------------------------------
+1    default          Enabled    {0},AUI
+{1}1002 fddi-default     Suspended
+1003 token-ring-defau Suspended
+1004 fddinet-default  Suspended
+1005 trnet-default    Suspended
+--------------------------------------
+  
+VLAN Type           SAID   MTU    Parent RingNo BridgeNo Stp  Trans1 Trans2
+---------------------------------------------------------------------------
+1    Ethernet       100001 1500   0      0      0        Unkn 0      0
+{2}1002 FDDI           101002 1500   0      0      0        Unkn 0      0
+1003 Token-Ring     101003 1500   0      0      0        Unkn 0      0
+1004 FDDI-Net       101004 1500   0      0      0        IEEE 0      0
+1005 Token-Ring-Net 101005 1500   0      0      0        IBM  0      0
+---------------------------------------------------------------------------

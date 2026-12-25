@@ -92,7 +92,9 @@ function wayBetween(from: Location, to: Location, wentBack: boolean): Way {
   return order(to) < order(from) ? 'right' : 'left';
 }
 
-const quizId = (page: Location) => page.pathname.match(/^\/practice\/([^/]+)\/?$/)?.[1];
+const quizId = (page: Location) =>
+  page.pathname.match(/^\/practice\/wrong\/([^/]+)\/?$/)?.[1]
+  ?? page.pathname.match(/^\/practice\/([^/]+)\/?$/)?.[1];
 const lessonSubject = (pathname: string) => pathname.match(/^\/courses\/([^/]+)\/lessons\/[^/]+\/?$/)?.[1];
 
 interface LessonTurn {

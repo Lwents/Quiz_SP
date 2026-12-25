@@ -2,6 +2,7 @@ import React, { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, Search, ShieldAlert } from 'lucide-react';
 import { apiClient } from '../../shared/api/client';
+import { useAuthStore } from '../../shared/stores/authStore';
 import { QuestionContent } from '../../shared/components/QuestionContent';
 import { MathText } from '../../shared/components/MathText';
 import { describeAnswer } from '../quizzes/describeAnswer';
@@ -18,6 +19,8 @@ interface AnswerSheet { id: string; title: string; questions: AnswerQuestion[] }
 /** The answer key of a quiz, for students the admin allowed to read it without taking the quiz. */
 export const QuizAnswersPage: React.FC = () => {
   const { quizId } = useParams<{ quizId: string }>();
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
+  const backPath = isAdmin ? '/admin/analytics?tab=issues' : '/practice';
   const [sheet, setSheet] = useState<AnswerSheet | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -43,7 +46,7 @@ export const QuizAnswersPage: React.FC = () => {
         <div className="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto"><ShieldAlert className="w-6 h-6" /></div>
         <h2 className="text-xl font-bold text-slate-900">Không xem được đáp án</h2>
         <p className="text-sm text-slate-600">{error}</p>
-        <Link to="/practice" className="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl">Quay lại luyện tập</Link>
+        <Link to={backPath} className="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl">{isAdmin ? 'Quay lại Báo lỗi người dùng' : 'Quay lại luyện tập'}</Link>
       </div>
     );
   }
@@ -52,7 +55,7 @@ export const QuizAnswersPage: React.FC = () => {
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-4">
       <div className="flex items-center gap-3">
-        <Link to="/practice" className="p-2 -ml-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg" title="Quay lại"><ArrowLeft className="w-5 h-5" /></Link>
+        <Link to={backPath} className="p-2 -ml-2 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg" title="Quay lại"><ArrowLeft className="w-5 h-5" /></Link>
         <div className="min-w-0">
           <h1 className="text-lg font-bold text-slate-900 truncate">{sheet.title}</h1>
           <p className="text-xs text-slate-500">Đáp án đúng của {sheet.questions.length} câu. Xem không tính vào lượt làm bài.</p>

@@ -1,0 +1,1260 @@
+<?xml version = "1.0" encoding = "UTF-8"?>
+<xsd:schema xmlns:xsd = "http://www.w3.org/2001/XMLSchema" >
+
+<!-- Network Visualizer 5 
+The XSD file for all 5.X versions of the Network Visualizer
+product. It will handle both the CCNA and the CCNP product.
+-->
+    
+<!-- the "network" root element -->
+<xsd:element name="network" type="NetworkRoot"/>
+
+<xsd:complexType name="NetworkRoot">
+  <xsd:sequence>
+   <xsd:element name="applicationInformation" type="ApplicationInformation"/>
+   <xsd:element name="backgroundRGB" type="xsd:int"/>	
+   <xsd:element name="hostCounter" type="DeviceCounter"/>
+   <xsd:element name="router2600Counter" type="DeviceCounter"/>
+   <xsd:element name="switch1900Counter" type="DeviceCounter"/>
+   <xsd:element name="switch2950Counter" type="DeviceCounter"/>		
+   <xsd:element name="switch3550Counter" type="DeviceCounter"/>
+   <xsd:element name="switch4000Counter" type="DeviceCounter"/>
+   <xsd:element name="netConnectCounter" type="DeviceCounter"/>	
+   <xsd:element name="devices" type="Devices" minOccurs="0"/>
+   <xsd:element name="connections" type="Connections" minOccurs="0"/>
+   <xsd:element name="assessmentCriteria" type="AssessmentCriteria" minOccurs="0"/>
+   <xsd:element name="attachments" type="Attachments" minOccurs="0"/>
+  </xsd:sequence>
+  <xsd:attribute name="networkName" type="xsd:string" use="required"/>
+  <xsd:attribute name="password" type="xsd:string"/>
+  <xsd:attribute name="ndEnabled" type="xsd:boolean"/>
+</xsd:complexType>
+
+
+<xsd:complexType name="ApplicationInformation">
+  <xsd:sequence>
+    <xsd:element name="company" type="xsd:string"/>
+    <xsd:element name="product" type="xsd:string"/>
+    <xsd:element name="version" type="xsd:string"/>
+    <xsd:element name="build" type="xsd:string"/>
+    <xsd:element name="user" type="xsd:string"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:simpleType name="DeviceCounter">
+  <xsd:restriction base="xsd:integer">
+    <xsd:minInclusive value="0"/>
+    <xsd:maxInclusive value="126789"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+<xsd:complexType name="Devices">
+  <xsd:sequence>	
+    <xsd:element name="host" type="Host" minOccurs="0" maxOccurs="unbounded"/>
+    <xsd:element name="router2600" type="Router2600" minOccurs="0" maxOccurs="unbounded"/>	
+    <xsd:element name="switch1900" type="Switch1900" minOccurs="0" maxOccurs="unbounded"/>
+    <xsd:element name="switch2950" type="Switch2950" minOccurs="0" maxOccurs="unbounded"/>
+    <xsd:element name="switch3550" type="Switch3550" minOccurs="0" maxOccurs="unbounded"/>
+    <xsd:element name="switch4000" type="Switch4000" minOccurs="0" maxOccurs="unbounded"/>
+    <xsd:element name="netConnect" type="NetConnect" minOccurs="0" maxOccurs="1"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Host">
+  <xsd:complexContent>
+    <xsd:extension base="Device">
+      <xsd:sequence>
+        <xsd:element name="runningConfig" type="Config"/>
+        <xsd:element name="runningInterfaces" type="HostInterfaces"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="Router2600">
+  <xsd:complexContent>
+    <xsd:extension base="Device">
+      <xsd:sequence>
+        <xsd:element name="runningConfig" type="RouterConfig"/>
+	<xsd:element name="runningInterfaces" type="Router2600Interfaces"/>
+        <xsd:element name="startupConfig" type="RouterConfig"/>
+	<xsd:element name="startupInterfaces" type="Router2600Interfaces"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="Switch1900">
+  <xsd:complexContent>
+    <xsd:extension base="Device">
+      <xsd:sequence>
+        <xsd:element name="runningConfig" type="SwitchConfig"/>
+        <xsd:element name="runningInterfaces" type="Switch1900Interfaces"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="Switch2950">
+  <xsd:complexContent>
+    <xsd:extension base="Device">
+      <xsd:sequence>
+        <xsd:element name="runningConfig" type="Switch2950Config"/>
+        <xsd:element name="runningInterfaces" type="Switch2950Interfaces"/>
+        <xsd:element name="startupConfig" type="Switch2950Config"/>
+	<xsd:element name="startupInterfaces" type="Switch2950Interfaces"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="Switch3550">
+  <xsd:complexContent>
+    <xsd:extension base="Device">
+      <xsd:sequence>
+        <xsd:element name="runningConfig" type="Switch3550Config"/>
+        <xsd:element name="runningInterfaces" type="Switch3550Interfaces"/>
+        <xsd:element name="startupConfig" type="Switch3550Config"/>
+	<xsd:element name="startupInterfaces" type="Switch3550Interfaces"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="Switch4000">
+  <xsd:complexContent>
+    <xsd:extension base="Device">
+      <xsd:sequence>
+        <xsd:element name="runningConfig" type="Switch4000Config"/>
+        <xsd:element name="runningInterfaces" type="Switch4000Interfaces"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="NetConnect">
+  <xsd:complexContent>
+    <xsd:extension base="Device">
+      <xsd:sequence>
+        <xsd:element name="runningConfig" type="Config"/>
+        <xsd:element name="runningInterfaces" type="NetConnectInterfaces"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<!-- the base for a host,router or switch -->
+<xsd:complexType name="Device">
+  <xsd:sequence>
+    <xsd:element name="dimension" type="Dimension" minOccurs="0"/>	
+    <xsd:element name="point" type="Point"/>
+    <xsd:element name="pingErrors" type="List" minOccurs="0"/>
+    <xsd:element name="changed" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="macAddress" type="MacAddress" minOccurs="0"/>
+  </xsd:sequence>	  
+  <xsd:attribute name="id" type="xsd:string" use="required"/>
+  <xsd:attribute name="type"  type="xsd:string" use="required"/>	
+</xsd:complexType>
+
+<xsd:complexType name="HostInterfaces">
+  <xsd:sequence>
+     <xsd:element name="ethernet" type="EthernetInterface" minOccurs="1" maxOccurs="1"/>	
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Router2600Interfaces">
+  <xsd:sequence>	
+    <xsd:element name="fastEthernet" type="FastEthernetInterface" minOccurs="2" maxOccurs="2"/>	
+    <xsd:element name="serial" type="SerialInterface" minOccurs="2" maxOccurs="2"/>
+    <xsd:element name="loopback" type="LoopbackInterface" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Switch1900Interfaces">
+  <xsd:sequence>	
+    <xsd:element name="ethernet" type="EthernetInterface" minOccurs="12" maxOccurs="12"/>	
+    <xsd:element name="fastEthernet" type="FastEthernetInterface" minOccurs="2" maxOccurs="2"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Switch2950Interfaces">
+  <xsd:sequence>	
+    <xsd:element name="fastEthernet" type="FastEthernetInterface" minOccurs="12" maxOccurs="12"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Switch3550Interfaces">
+  <xsd:sequence>	
+    <xsd:element name="fastEthernet" type="FastEthernetInterface" minOccurs="10" maxOccurs="10"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Switch4000Interfaces">
+  <xsd:sequence>	
+    <xsd:element name="fastEthernet" type="FastEthernetInterface" minOccurs="16" maxOccurs="16"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="NetConnectInterfaces">
+  <xsd:sequence>	
+    <xsd:element name="fastEthernet" type="FastEthernetInterface" minOccurs="1" maxOccurs="1"/>	
+    <xsd:element name="serial" type="SerialInterface" minOccurs="1" maxOccurs="1"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="SerialInterface">
+  <xsd:complexContent>
+    <xsd:extension base="Interface">
+      <xsd:sequence>
+        <xsd:element name="clockRate" type="xsd:int" minOccurs="0"/>
+	<xsd:element name="bandwidth" type="xsd:int" minOccurs="0"/>
+        <xsd:element name="encapsulationProtocol" minOccurs="0">
+	  <xsd:simpleType>
+            <xsd:restriction base="xsd:string">
+      	      <xsd:enumeration value="hdlc"/>
+      	      <xsd:enumeration value="ppp"/>
+              <xsd:enumeration value="frame-relay"/>
+              <xsd:enumeration value="frame-relay ietf"/>
+	    </xsd:restriction>
+          </xsd:simpleType>
+        </xsd:element>
+	<xsd:element name="usingChapAuth" type="xsd:boolean" minOccurs="0"/>
+        <xsd:element name="lmiType" minOccurs="0">
+	  <xsd:simpleType>
+            <xsd:restriction base="xsd:string">
+      	      <xsd:enumeration value="ANSI"/>
+      	      <xsd:enumeration value="CISCO"/>
+              <xsd:enumeration value="Q933A"/>
+	    </xsd:restriction>
+          </xsd:simpleType>
+        </xsd:element>
+        <xsd:element name="frameInterfaceType" minOccurs="0">
+	  <xsd:simpleType>
+            <xsd:restriction base="xsd:string">
+      	      <xsd:enumeration value="dce"/>
+      	      <xsd:enumeration value="dte"/>
+              <xsd:enumeration value="nni"/>
+	    </xsd:restriction>
+          </xsd:simpleType>
+        </xsd:element>
+        <xsd:element name="dlcis" type="Dlcis" minOccurs="0"/>
+        <xsd:element name="frameRelayRoutes" type="FrameRelayRoutes" minOccurs="0"/>
+        <xsd:element name="subInterfaces" type="SubInterfaces" minOccurs="0"/>
+        <xsd:element name="hasClock" type="xsd:boolean" minOccurs="0"/>	
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="EthernetInterface">
+  <xsd:complexContent>
+    <xsd:extension base="Interface">
+      <xsd:sequence>
+        <xsd:element name="duplexMode" type="xsd:int" minOccurs="0"/>
+        <xsd:element name="vlanId" type="VlanIntRange" minOccurs="0"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="FastEthernetInterface">
+  <xsd:complexContent>
+    <xsd:extension base="EthernetInterface">
+      <xsd:sequence>
+        <xsd:element name="speed" minOccurs="0">
+	  <xsd:simpleType>
+            <xsd:restriction base="xsd:string">
+      	      <xsd:enumeration value="10"/>
+      	      <xsd:enumeration value="100"/>
+              <xsd:enumeration value="auto"/>
+	    </xsd:restriction>
+          </xsd:simpleType>
+        </xsd:element>
+        <xsd:element name="trunkMode" minOccurs="0">
+	  <xsd:simpleType>
+            <xsd:restriction base="xsd:string">
+      	      <xsd:enumeration value="Auto"/>
+      	      <xsd:enumeration value="Desirable"/>
+              <xsd:enumeration value="Nonegotiate"/>
+   	      <xsd:enumeration value="On"/>
+   	      <xsd:enumeration value="Off"/>
+	    </xsd:restriction>
+          </xsd:simpleType>
+        </xsd:element>
+        <xsd:element name="trunkEncapsulation" minOccurs="0">
+	  <xsd:simpleType>
+            <xsd:restriction base="xsd:string">
+      	      <xsd:enumeration value="DEFAULT"/>
+      	      <xsd:enumeration value="ISL"/>
+              <xsd:enumeration value="802.1q"/>
+	    </xsd:restriction>
+          </xsd:simpleType>
+        </xsd:element>
+        <xsd:element name="portFast" type="xsd:boolean" minOccurs="0"/>
+	<xsd:element name="excludedVlans" type="Vlans" minOccurs="0"/>
+        <xsd:element name="subInterfaces" type="SubInterfaces" minOccurs="0"/>		
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="LoopbackInterface">
+  <xsd:complexContent>
+    <xsd:extension base="Interface"/>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<!-- an ethernet, fastethernet, or serial interface -->
+<xsd:complexType name="Interface">
+  <xsd:sequence>
+    <xsd:element name="description" type="xsd:string" minOccurs="0"/>
+    <xsd:element name="primaryIpConfig" type="IpConfig"/>
+    <xsd:element name="secondaryIpConfig" type="IpConfig" minOccurs="0"/>
+    <xsd:element name="ipInAccessList" type="xsd:string" minOccurs="0"/>
+    <xsd:element name="ipOutAccessList" type="xsd:string" minOccurs="0"/>
+    <xsd:element name="passiveProtocolSet" type="PassiveProtocolSet" minOccurs="0"/>
+    <xsd:element name="fastSwitching" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="flowFastSwitching" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="sameInterfaceFastSwitching" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="eigrpSummaryAddressMap" type="EigrpSummaryAddressMap" minOccurs="0"/>
+    <xsd:element name="isisPriorityLevel1" type="IsisPriorityRange" minOccurs="0"/>
+    <xsd:element name="isisPriorityLevel2" type="IsisPriorityRange" minOccurs="0"/>
+    <xsd:element name="ospfPriority" type="OspfPriorityRange" minOccurs="0"/>
+    <xsd:element name="natInside" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="ospfHelloInterval" type="OspfIntervalRange" minOccurs="0"/>
+    <xsd:element name="ospfDeadInterval" type="OspfIntervalRange" minOccurs="0"/>
+    <xsd:element name="ospfRetransmitInterval" type="OspfIntervalRange" minOccurs="0"/>
+    <xsd:element name="ospfTransmitDelay" type="OspfIntervalRange" minOccurs="0"/>
+    <xsd:element name="ospfCost" type="OspfIntervalRange" minOccurs="0"/>
+    <xsd:element name="ospfAuthenticationKeyMap" type="OspfAuthenticationKeyMap" minOccurs="0"/>
+    <xsd:element name="securityEnabled" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="maxSecureAddresses" type="xsd:integer" minOccurs="0"/>
+    <xsd:element name="currentSecureAddressCounter" type="xsd:integer" minOccurs="0"/>
+    <xsd:element name="securityViolationCounter" type="xsd:integer" minOccurs="0"/>
+    <xsd:element name="macAddressSticky" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="secureMacAddresses" type="MacAddressTreeSet" minOccurs="0"/>
+    <xsd:element name="keepalive" minOccurs="0" maxOccurs="1">
+      <xsd:simpleType> 
+        <xsd:restriction base="xsd:integer">	
+          <xsd:minInclusive value="-1"/>	
+           <xsd:maxInclusive value="32767"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:element>
+    <xsd:element name="ipHelperAddresses" type="NetworkMap" minOccurs="0"/>
+    <xsd:element name="frameRelayMap" type="FrameRelayMap" minOccurs="0"/>
+  </xsd:sequence>
+  <xsd:attribute name="type"  type="xsd:string" use="required"/>
+  <xsd:attribute name="shutdown"  type="xsd:boolean" use="required"/>
+  <xsd:attribute name="cdpEnabled"  type="xsd:boolean"/>
+  <xsd:attribute name="isisEnabled" type="xsd:boolean"/>	
+</xsd:complexType>
+
+<xsd:complexType name="Dimension">
+  <xsd:attribute name="height" type="xsd:int" use="required"/>
+  <xsd:attribute name="width"  type="xsd:int" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="Point">
+  <xsd:attribute name="x" type="xsd:int" use="required"/>
+  <xsd:attribute name="y"  type="xsd:int" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="List">
+  <xsd:sequence>
+    <xsd:element name="item" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+  <xsd:attribute name="type"  type="xsd:string"/>
+</xsd:complexType>
+
+<xsd:complexType name="IpConfig">
+  <xsd:sequence>
+    <xsd:element name="ipAddress" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="subnetMask" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="defaultGateway" type="IpAddress" minOccurs="0"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+
+<xsd:simpleType name="IpAddress">
+  <xsd:restriction base="xsd:string">
+    <xsd:pattern value="(25[0-5]|2[0-4][0-9]|[0-1]{1}[0-9]{2}|[1-9]{1}[0-9]{1}|[0-9])[.](25[0-5]|2[0-4][0-9]|[0-1]{1}[0-9]{2}|[1-9]{1}[0-9]{1}|[0-9])[.](25[0-5]|2[0-4][0-9]|[0-1]{1}[0-9]{2}|[1-9]{1}[0-9]{1}|[0-9])[.](25[0-5]|2[0-4][0-9]|[0-1]{1}[0-9]{2}|[1-9]{1}[0-9]{1}|[0-9])" />
+  </xsd:restriction>
+</xsd:simpleType>
+
+
+<xsd:complexType name="RouterConfig">
+  <xsd:complexContent>
+    <xsd:extension base="Config">
+      <xsd:sequence>
+        <xsd:element name="protocols" type="Protocols" minOccurs="0"/>
+        <xsd:element name="routingTable" type="RoutingTable" minOccurs="0"/>	
+        <xsd:element name="inactiveRoutingTable" type="RoutingTable" minOccurs="0"/>
+	<xsd:element name="accessLists" type="AccessLists" minOccurs="0"/>
+        <xsd:element name="ipHostTable" type="NetworkMap" minOccurs="0"/>
+	<xsd:element name="ipHostMap" type="IpHostMap" minOccurs="0"/>		
+	<xsd:element name="defaultNetworkList" type="DefaultNetworkList" minOccurs="0"/>  
+        <xsd:element name="ospfStubMap" type="OspfStubMap" minOccurs="0"/>
+        <xsd:element name="networkAddressTranslator" type="NetworkAddressTranslator" minOccurs="0"/>		  
+        <xsd:element name="dhcpPoolsMap" type="DhcpPoolsMap" minOccurs="0"/>
+        <xsd:element name="dhcpExcludedMap" type="DhcpExcludedMap" minOccurs="0"/>
+        <xsd:element name="dhcpBindingsMap" type="DhcpBindingsMap" minOccurs="0"/>
+        <xsd:element name="ospfLsaDatabase" type="OspfLsaDatabase" minOccurs="0"/>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="Switch2950Config">
+  <xsd:complexContent>
+    <xsd:extension base="SwitchConfig">
+      <xsd:sequence>
+        <xsd:element name="ipHostTable" type="NetworkMap" minOccurs="0"/>
+        <xsd:element name="ipHostMap" type="IpHostMap" minOccurs="0"/>	
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="Switch3550Config">
+  <xsd:complexContent>
+    <xsd:extension base="SwitchConfig">
+      <xsd:sequence>
+        <xsd:element name="ipHostTable" type="NetworkMap" minOccurs="0"/>
+        <xsd:element name="ipHostMap" type="IpHostMap" minOccurs="0"/>	
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="Switch4000Config">
+  <xsd:complexContent>
+    <xsd:extension base="SwitchConfig">
+      <xsd:sequence>
+        <xsd:element name="ipHostTable" type="NetworkMap" minOccurs="0"/>
+        <xsd:element name="ipHostMap" type="IpHostMap" minOccurs="0"/>	
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:complexType name="SwitchConfig">
+  <xsd:complexContent>
+    <xsd:extension base="Config">
+      <xsd:sequence>
+        <xsd:element name="vlans" type="Vlans" minOccurs="0"/> 	
+        <xsd:element name="ipConfig" type="IpConfig" minOccurs="0"/> 	       
+        <xsd:element name="macAddressTable" type="MacAddressTable" minOccurs="0"/> 	       
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+
+<xsd:complexType name="Config">
+  <xsd:sequence>
+    <xsd:element name="parms" type="ConfigParms" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+        
+
+<xsd:complexType name="ConfigParms">
+  <xsd:sequence>	
+    <xsd:element name="parm" type="ConfigParm" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="ConfigParm">
+  <xsd:simpleContent>
+    <xsd:extension base="xsd:string">
+      <xsd:attribute name="type">
+        <xsd:simpleType>
+          <xsd:restriction base="xsd:string">
+      	    <xsd:enumeration value="date"/>
+      	    <xsd:enumeration value="string"/>
+            <xsd:enumeration value="boolean"/>
+	    <xsd:enumeration value="int"/>	
+            <xsd:enumeration value="password"/>
+          </xsd:restriction>
+        </xsd:simpleType>
+      </xsd:attribute>
+      <xsd:attribute name="name" type="xsd:string" use="required"/>
+    </xsd:extension>
+  </xsd:simpleContent>
+</xsd:complexType>
+
+<xsd:complexType name="RoutingTable">
+  <xsd:sequence>
+    <xsd:element name="route" type="Route" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Route">
+  <xsd:sequence>
+    <xsd:element name="destinationNetwork" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="destinationSubnet" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="nextHop" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="interfaces" type="DeviceInterfaceReferences" minOccurs="0"/>
+    <xsd:element name="administrativeDistance" type="xsd:int"/>			
+    <xsd:element name="metric" type="xsd:int"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="xsd:string" use="required"/>
+  <xsd:attribute name="rip" type="xsd:boolean"/>	
+</xsd:complexType>
+
+<xsd:complexType name="Connections">
+  <xsd:sequence>	
+    <xsd:element name="connection" type="Connection" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Connection">
+  <xsd:sequence>
+    <xsd:element name="clockSide" type="xsd:string" minOccurs="0"/>	
+    <xsd:element name="initiatingDevice" type="DeviceInterfaceReference"/>
+    <xsd:element name="destinationDevice" type="DeviceInterfaceReference"/>	
+  </xsd:sequence>
+  <xsd:attribute name="name" type="xsd:string" use="required"/>
+  <xsd:attribute name="color" use="required">
+    <xsd:simpleType>
+      <xsd:restriction base="xsd:string">
+        <xsd:enumeration value="red"/>
+        <xsd:enumeration value="green"/>
+        <xsd:enumeration value="white"/>
+      </xsd:restriction>
+    </xsd:simpleType>
+  </xsd:attribute>	
+</xsd:complexType>
+
+<xsd:complexType name="AssessmentCriteria">
+  <xsd:sequence>	
+    <xsd:element name="criteria" type="Criteria" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Criteria">
+  <xsd:sequence>
+    <xsd:element name="description" type="xsd:string"/>
+    <xsd:element name="randomChanges">
+        <xsd:simpleType> 
+          <xsd:restriction base="xsd:integer">
+            <xsd:minInclusive value="0"/>
+            <xsd:maxInclusive value="1000"/>
+          </xsd:restriction>
+        </xsd:simpleType>
+    </xsd:element>
+    <xsd:element name="removeChanges">
+        <xsd:simpleType> 
+          <xsd:restriction base="xsd:integer">
+            <xsd:minInclusive value="0"/>
+            <xsd:maxInclusive value="1000"/>
+          </xsd:restriction>
+        </xsd:simpleType>
+    </xsd:element>
+    <xsd:element name="map" type="CriteriaMap"/>
+  </xsd:sequence>
+  <xsd:attribute name="name" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="CriteriaMap">
+  <xsd:sequence>
+    <xsd:element name="e" type="CriteriaMapEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="CriteriaMapEntry">
+  <xsd:sequence>
+    <xsd:element name="aci" type="AssessmentCriteriaItem" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="AssessmentCriteriaItem">
+  <xsd:sequence>
+    <xsd:element name="aciValue" type="AciValue" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciChildren" type="AciChildren" minOccurs="0" maxOccurs="1"/>
+  </xsd:sequence>
+  <xsd:attribute name="i" type="xsd:integer" use="required"/>
+  <xsd:attribute name="a" use="required">
+    <xsd:simpleType> 
+      <xsd:restriction base="xsd:string">
+        <xsd:enumeration value="true"/>
+        <xsd:enumeration value="false"/>
+        <xsd:enumeration value="null"/>
+      </xsd:restriction>
+    </xsd:simpleType>
+  </xsd:attribute>  
+  <xsd:attribute name="l" type="xsd:string" use="required"/>
+  <xsd:attribute name="ck" type="xsd:string" use="required"/>
+  <xsd:attribute name="dt" type="xsd:integer" use="required"/>
+  <xsd:attribute name="pdt" type="xsd:integer"/>
+  <xsd:attribute name="m" type="xsd:long"/>
+  <xsd:attribute name="x" type="xsd:long"/>
+  <xsd:attribute name="r" type="AciBoolean"/>
+  <xsd:attribute name="e" type="AciBoolean"/>
+  <xsd:attribute name="r2" type="AciBoolean"/>
+  <xsd:attribute name="e2" type="AciBoolean"/>
+</xsd:complexType>
+
+<xsd:complexType name="AciChildren">
+  <xsd:sequence>	
+    <xsd:element name="aci" type="AssessmentCriteriaItem" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:simpleType name="AciBoolean">
+  <xsd:restriction base="xsd:string">
+    <xsd:enumeration value="t"/>
+    <xsd:enumeration value="f"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+<xsd:complexType name="AciValue">
+  <xsd:choice>	
+    <xsd:element name="aciString" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciPassword" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciBoolean" type="xsd:boolean" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciLong" type="xsd:long" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciIpMask" type="IpConfig" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciList" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciDefaultRoute" type="Route" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciAddress" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciOspfNetwork" type="OspfNetwork" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciLongBool" type="AciLongBool" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciLongString" type="AciLongString" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciListLong" type="AciLongString" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciFrameRelayRoute" type="FrameRelayRoute" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="aciNatPool" type="NatPoolEntry" minOccurs="0" maxOccurs="1"/>
+  </xsd:choice>
+</xsd:complexType>
+
+<xsd:complexType name="AciLongBool">
+  <xsd:attribute name="aciLong" type="xsd:long" use="required"/>
+  <xsd:attribute name="aciBool"  type="xsd:boolean" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="AciLongString">
+  <xsd:attribute name="aciLong" type="xsd:long" use="required"/>
+  <xsd:attribute name="aciString"  type="xsd:string" use="required"/>
+</xsd:complexType>
+
+
+<xsd:complexType name="Attachments">
+  <xsd:sequence>	
+    <xsd:element name="attachment" type="Attachment" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Attachment">
+  <xsd:sequence>
+    <xsd:element name="attachmentData" type="xsd:base64Binary"/>
+    <xsd:element name="point" type="Point"/>	
+  </xsd:sequence>
+  <xsd:attribute name="name" type="xsd:string" use="required"/>
+  <xsd:attribute name="type" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="DeviceInterfaceReference">
+ <xsd:attribute name="id" type="xsd:string" use="required"/> 
+ <xsd:attribute name="type" type="xsd:string" use="required"/>
+ <xsd:attribute name="interface" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+
+<xsd:complexType name="Protocols">
+  <xsd:sequence>
+    <xsd:element name="rip" type="Protocol" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="igrps" type="IgrpProtocols" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="eigrps" type="EigrpProtocols" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="ospfs" type="OspfProtocols" minOccurs="0" maxOccurs="1"/>	
+    <xsd:element name="isis" type="IsisProtocol" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="bgp" type="BgpProtocol" minOccurs="0" maxOccurs="1"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Protocol">
+  <xsd:sequence>
+    <xsd:element name="networkMap" type="NetworkMap" minOccurs="0"/>
+    <xsd:element name="defaultInformationOriginate" type="xsd:boolean" minOccurs="0"/>    
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="IgrpProtocol">
+  <xsd:complexContent>
+    <xsd:extension base="Protocol">
+      <xsd:attribute name="adminSys" type="xsd:integer" use="required"/>
+      <xsd:attribute name="eventDebugging" type="xsd:boolean"/>	
+      <xsd:attribute name="transactionDebugging" type="xsd:boolean"/>
+      <xsd:attribute name="variance">
+        <xsd:simpleType> 
+          <xsd:restriction base="xsd:integer">
+            <xsd:minInclusive value="1"/>
+            <xsd:maxInclusive value="128"/>
+          </xsd:restriction>
+        </xsd:simpleType>
+      </xsd:attribute>
+    </xsd:extension>
+  </xsd:complexContent>  
+</xsd:complexType>
+
+<xsd:complexType name="IgrpProtocols">
+  <xsd:sequence>
+    <xsd:element name="igrp" type="IgrpProtocol" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="EigrpProtocols">
+  <xsd:sequence>
+    <xsd:element name="eigrp" type="IgrpProtocol" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+
+<!-- ********* 4.0.4 *************** -->
+<xsd:complexType name="OspfProtocol">
+  <xsd:sequence>
+    <xsd:element name="networkMap" type="OspfNetworkMap" minOccurs="0"/>
+    <xsd:element name="defaultInformationOriginate" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="areaAuthenticationList" type="AreaAuthenticationList" minOccurs="0"/>
+  </xsd:sequence>
+  <xsd:attribute name="processId" use="required">
+    <xsd:simpleType> 
+      <xsd:restriction base="xsd:integer">
+         <xsd:minInclusive value="1"/>
+         <xsd:maxInclusive value="65535"/>
+      </xsd:restriction>
+     </xsd:simpleType>   
+  </xsd:attribute>
+</xsd:complexType>
+
+<xsd:complexType name="OspfProtocols">
+  <xsd:sequence>
+    <xsd:element name="ospf" type="OspfProtocol" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="OspfNetworkMap">
+  <xsd:sequence>
+    <xsd:element name="map" type="OspfNetwork" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="OspfNetwork">
+  <xsd:sequence>
+    <xsd:element name="networkAddress" type="IpAddress" minOccurs="1" maxOccurs="1"/>
+    <xsd:element name="wildcardAddress" type="IpAddress" minOccurs="1" maxOccurs="1"/>
+    <xsd:element name="areaNumber" type="OspfAreaRange" minOccurs="1" maxOccurs="1"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:simpleType name="OspfAreaRange">
+  <xsd:restriction base="xsd:long">
+    <xsd:minInclusive value="0"/>
+    <xsd:maxInclusive value="4294967295"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+<xsd:complexType name="AreaAuthenticationList">
+  <xsd:sequence>
+    <xsd:element name="areaId" type="OspfAreaRange" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<!-- ********* 4.0.4 *************** -->
+
+
+<!-- ******** Isis Protocol support ******** -->
+<xsd:complexType name="IsisProtocol">
+  <xsd:sequence>
+    <xsd:element name="networkMap" type="IsisNetworkMap" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="defaultInformationOriginate" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="level" minOccurs="1" maxOccurs="1">
+      <xsd:simpleType> 
+        <xsd:restriction base="xsd:integer">	
+          <xsd:minInclusive value="0"/>	
+           <xsd:maxInclusive value="3"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:element>
+    <xsd:element name="systemId" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="systemId2" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="IsisNetworkMap">
+  <xsd:sequence>
+    <xsd:element name="map" type="IsisNetwork" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="IsisNetwork">
+  <xsd:sequence>
+    <xsd:element name="areaId" type="IpAddress" minOccurs="1" maxOccurs="1"/>
+    <xsd:element name="serviceId" type="IpAddress" minOccurs="1" maxOccurs="1"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:simpleType name="IsisPriorityRange">
+  <xsd:restriction base="xsd:integer">
+    <xsd:minInclusive value="0"/>
+    <xsd:maxInclusive value="127"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+<xsd:complexType name="BgpProtocol">
+  <xsd:sequence>
+    <xsd:element name="networkMap" type="OspfNetworkMap" minOccurs="0"/>
+    <xsd:element name="defaultInformationOriginate" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="bgpNeighbors" type="BgpNeighbors" minOccurs="0" maxOccurs="1" />
+    <xsd:element name="routingTable" type="RoutingTable" minOccurs="0" maxOccurs="1" />
+    <xsd:element name="messageReceivedCounter" type="xsd:integer"/>
+    <xsd:element name="messageSentCounter" type="xsd:integer"/>
+  </xsd:sequence>
+  <xsd:attribute name="autonomousSystem" type="xsd:integer" use="required"/>
+  <xsd:attribute name="isAutoSummary" type="xsd:boolean"/>	
+  <xsd:attribute name="isSynchronization" type="xsd:boolean"/>
+</xsd:complexType>
+
+<xsd:complexType name="BgpNeighbors">
+  <xsd:sequence>
+    <xsd:element name="neighbor" type="xsd:string" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+
+<xsd:simpleType name="OspfPriorityRange">
+  <xsd:restriction base="xsd:integer">
+    <xsd:minInclusive value="0"/>
+    <xsd:maxInclusive value="255"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+<xsd:complexType name="NetworkMap">
+  <xsd:sequence>
+    <xsd:element name="map" type="IpAddressMapEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="IpAddressMapEntry">
+  <xsd:simpleContent>
+    <xsd:extension base="IpAddress">
+      <xsd:attribute name="key" type="xsd:string" use="required"/>
+    </xsd:extension>
+  </xsd:simpleContent>
+</xsd:complexType>
+
+<xsd:complexType name="DeviceInterfaceReferences">
+  <xsd:sequence>	
+    <xsd:element name="deviceInterfaceReference" type="DeviceInterfaceReference" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Vlans">
+  <xsd:sequence>
+    <xsd:element name="vlan" type="Vlan" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="Vlan">
+  <xsd:sequence>
+    <xsd:element name="ipConfig" type="IpConfig" minOccurs="0"/>	
+  </xsd:sequence>
+  <xsd:attribute name="id" type="VlanIntRange" use="required"/>
+  <xsd:attribute name="name" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:simpleType name="VlanIntRange">
+  <xsd:restriction base="xsd:integer">
+    <xsd:minInclusive value="0"/>
+    <xsd:maxInclusive value="1005"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+<xsd:complexType name="SubInterfaces">
+  <xsd:sequence>	
+    <xsd:element name="subInterface" type="SubInterface" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="SubInterface">
+  <xsd:complexContent>
+    <xsd:extension base="Interface">
+      <xsd:sequence>
+        <xsd:element name="vlanId" type="VlanIntRange" minOccurs="0"/>
+  	<xsd:element name="dlci" type="DlciIntRange" minOccurs="0"/>
+        <xsd:element name="trunkEncapsulation" minOccurs="0">
+	  <xsd:simpleType>
+            <xsd:restriction base="xsd:string">
+      	      <xsd:enumeration value="ISL"/>
+      	      <xsd:enumeration value="802.1q"/>
+	    </xsd:restriction>
+          </xsd:simpleType>
+        </xsd:element>
+      </xsd:sequence>
+    </xsd:extension>
+  </xsd:complexContent>
+</xsd:complexType>
+
+<xsd:simpleType name="DlciIntRange">
+  <xsd:restriction base="xsd:integer">
+    <xsd:minInclusive value="16"/>
+    <xsd:maxInclusive value="1007"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+
+<xsd:complexType name="Dlcis">
+  <xsd:sequence>	
+    <xsd:element name="dlci" type="DlciIntRange" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="AccessLists">
+  <xsd:sequence>	
+    <xsd:element name="accessList" type="AccessList" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="AccessList">
+  <xsd:sequence>	
+    <xsd:element name="accessListEntry" type="AccessListEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+  <xsd:attribute name="id" type="xsd:string" use="required"/>
+  <xsd:attribute name="type" type="xsd:int"/>
+</xsd:complexType>
+
+<xsd:complexType name="AccessListEntry">
+  <xsd:sequence>
+    <xsd:element name="sourceAddress" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="destinationAddress" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="subnetMask" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="destinationSubnetMask" type="IpAddress" minOccurs="0"/>
+    <xsd:element name="protocol" type="xsd:string" minOccurs="0"/>
+    <xsd:element name="isHost" type="xsd:boolean"/>
+    <xsd:element name="port" type="xsd:string" minOccurs="0"/>				
+    <xsd:element name="isEchoReply" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="isEstablished" type="xsd:boolean" minOccurs="0"/>
+    <xsd:element name="isUnreachable" type="xsd:boolean" minOccurs="0"/>
+  </xsd:sequence>
+  <xsd:attribute name="isPermit" type="xsd:boolean" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="FrameRelayRoutes">
+  <xsd:sequence>	
+    <xsd:element name="frameRelayRoute" type="FrameRelayRoute" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="FrameRelayRoute">
+  <xsd:sequence>
+    <xsd:element name="incomingDlci" type="DlciIntRange"/>
+    <xsd:element name="outgoingDlci" type="DlciIntRange"/>
+    <xsd:element name="outgoingPortName" type="xsd:string"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="IpHostMap">
+  <xsd:sequence>
+    <xsd:element name="ipHostEntry" type="IpHostEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="IpHostEntry">
+  <xsd:sequence>
+    <xsd:element name="ipHostAddress" type="IpAddress" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="PassiveProtocolSet">
+  <xsd:sequence>	
+    <xsd:element name="passiveProtocolEntry" type="PassiveProtocolEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="PassiveProtocolEntry">
+  <xsd:attribute name="type" use="required">
+    <xsd:simpleType> 
+      <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="EIGRP"/>
+          <xsd:enumeration value="IGRP"/>
+          <xsd:enumeration value="OSPF"/>
+          <xsd:enumeration value="RIP"/>
+        </xsd:restriction>
+      </xsd:simpleType>   
+  </xsd:attribute>
+  <xsd:attribute name="id" type="OspfIntervalRange" use="required"/>
+</xsd:complexType>
+
+<xsd:simpleType name="OspfIntervalRange">
+  <xsd:restriction base="xsd:integer">
+    <xsd:minInclusive value="1"/>
+    <xsd:maxInclusive value="65535"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+<xsd:complexType name="DefaultNetworkList">
+  <xsd:sequence>	
+    <xsd:element name="defaultNetwork" type="xsd:string" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="EigrpSummaryAddressMap">
+  <xsd:sequence>	
+    <xsd:element name="eigrpSummaryAddressEntry" type="EigrpSummaryAddressEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="EigrpSummaryAddressEntry">
+  <xsd:sequence>
+    <xsd:element name="eigrpSummaryAddressList" type="List"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="OspfIntervalRange" use="required"/>
+</xsd:complexType>
+
+
+<!-- BSCI specific -->
+
+<xsd:complexType name="OspfStubMap">
+  <xsd:sequence>	
+    <xsd:element name="ospfStubEntry" type="OspfStubEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="OspfStubEntry">
+  <xsd:sequence>
+    <xsd:element name="isSummary">
+      <xsd:simpleType>	
+        <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="true"/>
+          <xsd:enumeration value="false"/>
+          <xsd:enumeration value="null"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:element>
+  </xsd:sequence>
+  <xsd:attribute name="key" use="required">
+    <xsd:simpleType> 
+      <xsd:restriction base="xsd:long">
+         <xsd:minInclusive value="0"/>
+         <xsd:maxInclusive value="4294967296"/>
+      </xsd:restriction>
+     </xsd:simpleType>   
+  </xsd:attribute>
+</xsd:complexType>
+
+<xsd:complexType name="OspfAuthenticationKeyMap">
+  <xsd:sequence>	
+    <xsd:element name="ospfAuthenticationKeyEntry" type="OspfAuthenticationKeyEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="OspfAuthenticationKeyEntry">
+  <xsd:sequence>
+    <xsd:element name="ospfEncryptionLevel">
+      <xsd:simpleType> 
+        <xsd:restriction base="xsd:int">	
+          <xsd:minInclusive value="0"/>	
+           <xsd:maxInclusive value="7"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:element>
+    <xsd:element name="ospfPassword"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" use="required">
+    <xsd:simpleType> 
+      <xsd:restriction base="xsd:int">
+         <xsd:minInclusive value="0"/>
+         <xsd:maxInclusive value="255"/>
+      </xsd:restriction>
+     </xsd:simpleType>   
+  </xsd:attribute>
+</xsd:complexType>
+
+<xsd:complexType name="NetworkAddressTranslator">
+  <xsd:sequence>
+    <xsd:element name="natPoolMap" type="NatPoolMap"/>
+    <xsd:element name="natInsideSourceTranslationMap" type="NatTranslationMap"/>
+    <xsd:element name="natInsideDestinationTranslationMap" type="NatTranslationMap"/>
+    <xsd:element name="natOutsideSourceTranslationMap" type="NatTranslationMap"/>
+    <xsd:element name="natStatisticsTranslationMap" type="NatStatisticsTranslationMap"/>
+    <xsd:element name="natTranslationCounter" type="xsd:long"/>	
+  </xsd:sequence>
+</xsd:complexType>
+
+
+<xsd:complexType name="NatPoolMap">
+  <xsd:sequence>	
+    <xsd:element name="natPoolEntry" type="NatPoolEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="NatPoolEntry">
+  <xsd:sequence>
+    <xsd:element name="ipAddress" minOccurs="3" maxOccurs="3"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="NatTranslationMap">
+  <xsd:sequence>	
+    <xsd:element name="natTranslationEntry" type="NatTranslationEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="NatTranslationEntry">
+  <xsd:sequence>
+    <xsd:element name="natTranslationEntryList" type="List"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" use="required">
+    <xsd:simpleType> 
+      <xsd:restriction base="xsd:string">
+          <xsd:enumeration value="DYNAMIC"/>
+          <xsd:enumeration value="STATIC"/>
+        </xsd:restriction>
+      </xsd:simpleType>   
+  </xsd:attribute>
+</xsd:complexType>
+
+<xsd:complexType name="NatStatisticsTranslationMap">
+  <xsd:sequence>	
+    <xsd:element name="natStatisticsTranslationEntry" type="NatStatisticsTranslationEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="NatStatisticsTranslationEntry">
+  <xsd:sequence>
+    <xsd:element name="ipAddress" type="xsd:string" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="IpAddress" use="required"/>
+</xsd:complexType>
+
+<xsd:simpleType name="MacAddress">
+  <xsd:restriction base="xsd:string">
+    <xsd:pattern value="([\da-fA-F]){4}[.]([\da-fA-F]){4}[.]([\da-fA-F]){4}"/>
+  </xsd:restriction>
+</xsd:simpleType>
+
+<xsd:complexType name="MacAddressTableEntry">
+  <xsd:sequence>
+    <xsd:element name="macAddress" type="MacAddress" minOccurs="1" maxOccurs="1"/>
+    <xsd:element name="type" minOccurs="1" maxOccurs="1">
+      <xsd:simpleType> 
+        <xsd:restriction base="xsd:int">	
+          <xsd:minInclusive value="1"/>	
+           <xsd:maxInclusive value="2"/>
+        </xsd:restriction>
+      </xsd:simpleType>
+    </xsd:element>
+    <xsd:element name="vlanId" type="VlanIntRange" minOccurs="1" maxOccurs="1"/>
+    <xsd:element name="port" type="xsd:string" minOccurs="1" maxOccurs="1"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="MacAddress" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="MacAddressTable">
+  <xsd:sequence>	
+    <xsd:element name="macAddressTableEntry" type="MacAddressTableEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="MacAddressTreeSet">
+  <xsd:sequence>
+    <xsd:element name="macAddress" type="MacAddress" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="DhcpPoolEntry">
+  <xsd:sequence>
+    <xsd:element name="networkNumber" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="networkMask" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="defaultRouter" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="dnsServer" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="domainName" type="xsd:string" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="netbiosNameServer" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+  </xsd:sequence>
+  	  <xsd:attribute name="key" type="xsd:string" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="DhcpPoolsMap">
+  <xsd:sequence>	
+    <xsd:element name="dhcpPoolEntry" type="DhcpPoolEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="DhcpExcludedEntry">
+  <xsd:sequence>
+    <xsd:element name="ipAddress" type="IpAddress" minOccurs="1" maxOccurs="1"/>
+  </xsd:sequence>
+  	  <xsd:attribute name="key" type="IpAddress" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="DhcpExcludedMap">
+  <xsd:sequence>
+    <xsd:element name="dhcpExcludedEntry" type="DhcpExcludedEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="DhcpBindingsEntry">
+  <xsd:sequence>
+    <xsd:element name="macAddress" type="MacAddress" minOccurs="1" maxOccurs="1"/>
+  </xsd:sequence>
+  	  <xsd:attribute name="key" type="IpAddress" use="required"/>
+</xsd:complexType>
+
+<xsd:complexType name="DhcpBindingsMap">
+  <xsd:sequence>
+    <xsd:element name="dhcpBindingsEntry" type="DhcpBindingsEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="FrameRelayMap">
+  <xsd:sequence>
+    <xsd:element name="frameRelayMapEntry" type="FrameRelayMapEntry" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="FrameRelayMapEntry">
+  <xsd:sequence>
+    <xsd:element name="dlci" type="DlciIntRange" minOccurs="1" maxOccurs="unbounded"/>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="IpAddress" use="required"/>
+</xsd:complexType>
+
+
+<xsd:complexType name="OspfLsaDatabase">
+  <xsd:sequence>
+    <xsd:element name="dr" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="bdr" type="IpAddress" minOccurs="0" maxOccurs="1"/>
+    <xsd:element name="ospfNeighbors" type="OspfNeighbors" minOccurs="0" maxOccurs="1"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="OspfNeighbors">
+  <xsd:sequence>
+    <xsd:element name="neighbor" type="OspfNeighbor" minOccurs="0" maxOccurs="unbounded"/>
+  </xsd:sequence>
+</xsd:complexType>
+
+<xsd:complexType name="OspfNeighbor">
+  <xsd:sequence>
+    <xsd:element name="ospfPriority" type="OspfPriorityRange" minOccurs="1"/>
+    <xsd:element name="ospfState" minOccurs="1">
+	  <xsd:simpleType>
+            <xsd:restriction base="xsd:string">
+      	      <xsd:enumeration value="DR"/>
+      	      <xsd:enumeration value="BDR"/>
+              <xsd:enumeration value="DROTHER"/>
+              <xsd:enumeration value="WAITING"/>
+              <xsd:enumeration value="INIT"/>
+              <xsd:enumeration value="2WAY"/>
+	    </xsd:restriction>
+          </xsd:simpleType>
+        </xsd:element>
+  </xsd:sequence>
+  <xsd:attribute name="key" type="IpAddress" use="required"/>
+</xsd:complexType>
+
+</xsd:schema>

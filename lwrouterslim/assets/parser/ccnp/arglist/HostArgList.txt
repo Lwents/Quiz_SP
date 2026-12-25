@@ -1,0 +1,8 @@
+!1st level
+ping:1
+exit:1
+ipconfig:1
+telnet:1
+tracert:1
+
+

@@ -1,0 +1,190 @@
+!1st level
+K:?
+Line configuration commands:
+  access-class            Filter connections based on an IP access list
+  autocommand             Automatically execute an EXEC command
+  autocommand-options     Autocommand options
+  data-character-bits     Size of characters being handled
+  databits                Set number of data bits per character
+  default                 Set a command to its defaults
+  domain-lookup           Enable domain lookups in show commands
+  editing                 Enable command line editing
+  escape-character        Change the current line's escape character
+  exec                    Configure EXEC
+  exec-banner             Enable the display of the EXEC banner
+  exec-character-bits     Size of characters to the command exec
+  exec-timeout            Set the EXEC timeout
+  exit                    Exit from line configuration mode
+  flowcontrol             Set the flow control
+  full-help               Provide help to unprivileged user
+  help                    Description of the interactive help system
+  history                 Enable and control the command history function
+  international           Enable international 8-bit character support
+  ip                      IP options
+  length                  Set number of lines on a screen
+  location                Enter terminal location description
+  logging                 Modify message logging facilities
+  login                   Enable password checking
+  modem                   Configure the Modem Control Lines
+  monitor                 Copy debug output to the current terminal line
+  motd-banner             Enable the display of the MOTD banner
+  no                      Negate a command or set its defaults
+  notify                  Inform users of output from concurrent sessions
+  padding                 Set padding for a specified output character
+  parity                  Set terminal parity
+  password                Set a password
+  privilege               Change privilege level for line
+  refuse-message          Define a refuse banner
+  rotary                  Add line to a rotary group
+  rxspeed                 Set the receive speed
+  session-timeout         Set interval for closing connection when there is no
+                          input traffic
+  special-character-bits  Size of the escape (and other special) characters
+  speed                   Set the transmit and receive speeds
+  start-character         Define the start character
+  stop-character          Define the stop character
+  stopbits                Set async line stop bits
+  terminal-type           Set the terminal type
+  timeout                 Timeouts for the line
+  transport               Define transport protocols for line
+  txspeed                 Set the transmit speeds
+  vacant-message          Define a vacant banner
+  width                   Set width of the display terminal
+
+K:e
+ambiguous
+
+K:e?
+editing       escape-character  exec  exec-banner  exec-character-bits
+exec-timeout  exit
+
+K:ex
+ambiguous
+
+K:ex?
+exec  exec-banner  exec-character-bits  exec-timeout  exit
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:login$com.routersim.commands.LoginCommand
+  local   Local password checking
+  tacacs  Use tacacs server for password checking
+  <cr>
+
+K:no
+  access-class            Filter connections based on an IP access list
+  autocommand             Automatically execute an EXEC command
+  autocommand-options     Autocommand options
+  data-character-bits     Size of characters being handled
+  databits                Set number of data bits per character
+  domain-lookup           Enable domain lookups in show commands
+  editing                 Enable command line editing
+  escape-character        Change the current line's escape character
+  exec                    Configure EXEC
+  exec-banner             Enable the display of the EXEC banner
+  exec-character-bits     Size of characters to the command exec
+  exec-timeout            Set the EXEC timeout
+  flowcontrol             Set the flow control
+  full-help               Provide help to unprivileged user
+  history                 Enable and control the command history function
+  international           Enable international 8-bit character support
+  ip                      IP options
+  length                  Set number of lines on a screen
+  location                Enter terminal location description
+  logging                 Modify message logging facilities
+  login                   Enable password checking
+  modem                   Configure the Modem Control Lines
+  monitor                 Copy debug output to the current terminal line
+  motd-banner             Enable the display of the MOTD banner
+  notify                  Inform users of output from concurrent sessions
+  padding                 Set padding for a specified output character
+  parity                  Set terminal parity
+  password                Set a password
+  privilege               Change privilege level for line
+  refuse-message          Define a refuse banner
+  rotary                  Add line to a rotary group
+  rxspeed                 Set the receive speed
+  session-timeout         Set interval for closing connection when there is no
+                          input traffic
+  special-character-bits  Size of the escape (and other special) characters
+  speed                   Set the transmit and receive speeds
+  start-character         Define the start character
+  stop-character          Define the stop character
+  stopbits                Set async line stop bits
+  terminal-type           Set the terminal type
+  timeout                 Timeouts for the line
+  transport               Define transport protocols for line
+  txspeed                 Set the transmit speeds
+  vacant-message          Define a vacant banner
+  width                   Set width of the display terminal
+
+K:password
+  0     Specifies an UNENCRYPTED password will follow
+  7     Specifies a HIDDEN password will follow
+  LINE  The UNENCRYPTED (cleartext) line password
+
+! 2nd level
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/2$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/3$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/4$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/5$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/6$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/7$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/8$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/9$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/10$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/11$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/12$com.routersim.commands.InterfaceCommand
+
+K:interface:vlannumber$com.routersim.commands.InterfaceCommand
+
+K:no:login$com.routersim.commands.LoginCommand
+  local   Local password checking
+  tacacs  Use tacacs server for password checking
+  <cr>
+
+K:no:password$com.routersim.commands.PasswordCommand
+  <cr>
+
+
+! 3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/2$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/3$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/4$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/5$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/6$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/7$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/8$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/9$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/10$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/11$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/12$com.routersim.commands.InterfaceCommand
+
+K:interface:vlan:number$com.routersim.commands.InterfaceCommand
+
+K:line:console:0$com.routersim.commands.LineCommand
+
+
+!4th level
+K:line:vty:0:15$com.routersim.commands.LineCommand
+
+!multiple maps
+
+
+!special maps
+
+! variable maps
+K:password:variable?
+LINE    <cr>
+
+K:password:variable$com.routersim.commands.PasswordCommand
+LINE    <cr>
+
+!END of the file
+EOF
+

@@ -1,11 +1,13 @@
 import { toast } from '../../../shared/stores/toastStore';
 import { useIssueReportStore } from '../../../shared/stores/issueReportStore';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useScreenStore } from '../../chatbot/screenStore';
-import { fetchPinnedIds, setPin } from '../../pins/api';
+import { setPin } from '../../pins/api';
 import { apiClient } from '../../../shared/api/client';
-import { AttemptStart } from '../../../shared/types';
+import { AttemptResult, AttemptStart } from '../../../shared/types';
+import { fetchQuizAttemptBundle, preloadResultPage, type PreloadedAttemptBundle } from '../attemptStart';
+import { invalidateWrongQuestionsCache } from '../wrongQuestionsClient';
 import { getQuestionRenderer } from '../../question/question-registry';
 import { QuestionContent } from '../../../shared/components/QuestionContent';
 import {
@@ -79,12 +81,16 @@ export const QuizPlayerPage: React.FC = () => {
   const { quizId } = useParams<{ quizId: string }>();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const origin = state?.returnTo;
+  const navState = state as { returnTo?: string; preloadedAttempt?: PreloadedAttemptBundle } | null;
+  const origin = navState?.returnTo;
   const returnTo = typeof origin === 'string' && /^\/(practice(\?subject=[^/]+)?|courses\/[\w-]+(?:\/lessons\/[\w-]+)?)$/.test(origin)
     ? origin : '/practice';
 
-  const [attempt, setAttempt] = useState<AttemptStart | null>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const initialBundle: PreloadedAttemptBundle | null =
+    navState && navState.preloadedAttempt?.quizId === quizId ? (navState.preloadedAttempt ?? null) : null;
+
+  const [attempt, setAttempt] = useState<AttemptStart | null>(() => initialBundle?.attempt ?? null);
+  const [currentIndex, setCurrentIndex] = useState(() => initialBundle?.savedIndex ?? 0);
   /** 1: the next question comes in from the right. -1: going back. */
   const [direction, setDirection] = useState(1);
   const [hasNavigated, setHasNavigated] = useState(false);
@@ -93,9 +99,9 @@ export const QuizPlayerPage: React.FC = () => {
     setDirection(index < currentIndex ? -1 : 1);
     setCurrentIndex(index);
   };
-  const [answers, setAnswers] = useState<Record<string, any>>({});
-  const [markedReview, setMarkedReview] = useState<Record<string, boolean>>({});
-  const [loading, setLoading] = useState(true);
+  const [answers, setAnswers] = useState<Record<string, any>>(() => initialBundle?.answers ?? {});
+  const [markedReview, setMarkedReview] = useState<Record<string, boolean>>(() => initialBundle?.markedReview ?? {});
+  const [loading, setLoading] = useState(() => !initialBundle);
   const [submitting, setSubmitting] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
@@ -104,57 +110,55 @@ export const QuizPlayerPage: React.FC = () => {
   const debounceTimers = useRef<Record<string, any>>({});
   const pendingSaves = useRef<Record<string, any>>({});
   const submitInFlight = useRef(false);
-  const activeSecondsRef = useRef<number>(0);
+  const activeSecondsRef = useRef<number>(initialBundle?.elapsedSeconds ?? 0);
+  const preloadedQuizIdRef = useRef<string | null>(initialBundle ? (quizId ?? null) : null);
+  const leavingQuizRef = useRef(false);
 
-  // 1. Khởi tạo / khôi phục attempt
+  const leaveQuizCleanly = (to: string, navStateOut?: Record<string, unknown>) => {
+    leavingQuizRef.current = true;
+    const finish = () => navigate(to, { replace: true, state: navStateOut });
+    if (window.history.state?.inQuiz) {
+      let done = false;
+      const onPop = () => {
+        if (done) return;
+        done = true;
+        window.removeEventListener('popstate', onPop);
+        finish();
+      };
+      window.addEventListener('popstate', onPop);
+      window.history.back();
+      window.setTimeout(onPop, 120);
+    } else {
+      finish();
+    }
+  };
+
+  // 1. Khởi tạo / khôi phục attempt (0ms nếu đã pre-fetch từ modal/nút bấm)
   useEffect(() => {
-    startOrResumeAttempt();
+    if (!quizId) return;
+    if (preloadedQuizIdRef.current === quizId) {
+      preloadedQuizIdRef.current = null;
+      void preloadResultPage();
+      return;
+    }
+    void startOrResumeAttempt();
   }, [quizId]);
 
   const startOrResumeAttempt = async () => {
+    if (!quizId) return;
     setLoading(true);
     try {
-      const res = await apiClient.post(`/attempts/quiz/${quizId}`);
-      const data: AttemptStart = res.data;
-      // Load existing answers if resuming
-      const statusRes = await apiClient.get(`/attempts/${data.id}`);
-      if (statusRes.data.status !== 'IN_PROGRESS') {
-        navigate(`/results/${data.id}`);
+      const bundle = await fetchQuizAttemptBundle(quizId);
+      if (bundle.alreadyFinishedAttemptId) {
+        navigate(`/results/${bundle.alreadyFinishedAttemptId}`, { state: { returnTo } });
         return;
       }
-      const existingAnswersMap: Record<string, any> = {};
-      statusRes.data.answers?.forEach((a: any) => {
-        if (a.answer !== null && a.answer !== undefined) {
-          existingAnswersMap[a.question_id] = a.answer;
-        }
-      });
-      setAnswers(existingAnswersMap);
-
-      // Restore saved local state (currentIndex and markedReview)
-      try {
-        const savedMeta = localStorage.getItem(`quiz_meta_${data.id}`);
-        if (savedMeta) {
-          const parsed = JSON.parse(savedMeta);
-          if (typeof parsed.currentIndex === 'number' && parsed.currentIndex < data.questions.length) {
-            setCurrentIndex(parsed.currentIndex);
-          }
-        }
-      } catch (e) {
-        console.warn('Could not restore local quiz meta', e);
-      }
-
-      // Pins follow the account; ones made earlier in this browser are moved over first.
-      try {
-        setMarkedReview(await fetchPinnedIds(data.id));
-      } catch {
-        toast.error('Chưa tải được câu đã ghim.');
-      }
-
-      setAttempt(data);
-
-      // Setup active duration based on true wall-clock time
-      const elapsed = statusRes.data.duration_seconds || 0;
-      activeSecondsRef.current = elapsed;
+      setAnswers(bundle.answers);
+      setMarkedReview(bundle.markedReview);
+      setCurrentIndex(bundle.savedIndex);
+      setAttempt(bundle.attempt);
+      activeSecondsRef.current = bundle.elapsedSeconds;
+      void preloadResultPage();
     } catch (err: any) {
       toast.error(err.response?.data?.detail?.error?.message || 'Không thể bắt đầu bài làm');
       navigate(returnTo, { replace: true });
@@ -212,12 +216,14 @@ export const QuizPlayerPage: React.FC = () => {
     if (!window.history.state?.inQuiz) window.history.pushState({ ...window.history.state, inQuiz: true }, '');
 
     const handlePopState = (e: PopStateEvent) => {
+      if (leavingQuizRef.current) return;
       e.preventDefault();
       window.history.pushState({ ...window.history.state, inQuiz: true }, '');
       setShowExitModal(true);
     };
 
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (leavingQuizRef.current) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -264,10 +270,18 @@ export const QuizPlayerPage: React.FC = () => {
   };
 
   // 7. Flush pending saves and exit cleanly
+  const clearDebounceTimers = () => {
+    Object.values(debounceTimers.current).forEach((timer) => clearTimeout(timer));
+    debounceTimers.current = {};
+  };
+
   const handleConfirmExit = async () => {
+    clearDebounceTimers();
     if (attempt) {
       // Flush any pending unsaved answers
-      const saves: Promise<any>[] = Object.entries(pendingSaves.current).map(([qId, val]) =>
+      const entries = Object.entries(pendingSaves.current);
+      pendingSaves.current = {};
+      const saves: Promise<any>[] = entries.map(([qId, val]) =>
         apiClient.patch(`/attempts/${attempt.id}/answers/${qId}`, { answer: val }).catch(() => {})
       );
       saves.push(
@@ -278,7 +292,7 @@ export const QuizPlayerPage: React.FC = () => {
       await Promise.all(saves);
     }
     setShowExitModal(false);
-    navigate(returnTo, { replace: true });
+    leaveQuizCleanly(returnTo);
   };
 
   // 8. Submit
@@ -286,15 +300,25 @@ export const QuizPlayerPage: React.FC = () => {
     if (!attempt || submitInFlight.current) return;
     submitInFlight.current = true;
     setSubmitting(true);
+    clearDebounceTimers();
     try {
       // Flush any pending saves
-      const saves: Promise<any>[] = Object.entries(pendingSaves.current).map(([qId, val]) =>
-        apiClient.patch(`/attempts/${attempt.id}/answers/${qId}`, { answer: val }).catch(() => {})
-      );
-      await Promise.all(saves);
+      const entries = Object.entries(pendingSaves.current);
+      pendingSaves.current = {};
+      if (entries.length > 0) {
+        await Promise.all(entries.map(([qId, val]) =>
+          apiClient.patch(`/attempts/${attempt.id}/answers/${qId}`, { answer: val }).catch(() => {})
+        ));
+      }
 
-      await apiClient.post(`/attempts/${attempt.id}/submit`, null, { params: { automatic } });
-      navigate(`/results/${attempt.id}`);
+      const submitRes = await apiClient.post<AttemptResult>(`/attempts/${attempt.id}/submit`, null, { params: { automatic } });
+      invalidateWrongQuestionsCache();
+      setShowConfirmModal(false);
+      leaveQuizCleanly(`/results/${attempt.id}`, {
+        returnTo,
+        preloadedResult: submitRes.data,
+        preloadedPinned: markedReview,
+      });
     } catch (err: any) {
       const duration = err.response?.data?.detail?.duration_minutes;
       if (automatic && err.response?.status === 409 && Number.isInteger(duration)) {
@@ -306,6 +330,10 @@ export const QuizPlayerPage: React.FC = () => {
       setSubmitting(false);
     }
   };
+
+  const answeredCount = useMemo(() => Object.keys(answers).filter(
+    (k) => answers[k] !== undefined && answers[k] !== null && answers[k] !== '' && answers[k]?.length !== 0
+  ).length, [answers]);
 
   if (loading || !attempt) {
     return (
@@ -321,9 +349,6 @@ export const QuizPlayerPage: React.FC = () => {
   const questions = attempt.questions || [];
   const currentQuestion = questions[currentIndex];
   const totalQuestions = questions.length;
-  const answeredCount = Object.keys(answers).filter(
-    (k) => answers[k] !== undefined && answers[k] !== null && answers[k] !== '' && answers[k]?.length !== 0
-  ).length;
   const unansweredCount = totalQuestions - answeredCount;
 
   const Renderer = currentQuestion ? getQuestionRenderer(currentQuestion.type) : null;
@@ -425,7 +450,7 @@ export const QuizPlayerPage: React.FC = () => {
               <div
                 key={currentQuestion.id}
                 className="question-in flex-1"
-                style={{ '--from': direction, '--enter-delay': hasNavigated ? '0ms' : '420ms' } as React.CSSProperties}
+                style={{ '--from': direction, '--enter-delay': hasNavigated ? '0ms' : '280ms' } as React.CSSProperties}
               >
               {/* Question Content */}
               <QuestionContent
@@ -597,8 +622,9 @@ export const QuizPlayerPage: React.FC = () => {
 
       {/* Exit Confirmation Modal */}
       {showExitModal && (
-        <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setShowExitModal(false)}>
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" aria-hidden="true" />
+          <div className="relative bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150 will-change-transform" onClick={(e) => e.stopPropagation()}>
             <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
               <BookOpen className="w-6 h-6" />
             </div>
@@ -637,8 +663,9 @@ export const QuizPlayerPage: React.FC = () => {
 
       {/* Submit Confirmation Modal */}
       {showConfirmModal && (
-        <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setShowConfirmModal(false)}>
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" aria-hidden="true" />
+          <div className="relative bg-white rounded-2xl max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto w-full p-6 shadow-xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150 will-change-transform" onClick={(e) => e.stopPropagation()}>
             <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>

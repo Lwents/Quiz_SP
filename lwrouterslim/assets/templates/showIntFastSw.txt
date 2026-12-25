@@ -1,0 +1,27 @@
+FastEthernet {0} is Enabled
+Hardware is Built-in 100Base-TX
+Address is {1}
+MTU 1500 bytes, BW 10000 Kbits
+802.1d STP State:  Forwarding     Forward Transitions:  1
+Port monitoring: Disabled
+Unknown unicast flooding: Enabled
+Unregistered multicast flooding: Enabled{2}
+Duplex/Flow Control setting: {3}
+Enhanced Congestion Control: Disabled
+ 
+    Receive Statistics                     Transmit Statistics
+-------------------------------------  -------------------------------------
+Total good frames                 215  Total frames                      581
+Total octets                    20906  Total octets                    40585
+Broadcast/multicast frames        215  Broadcast/multicast frames        581
+Broadcast/multicast octets      20906  Broadcast/multicast octets      40585
+Good frames forwarded              44  Deferrals                           0
+Frames filtered                   171  Single collisions                   0
+Runt frames                         0  Multiple collisions                 0
+No buffer discards                  0  Excessive collisions                0
+                                       Queue full discards                 0
+Errors:                                Errors:
+  FCS errors                        0    Late collisions                   0
+  Alignment errors                  0    Excessive deferrals               0
+  Giant frames                      0    Jabber errors                     0
+  Address violations                0    Other transmit errors             0

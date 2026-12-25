@@ -25,7 +25,7 @@ for _ in {1..30}; do
   if docker exec "$id-api" curl -fs http://localhost:8000/health \
     | node -e 'const h = JSON.parse(require("fs").readFileSync(0, "utf8") || "{}"); process.exit(h.status === "ok" && h.backend === "rust" ? 0 : 1)' >/dev/null; then
     count=$(docker exec "$id-db" psql -XAt -U postgres -d quiz_db -c 'SELECT count(*) FROM _sqlx_migrations WHERE success')
-    test "$count" -eq "$(find server/migrations -name '*.sql' | wc -l)"
+    test "$count" -eq "$(find backend/migrations -name '*.sql' | wc -l)"
     echo "Rust API healthy, $count migrations applied"
     exit 0
   fi

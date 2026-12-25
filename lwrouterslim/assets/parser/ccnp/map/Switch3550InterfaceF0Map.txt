@@ -1,0 +1,468 @@
+!1st level
+K:?
+Interface configuration commands:
+  arp                 Set arp type (arpa, probe, snap) or timeout
+  bandwidth           Set bandwidth informational parameter
+  carrier-delay       Specify delay for interface transitions
+  cdp                 CDP interface subcommands
+  channel-group       Etherchannel/port bundling configuration
+  channel-protocol    Select the channel protocol (LACP, PAgP)
+  default             Set a command to its defaults
+  delay               Specify interface throughput delay
+  description         Interface specific description
+  dot1x               IEEE 802.1X subsystem
+  duplex              Configure duplex operation.
+  exit                Exit from interface configuration mode
+  help                Description of the interactive help system
+  hold-queue          Set hold queue depth
+  ip                  Interface Internet Protocol config commands
+  keepalive           Enable keepalive
+  lacp                LACP interface subcommands
+  load-interval       Specify interval for load calculation for an interface
+  logging             Configure logging for interface
+  mac-address         Manually set interface MAC address
+  mls                 mls interface commands
+  mvr                 MVR per port configuration
+  no                  Negate a command or set its defaults
+  ntp                 Configure NTP
+  pagp                PAgP interface subcommands
+  random-detect       Enable Weighted Random Early Detection (WRED) on an
+                      Interface
+  rmon                Configure Remote Monitoring on an interface
+  shutdown            Shutdown the selected interface
+  snmp                Modify SNMP interface parameters
+  spanning-tree       Spanning Tree Subsystem
+  speed               Configure speed operation.
+  storm-control       storm configuration
+  switchport          Set switching mode characteristics
+  timeout             Define timeout values for this interface
+  transmit-interface  Assign a transmit interface to a receive-only interface
+  tx-ring-limit       Configure PA level transmit ring limit
+  udld                Configure UDLD enabled or disabled and ignore global UDLD
+                      setting
+
+K:cdp
+  enable  Enable CDP on interface
+
+K:d
+ambiguous
+
+K:description
+  LINE  Up to 240 characters describing this interface
+
+K:duplex
+  auto  Enable AUTO duplex configuration
+  full  Force full duplex operation
+  half  Force half-duplex operation
+  
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:ip
+Interface IP configuration subcommands:
+  address  Set the IP address of an interface
+  igmp     IGMP interface commands
+
+K:no
+  arp                 Set arp type (arpa, probe, snap) or timeout
+  bandwidth           Set bandwidth informational parameter
+  carrier-delay       Specify delay for interface transitions
+  cdp                 CDP interface subcommands
+  channel-group       Etherchannel/port bundling configuration
+  channel-protocol    Select the channel protocol (LACP, PAgP)
+  delay               Specify interface throughput delay
+  description         Interface specific description
+  dot1x               IEEE 802.1X subsystem
+  duplex              Configure duplex operation.
+  hold-queue          Set hold queue depth
+  ip                  Interface Internet Protocol config commands
+  keepalive           Enable keepalive
+  lacp                LACP interface subcommands
+  load-interval       Specify interval for load calculation for an interface
+  logging             Configure logging for interface
+  mac-address         Manually set interface MAC address
+  mls                 mls interface commands
+  mvr                 MVR per port configuration
+  ntp                 Configure NTP
+  pagp                PAgP interface subcommands
+  random-detect       Enable Weighted Random Early Detection (WRED) on an
+                      Interface
+  rmon                Configure Remote Monitoring on an interface
+  shutdown            Shutdown the selected interface
+  snmp                Modify SNMP interface parameters
+  spanning-tree       Spanning Tree Subsystem
+  speed               Configure speed operation.
+  storm-control       storm configuration
+  switchport          Set switching mode characteristics
+  timeout             Define timeout values for this interface
+  transmit-interface  Assign a transmit interface to a receive-only interface
+  tx-ring-limit       Configure PA level transmit ring limit
+  udld                Configure UDLD enabled or disabled and ignore global UDLD
+                      setting
+
+K:shutdown$com.routersim.commands.ShutdownCommand
+  <cr>
+
+K:speed
+  10    Force 10 Mbps operation
+  100   Force 100 Mbps operation
+  auto  Enable AUTO speed configuration
+
+K:spanning-tree
+  bpdufilter     Don't send or receive BPDUs on this interface
+  bpduguard      Don't accept BPDUs on this interface
+  cost           Change an interface's spanning tree port path cost
+  guard          Change an interface's spanning tree guard mode
+  link-type      Specify a link type for spanning tree protocol use
+  port-priority  Change an interface's spanning tree port priority
+  portfast       Enable an interface to move directly to forwarding on link up
+  stack-port     Enable stack port
+  vlan           VLAN Switch Spanning Tree
+
+K:switchport
+  access         Set access mode characteristics of the interface
+  block          Disable forwarding of unknown uni/multi cast addresses
+  broadcast      Set broadcast suppression level on this interface
+  encapsulation  Set trunking encapsulation when interface is in trunking mode
+  host           Set port host
+  mode           Set trunking mode of the interface
+  multicast      Set multicast suppression level on this interface
+  native         Set trunking native characteristics when interface is in
+                 trunking mode
+  nonegotiate    Device will not engage in negotiation protocol on this
+                 interface
+  port-security  Security related command
+  priority       Set appliance 802.1p priority
+  protected      Configure an interface to be a protected port
+  pruning        Set pruning VLAN characteristics when interface is in trunking
+                 mode
+  trunk          Set trunking characteristics of the interface
+  unicast        Set unicast suppression level on this interface
+  voice          Voice appliance attributes
+  <cr>
+
+!2nd level 
+K:cdp:enable$com.routersim.commands.CdpCommand
+  <cr>
+K:description:variable$com.routersim.commands.DescriptionCommand
+LINE    <cr>
+
+K:description:variable?
+LINE    <cr>
+
+K:duplex:auto$com.routersim.commands.DuplexCommand
+  <cr>
+K:duplex:full$com.routersim.commands.DuplexCommand
+  <cr>
+K:duplex:half$com.routersim.commands.DuplexCommand
+  <cr>
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/2$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/3$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/4$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/5$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/6$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/7$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/8$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/9$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/10$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/11$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/12$com.routersim.commands.InterfaceCommand
+
+K:interface:vlannumber$com.routersim.commands.InterfaceCommand
+
+K:ip:address
+  A.B.C.D  IP address
+
+K:no:cdp
+  enable  Enable CDP on interface
+
+K:no:ip
+Interface IP configuration subcommands:
+  address  Set the IP address of an interface
+  igmp     IGMP interface commands
+
+K:no:shutdown$com.routersim.commands.ShutdownCommand
+  <cr>
+
+K:no:spanning-tree
+  bpdufilter     Don't send or receive BPDUs on this interface
+  bpduguard      Don't accept BPDUs on this interface
+  cost           Change an interface's spanning tree port path cost
+  guard          Change an interface's spanning tree guard mode
+  link-type      Specify a link type for spanning tree protocol use
+  port-priority  Change an interface's spanning tree port priority
+  portfast       Enable an interface to move directly to forwarding on link up
+  stack-port     Enable stack port
+  vlan           VLAN Switch Spanning Tree
+
+K:no:switchport
+  access         Set access mode characteristics of the interface
+  block          Disable forwarding of unknown uni/multi cast addresses
+  broadcast      Set broadcast suppression level on this interface
+  encapsulation  Set trunking encapsulation when interface is in trunking mode
+  host           Set port host
+  mode           Set trunking mode of the interface
+  multicast      Set multicast suppression level on this interface
+  native         Set trunking native characteristics when interface is in
+                 trunking mode
+  nonegotiate    Device will not engage in negotiation protocol on this
+                 interface
+  port-security  Security related command
+  priority       Set appliance 802.1p priority
+  protected      Configure an interface to be a protected port
+  pruning        Set pruning VLAN characteristics when interface is in trunking
+                 mode
+  trunk          Set trunking characteristics of the interface
+  unicast        Set unicast suppression level on this interface
+  voice          Voice appliance attributes
+  <cr>
+
+K:speed:100$com.routersim.commands.SpeedCommand
+  <cr>
+
+K:speed:10$com.routersim.commands.SpeedCommand
+  <cr>
+
+K:speed:auto$com.routersim.commands.SpeedCommand
+  <cr>
+
+K:spanning-tree:portfast$com.routersim.commands.SpanningTreeCommand
+  disable  Disable portfast for this interface
+  trunk    Enable portfast on the interface even in trunk mode
+  <cr>
+
+K:switchport:access
+  vlan  Set VLAN when interface is in access mode
+
+K:switchport:mode
+  access   Set trunking mode to ACCESS unconditionally
+  dynamic  Set trunking mode to dynamically negotiate access or trunk mode
+  trunk    Set trunking mode to TRUNK unconditionally
+
+K:switchport:port-security$com.routersim.commands.SwitchportPortSecurityCommand
+  aging        Port-security aging com
+  mac-address  Secure mac address
+  maximum      Max secure addrs
+  violation    Security Violation Mode
+  <cr>
+  
+K:switchport:trunk
+  allowed        Set allowed VLAN characteristics when interface is in trunking
+                 mode
+  encapsulation  Set trunking encapsulation when interface is in trunking mode
+  native         Set trunking native characteristics when interface is in
+                 trunking mode
+  pruning        Set pruning VLAN characteristics when interface is in trunking
+                 mode
+
+K:vlan:number$com.routersim.commands.VlanCommand
+
+!3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/2$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/3$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/4$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/5$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/6$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/7$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/8$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/9$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/10$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/11$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/12$com.routersim.commands.InterfaceCommand
+
+K:interface:vlan:number$com.routersim.commands.InterfaceCommand
+
+K:ip:address:ipa$com.routersim.commands.IPAddressCommand
+  <cr>
+
+K:ip:address:ipa?
+A.B.C.D
+
+K:no:cdp:enable$com.routersim.commands.CdpCommand
+  <cr>
+K:no:ip:address$com.routersim.commands.IPAddressCommand
+  A.B.C.D  IP address
+  <cr>
+
+K:no:spanning-tree:portfast$com.routersim.commands.SpanningTreeCommand
+  disable  Disable portfast for this interface
+  trunk    Enable portfast on the interface even in trunk mode
+  <cr>
+
+K:no:switchport:access
+  vlan  Set VLAN when interface is in access mode
+  
+K:no:switchport:mode$com.routersim.commands.SwitchportModeCommand
+  <cr>
+  
+K:no:switchport:port-security$com.routersim.commands.SwitchportPortSecurityCommand
+  aging        Port-security aging com
+  mac-address  Secure mac address
+  maximum      Max secure addrs
+  violation    Security Violation Mode
+  <cr>
+
+K:no:switchport:trunk
+  allowed        Set allowed VLAN characteristics when interface is in trunking
+                 mode
+  encapsulation  Set trunking encapsulation when interface is in trunking mode
+  native         Set trunking native characteristics when interface is in
+                 trunking mode
+  pruning        Set pruning VLAN characteristics when interface is in trunking
+                 mode
+
+K:no:vlan:number$com.routersim.commands.VlanCommand
+
+K:switchport:access:vlan
+  <1-1005>  VLAN ID of the VLAN when this port is in access mode
+  dynamic   When in access mode, this interfaces VLAN is controlled by VMPS
+
+K:switchport:mode:access$com.routersim.commands.SwitchportModeCommand
+  <cr>
+
+K:switchport:mode:trunk$com.routersim.commands.SwitchportModeCommand
+  <cr>
+
+K:switchport:port-security:mac-address
+  H.H.H   48 bit mac address
+  sticky  Configure dynamic secure addresses as sticky
+
+K:switchport:port-security:maximum
+  <1-132>  Maximum addrs
+
+K:switchport:port-security:violation
+  protect   Security violation protect mode
+  restrict  Security violation restrict mode
+  shutdown  Security violation shutdown mode
+
+K:switchport:trunk:allowed
+  vlan  Set allowed VLANs when interface is in trunking mode
+
+K:switchport:trunk:encapsulation
+  dot1q      Interface uses only 802.1q trunking encapsulation when trunking
+  isl        Interface uses only ISL trunking encapsulation when trunking
+  negotiate  Device will negotiate trunking encapsulation with peer on
+             interface
+
+
+!4th level
+K:ip:address:ipa:ipa$com.routersim.commands.IPAddressCommand
+  secondary  Make this IP address a secondary address
+  <cr>
+
+K:ip:address:ipa:ipa?
+A.B.C.D
+
+K:no:switchport:access:vlan$com.routersim.commands.SwitchportAccessVlanCommand
+  <cr>
+  
+K:no:switchport:mode:variable$com.routersim.commands.SwitchportModeCommand
+  <cr>
+K:no:switchport:mode:variable?
+  <cr>
+  
+K:no:switchport:port-security:mac-address
+  H.H.H   48 bit mac address
+  sticky  Configure dynamic secure addresses as sticky
+
+K:no:switchport:port-security:maximum
+  <1-132>  Maximum addrs
+
+K:no:switchport:port-security:violation
+  protect   Security violation protect mode
+  restrict  Security violation restrict mode
+  shutdown  Security violation shutdown mode
+
+K:no:switchport:trunk:encapsulation$com.routersim.commands.SwitchportTrunkEncapsulationCommand
+  <cr>
+
+K:switchport:access:vlan:number$com.routersim.commands.SwitchportAccessVlanCommand
+  <cr>
+
+K:switchport:access:vlan:number?
+<1-1005>
+
+K:switchport:port-security:mac-address:sticky$com.routersim.commands.SwitchportPortSecurityCommand
+  H.H.H  48 bit mac address
+  <cr>
+
+K:switchport:port-security:maximum:number$com.routersim.commands.SwitchportPortSecurityCommand
+  <cr>
+K:switchport:port-security:maximum:number?
+<1-132>
+
+K:switchport:port-security:violation:shutdown$com.routersim.commands.SwitchportPortSecurityCommand
+  <cr>
+  
+K:switchport:trunk:allowed:vlan
+  WORD    VLAN IDs of the allowed VLANs when this port is in trunking mode
+  add     add VLANs to the current list
+  all     all VLANs
+  except  all VLANs except the following
+  none    no VLANs
+  remove  remove VLANs from the current list
+
+K:switchport:trunk:encapsulation:dot1q$com.routersim.commands.SwitchportTrunkEncapsulationCommand
+  <cr>
+
+!5th level
+K:ip:address:ipa:ipa:secondary$com.routersim.commands.IPAddressCommand
+  <cr>
+
+K:ip:address:ipa:ipa:secondary?
+secondary
+
+K:no:switchport:access:vlan:variable$com.routersim.commands.SwitchportAccessVlanCommand
+  <cr>
+K:no:switchport:access:vlan:variable?
+  <cr>
+  
+K:no:switchport:port-security:mac-address:sticky$com.routersim.commands.SwitchportPortSecurityCommand
+  H.H.H  48 bit mac address
+  <cr>
+
+K:no:switchport:port-security:maximum:number$com.routersim.commands.SwitchportPortSecurityCommand
+  <cr>
+K:no:switchport:port-security:maximum:number?
+<1-132>
+
+K:no:switchport:port-security:violation:shutdown$com.routersim.commands.SwitchportPortSecurityCommand
+  <cr>
+
+K:switchport:trunk:allowed:vlan:except
+  WORD  VLAN IDs of the allowed VLANs when this port is in trunking mode
+
+!6th level
+K:no:switchport:port-security:mac-address:sticky:macaddress$com.routersim.commands.SwitchportPortSecurityCommand
+  <cr>
+K:no:switchport:port-security:mac-address:sticky:macaddress?
+H.H.H
+
+K:switchport:trunk:allowed:vlan:except:variable$com.routersim.commands.SwitchportTrunkAllowedCommand
+  <cr>
+
+K:switchport:trunk:allowed:vlan:except:variable?
+WORD
+
+!multiple maps
+K:d?
+default  delay  description  dot1x  duplex
+
+!special maps
+K:ip:address:ipa$com.routersim.commands.IPAddressCommand
+  <cr>
+
+K:ip:address:ipa?
+A.B.C.D
+
+!END of the file
+EOF
+

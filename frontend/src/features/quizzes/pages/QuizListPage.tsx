@@ -10,6 +10,7 @@ import { SubjectCard, SubjectCardsLoading, SubjectHero } from '../../../shared/c
 import { growArt } from '../../../shared/motion/growArt';
 import { PageHead } from '../../banners/PageHead';
 import { quizRequest } from '../quizListRequest';
+import { fetchQuizAttemptBundle, preloadQuizPlayer, type PreloadedAttemptBundle } from '../attemptStart';
 import { QuizTicket } from '../components/QuizTicket';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { useFeature } from '../../../shared/stores/featureStore';
@@ -43,9 +44,13 @@ export const QuizListPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedSubject = searchParams.get('subject') || '';
 
-  const openQuiz = (qid: string) => {
+  const openQuiz = (qid: string, preloadedAttempt?: PreloadedAttemptBundle) => {
     const returnTo = selectedSubject ? `/practice?subject=${encodeURIComponent(selectedSubject)}` : '/practice';
-    navigate(`/practice/${qid}`, { state: { returnTo } });
+    if (preloadedAttempt?.alreadyFinishedAttemptId) {
+      navigate(`/results/${preloadedAttempt.alreadyFinishedAttemptId}`, { state: { returnTo } });
+      return;
+    }
+    navigate(`/practice/${qid}`, { state: { returnTo, preloadedAttempt } });
   };
 
   const handleRestart = async () => {
@@ -53,18 +58,23 @@ export const QuizListPage: React.FC = () => {
     const qid = selectedQuizForConfirm.id;
     try {
       await apiClient.delete(`/attempts/quiz/${qid}/in-progress`);
+      const [, bundle] = await Promise.all([preloadQuizPlayer(), fetchQuizAttemptBundle(qid)]);
       setQuizModalOpen(false);
-      openQuiz(qid);
-    } catch {
-      toast.error('Không xóa được bài cũ. Hãy thử lại.');
+      openQuiz(qid, bundle);
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail?.error?.message || 'Không xóa được bài cũ. Hãy thử lại.');
     }
   };
 
-  const handleConfirmStart = () => {
-    if (selectedQuizForConfirm) {
-      const qid = selectedQuizForConfirm.id;
+  const handleConfirmStart = async () => {
+    if (!selectedQuizForConfirm) return;
+    const qid = selectedQuizForConfirm.id;
+    try {
+      const [, bundle] = await Promise.all([preloadQuizPlayer(), fetchQuizAttemptBundle(qid)]);
       setQuizModalOpen(false);
-      openQuiz(qid);
+      openQuiz(qid, bundle);
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail?.error?.message || 'Không thể bắt đầu bài làm');
     }
   };
   const initialQuizData = quizRequest.peek();
@@ -167,7 +177,7 @@ export const QuizListPage: React.FC = () => {
             <p className="text-sm font-semibold">Bài đang làm dở. Câu đã trả lời được giữ nguyên{inProgressQuiz.duration_minutes > 0 && ', đồng hồ vẫn chạy'}.</p>
             <p className="mt-0.5 text-lg font-bold">{inProgressQuiz.title}</p>
           </div>
-          <button type="button" onClick={() => handleOpenQuizConfirm(inProgressQuiz, true)} className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-amber-950 px-6 font-bold text-white hover:bg-black">
+          <button type="button" data-quiz-entry={inProgressQuiz.id} onClick={() => handleOpenQuizConfirm(inProgressQuiz, true)} className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-amber-950 px-6 font-bold text-white hover:bg-black">
             <Play className="size-4 fill-white" /> Làm tiếp
           </button>
         </div>
@@ -186,9 +196,11 @@ export const QuizListPage: React.FC = () => {
             {visibleSubjects.map((sub) => {
               // Quizzes of a locked course stay hidden until it is unlocked on the course page.
               const locked = sub.has_access === false;
+              const quizCount = quizCountBySubject[sub.id] || 0;
               return (
                 <SubjectCard key={sub.id} name={sub.name} code={sub.code} locked={locked}
-                  note={locked ? 'Cần mật khẩu' : `${quizCountBySubject[sub.id] || 0} đề`} action={locked ? 'Mở khóa' : 'Xem đề'}
+                  note={locked ? 'Cần mật khẩu' : `${quizCount} đề`}
+                  action={locked ? 'Mở khóa' : 'Xem đề'}
                   onAction={(picture) => (locked ? navigate(`/courses/${sub.id}`) : growArt(picture, () => handleSelectSubject(sub.id)))} />
               );
             })}

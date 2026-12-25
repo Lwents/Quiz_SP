@@ -1,0 +1,99 @@
+!1st level
+K:?
+Ext Access List configuration commands:
+  default   Set a command to its defaults
+  deny      Specify packets to reject
+  dynamic   Specify a DYNAMIC list of PERMITs or DENYs
+  evaluate  Evaluate an access list
+  exit      Exit from access-list configuration mode
+  no        Negate a command or set its defaults
+  permit    Specify packets to forward
+  remark    Access list entry comment
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:deny
+  <0-255>  An IP protocol number
+  ahp      Authentication Header Protocol
+  eigrp    Cisco's EIGRP routing protocol
+  esp      Encapsulation Security Payload
+  gre      Cisco's GRE tunneling
+  icmp     Internet Control Message Protocol
+  igmp     Internet Gateway Message Protocol
+  igrp     Cisco's IGRP routing protocol
+  ip       Any Internet Protocol
+  ipinip   IP in IP tunneling
+  nos      KA9Q NOS compatible IP over IP tunneling
+  ospf     OSPF routing protocol
+  pcp      Payload Compression Protocol
+  pim      Protocol Independent Multicast
+  tcp      Transmission Control Protocol
+  udp      User Datagram Protocol
+
+K:permit
+  <0-255>  An IP protocol number
+  ahp      Authentication Header Protocol
+  eigrp    Cisco's EIGRP routing protocol
+  esp      Encapsulation Security Payload
+  gre      Cisco's GRE tunneling
+  icmp     Internet Control Message Protocol
+  igmp     Internet Gateway Message Protocol
+  igrp     Cisco's IGRP routing protocol
+  ip       Any Internet Protocol
+  ipinip   IP in IP tunneling
+  nos      KA9Q NOS compatible IP over IP tunneling
+  ospf     OSPF routing protocol
+  pcp      Payload Compression Protocol
+  pim      Protocol Independent Multicast
+  tcp      Transmission Control Protocol
+  udp      User Datagram Protocol
+
+!2nd level
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+!3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:line:aux:0$com.routersim.commands.LineCommand
+K:line:console:0$com.routersim.commands.LineCommand
+K:no:router:rip$com.routersim.commands.RouterCommand
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+! 5th level
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+!END of the file
+EOF

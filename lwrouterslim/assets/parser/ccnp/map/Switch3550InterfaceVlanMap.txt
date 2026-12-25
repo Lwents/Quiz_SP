@@ -1,0 +1,134 @@
+!1st level
+K:?
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:ip
+Interface IP configuration subcommands:
+  address  Set the IP address of an interface
+  igmp     IGMP interface commands
+
+K:no
+  arp                Set arp type (arpa, probe, snap) or timeout
+  bandwidth          Set bandwidth informational parameter
+  carrier-delay      Specify delay for interface transitions
+  cdp                CDP interface subcommands
+  custom-queue-list  Assign a custom queue list to an interface
+  delay              Specify interface throughput delay
+  description        Interface specific description
+  dot1x              IEEE 802.1X subsystem
+  fair-queue         Enable Fair Queuing on an Interface
+  hold-queue         Set hold queue depth
+  ip                 Interface Internet Protocol config commands
+  load-interval      Specify interval for load calculation for an interface
+  logging            Configure logging for interface
+  loopback           Configure internal loopback on an interface
+  mac-address        Manually set interface MAC address
+  ntp                Configure NTP
+  priority-group     Assign a priority group to an interface
+  random-detect      Enable Weighted Random Early Detection (WRED) on an
+                     Interface
+  rmon               Configure Remote Monitoring on an interface
+  shutdown           Shutdown the selected interface
+  snmp               Modify SNMP interface parameters
+  spanning-tree      Spanning Tree Subsystem
+  standby            HSRP interface configuration commands
+  timeout            Define timeout values for this interface
+
+K:shutdown$com.routersim.commands.ShutdownVlan1Command
+  <cr>
+
+!2nd level 
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/2$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/3$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/4$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/5$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/6$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/7$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/8$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/9$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/10$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/11$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/12$com.routersim.commands.InterfaceCommand
+
+K:interface:vlannumber$com.routersim.commands.InterfaceCommand
+
+K:ip:address
+  A.B.C.D  IP address
+
+K:no:ip
+Interface IP configuration subcommands:
+  access-group        Specify access control for packets
+  accounting          Enable IP accounting on this interface
+  address             Set the IP address of an interface
+  broadcast-address   Set the broadcast address of an interface
+  directed-broadcast  Enable forwarding of directed broadcasts
+  helper-address      Specify a destination address for UDP broadcasts
+  local-proxy-arp     Enable local-proxy ARP
+  mask-reply          Enable sending ICMP Mask Reply messages
+  mtu                 Set IP Maximum Transmission Unit
+  probe               Enable HP Probe support
+  proxy-arp           Enable proxy ARP
+  rarp-server         Enable RARP server for static arp entries
+  redirects           Enable sending ICMP Redirect messages
+  route-cache         Enable fast-switching cache for outgoing packets
+  security            DDN IP Security Option
+  unnumbered          Enable IP processing without an explicit address
+  unreachables        Enable sending ICMP Unreachable messages
+  verify              Enable per packet validation
+
+K:no:shutdown$com.routersim.commands.ShutdownVlan1Command
+  <cr>
+
+!3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/2$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/3$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/4$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/5$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/6$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/7$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/8$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/9$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/10$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/11$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/12$com.routersim.commands.InterfaceCommand
+
+K:interface:vlan:number$com.routersim.commands.InterfaceCommand
+
+K:ip:address:ipa$com.routersim.commands.IPAddressCommand
+  <cr>
+
+K:ip:address:ipa?
+A.B.C.D
+
+K:no:ip:address$com.routersim.commands.IPAddressCommand
+  A.B.C.D  IP address
+  <cr>
+
+!4th level
+K:ip:address:ipa:ipa$com.routersim.commands.IPAddressCommand
+  secondary  Make this IP address a secondary address
+  <cr>
+
+K:ip:address:ipa:ipa?
+A.B.C.D
+
+! 5th level
+K:ip:address:ipa:ipa:secondary$com.routersim.commands.IPAddressCommand
+  <cr>
+
+K:ip:address:ipa:ipa:secondary?
+secondary
+
+
+!END of the file
+EOF
+

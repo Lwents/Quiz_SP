@@ -1,0 +1,822 @@
+!1st level
+K:?
+Configure commands:
+  aaa                         Authentication, Authorization and Accounting.
+  access-list                 Add an access list entry
+  alias                       Create command alias
+  arp                         Set a static ARP entry
+  banner                      Define a login banner
+  boot                        Boot Commands
+  buffers                     Adjust system buffer pool parameters
+  cdp                         Global CDP configuration subcommands
+  clock                       Configure time-of-day clock
+  cluster                     Cluster configuration commands
+  cns                         CNS Subsystem
+  default                     Set a command to its defaults
+  default-value               Default character-bits values
+  define                      interface range macro definition
+  do                          To run exec commands in config mode
+  dot1x                       IEEE 802.1X subsystem
+  downward-compatible-config  Generate a configuration compatible with older
+                              software
+  enable                      Modify enable password parameters
+  end                         Exit from configure mode
+  errdisable                  Error disable
+  exception                   Exception handling
+  exit                        Exit from configure mode
+  file                        Adjust file system parameters
+  help                        Description of the interactive help system
+  hostname                    Set system's network name
+  interface                   Select an interface to configure
+  ip                          Global IP configuration subcommands
+  lacp                        LACP configuration
+  line                        Configure a terminal line
+  logging                     Modify message logging facilities
+  mac                         Global MAC configuration subcommands
+  mac-address-table           Configure the MAC address table
+  map-class                   Configure static map class
+  map-list                    Configure static map list
+  monitor                     Configure SPAN monitoring
+  mvr                         Enable/Disable MVR on the switch
+  no                          Negate a command or set its defaults
+  ntp                         Configure NTP
+  port-channel                EtherChannel configuration
+  priority-list               Build a priority list
+  privilege                   Command privilege parameters
+  process-max-time            Maximum time for process to run before
+                              voluntarily relinquishing processor
+  queue-list                  Build a custom queue list
+  regexp                      regexp commands
+  rmon                        Remote Monitoring
+  rtr                         RTR Base Configuration
+  scheduler                   Scheduler parameters
+  service                     Modify use of network based services
+  shutdown                    Shutdown system elements
+  snmp                        Modify non engine SNMP parameters
+  snmp-server                 Modify SNMP engine parameters
+  spanning-tree               Spanning Tree Subsystem
+  stackmaker                  Specify stack name and add its member
+  system                      Set the system configuration
+  tacacs-server               Modify TACACS query parameters
+  template                    Select a template to configure
+  tftp-server                 Provide TFTP service for netload requests
+  time-range                  Define time range entries
+  udld                        Configure global UDLD setting
+  username                    Establish User Name Authentication
+  vlan                        Vlan commands
+  vmps                        VMPS settings
+  vtp                         Configure global VTP state
+  wrr-queue                   Configure weighted round-robin xmt queues
+
+K:banner
+  LINE            c banner-text c, where 'c' is a delimiting character
+  exec            Set EXEC process creation banner
+  incoming        Set incoming terminal line banner
+  login           Set login banner
+  motd            Set Message of the Day banner
+  prompt-timeout  Set Message for login authentication timeout
+  slip-ppp        Set Message for SLIP/PPP
+  
+K:cdp
+  advertise-v2  CDP sends version-2 advertisements
+  holdtime      Specify the holdtime (in sec) to be sent in packets
+  timer         Specify the rate at which CDP packets are sent       (in sec)
+  run
+
+K:e
+ambiguous
+
+K:enable
+  last-resort  Define enable action if no TACACS servers respond
+  password     Assign the privileged level password
+  secret       Assign the privileged level secret
+  use-tacacs   Use TACACS to check enable passwords
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:hostname
+  WORD  This system's network name  
+
+K:interface
+  Async              Async interface
+  BVI                Bridge-Group Virtual Interface
+  Dialer             Dialer interface
+  FastEthernet       FastEthernet IEEE 802.3
+  Group-Async        Async Group interface
+  Lex                Lex interface
+  Loopback           Loopback interface
+  Multilink          Multilink-group interface
+  Null               Null interface
+  Port-channel       Ethernet Channel of interfaces
+  Transparent        Transparent interface
+  Tunnel             Tunnel interface
+  Virtual-Template   Virtual Template interface
+  Virtual-TokenRing  Virtual TokenRing
+  Vlan               Catalyst Vlans
+  fcpa               Fiber Channel
+  range              interface range command
+
+K:ip
+Global IP configuration subcommands:
+  access-list           Named access-list
+  accounting-list       Select hosts for which IP accounting information is
+                        kept
+  accounting-threshold  Sets the maximum number of accounting entries
+  accounting-transits   Sets the maximum number of transit entries
+  alias                 Alias an IP address to a TCP port
+  default-gateway       Specify default gateway (if not routing IP)
+  dhcp-server           Specify address of DHCP server to use
+  domain-list           Domain name to complete unqualified host names.
+  domain-lookup         Enable IP Domain Name System hostname translation
+  domain-name           Define the default domain name
+  finger                finger server
+  ftp                   FTP configuration commands
+  gdp                   Router discovery mechanism
+  gratuitous-arps       Generate gratuitous ARPs for PPP/SLIP peer addresses
+  host                  Add an entry to the ip hostname table
+  host-routing          Enable host-based routing (proxy ARP and redirect)
+  hp-host               Enable the HP proxy probe service
+  http                  HTTP server configuration
+  icmp                  ICMP options
+  igmp                  IGMP options
+  local                 Specify local options
+  name-server           Specify address of name server to use
+  radius                RADIUS configuration commands
+  rcmd                  Rcmd commands
+  reflexive-list        Reflexive access list
+  security              Specify system wide security information
+  source-route          Process packets with source routing header options
+  sticky-arp            Allow the creation of sticky ARP entries
+  subnet-zero           Allow 'subnet zero' subnets
+  tacacs                TACACS configuration commands
+  tcp                   Global TCP parameters
+  telnet                Specify telnet options
+  tftp                  tftp configuration commands
+
+K:line
+  <0-16>   First Line number
+  console  Primary terminal line
+  vty      Virtual terminal
+
+K:mac-address-table
+  aging-time    Set MAC address table entry maximum age
+  notification  Enable/Disable MAC Notification on the switch
+  static        static keyword
+
+K:no
+  aaa                         Authentication, Authorization and Accounting.
+  access-list                 Add an access list entry
+  alias                       Create command alias
+  arp                         Set a static ARP entry
+  banner                      Define a login banner
+  boot                        Boot Commands
+  buffers                     Adjust system buffer pool parameters
+  cdp                         Global CDP configuration subcommands
+  clock                       Configure time-of-day clock
+  cluster                     Cluster configuration commands
+  cns                         CNS Subsystem
+  default-value               Default character-bits values
+  define                      interface range macro definition
+  do                          To run exec commands in config mode
+  dot1x                       IEEE 802.1X subsystem
+  downward-compatible-config  Generate a configuration compatible with older
+                              software
+  enable                      Modify enable password parameters
+  end                         Exit from configure mode
+  errdisable                  Error disable
+  exception                   Exception handling
+  exit                        Exit from configure mode
+  file                        Adjust file system parameters
+  hostname                    Set system's network name
+  interface                   Select an interface to configure
+  ip                          Global IP configuration subcommands
+  lacp                        LACP configuration
+  line                        Configure a terminal line
+  logging                     Modify message logging facilities
+  mac                         Global MAC configuration subcommands
+  mac-address-table           Configure the MAC address table
+  map-class                   Configure static map class
+  map-list                    Configure static map list
+  monitor                     Configure SPAN monitoring
+  mvr                         Enable/Disable MVR on the switch
+  ntp                         Configure NTP
+  port-channel                EtherChannel configuration
+  priority-list               Build a priority list
+  privilege                   Command privilege parameters
+  process-max-time            Maximum time for process to run before
+                              voluntarily relinquishing processor
+  queue-list                  Build a custom queue list
+  regexp                      regexp commands
+  rmon                        Remote Monitoring
+  rtr                         RTR Base Configuration
+  scheduler                   Scheduler parameters
+  service                     Modify use of network based services
+  shutdown                    Shutdown system elements
+  snmp                        Modify non engine SNMP parameters
+  snmp-server                 Modify SNMP engine parameters
+  spanning-tree               Spanning Tree Subsystem
+  stackmaker                  Specify stack name and add its member
+  system                      Set the system configuration
+  tacacs-server               Modify TACACS query parameters
+  template                    Select a template to configure
+  tftp-server                 Provide TFTP service for netload requests
+  time-range                  Define time range entries
+  udld                        Configure global UDLD setting
+  username                    Establish User Name Authentication
+  vlan                        Vlan commands
+  vmps                        VMPS settings
+  vtp                         Configure global VTP state
+  wrr-queue                   Configure weighted round-robin xmt queues
+
+K:service
+  compress-config            Compress the configuration file
+  config                     TFTP load config files
+  dhcp                       Enable DHCP server and relay agent
+  disable-ip-fast-frag       Disable IP particle-based fast fragmentation
+  exec-callback              Enable exec callback
+  exec-wait                  Delay EXEC startup on noisy lines
+  finger                     Allow responses to finger requests
+  hide-telnet-addresses      Hide destination addresses in telnet command
+  linenumber                 enable line number banner for each exec
+  nagle                      Enable Nagle's congestion control algorithm
+  old-slip-prompts           Allow old scripts to operate with slip/ppp
+  pad                        Enable PAD commands
+  password-encryption        Encrypt system passwords
+  prompt                     Enable mode specific prompt
+  pt-vty-logging             Log significant VTY-Async events
+  sequence-numbers           Stamp logger messages with a sequence number
+  single-slot-reload-enable  Single Line Card Reload Option
+  slave-log                  Enable log capability of slave IPs
+  tcp-keepalives-in          Generate keepalives on idle incoming network
+                             connections
+  tcp-keepalives-out         Generate keepalives on idle outgoing network
+                             connections
+  tcp-small-servers          Enable small TCP servers (e.g., ECHO)
+  telnet-zeroidle            Set TCP window 0 when connection is idle
+  timestamps                 Timestamp debug/log messages
+  udp-small-servers          Enable small UDP servers (e.g., ECHO)
+
+K:spanning-tree
+  backbonefast  Enable BackboneFast Feature
+  etherchannel  Spanning tree etherchannel specific configuration
+  extend        Spanning Tree 802.1t extensions
+  loopguard     Spanning tree loopguard options
+  mode          Spanning tree operating mode
+  pathcost      Spanning tree pathcost options
+  portfast      Spanning tree portfast options
+  uplinkfast    Enable UplinkFast Feature
+  vlan          VLAN Switch Spanning Tree
+
+K:vlan
+  WORD  ISL VLAN IDs 1-1005
+
+K:vlan?
+WORD
+  
+K:vtp
+  domain     Set the name of the VTP administrative domain.
+  file       Configure IFS filesystem file where VTP configuration is stored.
+  interface  Configure interface as the preferred source for the VTP IP updater
+             address.
+  mode       Configure VTP device mode
+  password   Set the password for the VTP administrative domain
+  pruning    Set the adminstrative domain to permit pruning
+  version    Set the adminstrative domain to VTP version
+    
+!2nd level 
+K:banner:login$com.routersim.commands.BannerCommand
+  LINE  c banner-text c, where 'c' is a delimiting character
+
+K:banner:motd$com.routersim.commands.BannerCommand
+  LINE  c banner-text c, where 'c' is a delimiting character
+
+K:cdp:holdtime
+  <10-255>  Length  of time  (in sec) that receiver must keep this packet
+
+K:cdp:run$com.routersim.commands.CdpCommand
+  <cr>
+
+K:cdp:timer
+  <5-254>  Rate at which CDP packets are sent (in  sec)
+
+K:enable:password
+  0      Specifies an UNENCRYPTED password will follow
+  7      Specifies a HIDDEN password will follow
+  LINE   The UNENCRYPTED (cleartext) 'enable' password
+  level  Set exec level password
+ 
+K:enable:secret
+  0      Specifies an UNENCRYPTED password will follow
+  5      Specifies an ENCRYPTED secret will follow
+  LINE   The UNENCRYPTED (cleartext) 'enable' secret
+  level  Set exec level password
+
+K:hostname:variable?
+WORD
+
+K:hostname:variable$com.routersim.commands.HostnameCommand
+  <cr>
+
+K:interface:fastethernet
+  <0-2>  FastEthernet interface number
+
+K:interface:fastethernet0?
+  /
+K:interface:fastethernet0/?
+  <0-12>  FastEthernet interface number
+
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand,interface:fastethernet0/2$com.routersim.commands.InterfaceCommand,interface:fastethernet0/3$com.routersim.commands.InterfaceCommand,interface:fastethernet0/4$com.routersim.commands.InterfaceCommand,interface:fastethernet0/5$com.routersim.commands.InterfaceCommand,interface:fastethernet0/6$com.routersim.commands.InterfaceCommand,interface:fastethernet0/7$com.routersim.commands.InterfaceCommand,interface:fastethernet0/8$com.routersim.commands.InterfaceCommand,interface:fastethernet0/9$com.routersim.commands.InterfaceCommand,interface:fastethernet0/10$com.routersim.commands.InterfaceCommand,interface:fastethernet0/11$com.routersim.commands.InterfaceCommand,interface:fastethernet0/12$com.routersim.commands.InterfaceCommand
+  <cr>
+K:interface:fastethernet0/1?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/2?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/3?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/4?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/5?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/6?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/7?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/8?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/9?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/10?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/11?$com.routersim.commands.InterfaceCommand,interface:fastethernet0/12?$com.routersim.commands.InterfaceCommand
+.  :  :  <0-12>  <0-2>
+
+K:interface:vlan
+  <1-1005>  Vlan interface number
+
+K:interface:vlannumber$com.routersim.commands.InterfaceCommand
+  <1-1005>  Vlan interface number
+
+K:interface:vlannumber?
+<1-1005>
+
+K:ip:default-gateway
+  A.B.C.D  IP address of default gateway
+
+K:ip:host
+  WORD  Name of host
+
+K:ip:http
+  access-class    Restrict access by access-class
+  authentication  Set http authentication method
+  path            Set base path for HTML
+  port            HTTP port
+  server          Enable HTTP server
+
+K:line:console
+  <0-0>  First Line number
+
+K:line:vty
+  <0-15>  First Line number
+
+K:mac-address-table:static
+  H.H.H  48 bit mac address
+
+K:no:banner
+  LINE            c banner-text c, where 'c' is a delimiting character
+  exec            Set EXEC process creation banner
+  incoming        Set incoming terminal line banner
+  login           Set login banner
+  motd            Set Message of the Day banner
+  prompt-timeout  Set Message for login authentication timeout
+  slip-ppp        Set Message for SLIP/PPP
+
+K:no:cdp
+  advertise-v2  CDP sends version-2 advertisements
+  holdtime      Specify the holdtime (in sec) to be sent in packets
+  timer         Specify the rate at which CDP packets are sent       (in sec)
+  run
+
+K:no:enable
+  last-resort  Define enable action if no TACACS servers respond
+  password     Assign the privileged level password
+  secret       Assign the privileged level secret
+  use-tacacs   Use TACACS to check enable passwords
+
+K:no:hostname$com.routersim.commands.HostnameCommand,no:host$com.routersim.commands.HostnameCommand
+  <cr>
+K:no:host?
+hostname
+
+K:no:ip
+Global IP configuration subcommands:
+  access-list           Named access-list
+  accounting-list       Select hosts for which IP accounting information is
+                        kept
+  accounting-threshold  Sets the maximum number of accounting entries
+  accounting-transits   Sets the maximum number of transit entries
+  alias                 Alias an IP address to a TCP port
+  default-gateway       Specify default gateway (if not routing IP)
+  dhcp-server           Specify address of DHCP server to use
+  domain-list           Domain name to complete unqualified host names.
+  domain-lookup         Enable IP Domain Name System hostname translation
+  domain-name           Define the default domain name
+  finger                finger server
+  ftp                   FTP configuration commands
+  gdp                   Router discovery mechanism
+  gratuitous-arps       Generate gratuitous ARPs for PPP/SLIP peer addresses
+  host                  Add an entry to the ip hostname table
+  host-routing          Enable host-based routing (proxy ARP and redirect)
+  hp-host               Enable the HP proxy probe service
+  http                  HTTP server configuration
+  icmp                  ICMP options
+  igmp                  IGMP options
+  local                 Specify local options
+  name-server           Specify address of name server to use
+  radius                RADIUS configuration commands
+  rcmd                  Rcmd commands
+  reflexive-list        Reflexive access list
+  security              Specify system wide security information
+  source-route          Process packets with source routing header options
+  sticky-arp            Allow the creation of sticky ARP entries
+  subnet-zero           Allow 'subnet zero' subnets
+  tacacs                TACACS configuration commands
+  tcp                   Global TCP parameters
+  telnet                Specify telnet options
+  tftp                  tftp configuration commands
+
+K:no:mac-address-table
+  aging-time    Set MAC address table entry maximum age
+  notification  Enable/Disable MAC Notification on the switch
+  static        static keyword
+
+K:no:service
+  compress-config            Compress the configuration file
+  config                     TFTP load config files
+  dhcp                       Enable DHCP server and relay agent
+  disable-ip-fast-frag       Disable IP particle-based fast fragmentation
+  exec-callback              Enable exec callback
+  exec-wait                  Delay EXEC startup on noisy lines
+  finger                     Allow responses to finger requests
+  hide-telnet-addresses      Hide destination addresses in telnet command
+  linenumber                 enable line number banner for each exec
+  nagle                      Enable Nagle's congestion control algorithm
+  old-slip-prompts           Allow old scripts to operate with slip/ppp
+  pad                        Enable PAD commands
+  password-encryption        Encrypt system passwords
+  prompt                     Enable mode specific prompt
+  pt-vty-logging             Log significant VTY-Async events
+  sequence-numbers           Stamp logger messages with a sequence number
+  single-slot-reload-enable  Single Line Card Reload Option
+  slave-log                  Enable log capability of slave IPs
+  tcp-keepalives-in          Generate keepalives on idle incoming network
+                             connections
+  tcp-keepalives-out         Generate keepalives on idle outgoing network
+                             connections
+  tcp-small-servers          Enable small TCP servers (e.g., ECHO)
+  telnet-zeroidle            Set TCP window 0 when connection is idle
+  timestamps                 Timestamp debug/log messages
+  udp-small-servers          Enable small UDP servers (e.g., ECHO)
+
+K:no:spanning-tree
+  backbonefast  Enable BackboneFast Feature
+  etherchannel  Spanning tree etherchannel specific configuration
+  extend        Spanning Tree 802.1t extensions
+  loopguard     Spanning tree loopguard options
+  mode          Spanning tree operating mode
+  pathcost      Spanning tree pathcost options
+  portfast      Spanning tree portfast options
+  uplinkfast    Enable UplinkFast Feature
+  vlan          VLAN Switch Spanning Tree
+  
+K:no:vlan
+  WORD  ISL VLAN IDs 1-1005
+
+K:service:password-encryption$com.routersim.commands.ServicePasswordEncryptionCommand,service:password$com.routersim.commands.ServicePasswordEncryptionCommand
+  <cr>
+
+K:spanning-tree:vlan
+  <1-1005>  Spanning tree VLAN id
+
+K:vlan:number$com.routersim.commands.VlanCommand
+  <cr>
+  
+K:vtp:domain
+  WORD  The ascii name for the VTP administrative domain.
+
+K:vtp:mode
+  client       Set the device to client mode.
+  server       Set the device to server mode.
+  transparent  Set the device to transparent mode.
+
+! 3rd level
+K:banner:login:variable$com.routersim.commands.BannerCommand
+  LINE  c banner-text c, where 'c' is a delimiting character
+K:banner:login:variable?
+LINE    <cr>
+K:banner:motd:variable$com.routersim.commands.BannerCommand
+  LINE  c banner-text c, where 'c' is a delimiting character
+K:banner:motd:variable?
+LINE    <cr>
+
+K:cdp:holdtime:number$com.routersim.commands.CdpCommand
+  <cr>
+
+K:cdp:holdtime:number?
+<10-255>
+
+K:cdp:timer:number$com.routersim.commands.CdpCommand
+  <cr>
+
+K:cdp:timer:number?
+<5-254>
+
+K:enable:password:variable$com.routersim.commands.EnablePasswordCommand
+  <cr>
+  
+K:enable:password:variable?
+WORD
+
+K:enable:password:level
+  <1-15>  Level number
+
+K:interface:fastethernet:0?
+  /
+K:interface:fastethernet:0/?
+  <0-12>  FastEthernet interface number
+
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/2$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/3$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/4$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/5$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/6$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/7$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/8$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/9$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/10$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/11$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/12$com.routersim.commands.InterfaceCommand
+  <cr> 
+K:interface:fastethernet:0/1?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/2?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/3?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/4?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/5?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/6?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/7?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/8?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/9?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/10?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/11?$com.routersim.commands.InterfaceCommand,interface:fastethernet:0/12?$com.routersim.commands.InterfaceCommand
+.  :  :  <0-12>  <0-2>
+
+K:interface:vlan:number$com.routersim.commands.InterfaceCommand
+  <cr>
+  
+K:interface:vlan:number?
+<1-1005>
+
+K:ip:host:var
+  <0-65535>   Default telnet port number
+  A.B.C.D     Host IP address
+  additional  Append addresses
+
+K:ip:host:var?
+WORD
+
+K:ip:http:server$com.routersim.commands.IpHttpServerCommand
+  <cr>
+
+K:line:console:0$com.routersim.commands.LineCommand
+  <cr> 
+
+K:line:vty:0
+  <1-15>  Last Line number
+  <cr>
+  
+K:line:vty:0?
+<0-15>
+
+K:mac-address-table:static:macaddress
+  vlan  VLAN keyword
+K:mac-address-table:static:macaddress?
+H.H.H
+
+K:no:banner:login$com.routersim.commands.BannerCommand
+  <cr>
+K:no:banner:motd$com.routersim.commands.BannerCommand
+  <cr>
+
+K:no:cdp:run$com.routersim.commands.CdpCommand
+  <cr>
+K:no:cdp:holdtime$com.routersim.commands.CdpCommand
+  <cr>
+K:no:cdp:timer$com.routersim.commands.CdpCommand
+  <cr>
+K:no:enable:secret$com.routersim.commands.EnableSecretCommand
+  <cr>
+
+K:no:enable:password$com.routersim.commands.EnablePasswordCommand
+  <cr>
+
+K:no:ip:default-gateway$com.routersim.commands.DefaultGatewayCommand
+  <cr>
+
+K:no:ip:host
+  WORD  Name of host
+
+K:no:ip:http
+  access-class    Restrict access by access-class
+  authentication  Set http authentication method
+  path            Set base path for HTML
+  port            HTTP port
+  server          Enable HTTP server
+
+K:no:mac-address-table:static
+  H.H.H  48 bit mac address
+
+K:no:service:password-encryption$com.routersim.commands.ServicePasswordEncryptionCommand,no:service:password$com.routersim.commands.ServicePasswordEncryptionCommand
+  <cr>
+  
+K:no:spanning-tree:vlan
+  <1-1005>  Spanning tree VLAN id
+
+K:no:vlan:number$com.routersim.commands.VlanCommand
+  <cr>
+
+K:no:vlan:number?
+<1-1005>
+
+K:spanning-tree:vlan:number
+  forward-time  Set the forward delay for the spanning tree
+  hello-time    Set the hello interval for the spanning tree
+  max-age       Set the max age interval for the spanning tree
+  priority      Set the bridge priority for the spanning tree
+  root          Configure switch as root
+  <cr>
+K:spanning-tree:vlan:number?
+<1-1005>
+  
+K:vtp:domain:variable$com.routersim.commands.VtpDomainCommand
+  <cr>
+
+K:vtp:domain:variable?
+WORD
+
+K:vtp:mode:client$com.routersim.commands.VtpClientCommand
+  <cr>
+
+K:vtp:mode:server$com.routersim.commands.VtpServerCommand
+  <cr>
+
+!4th level
+K:enable:password:level:1
+  WORD  The UNENCRYPTED (clear text) 'enable' password
+  
+K:enable:password:level:15
+  WORD  The UNENCRYPTED (clear text) 'enable' password
+
+K:ip:host:var:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:ip:host:var:ipa?
+A.B.C.D
+  
+K:line:vty:0:15$com.routersim.commands.LineCommand
+  <cr>
+  
+K:line:vty:0:15?
+<1-15>    <cr>
+
+K:mac-address-table:static:macaddress:vlan
+  <1-1005>  VLAN id of mac address table
+K:mac-address-table:static:macaddress:vlan?
+vlan
+
+K:no:ip:host:var$com.routersim.commands.IpHostCommand
+  <0-65535>   Default telnet port number
+  A.B.C.D     Host IP address
+  additional  Append addresses
+  <cr>
+
+K:no:ip:host:var?
+WORD
+
+K:no:ip:http:server$com.routersim.commands.IpHttpServerCommand
+  <cr>
+
+K:no:mac-address-table:static:macaddress
+  vlan  VLAN keyword
+K:no:mac-address-table:static:macaddress?
+H.H.H
+
+K:no:spanning-tree:vlan:number
+  forward-time  Set the forward delay for the spanning tree
+  hello-time    Set the hello interval for the spanning tree
+  max-age       Set the max age interval for the spanning tree
+  priority      Set the bridge priority for the spanning tree
+  root          Configure switch as root
+  <cr>
+K:no:spanning-tree:vlan:number?
+<1-1005>
+
+K:spanning-tree:vlan:number:priority
+  <0-61440>  bridge priority in increments of 4096
+K:spanning-tree:vlan:number:priority?
+priority
+
+!5th level
+K:mac-address-table:static:macaddress:vlan:number
+  interface  interface
+K:mac-address-table:static:macaddress:vlan:number?
+<1-1005>
+
+K:no:ip:host:var:ipa$com.routersim.commands.IpHostCommand
+  A.B.C.D  Host IP address
+  <cr>
+
+K:no:ip:host:var:ipa?
+A.B.C.D
+
+K:no:mac-address-table:static:macaddress:vlan
+  <1-1005>  VLAN id of mac address table
+K:no:mac-address-table:static:macaddress:vlan?
+vlan
+
+K:no:spanning-tree:vlan:number:priority$com.routersim.commands.SpanningTreeVlanCommand
+  <cr>
+K:no:spanning-tree:vlan:number:priority?
+priority
+
+K:spanning-tree:vlan:number:priority:number$com.routersim.commands.SpanningTreeVlanCommand
+  <cr>
+K:spanning-tree:vlan:number:priority:number?
+<0-61440>
+
+!6th level
+K:mac-address-table:static:macaddress:vlan:number:interface
+  FastEthernet  FastEthernet IEEE 802.3
+K:mac-address-table:static:macaddress:vlan:number:interface?
+interface
+
+K:no:mac-address-table:static:macaddress:vlan:number$com.routersim.commands.MacAddressTableCommand
+  interface  interface
+  <cr>
+K:no:mac-address-table:static:macaddress:vlan:number?
+<1-1005>
+
+
+!7th level
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet
+  <0-2>  FastEthernet interface number
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet?
+fastethernet
+
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0?
+  /
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/?
+  <0-12>  FastEthernet interface number
+
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/1$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/2$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/3$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/4$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/5$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/6$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/7$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/8$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/9$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/10$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/11$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/12$com.routersim.commands.MacAddressTableCommand
+  <cr>
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/1?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/2?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/3?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/4?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/5?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/6?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/7?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/8?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/9?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/10?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/11?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/12?$com.routersim.commands.MacAddressTableCommand
+.  :  :  <0-12>  <0-2>
+
+K:no:mac-address-table:static:macaddress:vlan:number:interface
+  FastEthernet  FastEthernet IEEE 802.3
+K:no:mac-address-table:static:macaddress:vlan:number:interface?
+interface
+
+!8th level
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0?
+  /
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/?
+  <0-12>  FastEthernet interface number
+
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/1$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/2$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/3$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/4$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/5$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/6$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/7$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/8$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/9$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/10$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/11$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/12$com.routersim.commands.MacAddressTableCommand
+  <cr> 
+K:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/1?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/2?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/3?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/4?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/5?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/6?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/7?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/8?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/9?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/10?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/11?$com.routersim.commands.MacAddressTableCommand,mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/12?$com.routersim.commands.MacAddressTableCommand
+:  <0-12>
+
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet
+  <0-2>  FastEthernet interface number
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet?
+fastethernet
+  
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0?
+  /
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/?
+  <0-12>  FastEthernet interface number
+
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/1$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/2$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/3$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/4$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/5$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/6$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/7$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/8$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/9$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/10$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/11$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/12$com.routersim.commands.MacAddressTableCommand
+  <cr>
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/1?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/2?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/3?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/4?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/5?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/6?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/7?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/8?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/9?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/10?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/11?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet0/12?$com.routersim.commands.MacAddressTableCommand
+:  <0-12>
+
+!9th level
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0?
+  /
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/?
+  <0-12>  FastEthernet interface number
+
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/1$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/2$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/3$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/4$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/5$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/6$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/7$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/8$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/9$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/10$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/11$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/12$com.routersim.commands.MacAddressTableCommand
+  <cr> 
+K:no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/1?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/2?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/3?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/4?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/5?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/6?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/7?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/8?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/9?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/10?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/11?$com.routersim.commands.MacAddressTableCommand,no:mac-address-table:static:macaddress:vlan:number:interface:fastethernet:0/12?$com.routersim.commands.MacAddressTableCommand
+:  <0-12>
+
+
+! variable maps
+K:enable:password:level:15:variable$com.routersim.commands.EnablePasswordCommand
+  <cr>
+K:enable:password:level:15:variable?
+WORD
+
+K:enable:password:level:1:variable$com.routersim.commands.EnablePasswordCommand
+  <cr>
+K:enable:password:level:1:variable?
+WORD
+
+K:enable:secret:variable$com.routersim.commands.EnableSecretCommand
+  <cr>
+  
+K:enable:secret:variable?
+WORD
+
+K:ip:default-gateway:ipa$com.routersim.commands.DefaultGatewayCommand
+  <cr>
+
+K:ip:default-gateway:ipa?
+A.B.C.D
+
+! supported commands
+K:e?
+ecc  enable  end  exit
+
+K:en?
+enable  end
+
+
+!END of the file
+EOF
+

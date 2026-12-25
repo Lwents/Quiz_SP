@@ -1,0 +1,41 @@
+[workspace]
+resolver = "2"
+members = [
+    "packages/contracts",
+    "packages/core",
+    "modules/rsm-codec",
+    "modules/sim-engine",
+    "modules/ios-cli",
+    "modules/net-detective",
+    "modules/net-assessment",
+    "apps/desktop",
+    "apps/cli",
+]
+
+[workspace.package]
+version = "5.0.0"
+edition = "2021"
+authors = ["Lwent"]
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+quick-xml = "0.37"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive"] }
+eframe = "0.31"
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "ico"] }
+rfd = "0.15"
+
+lw-contracts = { path = "packages/contracts" }
+lw-core = { path = "packages/core" }
+lw-rsm-codec = { path = "modules/rsm-codec" }
+lw-sim-engine = { path = "modules/sim-engine" }
+lw-ios-cli = { path = "modules/ios-cli" }
+lw-net-detective = { path = "modules/net-detective" }
+lw-net-assessment = { path = "modules/net-assessment" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = false

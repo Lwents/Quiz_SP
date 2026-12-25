@@ -1,0 +1,90 @@
+Interface Serial{0}
+Hardware is PowerQUICC MPC860
+{1}
+idb at 0x813CA7B4, driver data structure at 0x813D1CE8
+SCC Registers:
+General [GSMR]=0x2:0x00000000, Protocol-specific [PSMR]=0x8
+Events [SCCE]=0x0000, Mask [SCCM]=0x0000, Status [SCCS]=0x00
+Transmit on Demand [TODR]=0x0, Data Sync [DSR]=0x7E7E
+Interrupt Registers:
+Config [CICR]=0x00367F80, Pending [CIPR]=0x00000800
+Mask   [CIMR]=0x20200400, In-srv  [CISR]=0x00000000
+Command register [CR]=0x640
+Port A [PADIR]=0x0500, [PAPAR]=0xFFFF
+       [PAODR]=0x0000, [PADAT]=0xFEF7
+Port B [PBDIR]=0x03A0F, [PBPAR]=0x0000E
+       [PBODR]=0x0000E, [PBDAT]=0x3DDDD
+Port C [PCDIR]=0x00C, [PCPAR]=0x000
+       [PCSO]=0x0A0,  [PCDAT]=0xF32, [PCINT]=0x00F
+Receive Ring
+        rmd(680126B0): status 9000 length 60C address 1B6DCA4
+        rmd(680126B8): status 9000 length 60C address 1B6D624
+        rmd(680126C0): status 9000 length 60C address 1B6CFA4
+        rmd(680126C8): status 9000 length 60C address 1B6C924
+        rmd(680126D0): status 9000 length 60C address 1B6C2A4
+        rmd(680126D8): status 9000 length 60C address 1B6BC24
+        rmd(680126E0): status 9000 length 60C address 1B6B5A4
+        rmd(680126E8): status 9000 length 60C address 1B6AF24
+        rmd(680126F0): status 9000 length 60C address 1B6A8A4
+        rmd(680126F8): status 9000 length 60C address 1B6A224
+        rmd(68012700): status 9000 length 60C address 1B69BA4
+        rmd(68012708): status 9000 length 60C address 1B69524
+        rmd(68012710): status 9000 length 60C address 1B68EA4
+        rmd(68012718): status 9000 length 60C address 1B68824
+        rmd(68012720): status 9000 length 60C address 1B681A4
+        rmd(68012728): status 9000 length 60C address 1B67B24
+        rmd(68012730): status 9000 length 60C address 1B674A4
+        rmd(68012738): status 9000 length 60C address 1B86BE4
+        rmd(68012740): status 9000 length 60C address 1B86564
+        rmd(68012748): status 9000 length 60C address 1B85EE4
+        rmd(68012750): status 9000 length 60C address 1B85864
+        rmd(68012758): status 9000 length 60C address 1B851E4
+        rmd(68012760): status 9000 length 60C address 1B84B64
+        rmd(68012768): status B000 length 60C address 1B844E4
+Transmit Ring
+        tmd(68012770): status 0 length 0 address 0
+        tmd(68012778): status 0 length 0 address 0
+        tmd(68012780): status 0 length 0 address 0
+        tmd(68012788): status 0 length 0 address 0
+        tmd(68012790): status 0 length 0 address 0
+        tmd(68012798): status 0 length 0 address 0
+        tmd(680127A0): status 0 length 0 address 0
+        tmd(680127A8): status 0 length 0 address 0
+        tmd(680127B0): status 0 length 0 address 0
+        tmd(680127B8): status 0 length 0 address 0
+        tmd(680127C0): status 0 length 0 address 0
+        tmd(680127C8): status 0 length 0 address 0
+        tmd(680127D0): status 0 length 0 address 0
+        tmd(680127D8): status 0 length 0 address 0
+        tmd(680127E0): status 0 length 0 address 0
+        tmd(680127E8): status 2000 length 0 address 0
+ 
+tx_limited=0(16)
+ 
+SCC GENERAL PARAMETER RAM (at 0x68013C00)
+Rx BD Base [RBASE]=0x26B0, Fn Code [RFCR]=0x18
+Tx BD Base [TBASE]=0x2770, Fn Code [TFCR]=0x18
+Max Rx Buff Len [MRBLR]=1548
+Rx State [RSTATE]=0x0, BD Ptr [RBPTR]=0x26B0
+Tx State [TSTATE]=0x4000, BD Ptr [TBPTR]=0x2770
+ 
+SCC HDLC PARAMETER RAM (at 0x68013C38)
+CRC Preset [C_PRES]=0xFFFF, Mask [C_MASK]=0xF0B8
+Errors: CRC [CRCEC]=0, Aborts [ABTSC]=0, Discards [DISFC]=0
+Nonmatch Addr Cntr [NMARC]=0
+Retry Count [RETRC]=0
+Max Frame Length [MFLR]=1608
+Rx Int Threshold [RFTHR]=0, Frame Cnt [RFCNT]=0
+User-defined Address 0000/0000/0000/0000
+User-defined Address Mask 0x0000
+ 
+ 
+buffer size 1524
+ 
+PowerQUICC SCC specific errors:
+0 input aborts on receiving flag sequence
+0 throttles, 0 enables
+0 overruns
+0 transmitter underruns
+0 transmitter CTS losts
+0 aborted short frames

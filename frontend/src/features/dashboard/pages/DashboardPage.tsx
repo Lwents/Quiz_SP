@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Bookmark, Flame, RotateCcw } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
 import { tabRequest } from '../../../shared/api/tabRequest';
 import { RollingNumber } from '../../../shared/components/RollingNumber';
+import { subjectStyle } from '../../../shared/components/SubjectArt';
+import type { WrongQuestionSubjectSummary } from '../../../shared/types';
+import { fetchWrongQuestionsSummary } from '../../quizzes/wrongQuestionsClient';
 import { ScoreChart, dayOf, type AttemptSummary } from '../components/ScoreChart';
 
 interface Stats {
@@ -14,19 +17,25 @@ interface Stats {
   recent_history: AttemptSummary[];
 }
 
-const dashboardRequest = tabRequest(() => apiClient.get<Stats>('/stats/student/dashboard').then(({ data }) => data));
+const dashboardRequest = tabRequest(() => apiClient.get<Stats>('/stats/student/dashboard').then(({ data }) => data), 'dashboard');
 
 const clock = (seconds: number) => (seconds < 60 ? `${seconds} giây` : `${Math.floor(seconds / 60)} phút ${seconds % 60} giây`);
 const scoreTone = (percentage: number) => (percentage >= 70 ? 'bg-emerald-100 text-emerald-900' : percentage >= 50 ? 'bg-amber-100 text-amber-900' : 'bg-rose-100 text-rose-900');
 
 export const DashboardPage: React.FC = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState<Stats | null>(() => dashboardRequest.peek() ?? null);
+  const [reviewSummaries, setReviewSummaries] = useState<WrongQuestionSubjectSummary[]>([]);
   const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     let alive = true;
     dashboardRequest.take()
       .then((data) => { if (alive) { setStats(data); setFailed(false); } })
       .catch(() => { if (alive && !dashboardRequest.peek()) setFailed(true); });
+    fetchWrongQuestionsSummary()
+      .then((data) => { if (alive) setReviewSummaries(data); })
+      .catch(() => { if (alive) setReviewSummaries([]); });
     return () => { alive = false; };
   }, []);
 
@@ -52,6 +61,70 @@ export const DashboardPage: React.FC = () => {
           ))}
         </dl>
       </header>
+
+      <section className="rounded-[28px] bg-white p-5 sm:p-8 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-extrabold tracking-tight text-slate-900">Ôn câu sai &amp; câu đã ghim theo môn</h2>
+            <p className="mt-0.5 text-sm text-slate-600">Chọn đúng môn cần ôn để làm lại những câu trả lời sai và câu đã ghim xem lại.</p>
+          </div>
+          <Link to="/review-bank" className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-slate-100 px-4 text-sm font-bold text-slate-800 hover:bg-slate-200">
+            Mở kho ôn tập <ArrowRight className="size-4" />
+          </Link>
+        </div>
+
+        {reviewSummaries.length === 0 ? (
+          <p className="rounded-2xl border border-slate-200/80 bg-slate-50/70 px-5 py-4 text-sm text-slate-600">
+            Chưa có câu sai hoặc câu đã ghim nào. Sau khi nộp đề hoặc bấm <strong>Ghim xem lại</strong>, các câu cần ôn sẽ tự gom theo từng môn ở đây.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {reviewSummaries.map((item) => {
+              const wrongCount = item.wrong_question_count || 0;
+              const pinnedCount = item.pinned_question_count || 0;
+              const reviewCount = item.total_review_count ?? wrongCount;
+              const name = item.subject_name || 'Môn học';
+              const code = item.subject_code || '';
+              return (
+                <div
+                  key={item.subject_id}
+                  style={subjectStyle(name, code)}
+                  className="subject-theme flex flex-col justify-between gap-4 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-bold text-slate-900 leading-snug">{name}</p>
+                      <span className="shrink-0 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-700 border border-slate-200 tabular-nums">
+                        {reviewCount} câu
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {wrongCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-700">
+                          <Flame className="size-3" /> {wrongCount} câu sai
+                        </span>
+                      )}
+                      {pinnedCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
+                          <Bookmark className="size-3 fill-amber-500 text-amber-600" /> {pinnedCount} đã ghim
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onMouseEnter={() => { void import('../../quizzes/pages/WrongQuestionsPage').catch(() => {}); }}
+                    onClick={() => navigate(`/review-bank/${item.subject_id}`, { state: { returnTo: '/dashboard', initialMode: 'all' } })}
+                    className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-(--subject) px-4 text-xs font-bold text-white transition hover:bg-(--subject-dark)"
+                  >
+                    <RotateCcw className="size-3.5" /> Làm lại ngay
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {history.length === 0 ? (
         <div className="rounded-[28px] bg-white px-6 py-16 text-center">

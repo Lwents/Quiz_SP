@@ -1,0 +1,7 @@
+IS-IS Router: {0}
+  System Id: {1}  IS-Type: {2}
+  Manual area address(es):{3}
+  Routing for area address(es):{4}
+  {5}
+  Redistributing:{6}
+  Distance: {7}

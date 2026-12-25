@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveMediaUrl } from '../api/urls';
 import { renderKatexCached } from '../utils/katexCache';
 
 type Block =
@@ -7,7 +8,15 @@ type Block =
   | { type: 'list'; ordered: boolean; items: Array<{ level: number; text: string }> }
   | { type: 'code'; text: string }
   | { type: 'quote'; text: string }
+  | { type: 'image'; alt: string; url: string }
   | { type: 'rule' };
+
+function isSafeMarkdownImageUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.length > 2048) return false;
+  if (trimmed.startsWith('/media/') || trimmed.startsWith('/kho/')) return !trimmed.includes('..');
+  return trimmed.startsWith('https://');
+}
 
 function parseBlocks(markdown: string): Block[] {
   const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
@@ -81,6 +90,14 @@ function parseBlocks(markdown: string): Block[] {
       continue;
     }
 
+    const imageLine = line.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/);
+    if (imageLine && isSafeMarkdownImageUrl(imageLine[2])) {
+      flushParagraph();
+      blocks.push({ type: 'image', alt: imageLine[1].trim() || 'Hình minh họa', url: imageLine[2].trim() });
+      index += 1;
+      continue;
+    }
+
     paragraph.push(line.trim());
     index += 1;
   }
@@ -134,6 +151,23 @@ export const MarkdownAnswer = React.memo(function MarkdownAnswer({ content }: { 
       }
       if (block.type === 'quote') {
         return <blockquote key={index} className="border-l-2 border-blue-300 pl-3 text-slate-700">{renderInline(block.text)}</blockquote>;
+      }
+      if (block.type === 'image') {
+        return (
+          <figure key={index} className="overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5">
+            <img
+              src={resolveMediaUrl(block.url)}
+              alt={block.alt}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="block max-h-60 w-full rounded-lg object-contain"
+            />
+            {block.alt && block.alt !== 'Hình minh họa' && (
+              <figcaption className="px-1.5 pt-1.5 text-[11px] text-slate-500">{block.alt}</figcaption>
+            )}
+          </figure>
+        );
       }
       if (block.type === 'rule') return <hr key={index} className="border-slate-300" />;
       return <p key={index}>{renderInline(block.text)}</p>;

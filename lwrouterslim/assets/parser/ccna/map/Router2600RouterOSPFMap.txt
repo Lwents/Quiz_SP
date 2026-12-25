@@ -1,0 +1,320 @@
+!1st level
+K:?
+Router configuration commands:
+  area                   OSPF area parameters
+  auto-cost              Calculate OSPF interface cost according to bandwidth
+  default                Set a command to its defaults
+  default-information    Control distribution of default information
+  default-metric         Set metric of redistributed routes
+  distance               Define an administrative distance
+  distribute-list        Filter networks in routing updates
+  exit                   Exit from routing protocol configuration mode
+  help                   Description of the interactive help system
+  ignore                 Do not complain about specific event
+  log-adjacency-changes  Log changes in adjacency state
+  maximum-paths          Forward packets over multiple paths
+  neighbor               Specify a neighbor router
+  network                Enable routing on an IP network
+  no                     Negate a command or set its defaults
+  passive-interface      Suppress routing updates on an interface
+  redistribute           Redistribute information from another routing protocol
+  summary-address        Configure IP address summaries
+  timers                 Adjust routing timers
+
+K:end$com.routersim.commands.EndCommand
+  <cr>
+
+K:exit$com.routersim.commands.ExitCommand
+  <cr>
+
+K:default-information
+  originate  Distribute a default route
+
+K:n
+ambiguous
+
+K:n?
+neighbor  network  no
+
+K:ne
+ambiguous
+
+K:ne?
+neighbor  network
+
+K:network
+  A.B.C.D  Network number 
+
+K:no
+  area                   OSPF area parameters
+  auto-cost              Calculate OSPF interface cost according to bandwidth
+  default-information    Control distribution of default information
+  default-metric         Set metric of redistributed routes
+  distance               Define an administrative distance
+  distribute-list        Filter networks in routing updates
+  ignore                 Do not complain about specific event
+  log-adjacency-changes  Log changes in adjacency state
+  maximum-paths          Forward packets over multiple paths
+  neighbor               Specify a neighbor router
+  network                Enable routing on an IP network
+  passive-interface      Suppress routing updates on an interface
+  redistribute           Redistribute information from another routing protocol
+  summary-address        Configure IP address summaries
+  timers                 Adjust routing timers
+
+K:passive-interface$com.routersim.commands.PassiveInterfaceCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Loopback      Loopback interface
+  Null          Null interface
+  Serial        Serial
+  default       Suppress routing updates on all interfaces
+  <cr>
+
+!2nd level
+K:default-information:originate$com.routersim.commands.DefaultInformationOriginateCommand
+  always       Always advertise default route
+  metric       OSPF default metric
+  metric-type  OSPF metric type for default routes
+  route-map    Route-map reference
+  <cr>
+
+K:interface:fastethernet0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopbacknumber$com.routersim.commands.InterfaceCommand
+K:interface:serial0/0.number
+K:interface:serial0/1.number
+K:interface:serial0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:network:ipa
+  A.B.C.D  OSPF wild card bits
+
+K:network:ipa?
+A.B.C.D
+
+K:no:default-information
+  originate  Distribute a default route
+
+K:no:network
+  A.B.C.D  Network number
+
+K:no:passive-interface$com.routersim.commands.PassiveInterfaceCommand
+  FastEthernet  FastEthernet IEEE 802.3
+  Loopback      Loopback interface
+  Null          Null interface
+  Serial        Serial
+  default       Suppress routing updates on all interfaces
+  <cr>
+
+K:passive-interface:default$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:passive-interface:fastethernet,passive-interface:fastethernet0/?
+  <0-1>  FastEthernet interface number
+ 
+K:passive-interface:fastethernet0?
+/
+
+K:passive-interface:fastethernet0/0?,passive-interface:fastethernet0/1?
+.  :  <0-1>
+
+K:passive-interface:fastethernet0/0$com.routersim.commands.PassiveInterfaceCommand,passive-interface:fastethernet0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:passive-interface:serial0?
+/
+
+K:passive-interface:serial,passive-interface:serial0/?
+  <0-1>  Serial interface number
+
+K:passive-interface:serial0/0?,passive-interface:serial0/1?
+.  :  <0-1>
+
+K:passive-interface:serial0/0$com.routersim.commands.PassiveInterfaceCommand,passive-interface:serial0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:router:rip$com.routersim.commands.RouterCommand
+  <cr>
+
+!3rd level
+K:interface:fastethernet:0/0$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/0.number$com.routersim.commands.InterfaceCommand
+K:interface:fastethernet:0/1.number$com.routersim.commands.InterfaceCommand
+K:interface:loopback:0$com.routersim.commands.InterfaceCommand
+K:interface:loopback:number$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/0.number
+K:interface:serial:0/1.number
+K:interface:serial:0/0.number:point-to-point$com.routersim.commands.InterfaceCommand
+K:interface:serial:0/1.number:point-to-point$com.routersim.commands.InterfaceCommand
+
+K:line:aux:0$com.routersim.commands.LineCommand
+K:line:console:0$com.routersim.commands.LineCommand
+
+K:network:ipa:ipa
+  area  Set the OSPF area ID
+
+K:network:ipa:ipa?
+A.B.C.D
+
+K:no:default-information:originate$com.routersim.commands.DefaultInformationOriginateCommand
+  always       Always advertise default route
+  metric       OSPF default metric
+  metric-type  OSPF metric type for default routes
+  route-map    Route-map reference
+  <cr>
+
+K:no:network:ipa
+  A.B.C.D  OSPF wild card bits
+
+K:no:network:ipa?
+A.B.C.D
+
+K:no:passive-interface:default$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:no:passive-interface:fastethernet,no:passive-interface:fastethernet0/?
+  <0-1>  FastEthernet interface number
+ 
+K:no:passive-interface:fastethernet0?
+/
+
+K:no:passive-interface:fastethernet0/0?,no:passive-interface:fastethernet0/1?
+.  :  <0-1>
+
+K:no:passive-interface:fastethernet0/0$com.routersim.commands.PassiveInterfaceCommand,no:passive-interface:fastethernet0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:no:passive-interface:serial0?
+/
+
+K:no:passive-interface:serial,no:passive-interface:serial0/?
+  <0-1>  Serial interface number
+
+K:no:passive-interface:serial0/0?,no:passive-interface:serial0/1?
+.  :  <0-1>
+
+K:no:passive-interface:serial0/0$com.routersim.commands.PassiveInterfaceCommand,no:passive-interface:serial0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:no:router:rip$com.routersim.commands.RouterCommand
+  <cr>
+
+K:passive-interface:fastethernet:0/?
+  <0-1>  FastEthernet interface number
+
+K:passive-interface:fastethernet:0?
+/
+
+K:passive-interface:fastethernet:0/0?,passive-interface:fastethernet:0/1?
+.  :  <0-1>
+
+K:passive-interface:fastethernet:0/0$com.routersim.commands.PassiveInterfaceCommand,passive-interface:fastethernet:0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:passive-interface:serial:0?
+/
+
+K:passive-interface:serial:0/?
+  <0-1>  Serial interface number
+
+K:passive-interface:serial:0/0?,passive-interface:serial:0/1?
+.  :  <0-1>
+
+K:passive-interface:serial:0/0$com.routersim.commands.PassiveInterfaceCommand,passive-interface:serial:0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:router:igrp:number$com.routersim.commands.RouterCommand
+K:router:eigrp:number$com.routersim.commands.RouterCommand
+K:router:ospf:number$com.routersim.commands.RouterCommand
+
+!4th level
+K:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:line:vty:0:4$com.routersim.commands.LineCommand
+
+K:network:ipa:ipa:area
+  <0-4294967295>  OSPF area ID as a decimal value
+  A.B.C.D         OSPF area ID in IP address format
+
+K:network:ipa:ipa:area?
+area
+
+K:no:network:ipa:ipa
+  area  Set the OSPF area ID
+
+K:no:network:ipa:ipa?
+A.B.C.D
+
+K:no:passive-interface:fastethernet:0/?
+  <0-1>  FastEthernet interface number
+
+K:no:passive-interface:fastethernet:0?
+/
+
+K:no:passive-interface:fastethernet:0/0?,no:passive-interface:fastethernet:0/1?
+.  :  <0-1>
+
+K:no:passive-interface:fastethernet:0/0$com.routersim.commands.PassiveInterfaceCommand,no:passive-interface:fastethernet:0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+K:no:passive-interface:serial:0?
+/
+
+K:no:passive-interface:serial:0/?
+  <0-1>  Serial interface number
+
+K:no:passive-interface:serial:0/0?,no:passive-interface:serial:0/1?
+.  :  <0-1>
+
+K:no:passive-interface:serial:0/0$com.routersim.commands.PassiveInterfaceCommand,no:passive-interface:serial:0/1$com.routersim.commands.PassiveInterfaceCommand
+  <cr>
+
+!5th level
+K:network:ipa:ipa:area:ipa$com.routersim.commands.NetworkCommand
+  <cr>
+
+K:network:ipa:ipa:area:ipa?
+A.B.C.D
+
+K:network:ipa:ipa:area:number$com.routersim.commands.NetworkCommand
+  <cr>
+
+K:network:ipa:ipa:area:number?
+<0-4294967295>  A.B.C.D
+
+K:no:ip:access-list:standard:number1-99$com.routersim.commands.IpAccessListCommand
+K:no:ip:access-list:standard:var$com.routersim.commands.IpAccessListCommand
+
+K:no:network:ipa:ipa:area
+  <0-4294967295>  OSPF area ID as a decimal value
+  A.B.C.D         OSPF area ID in IP address format
+
+K:no:network:ipa:ipa:area?
+area
+
+
+!6th level
+K:no:network:ipa:ipa:area:ipa$com.routersim.commands.NetworkCommand
+  <cr>
+
+K:no:network:ipa:ipa:area:ipa?
+A.B.C.D
+
+K:no:network:ipa:ipa:area:number$com.routersim.commands.NetworkCommand
+  <cr>
+
+K:no:network:ipa:ipa:area:number?
+<0-4294967295>  A.B.C.D
+
+
+!END of the file
+EOF
+

@@ -1,0 +1,18 @@
+{
+  "name": "lwrouterslim-desktop",
+  "type": "module",
+  "collaborators": [
+    "Lwent"
+  ],
+  "version": "5.0.0",
+  "files": [
+    "lwrouterslim_web_bg.wasm",
+    "lwrouterslim_web.js",
+    "lwrouterslim_web.d.ts"
+  ],
+  "main": "lwrouterslim_web.js",
+  "types": "lwrouterslim_web.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

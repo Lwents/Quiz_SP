@@ -25,15 +25,21 @@ interface Message {
   content: string;
   error?: boolean;
   quote?: string;
-  /** Lightweight 280px preview kept ONLY in RAM for this tab (never persisted to sessionStorage). */
+  /** Local object URL preview kept ONLY in RAM for this tab (never persisted to sessionStorage). */
   thumb?: string;
   /** Compact metadata persisted in sessionStorage so reloading keeps context without bloating quota. */
   attachmentLabel?: string;
   attachmentKind?: 'image' | 'file';
 }
 
-const DEFAULT_IMAGE_PROMPT = 'Mình gửi ảnh màn hình này, giúp mình xem đang gặp lỗi gì hoặc cần làm bước nào tiếp theo nhé.';
+const DEFAULT_IMAGE_PROMPT = 'Mình gửi ảnh này, bạn xem và giải thích hoặc hỗ trợ giúp mình nhé.';
 const DEFAULT_FILE_PROMPT = 'Mình gửi tệp đính kèm này, bạn đọc và giải thích hoặc kiểm tra giúp mình nhé.';
+
+function revokeBlobUrl(url?: string) {
+  if (url && url.startsWith('blob:')) {
+    URL.revokeObjectURL(url);
+  }
+}
 
 /** Strips base64 thumbnails before writing to sessionStorage so browser storage never fills up. */
 function saveSessionChat(key: string, items: Message[]) {
@@ -52,11 +58,13 @@ const ChatMessageBubble = React.memo(function ChatMessageBubble({
   message: Message;
   onNavigate?: () => void;
 }) {
+  const [zoomed, setZoomed] = useState(false);
+
   return (
     <div className={message.role === 'user' ? 'flex justify-end' : 'flex items-start gap-2.5'}>
       {message.role === 'assistant' && <OwlMascot className="mt-0.5 size-7 shrink-0" />}
       <div
-        className={`max-w-[87%] break-words rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
+        className={`max-w-[88%] break-words rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
           message.role === 'user'
             ? 'whitespace-pre-wrap rounded-br-md bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-[0_6px_18px_-8px_rgba(37,99,235,0.65)]'
             : message.error
@@ -65,11 +73,46 @@ const ChatMessageBubble = React.memo(function ChatMessageBubble({
         }`}
       >
         {message.role === 'user' && message.thumb && (
-          <img
-            src={message.thumb}
-            alt="Ảnh bạn đã gửi"
-            className="mb-2 max-h-40 w-auto rounded-xl border border-white/25 object-contain"
-          />
+          <>
+            <button
+              type="button"
+              onClick={() => setZoomed(true)}
+              aria-label="Phóng to ảnh bạn đã gửi"
+              className="mb-2 block cursor-zoom-in overflow-hidden rounded-xl border border-white/25"
+            >
+              <img
+                src={message.thumb}
+                alt="Ảnh bạn đã gửi"
+                className="max-h-44 w-auto object-contain"
+              />
+            </button>
+            {zoomed && createPortal(
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label="Ảnh bạn đã gửi"
+                onClick={() => setZoomed(false)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-xs"
+              >
+                <div onClick={(e) => e.stopPropagation()} className="relative max-h-[90dvh] max-w-[92vw]">
+                  <button
+                    type="button"
+                    onClick={() => setZoomed(false)}
+                    aria-label="Đóng ảnh"
+                    className="absolute -top-3 -right-3 grid size-8 cursor-pointer place-items-center rounded-full bg-slate-900 text-white shadow-lg hover:bg-slate-700"
+                  >
+                    <X className="size-4" />
+                  </button>
+                  <img
+                    src={message.thumb}
+                    alt="Ảnh bạn đã gửi"
+                    className="max-h-[85dvh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
+                  />
+                </div>
+              </div>,
+              document.body,
+            )}
+          </>
         )}
         {message.role === 'user' && !message.thumb && message.attachmentLabel && (
           <p className="mb-1.5 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-blue-50">
@@ -96,10 +139,10 @@ const ChatMessageBubble = React.memo(function ChatMessageBubble({
   );
 });
 
-/** No assistant while signing in, previewing a quiz, or inside the network lab (it has its own tutor). */
-const QUIET = /^\/(login|register|verify-email|network-lab|teacher\/quizzes\/[^/]+\/preview)/;
+/** No assistant while signing in or previewing a quiz. */
+const QUIET = /^\/(login|register|verify-email|teacher\/quizzes\/[^/]+\/preview)/;
 
-type Mode = 'hint' | 'review' | 'lesson' | 'general';
+type Mode = 'hint' | 'review' | 'lesson' | 'lab' | 'general';
 const MODES: Record<Mode, { status: string; greeting: string; suggestions: string[] }> = {
   hint: { status: 'Chỉ gợi ý, không giải hộ', greeting: 'Mình thấy câu bạn đang làm. Mình gợi ý từng bước để bạn tự ra đáp án nhé.',
     suggestions: ['Gợi ý cho mình bước đầu tiên', 'Câu này cần nhớ kiến thức gì?', 'Mình chưa hiểu đề hỏi gì'] },
@@ -107,8 +150,10 @@ const MODES: Record<Mode, { status: string; greeting: string; suggestions: strin
     suggestions: ['Mình sai ở đâu?', 'Giải thích vì sao đáp án như vậy', 'Cho mình một câu tương tự để thử lại'] },
   lesson: { status: 'Đang học cùng bạn bài này', greeting: 'Mình đang đọc cùng bạn bài này. Gặp lỗi hay vướng đoạn nào cứ gửi tệp hoặc dán ảnh nhé.',
     suggestions: ['Tóm tắt ý chính của bài', 'Giải thích bằng ví dụ dễ hiểu', 'Hỏi mình 3 câu để tự kiểm tra'] },
-  general: { status: 'Hỏi bài · Đọc tệp · Soi lỗi', greeting: 'Chào bạn, mình là Claude. Bạn cần hỏi bài, kiểm tra tệp hay soi ảnh lỗi màn hình nào?',
-    suggestions: ['Mình đang yếu phần nào, nên ôn gì trước?', 'Lập kế hoạch ôn thi theo lịch của mình', 'Hỏi mình 2 câu trắc nghiệm để tự kiểm tra'] },
+  lab: { status: 'Trợ giảng thực hành RouterSim', greeting: 'Chào bạn, mình là Claude. Bạn cần hướng dẫn lệnh Cisco IOS, cấu hình IP/RIP/OSPF/VLAN hay soi lỗi mạng trên LwRouterSlim 5.0 cứ hỏi hoặc dán ảnh màn hình nhé.',
+    suggestions: ['Hướng dẫn cấu hình IP và RIP cho 2 router', 'Kiểm tra lỗi ping không thông giữa 2 máy host', 'Các lệnh show quan trọng trên Router 2600'] },
+  general: { status: 'Hỏi bài · Tra & vẽ ảnh · Đọc tệp', greeting: 'Chào bạn, mình là Claude. Bạn cần hỏi bài, gửi ảnh/tệp (tối đa 100 MB), tra ảnh hay vẽ sơ đồ minh họa nào?',
+    suggestions: ['Vẽ sơ đồ giải thích mô hình OSI 7 tầng', 'Mình đang yếu phần nào, nên ôn gì trước?', 'Hỏi mình 2 câu trắc nghiệm để tự kiểm tra'] },
 };
 
 /** The server accepts at most 12 messages and 8000 characters, so only the recent text history is sent (never old files/images). */
@@ -230,11 +275,12 @@ export const ChatWidget: React.FC = () => {
   const [nudge, setNudge] = useState(false);
 
   // Where the learner is. Each question and lesson keeps its own conversation.
-  const onQuiz = /^\/practice\/[^/]+/.test(pathname);
+  const onQuiz = /^\/practice\/(?!wrong\/)[^/]+/.test(pathname);
+  const onLab = pathname.startsWith('/network-lab');
   const resultId = pathname.match(/^\/results\/([0-9a-f-]{36})/i)?.[1];
   const lessonId = pathname.match(/\/lessons\/([0-9a-f-]{36})/i)?.[1];
-  const mode: Mode = onQuiz ? 'hint' : resultId ? 'review' : lessonId ? 'lesson' : 'general';
-  const topic = onQuiz ? quiz?.questionId ?? 'quiz' : resultId ?? lessonId ?? 'general';
+  const mode: Mode = onQuiz ? 'hint' : resultId ? 'review' : lessonId ? 'lesson' : onLab ? 'lab' : 'general';
+  const topic = onQuiz ? quiz?.questionId ?? 'quiz' : resultId ?? lessonId ?? (onLab ? 'network-lab' : 'general');
   const storage = `cu-chat:${userId}:${topic}`;
   const loaded = useRef('');
   const screen = {
@@ -276,7 +322,10 @@ export const ChatWidget: React.FC = () => {
     setFileError(null);
     try {
       const prepared = await prepareChatAttachment(file);
-      setPending(prepared);
+      setPending((prev) => {
+        if (prev?.kind === 'image') revokeBlobUrl(prev.thumb);
+        return prepared;
+      });
       input.current?.focus();
     } catch (err) {
       setFileError(err instanceof Error ? err.message : 'Không đọc được tệp này.');
@@ -301,9 +350,9 @@ export const ChatWidget: React.FC = () => {
       content,
       ...(quote ? { quote } : {}),
       ...(attached?.kind === 'image'
-        ? { thumb: attached.thumb, attachmentKind: 'image', attachmentLabel: `${attached.name} (~${attached.kb} KB)` }
+        ? { thumb: attached.thumb, attachmentKind: 'image', attachmentLabel: `${attached.name} (${attached.sizeLabel})` }
         : attached?.kind === 'file'
-          ? { attachmentKind: 'file', attachmentLabel: `${attached.name} (${attached.kb} KB)` }
+          ? { attachmentKind: 'file', attachmentLabel: `${attached.name} (${attached.sizeLabel})` }
           : {}),
     };
     const next: Message[] = [...messages, userMsg];
@@ -326,11 +375,15 @@ export const ChatWidget: React.FC = () => {
       } else if (attached?.kind === 'file') {
         body.file = { name: attached.name, text: attached.text };
       }
-      const res = await apiClient.post('/ai/chat', body, { timeout: 90000 });
+      const res = await apiClient.post('/ai/chat', body, { timeout: attached?.kind === 'image' ? 180000 : 90000 });
       deliver({ role: 'assistant', content: res.data.answer });
     } catch (err: any) {
       const detail = err?.response?.data?.detail;
-      deliver({ role: 'assistant', error: true, content: typeof detail === 'string' ? detail : 'Không gửi được. Bạn kiểm tra mạng rồi thử lại.' });
+      const status = err?.response?.status;
+      const fallback = status === 413
+        ? 'Ảnh hoặc tệp vượt quá giới hạn dung lượng máy chủ.'
+        : 'Không gửi được. Bạn kiểm tra mạng rồi thử lại.';
+      deliver({ role: 'assistant', error: true, content: typeof detail === 'string' ? detail : fallback });
     } finally {
       setBusy(false);
     }
@@ -402,7 +455,7 @@ export const ChatWidget: React.FC = () => {
         const file = e.dataTransfer.files?.[0];
         if (file) void attachFile(file);
       }}
-      className={`animate-in fade-in zoom-in-95 origin-bottom-right fixed inset-x-2 bottom-2 z-50 flex h-[min(39rem,calc(100dvh-1rem))] flex-col overflow-hidden rounded-[24px] border bg-white shadow-[0_24px_64px_-16px_rgba(15,23,42,0.28)] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[25rem] ${
+      className={`animate-in fade-in zoom-in-95 origin-bottom-right fixed inset-x-2 bottom-2 z-50 flex h-[min(41rem,calc(100dvh-1rem))] flex-col overflow-hidden rounded-[24px] border bg-white shadow-[0_24px_64px_-16px_rgba(15,23,42,0.28)] sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[27rem] ${
         draggingFile ? 'border-blue-500 ring-4 ring-blue-500/20' : 'border-slate-200/90'
       }`}
     >
@@ -424,7 +477,13 @@ export const ChatWidget: React.FC = () => {
         {messages.length > 0 && (
           <button
             type="button"
-            onClick={() => { setMessages([]); setPending(null); setFileError(null); }}
+            onClick={() => {
+              messages.forEach((m) => revokeBlobUrl(m.thumb));
+              if (pending?.kind === 'image') revokeBlobUrl(pending.thumb);
+              setMessages([]);
+              setPending(null);
+              setFileError(null);
+            }}
             disabled={busy}
             aria-label="Xóa cuộc trò chuyện"
             title="Xóa cuộc trò chuyện"
@@ -521,13 +580,16 @@ export const ChatWidget: React.FC = () => {
                 <p className="truncate text-xs font-bold text-slate-800">{pending.name}</p>
                 <p className="text-[11px] text-slate-500">
                   {pending.kind === 'image'
-                    ? `Ảnh nén ~${pending.kb} KB · không lưu trên server`
-                    : `${pending.ext} · ${pending.kb} KB${pending.truncated ? ' (đọc 10.000 ký tự đầu)' : ''}`}
+                    ? `Ảnh gốc · ${pending.sizeLabel}`
+                    : `${pending.ext} · ${pending.sizeLabel}${pending.truncated ? ' (đọc 10.000 ký tự đầu)' : ''}`}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setPending(null)}
+                onClick={() => {
+                  if (pending.kind === 'image') revokeBlobUrl(pending.thumb);
+                  setPending(null);
+                }}
                 disabled={busy}
                 aria-label="Gỡ tệp đính kèm"
                 className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-rose-600 disabled:opacity-40"
@@ -588,7 +650,7 @@ export const ChatWidget: React.FC = () => {
                 <Paperclip className="size-3.5" />
                 <span>Gửi tệp</span>
               </button>
-              <span className="hidden text-[11px] text-slate-400 sm:inline">Ảnh, Word, PDF, code</span>
+              <span className="hidden text-[11px] text-slate-400 sm:inline">Ảnh, Word, PDF, code (≤ 100 MB)</span>
             </div>
 
             <button

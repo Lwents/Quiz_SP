@@ -1,0 +1,7 @@
+FastEthernet{0} is {1}, line protocol is {2}
+  Hardware is AmdFE, address is {3} (bia {4})
+{5}  MTU 1500 bytes, BW 100000 Kbit, DLY 100 usec,
+     reliablility 255/255, txload 1/255, rxload 1/255
+  Encapsulation {6}
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last clearing of "show interface" counters never

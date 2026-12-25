@@ -88,13 +88,79 @@ export interface Quiz {
 
 export type AttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'GRADED';
 
+export interface AttemptAnswerItem {
+  id: string;
+  question_id: string;
+  answer: any;
+  is_correct?: string | null;
+  score?: number;
+  max_score?: number;
+  feedback?: string | null;
+}
+
 export interface AttemptStart {
   id: string;
   quiz_id: string;
   started_at: string;
   status: AttemptStatus;
   duration_minutes: number;
+  duration_seconds?: number;
+  answers?: AttemptAnswerItem[];
+  pinned_question_ids?: string[];
   questions: BaseQuestion[];
+}
+
+export type ReviewQuestionMode = 'all' | 'wrong' | 'pinned';
+
+export interface WrongQuestionSubjectSummary {
+  subject_id: string;
+  subject_name?: string;
+  subject_code?: string;
+  wrong_question_count: number;
+  total_wrong_times: number;
+  pinned_question_count?: number;
+  total_review_count?: number;
+}
+
+export interface WrongQuestionItem extends BaseQuestion {
+  wrong_count: number;
+  correct_count: number;
+  is_pinned?: boolean;
+  pin_count?: number;
+  last_wrong_at?: string | null;
+  last_pinned_at?: string | null;
+  source_quiz_title?: string | null;
+}
+
+export interface WrongQuestionsForSubject {
+  subject_id: string;
+  subject_name: string;
+  subject_code: string;
+  mode?: ReviewQuestionMode;
+  total_wrong_questions: number;
+  total_pinned_questions?: number;
+  total_review_questions?: number;
+  questions: WrongQuestionItem[];
+}
+
+export interface WrongQuestionCheckItem {
+  question_id: string;
+  user_answer: any;
+  is_correct: 'true' | 'false' | 'partial';
+  score: number;
+  max_score: number;
+  question: BaseQuestion;
+}
+
+export interface WrongQuestionCheckResponse {
+  subject_id: string;
+  score: number;
+  max_score: number;
+  percentage: number;
+  correct_count: number;
+  incorrect_count: number;
+  unanswered_count: number;
+  results: WrongQuestionCheckItem[];
 }
 
 export interface QuestionReview {
