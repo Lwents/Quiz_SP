@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { Paint } from './AcademicScenes';
 
 const palettes = {
   globe: ['#a0ffea', '#25cedb', '#0573a5'],
@@ -10,8 +11,7 @@ const palettes = {
   media: ['#ffbddd', '#ff65aa', '#b22377'],
 };
 
-type Scene = keyof typeof palettes;
-type Paint = { white: string; accent: string; ink: string; gold: string };
+type Scene = keyof typeof palettes | { draw: typeof Testing; shades: string[] };
 
 function Testing({ white, accent, ink, gold }: Paint) {
   return <>
@@ -224,13 +224,13 @@ function Robot({ white, ink, accent, gold }: Paint) {
 const scenes = { globe: Globe, discrete: Discrete, robot: Robot, testing: Testing, law: Law, network: Network, media: Media };
 
 export function SubjectScene({ scene }: { scene: Scene }) {
-  const id = useId() + scene;
+  const id = useId();
+  const Drawing = typeof scene === 'string' ? scenes[scene] : scene.draw;
   const gradients = {
     white: ['#fff', '#f7fcff', '#c2def4'], ink: ['#374c77', '#20345b', '#101b39'],
-    gold: ['#fff5ae','#ffcd56','#ec801b'], accent: palettes[scene],
+    gold: ['#fff5ae','#ffcd56','#ec801b'], accent: typeof scene === 'string' ? palettes[scene] : scene.shades,
   };
   const paint = (key: keyof Paint) => `url(#${id}-${key})`;
-  const Drawing = scenes[scene];
   return <g stroke="none">
     <defs>
       {Object.entries(gradients).map(([key, colors]) => <linearGradient key={key} id={`${id}-${key}`} x2="35%" y2="100%">

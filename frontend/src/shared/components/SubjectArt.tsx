@@ -1,3 +1,4 @@
+import * as Academic from './AcademicScenes';
 import { SubjectScene } from './SubjectScenes';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -41,10 +42,29 @@ const LOOKS: (Look & { match: RegExp })[] = [
   { match: /dữ liệu/, color: '#0e7490', art: bars },
   { match: /lập trình|phần mềm/, color: '#334155', art: code },
 ];
+const academicScenes = {
+  'HNUE-CNXHKH': { draw: Academic.Community, match: /chủ nghĩa xã hội/, color: '#116571', shades: ['#b3fff3','#3fdbbf','#007f94'] },
+  'HNUE-GDH': { draw: Academic.Education, match: /giáo dục học/, color: '#2857ac', shades: ['#d7ff94','#59e5a0','#00a782'] },
+  'HNUE-HBSP': { draw: Academic.Pedagogy, match: /hiểu biết sư phạm/, color: '#583cbc', shades: ['#d7d2ff','#a597ff','#6544ee'] },
+  'HNUE-KTCT': { draw: Academic.Economy, match: /kinh tế chính trị/, color: '#9c401d', shades: ['#c4fff7','#47e3cc','#04969e'] },
+  'HNUE-LLDH': { draw: Academic.Teaching, match: /lý luận dạy học/, color: '#05745d', shades: ['#ffded0','#ff907e','#d6464c'] },
+  'HNUE-LSVMTG': { draw: Academic.Civilization, match: /lịch sử văn minh/, color: '#175878', shades: ['#fff7dc','#eabaa1','#ae6740'] },
+  'HNUE-LSD': { draw: Academic.History, match: /lịch sử đảng/, color: '#86243f', shades: ['#ff8066','#f52837','#af0027'] },
+  'HNUE-THMLN': { draw: Academic.Philosophy, match: /triết học/, color: '#44369a', shades: ['#989bff','#6467dc','#282069'] },
+  'HNUE-TTHCM': { draw: Academic.Lotus, match: /tư tưởng hồ chí minh/, color: '#086661', shades: ['#fff4f7','#ff9cca','#e0397c'] },
+  'HNUE-XDKHDH': { draw: Academic.LessonPlan, match: /kế hoạch dạy học/, color: '#254bb0', shades: ['#89faff','#26bee7','#1660c5'] },
+  'HNUE-DGGD': { draw: Academic.Assessment, match: /đánh giá trong giáo dục/, color: '#96346e', shades: ['#bbb3ff','#8e78ff','#533bd5'] },
+};
+const academicLooks = Object.entries(academicScenes).map(([code, scene]) => ({
+  code, match: scene.match, color: scene.color, art: <SubjectScene scene={scene} />,
+}));
 const FALLBACK_COLORS = ['#1d4ed8', '#0f766e', '#a21a58', '#4338ca', '#9a3412'];
 
 export function subjectLook(name: string, courseCode = ''): Look {
-  const text = name.normalize('NFC').toLowerCase();
+  const text = name.normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+  const key = courseCode.trim().toUpperCase();
+  const academic = academicLooks.find(look => look.code === key) ?? academicLooks.find(look => look.match.test(text));
+  if (academic) return academic;
   const sum = [...courseCode].reduce((total, letter) => total + letter.charCodeAt(0), 0);
   return LOOKS.find((look) => look.match.test(text)) ?? { color: FALLBACK_COLORS[sum % FALLBACK_COLORS.length], art: pages };
 }
