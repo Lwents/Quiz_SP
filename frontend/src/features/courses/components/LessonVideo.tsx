@@ -67,7 +67,9 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [waiting, setWaiting] = useState(false);
-  const [full, setFull] = useState(false);
+  const [nativeFull, setNativeFull] = useState(false);
+  const [pseudoFull, setPseudoFull] = useState(false);
+  const full = nativeFull || pseudoFull;
   const [active, setActive] = useState(true);
   const [menu, setMenu] = useState<null | 'root' | 'speed' | 'quality' | 'hints'>(null);
   const [speed, setSpeed] = useState(1);
@@ -135,13 +137,35 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   useEffect(() => { if (video.current) video.current.playbackRate = speed; }, [speed]);
 
   useEffect(() => {
-    const changed = () => setFull(document.fullscreenElement === box.current);
+    const getFsEl = () =>
+      document.fullscreenElement
+      ?? (document as Document & { webkitFullscreenElement?: Element | null }).webkitFullscreenElement
+      ?? null;
+    const changed = () => {
+      const isNative = getFsEl() === box.current;
+      setNativeFull(isNative);
+      if (isNative) setPseudoFull(false);
+      wake();
+    };
     document.addEventListener('fullscreenchange', changed);
+    document.addEventListener('webkitfullscreenchange', changed);
     return () => {
       document.removeEventListener('fullscreenchange', changed);
+      document.removeEventListener('webkitfullscreenchange', changed);
       window.clearTimeout(hideTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!pseudoFull) return;
+    document.documentElement.dataset.videoFullscreen = '1';
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      delete document.documentElement.dataset.videoFullscreen;
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [pseudoFull]);
 
   /** Shows the bar now and lets it fade again after a short while. */
   const wake = () => {
@@ -225,13 +249,40 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
   };
 
   const toggleFull = () => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen();
-    } else if (box.current?.requestFullscreen) {
-      void box.current.requestFullscreen().catch(() => undefined);
+    wake();
+    if (pseudoFull) {
+      setPseudoFull(false);
+      return;
+    }
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const fsEl = document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+    if (fsEl) {
+      if (document.exitFullscreen) void document.exitFullscreen().catch(() => setPseudoFull(false));
+      else void doc.webkitExitFullscreen?.();
+      return;
+    }
+    const target = box.current as (HTMLDivElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void;
+    }) | null;
+    // Use container fullscreen when supported (keeps custom controls, hints & red boxes visible);
+    // on iPhone Safari or in-app browsers where container fullscreen is unsupported/rejected,
+    // use CSS cinema fullscreen instead of video.webkitEnterFullscreen() which strips all overlays.
+    if (target?.requestFullscreen) {
+      void target.requestFullscreen().catch(() => setPseudoFull(true));
+    } else if (target?.webkitRequestFullscreen) {
+      try {
+        const res = target.webkitRequestFullscreen();
+        if (res && typeof (res as Promise<void>).catch === 'function') {
+          void (res as Promise<void>).catch(() => setPseudoFull(true));
+        }
+      } catch {
+        setPseudoFull(true);
+      }
     } else {
-      // iPhone only lets the video element itself go full screen.
-      (video.current as HTMLVideoElement & { webkitEnterFullscreen?: () => void })?.webkitEnterFullscreen?.();
+      setPseudoFull(true);
     }
   };
 
@@ -263,7 +314,8 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     const key = event.key.toLowerCase();
     if (key === 'escape') {
       if (openHintId) closeHint(true);
-      else setMenu(null);
+      else if (menu) setMenu(null);
+      else if (pseudoFull) setPseudoFull(false);
     }
     else if (key === 'f') toggleFull();
     else if (onControl) return;
@@ -414,7 +466,14 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
     <div className="space-y-3">
       <div ref={box} tabIndex={0} role="region" aria-label="Trình phát video" onKeyDown={onKey}
         onPointerMove={wake} onPointerLeave={() => playing && !openHintId && setActive(false)}
-        className={`relative select-none overflow-hidden bg-black outline-none ${full ? 'h-full w-full' : 'aspect-video rounded-2xl border border-slate-200 shadow-sm'} ${shown ? '' : 'cursor-none'}`}>
+        className={`select-none overflow-hidden bg-black outline-none ${
+          pseudoFull
+            ? 'fixed inset-0 z-[120] flex h-[100dvh] w-[100dvw] items-center justify-center'
+            : nativeFull
+              ? 'relative flex h-full w-full items-center justify-center'
+              : 'relative aspect-video rounded-2xl border border-slate-200 shadow-sm'
+        } ${shown ? '' : 'cursor-none'}`}>
+        <div className={full ? 'relative aspect-video max-h-full max-w-full w-full' : 'relative h-full w-full'}>
         <video ref={video} src={quality === ORIGINAL ? src : variantUrl(src, quality)} preload="metadata" playsInline
           className="h-full w-full"
           onPointerUp={tapVideo} onDoubleClick={toggleFull}
@@ -470,11 +529,30 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
             </span>
           </button>
         )}
+        </div>
+
+        {/* Always-accessible exit button in fullscreen mode (top-right, safe-area aware) */}
+        {full && shown && !expandedHint && (
+          <button
+            type="button"
+            onPointerUp={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); toggleFull(); }}
+            aria-label="Thoát toàn màn hình"
+            style={{ top: 'max(0.75rem, env(safe-area-inset-top))', right: 'max(0.75rem, env(safe-area-inset-right))' }}
+            className="absolute z-45 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-black/70 px-3 py-1.5 text-xs font-bold text-white ring-1 ring-white/20 backdrop-blur-md hover:bg-black/85"
+          >
+            <Minimize className="size-3.5" />
+            <span>Thu nhỏ</span>
+          </button>
+        )}
 
         {/* Floating non-intrusive hint pill when playback enters a key timestamp */}
         {!editMode && hintsOn && currentHint && !expandedHint && !dismissedIds.has(currentHint.id) && (
           <div
             onPointerUp={(e) => e.stopPropagation()}
+            style={full ? {
+              top: cardOnLeft ? 'max(0.75rem, env(safe-area-inset-top))' : 'calc(max(0.75rem, env(safe-area-inset-top)) + 2.5rem)',
+            } : undefined}
             className={`absolute top-2 z-30 flex max-w-[min(24rem,calc(100%-1rem))] items-center gap-1 rounded-full border border-amber-300/45 bg-slate-950/88 py-1 pl-2.5 pr-1 text-white shadow-xl backdrop-blur-md sm:top-3 sm:max-w-[min(24rem,calc(100%-1.5rem))] sm:py-1.5 sm:pl-3 sm:pr-1.5 ${cardOnLeft ? 'left-2 sm:left-3' : 'right-2 sm:right-3'}`}
           >
             <button
@@ -571,6 +649,8 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
                     onClick={() => {
                       const target = expandedHint;
                       closeHint(false);
+                      if (pseudoFull) setPseudoFull(false);
+                      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
                       onAskAI(target);
                     }}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-blue-400/40 bg-blue-500/20 px-2.5 py-1.5 text-xs font-semibold text-blue-200 hover:bg-blue-500/30"
@@ -595,6 +675,10 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
             role="menu"
             onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
+            style={full ? {
+              bottom: 'calc(3.75rem + env(safe-area-inset-bottom))',
+              right: 'max(0.75rem, env(safe-area-inset-right))',
+            } : undefined}
             className={`${menu === 'hints' && !full ? 'hidden sm:block' : 'block'} absolute bottom-12 right-2 z-50 max-h-[calc(100%-3.5rem)] min-w-52 max-w-[min(22rem,calc(100%-1rem))] sm:bottom-14 sm:min-w-56 sm:max-h-[calc(100%-4.25rem)] overflow-y-auto overscroll-contain rounded-xl bg-black/92 py-1 shadow-xl backdrop-blur-md`}
           >
             {menu === 'hints' ? (
@@ -663,7 +747,15 @@ export const LessonVideo: React.FC<LessonVideoProps> = ({
           </div>
         )}
 
-        <div className={`absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-black/85 to-transparent px-2 pb-1 pt-7 transition-opacity ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+        <div
+          onPointerUp={(e) => e.stopPropagation()}
+          style={full ? {
+            paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))',
+            paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
+            paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+          } : undefined}
+          className={`absolute inset-x-0 bottom-0 z-40 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-2 pb-1 pt-7 transition-opacity ${shown ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+        >
           <div className="relative mx-1 flex items-center">
             <input type="range" min={0} max={duration || 0} step="any" value={Math.min(time, duration || 0)} aria-label="Tua video"
               aria-valuetext={`${clock(time)} / ${clock(duration)}`}
