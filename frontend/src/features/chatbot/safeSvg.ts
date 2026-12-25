@@ -65,13 +65,15 @@ function extractSvgSnippet(raw: string): string | null {
   if (start < 0) return null;
   const end = trimmed.toLowerCase().lastIndexOf('</svg>');
   if (end < start) return null;
-  // Pre-strip script/foreignObject tags and inline event attributes before XML parsing
+  // Pre-strip script/foreignObject tags and inline event attributes before parsing
   // so strict CSP never logs a violation even on untrusted input.
   return trimmed
     .slice(start, end + 6)
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<foreignObject\b[\s\S]*?<\/foreignObject>/gi, '')
-    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    // Escape bare '&' (e.g. "TCP & UDP" or "Truyền & Nhận") that would break strict XML parsing.
+    .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;');
 }
 
 /** Sanitizes an SVG string into safe inline markup using DOMParser and strict tag/attribute allowlists. */
@@ -79,9 +81,18 @@ export function sanitizeSvgMarkup(raw: string): SanitizedSvg | null {
   const snippet = extractSvgSnippet(raw);
   if (!snippet || typeof DOMParser === 'undefined') return null;
 
-  const doc = new DOMParser().parseFromString(snippet, 'image/svg+xml');
-  if (doc.getElementsByTagName('parsererror').length > 0) return null;
-  const root = doc.documentElement;
+  const parser = new DOMParser();
+  let root: Element | null = null;
+  const xmlDoc = parser.parseFromString(snippet, 'image/svg+xml');
+  if (xmlDoc.getElementsByTagName('parsererror').length === 0 && xmlDoc.documentElement?.tagName.toLowerCase() === 'svg') {
+    root = xmlDoc.documentElement;
+  } else {
+    // Forgiving HTML5 SVG parser fallback for minor LLM XML typos (e.g. unclosed tags),
+    // followed by the exact same strict allowlist sanitizer below.
+    const htmlDoc = parser.parseFromString(`<!DOCTYPE html><html><body>${snippet}</body></html>`, 'text/html');
+    const svgEl = htmlDoc.body?.querySelector('svg');
+    if (svgEl) root = svgEl;
+  }
   if (!root || root.tagName.toLowerCase() !== 'svg') return null;
 
   const cleanNode = (node: Element) => {

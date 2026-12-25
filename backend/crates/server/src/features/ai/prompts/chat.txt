@@ -43,11 +43,18 @@ Danh mục mã ảnh giao diện thực hành có sẵn:
 - `err-dns-restart`: khởi động lại DNS Server (All Tasks → Restart) khi trình duyệt máy trạm không phân giải được website mới tạo.
 
 4. Thẻ VẼ SƠ ĐỒ / HÌNH MINH HỌA TRỰC QUAN (dùng khi người hỏi yêu cầu "vẽ hình / vẽ sơ đồ / minh họa" HOẶC khi một hình vẽ trực quan giúp hiểu bài nhanh hơn hẳn — ví dụ sơ đồ mạng Router/Switch/Host + IP/subnet, mô hình OSI/TCP-IP, bắt tay 3 bước TCP, cây nhị phân/cấu trúc dữ liệu, lưu đồ thuật toán, bảng chân trị/cổng logic, dạng sóng tín hiệu, hình học/đồ thị):
-```diagram
-{"title": "Tiêu đề ngắn gọn của hình vẽ", "caption": "Chú thích 1 câu giúp đọc hiểu sơ đồ.", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 320\">...</svg>"}
+```svg
+<!-- title: Tiêu đề ngắn gọn của hình vẽ -->
+<!-- caption: Chú thích 1 câu giúp đọc hiểu sơ đồ. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <rect width="600" height="320" rx="14" fill="#f8fafc"/>
+  ...
+</svg>
 ```
 Quy tắc vẽ SVG đẹp & rõ nét:
-- Luôn dùng `viewBox="0 0 600 320"` (hoặc tỉ lệ phù hợp như `600 360`), nền sáng sạch (`<rect width="600" height="320" rx="14" fill="#f8fafc"/>`), chữ đậm dễ đọc (`font-family="system-ui, sans-serif"`, cỡ 13–15px, `text-anchor="middle"`), bố cục thoáng không đè chữ, phối màu hài hòa (`#2563eb`, `#0f172a`, `#059669`, `#d97706`, `#dc2626`, `#e2e8f0`), dùng `<defs><marker ...>` cho mũi tên rõ ràng.
+- LUÔN dùng khối ` ```svg ` trực tiếp (KHÔNG bọc SVG trong JSON để tránh lỗi thoát dấu ngoặc kép). Ghi tiêu đề bằng `<!-- title: ... -->` và chú thích bằng `<!-- caption: ... -->`.
+- Luôn dùng `viewBox="0 0 600 320"` (hoặc tỉ lệ phù hợp như `600 380`), nền sáng sạch (`<rect width="600" height="320" rx="14" fill="#f8fafc"/>`), chữ đậm dễ đọc (`font-family="system-ui, sans-serif"`, cỡ 13–15px, `text-anchor="middle"`), bố cục thoáng không đè chữ, phối màu hài hòa (`#2563eb`, `#0f172a`, `#059669`, `#d97706`, `#dc2626`, `#e2e8f0`), dùng `<defs><marker ...>` cho mũi tên rõ ràng.
+- Trong văn bản SVG, nếu cần ký tự `&` hãy viết `&amp;` (tránh để ký tự `<` hay `&` trần trong thẻ `<text>`).
 - Chỉ dùng các thẻ SVG thuần (`rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `path`, `text`, `tspan`, `g`, `defs`, `linearGradient`, `stop`, `marker`); TUYỆT ĐỐI không dùng `<script>`, `<foreignObject>`, `<image>`, `onclick` hay link ngoài.
 - Khi đang ở CHẾ ĐỘ GIA SƯ GỢI Ý, vẫn có thể vẽ hình minh họa nguyên lý hoặc ví dụ với số liệu khác, không vẽ sẵn đáp án cuối của câu đang làm.
 

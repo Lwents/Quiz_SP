@@ -62,8 +62,8 @@ type Segment =
   | { type: 'diagram'; data: DiagramCardData }
   | { type: 'image'; data: ImageCardData };
 
-const SAFE_INTERNAL_PATH = /^\/(courses|practice|exam-schedule|results|dashboard|profile|network-lab|tools)(\/[a-zA-Z0-9_?=&%-]+)*$/;
-const BLOCK_PATTERN = /```(action|quiz|guide|diagram|svg|image)\s*\n([\s\S]*?)```/g;
+const SAFE_INTERNAL_PATH = /^\/(courses|practice|review-bank|exam-schedule|results|dashboard|profile|network-lab|tools)(\/[a-zA-Z0-9_?=&%-]+)*$/;
+const BLOCK_PATTERN = /```[ \t]*(action|quiz|guide|diagram|svg|image|json|xml|html)?[ \t]*\r?\n([\s\S]*?)(?:```|$)/gi;
 
 function parseAction(raw: string): ActionCardData | null {
   try {
@@ -115,6 +115,35 @@ function parseGuide(raw: string): GuideCardData | null {
   }
 }
 
+function unescapeJsonField(raw: string): string {
+  return raw
+    .replace(/\\"/g, '"')
+    .replace(/\\n/g, '\n')
+    .replace(/\\r/g, '')
+    .replace(/\\t/g, ' ')
+    .replace(/\\\//g, '/')
+    .replace(/\\\\/g, '\\');
+}
+
+function recoverDiagramFromLooseJson(trimmed: string): { title?: string; caption?: string; svg: string } | null {
+  const svgStart = trimmed.search(/<svg\b/i);
+  if (svgStart < 0) return null;
+  const svgEnd = trimmed.toLowerCase().lastIndexOf('</svg>');
+  if (svgEnd < svgStart) return null;
+
+  let svg = trimmed.slice(svgStart, svgEnd + 6);
+  if (/\\"|\\n|\\t|\\\//.test(svg)) {
+    svg = unescapeJsonField(svg);
+  }
+  const titleMatch = trimmed.match(/"title"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  const captionMatch = trimmed.match(/"caption"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+  return {
+    title: titleMatch?.[1] ? unescapeJsonField(titleMatch[1]).trim() : undefined,
+    caption: captionMatch?.[1] ? unescapeJsonField(captionMatch[1]).trim() : undefined,
+    svg,
+  };
+}
+
 function parseDiagram(raw: string, isRawSvg: boolean): DiagramCardData | null {
   const trimmed = raw.trim();
   let title = 'Sơ đồ minh họa';
@@ -129,11 +158,18 @@ function parseDiagram(raw: string, isRawSvg: boolean): DiagramCardData | null {
       if (typeof obj.caption === 'string' && obj.caption.trim()) caption = obj.caption.trim();
       svgSource = obj.svg;
     } catch {
-      return null;
+      // LLMs frequently emit raw newlines or unescaped quotes inside JSON "svg" strings.
+      const recovered = recoverDiagramFromLooseJson(trimmed);
+      if (!recovered) return null;
+      if (recovered.title) title = recovered.title;
+      if (recovered.caption) caption = recovered.caption;
+      svgSource = recovered.svg;
     }
   } else {
-    const titleComment = trimmed.match(/<!--\s*title:\s*([^-\n]{2,120})\s*-->/i);
+    const titleComment = trimmed.match(/<!--\s*title:\s*([\s\S]{2,140}?)\s*-->/i);
     if (titleComment?.[1]) title = titleComment[1].trim();
+    const captionComment = trimmed.match(/<!--\s*caption:\s*([\s\S]{2,260}?)\s*-->/i);
+    if (captionComment?.[1]) caption = captionComment[1].trim();
   }
 
   const sanitized = sanitizeSvgMarkup(svgSource);
@@ -184,25 +220,42 @@ function parseAssistantSegments(content: string): Segment[] {
 
   for (const match of content.matchAll(BLOCK_PATTERN)) {
     const start = match.index ?? 0;
-    const kind = match[1];
+    const rawKind = (match[1] ?? '').toLowerCase();
     const body = match[2];
-    const parsed = kind === 'action'
-      ? parseAction(body)
-      : kind === 'quiz'
-        ? parseQuiz(body)
-        : kind === 'guide'
-          ? parseGuide(body)
-          : kind === 'diagram' || kind === 'svg'
-            ? parseDiagram(body, kind === 'svg')
-            : parseImage(body);
-    if (!parsed) continue;
+    let resolvedKind: Segment['type'] | null = null;
+    let parsed: ActionCardData | AIPracticeData | GuideCardData | DiagramCardData | ImageCardData | null = null;
+
+    if (rawKind === 'action') {
+      parsed = parseAction(body);
+      resolvedKind = 'action';
+    } else if (rawKind === 'quiz') {
+      parsed = parseQuiz(body);
+      resolvedKind = 'quiz';
+    } else if (rawKind === 'guide') {
+      parsed = parseGuide(body);
+      resolvedKind = 'guide';
+    } else if (rawKind === 'diagram' || rawKind === 'svg') {
+      parsed = parseDiagram(body, rawKind === 'svg');
+      resolvedKind = 'diagram';
+    } else if (rawKind === 'image') {
+      parsed = parseImage(body);
+      resolvedKind = 'image';
+    } else if (rawKind === '' || rawKind === 'json' || rawKind === 'xml' || rawKind === 'html') {
+      // Models occasionally label diagram blocks as ```json / ```xml / ``` (unlabeled);
+      // only intercept when a complete SVG diagram is present so normal code blocks stay untouched.
+      if (/<svg\b/i.test(body)) {
+        parsed = parseDiagram(body, rawKind === 'xml' || rawKind === 'html');
+        resolvedKind = 'diagram';
+      }
+    }
+    if (!parsed || !resolvedKind) continue;
 
     const before = content.slice(cursor, start).trim();
     if (before) segments.push({ type: 'markdown', content: before });
-    if (kind === 'action') segments.push({ type: 'action', data: parsed as ActionCardData });
-    else if (kind === 'quiz') segments.push({ type: 'quiz', data: parsed as AIPracticeData });
-    else if (kind === 'guide') segments.push({ type: 'guide', data: parsed as GuideCardData });
-    else if (kind === 'diagram' || kind === 'svg') segments.push({ type: 'diagram', data: parsed as DiagramCardData });
+    if (resolvedKind === 'action') segments.push({ type: 'action', data: parsed as ActionCardData });
+    else if (resolvedKind === 'quiz') segments.push({ type: 'quiz', data: parsed as AIPracticeData });
+    else if (resolvedKind === 'guide') segments.push({ type: 'guide', data: parsed as GuideCardData });
+    else if (resolvedKind === 'diagram') segments.push({ type: 'diagram', data: parsed as DiagramCardData });
     else segments.push({ type: 'image', data: parsed as ImageCardData });
     cursor = start + match[0].length;
   }
