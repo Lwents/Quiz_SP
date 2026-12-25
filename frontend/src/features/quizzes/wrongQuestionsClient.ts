@@ -173,9 +173,13 @@ async function buildFallbackIndex(quizzes?: Quiz[]): Promise<WrongQuestionSubjec
     if (!subjectId) continue;
     const sub = subjectById.get(subjectId);
 
+    const answeredTotal = res.questions_review.filter((it) => hasUserAnswer(it.user_answer)).length;
+    const isRealAttempt = res.questions_review.length > 0 && answeredTotal * 5 >= res.questions_review.length;
+
     for (const item of res.questions_review) {
       const q = item.question;
-      const isWrong = (item.is_correct === 'false' || item.is_correct === 'partial') && hasUserAnswer(item.user_answer);
+      const isWrong = (item.is_correct === 'false' || item.is_correct === 'partial')
+        && (hasUserAnswer(item.user_answer) || isRealAttempt);
       const isRight = item.is_correct === 'true';
       const isPinned = pins.has(q.id);
       if (!isWrong && !isRight && !isPinned) continue;

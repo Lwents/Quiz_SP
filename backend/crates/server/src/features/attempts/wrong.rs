@@ -59,12 +59,26 @@ async fn summary(State(app): State<App>, CurrentUser(user): CurrentUser) -> ApiR
     let mut db = app.db.acquire().await?;
     let blocked = access::blocked(&app, &mut db, &user).await?;
     let rows: Vec<SummaryRow> = sqlx::query_as(
-        "WITH wrong_events AS (
+        "WITH attempt_activity AS (
+             SELECT a.id AS attempt_id,
+                    COUNT(*)::bigint AS total_q,
+                    COUNT(*) FILTER (
+                        WHERE aa.answer IS NOT NULL
+                          AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}')
+                    )::bigint AS answered_q
+             FROM attempts a
+             JOIN attempt_answers aa ON aa.attempt_id = a.id
+             WHERE a.user_id = $1
+               AND a.status IN ('SUBMITTED', 'GRADED')
+             GROUP BY a.id
+         ),
+         wrong_events AS (
              SELECT COALESCE(qz.subject_id, tp.subject_id) AS subject_id,
                     aa.question_id,
                     COALESCE(a.submitted_at, aa.updated_at) AS event_at
              FROM attempt_answers aa
              JOIN attempts a ON a.id = aa.attempt_id
+             JOIN attempt_activity act ON act.attempt_id = a.id
              JOIN quizzes qz ON qz.id = a.quiz_id
              LEFT JOIN topics tp ON tp.id = qz.topic_id
              WHERE a.user_id = $1
@@ -73,8 +87,10 @@ async fn summary(State(app): State<App>, CurrentUser(user): CurrentUser) -> ApiR
                AND qz.show_answer_after_submit = TRUE
                AND COALESCE(qz.subject_id, tp.subject_id) IS NOT NULL
                AND aa.is_correct IN ('false', 'partial')
-               AND aa.answer IS NOT NULL
-               AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}')
+               AND (
+                   (aa.answer IS NOT NULL AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}'))
+                   OR (act.total_q > 0 AND act.answered_q * 5 >= act.total_q)
+               )
          ),
          pin_events AS (
              SELECT COALESCE(qz.subject_id, tp.subject_id) AS subject_id,
@@ -237,10 +253,24 @@ async fn list_for_subject(
     access::ensure_subject(&app, &mut db, &user, Some(subject.id)).await?;
 
     let totals: SubjectTotalsRow = sqlx::query_as(
-        "WITH wrong_q AS (
+        "WITH attempt_activity AS (
+             SELECT a.id AS attempt_id,
+                    COUNT(*)::bigint AS total_q,
+                    COUNT(*) FILTER (
+                        WHERE aa.answer IS NOT NULL
+                          AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}')
+                    )::bigint AS answered_q
+             FROM attempts a
+             JOIN attempt_answers aa ON aa.attempt_id = a.id
+             WHERE a.user_id = $1
+               AND a.status IN ('SUBMITTED', 'GRADED')
+             GROUP BY a.id
+         ),
+         wrong_q AS (
              SELECT DISTINCT aa.question_id
              FROM attempt_answers aa
              JOIN attempts a ON a.id = aa.attempt_id
+             JOIN attempt_activity act ON act.attempt_id = a.id
              JOIN quizzes qz ON qz.id = a.quiz_id
              LEFT JOIN topics tp ON tp.id = qz.topic_id
              WHERE a.user_id = $1
@@ -249,8 +279,10 @@ async fn list_for_subject(
                AND qz.show_answer_after_submit = TRUE
                AND COALESCE(qz.subject_id, tp.subject_id) = $2
                AND aa.is_correct IN ('false', 'partial')
-               AND aa.answer IS NOT NULL
-               AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}')
+               AND (
+                   (aa.answer IS NOT NULL AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}'))
+                   OR (act.total_q > 0 AND act.answered_q * 5 >= act.total_q)
+               )
          ),
          pinned_q AS (
              SELECT DISTINCT p.question_id
@@ -303,16 +335,32 @@ async fn list_for_subject(
     };
 
     let sql = format!(
-        "WITH subject_answers AS (
+        "WITH attempt_activity AS (
+             SELECT a.id AS attempt_id,
+                    COUNT(*)::bigint AS total_q,
+                    COUNT(*) FILTER (
+                        WHERE aa.answer IS NOT NULL
+                          AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{{}}')
+                    )::bigint AS answered_q
+             FROM attempts a
+             JOIN attempt_answers aa ON aa.attempt_id = a.id
+             WHERE a.user_id = $1
+               AND a.status IN ('SUBMITTED', 'GRADED')
+             GROUP BY a.id
+         ),
+         subject_answers AS (
              SELECT aa.question_id,
                     COALESCE(a.submitted_at, aa.updated_at) AS answered_at,
                     qz.title AS quiz_title,
                     (aa.is_correct IN ('false', 'partial')
-                     AND aa.answer IS NOT NULL
-                     AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{{}}')) AS is_wrong,
+                     AND (
+                         (aa.answer IS NOT NULL AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{{}}'))
+                         OR (act.total_q > 0 AND act.answered_q * 5 >= act.total_q)
+                     )) AS is_wrong,
                     (aa.is_correct = 'true') AS is_right
              FROM attempt_answers aa
              JOIN attempts a ON a.id = aa.attempt_id
+             JOIN attempt_activity act ON act.attempt_id = a.id
              JOIN quizzes qz ON qz.id = a.quiz_id
              LEFT JOIN topics tp ON tp.id = qz.topic_id
              WHERE a.user_id = $1
@@ -466,7 +514,20 @@ async fn check_for_subject(
     // Only allow checking questions the student has actually missed OR pinned in a finished,
     // published, answer-visible quiz of this subject.
     let allowed: Vec<Question> = sqlx::query_as(
-        "SELECT qn.*
+        "WITH attempt_activity AS (
+             SELECT a.id AS attempt_id,
+                    COUNT(*)::bigint AS total_q,
+                    COUNT(*) FILTER (
+                        WHERE aa.answer IS NOT NULL
+                          AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}')
+                    )::bigint AS answered_q
+             FROM attempts a
+             JOIN attempt_answers aa ON aa.attempt_id = a.id
+             WHERE a.user_id = $2
+               AND a.status IN ('SUBMITTED', 'GRADED')
+             GROUP BY a.id
+         )
+         SELECT qn.*
          FROM questions qn
          WHERE qn.id = ANY($1)
            AND (
@@ -474,6 +535,7 @@ async fn check_for_subject(
                    SELECT 1
                    FROM attempt_answers aa
                    JOIN attempts a ON a.id = aa.attempt_id
+                   JOIN attempt_activity act ON act.attempt_id = a.id
                    JOIN quizzes qz ON qz.id = a.quiz_id
                    LEFT JOIN topics tp ON tp.id = qz.topic_id
                    WHERE aa.question_id = qn.id
@@ -483,8 +545,10 @@ async fn check_for_subject(
                      AND qz.show_answer_after_submit = TRUE
                      AND COALESCE(qz.subject_id, tp.subject_id) = $3
                      AND aa.is_correct IN ('false', 'partial')
-                     AND aa.answer IS NOT NULL
-                     AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}')
+                     AND (
+                         (aa.answer IS NOT NULL AND aa.answer::text NOT IN ('null', '\"\"', '[]', '{}'))
+                         OR (act.total_q > 0 AND act.answered_q * 5 >= act.total_q)
+                     )
                )
                OR EXISTS (
                    SELECT 1
