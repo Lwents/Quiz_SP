@@ -13,22 +13,38 @@ export const growingArt = () => running;
 export function growArt(picture: HTMLElement | null | undefined, change: () => void) {
   if (!picture || running || !document.startViewTransition || document.hidden || prefersReducedMotion()) { change(); return; }
   running = true;
+  let navigated = false;
+  const runChange = () => {
+    if (navigated) return;
+    navigated = true;
+    change();
+  };
   picture.style.viewTransitionName = 'subject-art';
-  const transition = document.startViewTransition(async () => {
+  try {
+    const transition = document.startViewTransition(async () => {
+      picture.style.viewTransitionName = '';
+      flushSync(runChange);
+      const deadline = performance.now() + WAIT_MS;
+      while (!document.querySelector('[data-subject-hero]') && performance.now() < deadline) {
+        await new Promise((resolve) => { window.setTimeout(resolve, 16); });
+      }
+      // A course can already have its picture while the outline is still loading.
+      // Give local data a short chance to replace the placeholder before taking the snapshot.
+      const outlineDeadline = Math.min(deadline, performance.now() + 70);
+      while (document.querySelector('[data-subject-hero] [role="status"]') && performance.now() < outlineDeadline) {
+        await new Promise((resolve) => { window.setTimeout(resolve, 8); });
+      }
+      window.scrollTo(0, 0);
+    });
+    transition.ready.catch(() => undefined);
+    transition.finished.catch(() => undefined).finally(() => {
+      picture.style.viewTransitionName = '';
+      running = false;
+      runChange();
+    });
+  } catch {
     picture.style.viewTransitionName = '';
-    flushSync(change);
-    const deadline = performance.now() + WAIT_MS;
-    while (!document.querySelector('[data-subject-hero]') && performance.now() < deadline) {
-      await new Promise((resolve) => { window.setTimeout(resolve, 16); });
-    }
-    // A course can already have its picture while the outline is still loading.
-    // Give local data a short chance to replace the placeholder before taking the snapshot.
-    const outlineDeadline = Math.min(deadline, performance.now() + 70);
-    while (document.querySelector('[data-subject-hero] [role="status"]') && performance.now() < outlineDeadline) {
-      await new Promise((resolve) => { window.setTimeout(resolve, 8); });
-    }
-    window.scrollTo(0, 0);
-  });
-  transition.ready.catch(() => undefined);
-  transition.finished.catch(() => undefined).finally(() => { running = false; });
+    running = false;
+    runChange();
+  }
 }

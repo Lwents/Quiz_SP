@@ -16,7 +16,65 @@ import { useFeature, useFeatureStore, type FeatureId } from './shared/stores/fea
 import { homePath } from './shared/auth/homePath';
 import { usePageMotion } from './shared/motion/pageMotion';
 import { watchExits } from './shared/motion/exitMotion';
+import { isChunkLoadError, reloadForStaleChunk } from './shared/components/chunkRecovery';
 import type { UserRole } from './shared/types';
+
+class AppErrorBoundary extends React.Component<
+  { resetKey?: string; children: React.ReactNode },
+  { error: unknown }
+> {
+  state: { error: unknown } = { error: null };
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error };
+  }
+
+  componentDidCatch(error: unknown) {
+    if (isChunkLoadError(error)) {
+      reloadForStaleChunk();
+    } else {
+      console.error('Uncaught UI error:', error);
+    }
+  }
+
+  componentDidUpdate(prevProps: { resetKey?: string }) {
+    if (this.state.error && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ error: null });
+    }
+  }
+
+  render() {
+    if (!this.state.error) return this.props.children;
+    const isChunk = isChunkLoadError(this.state.error);
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-4 px-5 py-16 text-center">
+        <h1 className="text-xl font-extrabold text-slate-900">
+          {isChunk ? 'Web vừa có bản cập nhật mới' : 'Trang gặp sự cố tạm thời'}
+        </h1>
+        <p className="text-sm leading-relaxed text-slate-600">
+          {isChunk
+            ? 'Trình duyệt cần tải lại phiên bản mới nhất để mở trang này mượt mà.'
+            : 'Bạn hãy bấm tải lại trang hoặc quay về danh sách khóa học nhé.'}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="cursor-pointer rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-xs hover:bg-blue-700"
+          >
+            Tải lại trang
+          </button>
+          <a
+            href="/courses"
+            className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Về Khóa học
+          </a>
+        </div>
+      </div>
+    );
+  }
+}
 
 // Resolve route modules directly during a view transition. The existing placeholder
 // remains visible while a module is pending, without delaying the new page after it resolves.
@@ -27,9 +85,20 @@ function loadPage(load: () => Promise<{ default: React.ComponentType }>) {
   const resolve = () => pending ??= load().then(module => {
     ready = module.default;
     return module;
-  }).catch(error => {
+  }).catch(async error => {
     pending = undefined;
-    throw error;
+    // Retry once on transient network hiccup before treating it as a hard load failure.
+    try {
+      await new Promise((r) => { window.setTimeout(r, 250); });
+      const retried = await load();
+      ready = retried.default;
+      return retried;
+    } catch (retryError) {
+      if (isChunkLoadError(retryError) || isChunkLoadError(error)) {
+        reloadForStaleChunk();
+      }
+      throw retryError;
+    }
   });
 
   function Page() {
@@ -261,7 +330,9 @@ const AppFrame: React.FC = () => {
     <IssueReportModal />
     {!isNetworkLab && !isLogin && !isQuiz && <Navbar prepareTab={prepareTab} />}
     <main data-page-content data-staff={/^\/(teacher|admin)(\/|$)/.test(pathname) || undefined} className={isNetworkLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>
-      <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
+      <AppErrorBoundary resetKey={pathname}>
+        <Suspense fallback={<PageLoading />}><Outlet /></Suspense>
+      </AppErrorBoundary>
     </main>
   </div>;
 };
@@ -304,7 +375,8 @@ export const App: React.FC = () => {
   }, [initAuth]);
 
   return (
-    <BrowserRouter>
+    <AppErrorBoundary>
+      <BrowserRouter>
       <PresenceTracker />
       <PageTitleHandler />
       <Pages>
@@ -363,6 +435,7 @@ export const App: React.FC = () => {
           </Route>
       </Pages>
     </BrowserRouter>
+    </AppErrorBoundary>
   );
 };
 

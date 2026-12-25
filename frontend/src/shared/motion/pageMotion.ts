@@ -191,6 +191,8 @@ export function usePageMotion() {
     }
     // Signing in and opening a course have their own transitions.
     if (morphRunning() || growingArt()) {
+      // Clear any lingering fade-out animation on main content so it can never stay stuck invisible.
+      document.querySelector<HTMLElement>('[data-page-content]')?.getAnimations().forEach((anim) => anim.cancel());
       setShown(location);
       return;
     }
@@ -224,11 +226,14 @@ export function usePageMotion() {
         { duration: liveSlide ? 75 : leaving ? 200 : 130, fill: 'forwards', easing: 'ease-in' });
       let enter: Animation | undefined;
       void (async () => {
-        await leave?.finished.catch(() => undefined);
-        if (latest.current !== location) return;
-        flushSync(() => setShown(location));
-        await restore();
-        leave?.cancel();
+        try {
+          await leave?.finished.catch(() => undefined);
+          if (latest.current !== location) return;
+          flushSync(() => setShown(location));
+          await restore();
+        } finally {
+          leave?.cancel();
+        }
         if (latest.current === location) enter = main?.animate?.([
           { opacity: 0, transform: liveSlide ? 'translateX(' + (48 * slide) + 'px)' : entering || leaving ? 'scale(.88)' : 'none', transformOrigin: origin },
           { opacity: 1, transform: 'none', transformOrigin: origin },
@@ -277,26 +282,44 @@ export function usePageMotion() {
     if (running.current) {
       try { running.current.skipTransition(); } catch { /* already finished */ }
     }
-    const transition = document.startViewTransition(async () => {
-      if (latest.current !== location) return;
-      flushSync(() => setShown(location));
-      await restore();
-      if (latest.current !== location) return;
-      newFolder = markFolder();
-      if (leaving) {
-        // Measure the resting position, after the list's entrance stagger.
-        document.querySelectorAll('main .stagger > *').forEach(card => {
-          for (const motion of card.getAnimations()) {
-            if (motion instanceof CSSAnimation && motion.animationName === 'motion-rise') motion.finish();
-          }
-        });
-        root.style.setProperty('--quiz-origin', quizOrigin(leaving));
-      }
-      if (shrink && !document.querySelector('[data-subject-hero]')) {
-        card = Array.from(document.querySelectorAll<HTMLElement>('[data-subject-card]')).find((item) => item.dataset.subjectCard === shrink);
-        if (card) card.style.viewTransitionName = 'subject-art';
-      }
-    });
+    const cleanupTransition = () => {
+      if (card) card.style.viewTransitionName = '';
+      if (oldFolder) oldFolder.style.viewTransitionName = '';
+      if (newFolder) newFolder.style.viewTransitionName = '';
+      delete root.dataset.way;
+      delete root.dataset.targetScroll;
+      delete root.dataset.quizMotion;
+      root.style.removeProperty('--quiz-origin');
+      delete root.dataset.reader;
+    };
+    let transition: ViewTransition;
+    try {
+      transition = document.startViewTransition(async () => {
+        if (latest.current !== location) return;
+        flushSync(() => setShown(location));
+        await restore();
+        if (latest.current !== location) return;
+        newFolder = markFolder();
+        if (leaving) {
+          // Measure the resting position, after the list's entrance stagger.
+          document.querySelectorAll('main .stagger > *').forEach(card => {
+            for (const motion of card.getAnimations()) {
+              if (motion instanceof CSSAnimation && motion.animationName === 'motion-rise') motion.finish();
+            }
+          });
+          root.style.setProperty('--quiz-origin', quizOrigin(leaving));
+        }
+        if (shrink && !document.querySelector('[data-subject-hero]')) {
+          card = Array.from(document.querySelectorAll<HTMLElement>('[data-subject-card]')).find((item) => item.dataset.subjectCard === shrink);
+          if (card) card.style.viewTransitionName = 'subject-art';
+        }
+      });
+    } catch {
+      cleanupTransition();
+      setShown(location);
+      void restore();
+      return;
+    }
     running.current = transition;
     activeViewTransition = transition;
     transition.ready.catch(() => undefined);
@@ -306,11 +329,7 @@ export function usePageMotion() {
       if (newFolder) newFolder.style.viewTransitionName = '';
       if (activeViewTransition === transition) activeViewTransition = null;
       if (running.current === transition) {
-        delete root.dataset.way;
-        delete root.dataset.targetScroll;
-        delete root.dataset.quizMotion;
-        root.style.removeProperty('--quiz-origin');
-        delete root.dataset.reader;
+        cleanupTransition();
       }
     });
   }, [location, navigation]);
