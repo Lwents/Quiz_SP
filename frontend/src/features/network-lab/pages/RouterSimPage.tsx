@@ -1,16 +1,25 @@
+import { TouchNetwork, type NetworkView } from '../touch';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
 import { useAuthStore } from '../../../shared/stores/authStore';
 
-type WasmHandle = { destroy: () => void };
+type WasmHandle = {
+  destroy: () => void;
+  free: () => void;
+  control: (action: string, value: string) => void;
+};
 type WasmModule = {
   default: (moduleOrPath?: string) => Promise<unknown>;
-  start_lwrouterslim: (canvasId: string, userId?: string) => Promise<WasmHandle>;
+  start_lwrouterslim: (
+    canvasId: string,
+    userId: string,
+    notify: (payload: string) => void,
+  ) => Promise<WasmHandle>;
 };
 
 const CANVAS_ID = 'lwrouterslim-canvas';
-const WASM_BUILD_REV = '5.0.7';
+const WASM_BUILD_REV = '5.1.0';
 
 export const RouterSimPage: React.FC = () => {
   const navigate = useNavigate();
@@ -24,7 +33,42 @@ export const RouterSimPage: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState<boolean>(() => Boolean(document.fullscreenElement));
   const [reloadNonce, setReloadNonce] = useState(0);
 
+  const [small, setSmall] = useState(() => matchMedia('(max-width: 900px), (pointer:coarse)').matches);
+  const [original, setOriginal] = useState(false);
+  const [view, setView] = useState<NetworkView | null>(null);
+  const phone = small && !original;
+  const root = useRef<HTMLDivElement>(null);
   const handleRef = useRef<WasmHandle | null>(null);
+
+  const send = (action: string, value = '') => handleRef.current?.control(action, value);
+  useEffect(() => {
+    const query = matchMedia('(max-width: 900px), (pointer:coarse)');
+    const change = () => setSmall(query.matches);
+    const vp = window.visualViewport;
+    const resize = () => {
+      if (!vp || vp.scale !== 1) return;
+      root.current?.style.setProperty('--net-height', vp.height + 'px');
+      root.current?.style.setProperty('--net-top', vp.offsetTop + 'px');
+    };
+    query.addEventListener('change', change);
+    vp?.addEventListener('resize', resize);
+    vp?.addEventListener('scroll', resize);
+    resize();
+    return () => {
+      query.removeEventListener('change', change);
+      vp?.removeEventListener('resize', resize);
+      vp?.removeEventListener('scroll', resize);
+    };
+  }, []);
+  useEffect(() => {
+    if (status !== 'ready') return;
+    send('mode', phone ? 'mobile' : 'desktop');
+    const canvas = document.getElementById(CANVAS_ID);
+    if (!phone || !canvas) return;
+    const resize = new ResizeObserver(() => send('width', String(canvas.clientWidth)));
+    resize.observe(canvas);
+    return () => resize.disconnect();
+  }, [phone, status]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -43,9 +87,12 @@ export const RouterSimPage: React.FC = () => {
         const mod = (await import(/* @vite-ignore */ modUrl)) as WasmModule;
         await mod.default(`/lwrouterslim/pkg/lwrouterslim_web_bg.wasm?v=${WASM_BUILD_REV}`);
         if (cancelled) return;
-        const handle = await mod.start_lwrouterslim(CANVAS_ID, userId);
+        const handle = await mod.start_lwrouterslim(CANVAS_ID, userId, (payload) => {
+          if (!cancelled) setView(JSON.parse(payload));
+        });
         if (cancelled) {
           handle.destroy();
+          handle.free();
           return;
         }
         handleRef.current = handle;
@@ -65,6 +112,7 @@ export const RouterSimPage: React.FC = () => {
       if (handleRef.current) {
         try {
           handleRef.current.destroy();
+          handleRef.current.free();
         } catch {
           // Ignore teardown errors during unmount
         }
@@ -77,7 +125,7 @@ export const RouterSimPage: React.FC = () => {
     if (document.fullscreenElement) {
       void document.exitFullscreen().catch(() => {});
     } else {
-      void document.documentElement.requestFullscreen().catch(() => {});
+      void document.documentElement.requestFullscreen?.().catch(() => {});
     }
   };
 
@@ -89,38 +137,68 @@ export const RouterSimPage: React.FC = () => {
   };
 
   return (
-    <div className="flex h-dvh w-screen flex-col overflow-hidden bg-[#000066] text-slate-900 select-none">
+    <div
+      ref={root}
+      className={
+        phone
+          ? 'net-phone'
+          : 'flex h-dvh w-screen flex-col overflow-hidden bg-[#000066] text-slate-900 select-none'
+      }
+    >
       {/* Slim host bar: return to course or optional manual fullscreen (no auto-fullscreen!) */}
-      <header className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-slate-300 bg-[#ece9d8] px-2.5 text-xs">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={handleExit}
-            className="inline-flex cursor-pointer items-center gap-1 rounded border border-slate-400 bg-white px-2.5 py-1 font-semibold text-slate-800 hover:bg-slate-100"
-          >
-            <ArrowLeft className="size-3.5" />
-            <span>Quay lại</span>
+      {phone ? (
+        <header className="net-row">
+          <button onClick={handleExit} aria-label="Quay lại">
+            <ArrowLeft />
           </button>
-          <span className="truncate font-bold text-[#003399]">
-            LwRouterSlim 5.0 — RouterSim CCNA Network Visualizer
-          </span>
-        </div>
+          <img src="/logo.svg" alt="Lwent" />
+          <strong>Quản trị mạng</strong>
+          {document.fullscreenEnabled && (
+            <button onClick={toggleFullscreen} aria-label="Toàn màn hình">
+              {isFullscreen ? <Minimize2 /> : <Maximize2 />}
+            </button>
+          )}
+        </header>
+      ) : (
+        <header className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-slate-300 bg-[#ece9d8] px-2.5 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={handleExit}
+              className="inline-flex cursor-pointer items-center gap-1 rounded border border-slate-400 bg-white px-2.5 py-1 font-semibold text-slate-800 hover:bg-slate-100"
+            >
+              <ArrowLeft className="size-3.5" />
+              <span>Quay lại</span>
+            </button>
+            {small && (
+              <button
+                className="shrink-0 rounded bg-blue-600 p-1 text-white"
+                onClick={() => setOriginal(false)}
+              >
+                Cảm ứng
+              </button>
+            )}
+            <span className="truncate font-bold text-[#003399]">
+              LwRouterSlim 5.0 — RouterSim CCNA Network Visualizer
+            </span>
+          </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
-            className="inline-flex cursor-pointer items-center gap-1 rounded border border-slate-400 bg-white px-2 py-1 font-semibold text-slate-800 hover:bg-slate-100"
-          >
-            {isFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
-            <span className="hidden sm:inline">{isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
-          </button>
-        </div>
-      </header>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+              className="inline-flex cursor-pointer items-center gap-1 rounded border border-slate-400 bg-white px-2 py-1 font-semibold text-slate-800 hover:bg-slate-100"
+            >
+              {isFullscreen ? <Minimize2 className="size-3.5" /> : <Maximize2 className="size-3.5" />}
+              <span className="hidden sm:inline">{isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
+            </button>
+          </div>
+        </header>
+      )}
 
       {/* Main full-bleed Rust egui/eframe WebGL canvas */}
-      <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-[#000066]">
+      <div id="net-map" className="relative flex-1 min-h-0 w-full overflow-hidden bg-[#000066]">
         <canvas
           key={`${userId}-${reloadNonce}`}
           id={CANVAS_ID}
@@ -137,7 +215,9 @@ export const RouterSimPage: React.FC = () => {
 
         {status === 'error' && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#000066] p-6 text-center text-white">
-            <p className="text-base font-bold text-rose-300">Không thể khởi chạy phòng thực hành LwRouterSlim 5.0</p>
+            <p className="text-base font-bold text-rose-300">
+              Không thể khởi chạy phòng thực hành LwRouterSlim 5.0
+            </p>
             {errorText && (
               <pre className="max-w-xl overflow-auto rounded-lg bg-black/40 p-3 text-left text-xs text-rose-200">
                 {errorText}
@@ -162,6 +242,9 @@ export const RouterSimPage: React.FC = () => {
           </div>
         )}
       </div>
+      {phone && view && status === 'ready' && (
+        <TouchNetwork view={view} send={send} classic={() => setOriginal(true)} />
+      )}
     </div>
   );
 };

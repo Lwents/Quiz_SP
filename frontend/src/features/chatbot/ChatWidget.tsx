@@ -154,8 +154,8 @@ const MODES: Record<Mode, { status: string; greeting: string; suggestions: strin
     suggestions: ['Tóm tắt ý chính của bài', 'Giải thích bằng ví dụ dễ hiểu', 'Hỏi mình 3 câu để tự kiểm tra'] },
   lab: { status: 'Trợ giảng thực hành RouterSim', greeting: 'Chào bạn, mình là Claude. Bạn cần hướng dẫn lệnh Cisco IOS, cấu hình IP/RIP/OSPF/VLAN hay soi lỗi mạng trên LwRouterSlim 5.0 cứ hỏi hoặc dán ảnh màn hình nhé.',
     suggestions: ['Hướng dẫn cấu hình IP và RIP cho 2 router', 'Kiểm tra lỗi ping không thông giữa 2 máy host', 'Các lệnh show quan trọng trên Router 2600'] },
-  ailab: { status: 'Trợ giảng thực hành AI Colab', greeting: 'Chào bạn, mình là Claude. Bạn cần viết hoặc sửa lỗi Python, NumPy, Matplotlib, Scikit-learn, Gradient Descent hay giải thích biểu đồ trên AI Colab cứ hỏi nhé.',
-    suggestions: ['Giải thích công thức Gradient Descent bằng code ngắn', 'Sửa lỗi shape mismatch trong NumPy giúp mình', 'Viết ví dụ phân loại KNN bằng scikit-learn'] },
+  ailab: { status: 'Trợ giảng Python', greeting: 'Chọn một ô trong notebook rồi nhấn “Đính kèm” để mình đọc mã. Bạn cũng có thể mô tả bài toán để mình viết Python và chèn vào ô mới.',
+    suggestions: ['Giải thích ô này từng bước', 'Tìm lỗi và viết lại ô này', 'Vẽ biểu đồ từ dữ liệu mẫu'] },
   general: { status: 'Hỏi bài · Tra & vẽ ảnh · Đọc tệp', greeting: 'Chào bạn, mình là Claude. Bạn cần hỏi bài, gửi ảnh/tệp (tối đa 100 MB), tra ảnh hay vẽ sơ đồ minh họa nào?',
     suggestions: ['Vẽ sơ đồ giải thích mô hình OSI 7 tầng', 'Mình đang yếu phần nào, nên ôn gì trước?', 'Hỏi mình 2 câu trắc nghiệm để tự kiểm tra'] },
 };
@@ -259,7 +259,19 @@ const SelectionAskPill: React.FC<{ active: boolean; onAsk: (text: string) => voi
   );
 };
 
-export const ChatWidget: React.FC = () => {
+interface NotebookTools {
+  id: string;
+  number: number;
+  busy: boolean;
+  read: () => { source: string; kind: 'code' | 'markdown' } | undefined;
+  insert: (source: string) => void;
+}
+
+function pythonBlocks(text: string) {
+  return Array.from(text.matchAll(/^`{3}(?:python3?|py)[ \t]*\r?\n([\s\S]*?)^`{3}[ \t]*\r?$/gim), m => m[1].trimEnd()).filter(Boolean);
+}
+
+export const ChatWidget = React.memo(function ChatWidget({ notebook }: { notebook?: NotebookTools }) {
   const userId = useAuthStore((state) => state.user?.id);
   const enabled = useFeature('chatbot');
   const { pathname } = useLocation();
@@ -285,7 +297,7 @@ export const ChatWidget: React.FC = () => {
   const resultId = pathname.match(/^\/results\/([0-9a-f-]{36})/i)?.[1];
   const lessonId = pathname.match(/\/lessons\/([0-9a-f-]{36})/i)?.[1];
   const mode: Mode = onQuiz ? 'hint' : resultId ? 'review' : lessonId ? 'lesson' : onLab ? 'lab' : onAiLab ? 'ailab' : 'general';
-  const topic = onQuiz ? quiz?.questionId ?? 'quiz' : resultId ?? lessonId ?? (onLab ? 'network-lab' : onAiLab ? 'ai-lab' : 'general');
+  const topic = onQuiz ? quiz?.questionId ?? 'quiz' : resultId ?? lessonId ?? (onLab ? 'network-lab' : onAiLab ? 'ai-lab-' + notebook?.id : 'general');
   const storage = `cu-chat:${userId}:${topic}`;
   const loaded = useRef('');
   const screen = {
@@ -311,7 +323,7 @@ export const ChatWidget: React.FC = () => {
     return () => clearTimeout(timer);
   }, [onQuiz, quiz?.questionId, open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [messages, busy, open]);
-  useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  useEffect(() => { if (open && (!onAiLab || window.innerWidth > 900)) input.current?.focus(); }, [open, onAiLab]);
 
   // Smoothly auto-size textarea so 1-line input never clips text or shows an ugly scrollbar.
   useEffect(() => {
@@ -374,7 +386,9 @@ export const ChatWidget: React.FC = () => {
     setBusy(true);
     try {
       const payloadScreen = quote ? { ...screen, selected_text: quote } : screen;
-      const body: Record<string, unknown> = { messages: recent(next), screen: payloadScreen };
+      const instruction = 'Khi viết mã, dùng khối ```python có dấu đóng, mỗi khối là một ô chạy được trong Pyodide.\n';
+      const turns = notebook ? [...messages, { ...userMsg, content: instruction + content }] : next;
+      const body: Record<string, unknown> = { messages: recent(turns), screen: payloadScreen };
       if (attached?.kind === 'image') {
         body.image = attached.payload;
       } else if (attached?.kind === 'file') {
@@ -429,6 +443,11 @@ export const ChatWidget: React.FC = () => {
     return (
       <>
         <SelectionAskPill active={!hidden} onAsk={askSelectedText} />
+        {(notebook || onLab) && (
+          <button type="button" className={onLab ? "net-claude hidden" : "lab-claude"} aria-label="Mở trợ lý Claude" onClick={() => setOpen(true)}>
+            <OwlMascot className="size-10" />
+          </button>
+        )}
         <DraggableOwl onOpen={() => setOpen(true)} nudge={nudge ? `Cần một gợi ý cho câu ${quiz?.number} không?` : null} />
       </>
     );
@@ -539,7 +558,16 @@ export const ChatWidget: React.FC = () => {
           </div>
         )}
         {messages.map((m, i) => (
-          <ChatMessageBubble key={i} message={m} onNavigate={handleCardNavigate} allowServerGuides={!onLab && !onAiLab} />
+          <React.Fragment key={i}>
+            <ChatMessageBubble message={m} onNavigate={handleCardNavigate} allowServerGuides={!onLab && !onAiLab} />
+            {notebook && m.role === 'assistant' && !m.error && pythonBlocks(m.content).map((source, index, blocks) => (
+              <button key={index} type="button" disabled={notebook.busy}
+                className="ml-9 flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                onClick={() => { notebook.insert(source); setOpen(false); }}>
+                <FileCode2 className="size-4" /> Chèn mã{blocks.length > 1 ? ' ' + (index + 1) : ''} vào ô mới
+              </button>
+            ))}
+          </React.Fragment>
         ))}
         {busy && (
           <div className="flex items-center gap-2.5">
@@ -557,6 +585,20 @@ export const ChatWidget: React.FC = () => {
         className="border-t border-slate-100 bg-white px-3 pt-2.5 pb-2.5"
         onSubmit={(e) => { e.preventDefault(); void send(text); }}
       >
+        {notebook && !pending && (
+          <button type="button" disabled={busy || !notebook.number}
+            className="mb-2 inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-blue-50 px-3 text-xs font-bold text-blue-700 disabled:text-slate-500"
+            onClick={() => {
+              const cell = notebook.read();
+              if (!cell?.source.trim()) { setFileError('Ô này chưa có nội dung.'); return; }
+              const ext = cell.kind === 'code' ? 'py' : 'md';
+              const snapshot = new File([cell.source], 'cell-' + notebook.number + '.' + ext, {type:'text/plain'});
+              void attachFile(snapshot);
+            }}>
+            <FileCode2 className="size-4" />
+            {notebook.number ? 'Đính kèm nội dung ô ' + notebook.number : 'Chọn ô để đính kèm mã'}
+          </button>
+        )}
         {fileError && (
           <p role="alert" className="mb-2 flex items-start justify-between gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
             <span>{fileError}</span>
@@ -673,4 +715,4 @@ export const ChatWidget: React.FC = () => {
     </section>
     </>
   );
-};
+});

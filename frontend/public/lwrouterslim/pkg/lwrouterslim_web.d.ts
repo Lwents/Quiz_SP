@@ -5,23 +5,25 @@ export class WebHandle {
     private constructor();
     free(): void;
     [Symbol.dispose](): void;
+    control(action: string, value: string): void;
     destroy(): void;
 }
 
-export function start_lwrouterslim(canvas_id: string, user_id?: string | null): Promise<WebHandle>;
+export function start_lwrouterslim(canvas_id: string, user_id?: string | null, notify?: Function | null): Promise<WebHandle>;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_webhandle_free: (a: number, b: number) => void;
-    readonly start_lwrouterslim: (a: number, b: number, c: number, d: number) => any;
+    readonly start_lwrouterslim: (a: number, b: number, c: number, d: number, e: number) => any;
+    readonly webhandle_control: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly webhandle_destroy: (a: number) => void;
     readonly wasm_bindgen_d47164a507f9074a___convert__closures_____invoke___js_sys_23c495e01e4681d1___Function_fn_wasm_bindgen_d47164a507f9074a___JsValue_____wasm_bindgen_d47164a507f9074a___sys__Undefined___js_sys_23c495e01e4681d1___Function_fn_wasm_bindgen_d47164a507f9074a___JsValue_____wasm_bindgen_d47164a507f9074a___sys__Undefined_______true_: (a: number, b: number, c: any, d: any) => void;
     readonly wasm_bindgen_d47164a507f9074a___convert__closures_____invoke___wasm_bindgen_d47164a507f9074a___JsValue__core_608f92abc48d28da___result__Result_____wasm_bindgen_d47164a507f9074a___JsError___true_: (a: number, b: number, c: any) => [number, number];
     readonly wasm_bindgen_d47164a507f9074a___convert__closures_____invoke___core_608f92abc48d28da___result__Result_____wasm_bindgen_d47164a507f9074a___JsValue___true_: (a: number, b: number) => [number, number];
     readonly wasm_bindgen_d47164a507f9074a___convert__closures_____invoke___js_sys_23c495e01e4681d1___Array______true_: (a: number, b: number, c: any) => void;
-    readonly wasm_bindgen_d47164a507f9074a___convert__closures_____invoke___js_sys_23c495e01e4681d1___Array______true__5: (a: number, b: number, c: any) => void;
+    readonly wasm_bindgen_d47164a507f9074a___convert__closures_____invoke___js_sys_23c495e01e4681d1___Array______true__6: (a: number, b: number, c: any) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;

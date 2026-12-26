@@ -1,8 +1,9 @@
 import '../lab.css';
+import { ChatWidget } from '../../chatbot/ChatWidget';
 import React, { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft,
+  ArrowLeft, Cpu, Type, Code2,
   BookOpen,
   MoreVertical, Square, Menu, X, FilePlus2, ChevronDown, Check,
   Download,
@@ -115,7 +116,7 @@ export const AiColabPage: React.FC = () => {
 
   const [files, setFiles] = useState<WorkspaceFile[]>(() => loadWorkspaceFiles(userId));
   const [variables, setVariables] = useState<PythonVariable[]>([]);
-  const [sidebar, setSidebar] = useState<SidebarTab>(null);
+  const [sidebar, setSidebar] = useState<SidebarTab>(() => window.innerWidth > 900 ? 'templates' : null);
   const [selectedCellId, setSelectedCellId] = useState<string>('');
   const [runtimeState, setRuntimeState] = useState<RuntimeState>('idle');
   const [runtimeDetail, setRuntimeDetail] = useState<string>('Python 3.12 · Chưa kết nối');
@@ -132,6 +133,7 @@ export const AiColabPage: React.FC = () => {
     const resize = () => {
       if (!viewport || viewport.scale !== 1) return;
       shell.current?.style.setProperty('--lab-height', viewport.height + 'px');
+      shell.current?.style.setProperty('--lab-top', viewport.offsetTop + 'px');
     };
     const escape = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { setSidebar(null); setMore(false); }
@@ -139,12 +141,14 @@ export const AiColabPage: React.FC = () => {
     const outside = (e: PointerEvent) => { if (!menu.current?.contains(e.target as Node)) setMore(false); };
     resize();
     viewport?.addEventListener('resize', resize);
+    viewport?.addEventListener('scroll', resize);
     document.addEventListener('keydown', escape);
     document.addEventListener('pointerdown', outside);
     return () => {
       document.removeEventListener('pointerdown', outside);
       document.removeEventListener('keydown', escape);
       viewport?.removeEventListener('resize', resize);
+      viewport?.removeEventListener('scroll', resize);
     };
   }, []);
 
@@ -224,8 +228,8 @@ export const AiColabPage: React.FC = () => {
     }));
   };
 
-  const handleInsertCell = (kind: CellKind, afterIndex?: number) => {
-    const fresh = makeCell(kind);
+  const handleInsertCell = (kind: CellKind, afterIndex?: number, source = '') => {
+    const fresh = makeCell(kind, source);
     updateActiveNotebook((nb) => {
       const idx = afterIndex === undefined ? nb.cells.length : afterIndex + 1;
       const next = [...nb.cells];
@@ -367,7 +371,7 @@ export const AiColabPage: React.FC = () => {
   const openNotebook = (id: string) => {
     setActiveId(id);
     setSelectedCellId('');
-    setSidebar(null);
+    if (window.innerWidth <= 900) setSidebar(null);
     canvas.current?.scrollTo(0, 0);
   };
 
@@ -453,9 +457,20 @@ export const AiColabPage: React.FC = () => {
 
   const currentIndex = activeNotebook.cells.findIndex(c => c.id === selectedCellId);
   const insert = (kind: CellKind) => handleInsertCell(kind, currentIndex < 0 ? undefined : currentIndex);
+  const runtimeDotClass =
+    runtimeState === 'ready'
+      ? 'bg-emerald-500'
+      : runtimeState === 'running' || runtimeState === 'loading'
+      ? 'bg-amber-400 animate-pulse'
+      : runtimeState === 'error'
+      ? 'bg-rose-500'
+      : 'bg-slate-400';
+
   const status = { idle: 'Kết nối', loading: 'Đang tải', ready: 'Python 3', running: 'Đang chạy', error: 'Thử lại' }[runtimeState];
   const backHref = subjectId ? '/courses/' + subjectId : '/courses';
   const actions = {
+    insertCode: (source: string) => handleInsertCell('code', currentIndex < 0 ? undefined : currentIndex, source),
+    activeCell: activeNotebook.cells[currentIndex],
     select: setSelectedCellId, change: handleCellChange, execute, stop: handleRestartRuntime,
     move: handleMoveCell, duplicate: handleDuplicateCell, clear: handleClearCellOutput, remove: handleDeleteCell,
   };
@@ -471,20 +486,126 @@ export const AiColabPage: React.FC = () => {
     onClearOutput: () => latest.current.clear(id),
     onDelete: () => latest.current.remove(id),
   }), []);
+  const labChat = useMemo(() => ({
+    id: activeNotebook.id,
+    number: currentIndex + 1,
+    busy,
+    read: () => latest.current.activeCell,
+    insert: (source: string) => latest.current.insertCode(source),
+  }), [activeNotebook.id, currentIndex, busy]);
   const toggle = (id: SidebarTab) => {
     setSidebar(old => old === id ? null : id);
     setMore(false);
   };
 
   return (
-    <div ref={shell} className="lab">
+    <div ref={shell} className="lab-frame">
+    <ChatWidget key={activeNotebook.id} notebook={labChat} />
+    <div className="lab">
+      <header className="lab-classic z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 shadow-2xs">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Link
+            to={backHref}
+            title="Quay lại khóa học Trí tuệ nhân tạo"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+          >
+            <ArrowLeft className="size-4.5" />
+          </Link>
+          {/* Iconic Colab amber badge */}
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 font-extrabold text-sm tracking-tight text-white shadow-xs">
+            CO
+          </div>
+          <div className="min-w-0">
+            <input
+              type="text"
+              aria-label="Tên tệp notebook"
+              value={activeNotebook.title}
+              onChange={e => { const title = e.target.value; updateActiveNotebook(nb => ({ ...nb, title })); }}
+              className="w-44 sm:w-72 truncate rounded-md border border-transparent px-1.5 py-0.5 text-sm font-bold text-slate-900 hover:border-slate-200 focus:border-blue-500 focus:bg-white focus:outline-none"
+            />
+            <div className="flex items-center gap-2 px-1.5 text-[11px] font-medium text-slate-500">
+              <span>Lwent AI Colab · Trí tuệ nhân tạo</span>
+              <span>·</span>
+              <span className="text-emerald-700">{saveError ? "Lỗi lưu" : "Tự động lưu trên máy"}</span>
+            </div>
+          </div>
+        </div>
+        {/* Action toolbar */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            disabled={busy} onClick={() => insert('code')}
+            className="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Plus className="size-3.5 text-blue-600" /> Mã
+          </button>
+          <button
+            type="button"
+            disabled={busy} onClick={() => insert('markdown')}
+            className="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Type className="size-3.5 text-amber-600" /> Văn bản
+          </button>
+          <div className="mx-1 hidden h-5 w-px bg-slate-200 sm:block" />
+          <button
+            type="button"
+            onClick={() => busy ? handleRestartRuntime() : void execute()}
+            className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-lg bg-blue-600 px-3 text-xs font-bold text-white shadow-2xs transition hover:bg-blue-700 disabled:opacity-50"
+          >
+            {busy ? <Square className="size-3.5" /> : <Play className="size-3.5 fill-current" />}
+            <span>{busy ? 'Dừng' : 'Chạy tất cả'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleRestartRuntime}
+            title="Khởi động lại phiên Python & giải phóng RAM"
+            className="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <RotateCcw className="size-3.5" />
+            <span className="hidden md:inline">Khởi động lại</span>
+          </button>
+          <button
+            type="button"
+            disabled={busy} onClick={handleClearAllOutputs}
+            title="Xóa toàn bộ kết quả đầu ra"
+            className="hidden sm:inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Eraser className="size-3.5" />
+          </button>
+          <button
+            type="button"
+            disabled={busy} onClick={() => ipynbInputRef.current?.click()}
+            title="Mở tệp .ipynb từ máy tính"
+            className="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Upload className="size-3.5" />
+            <span className="hidden lg:inline">Mở .ipynb</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadIpynb}
+            title="Tải xuống định dạng chuẩn Google Colab (.ipynb)"
+            className="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <Download className="size-3.5" />
+            <span className="hidden lg:inline">Tải .ipynb</span>
+          </button>
+          {/* Runtime status chip */}
+          <div
+            title={runtimeDetail}
+            className="ml-1 inline-flex h-8.5 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700"
+          >
+            <span className={`size-2 rounded-full ${runtimeDotClass}`} />
+            <Cpu className="size-3.5 text-slate-500" />
+            <span className="max-w-[170px] truncate">{runtimeDetail}</span>
+          </div>
+        </div>
+      </header>
       <header className="lab-header">
         <div className="lab-title">
           <Link to={backHref} aria-label="Về khóa học" title="Về khóa học"><ArrowLeft /></Link>
           <button className="lab-nav-mobile" aria-expanded={!!sidebar} aria-label="Notebook và bài mẫu" onClick={() => toggle('templates')}><Menu /></button>
-          <svg className="lab-logo" viewBox="0 0 44 32" aria-hidden="true" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path stroke="#ed810c" d="M12 7 3 16l9 9m20-18 9 9-9 9"/><path stroke="#f6b600" d="m26 4-8 24"/>
-          </svg>
+          <span className="lab-badge">CO</span>
           <input aria-label="Tên tệp notebook" value={activeNotebook.title}
             onChange={e => { const title = e.target.value; updateActiveNotebook(nb => ({ ...nb, title })); }} />
           <span className="lab-saved" title="Tự động lưu trên trình duyệt này">{saveError ? 'Lỗi lưu' : <><Check/> Tự động lưu</>}</span>
@@ -521,6 +642,7 @@ export const AiColabPage: React.FC = () => {
           <div role="status" className="lab-progress">{runtimeDetail}</div>}
         {saveError && <p role="alert" className="text-sm text-red-700">Không đủ bộ nhớ lưu. Hãy tải notebook xuống.</p>}
       </header>
+      {saveError && <p className="lab-save-error">Không đủ bộ nhớ lưu. Hãy tải notebook xuống.</p>}
       <div className="lab-workspace">
         <nav aria-label="Công cụ notebook" className="lab-rail">
           {PANELS.map(({id, label, Icon}) => <button key={id} title={label} aria-label={label}
@@ -707,12 +829,52 @@ export const AiColabPage: React.FC = () => {
         <div className="lab-canvas" ref={canvas} role="region" aria-label="Các ô notebook">
           <div className="lab-sheet" key={activeNotebook.id}>
             {activeNotebook.cells.map((cell, idx) => (
-              <NotebookRow key={cell.id} cell={cell} index={idx} total={activeNotebook.cells.length} busy={busy}
+              <React.Fragment key={cell.id}>
+              <NotebookRow cell={cell} index={idx} total={activeNotebook.cells.length} busy={busy}
                 selected={selectedCellId===cell.id} callbacks={callbacks}/>
+                {/* Subtle Colab insert-between divider */}
+                <div className="group/add flex items-center justify-center gap-2 py-0.5 opacity-0 transition hover:opacity-100 focus-within:opacity-100">
+                  <div className="h-px flex-1 bg-slate-200" />
+                  <button
+                    type="button"
+                    disabled={busy} onClick={() => handleInsertCell('code', idx)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 shadow-2xs hover:border-blue-300 hover:text-blue-700"
+                  >
+                    <Code2 className="size-3" /> + Mã
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy} onClick={() => handleInsertCell('markdown', idx)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 shadow-2xs hover:border-amber-300 hover:text-amber-700"
+                  >
+                    <Type className="size-3" /> + Văn bản
+                  </button>
+                  <div className="h-px flex-1 bg-slate-200" />
+                </div>
+              </React.Fragment>
             ))}
+
+            {/* Bottom persistent add-cell controls */}
+            <div className="flex items-center justify-center gap-3 pt-4">
+              <button
+                type="button"
+                disabled={busy} onClick={() => handleInsertCell('code')}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-blue-300 hover:text-blue-700"
+              >
+                <Plus className="size-4 text-blue-600" /> Thêm ô Mã Python
+              </button>
+              <button
+                type="button"
+                disabled={busy} onClick={() => handleInsertCell('markdown')}
+                className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-amber-300 hover:text-amber-700"
+              >
+                <Type className="size-4 text-amber-600" /> Thêm ô Văn bản
+              </button>
+            </div>
           </div>
         </div>
       </div>
+    </div>
     </div>
   );
 };

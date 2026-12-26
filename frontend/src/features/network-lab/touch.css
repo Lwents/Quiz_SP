@@ -1,0 +1,260 @@
+.net-phone {
+  position: fixed;
+  top: var(--net-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--net-height, 100dvh);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: white;
+  color: #112445;
+  font-size: 14px;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.net-phone button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  min-width: 42px;
+  border-radius: 13px;
+  background: #eff4fb;
+  padding: 0 10px;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+.net-phone button:active {
+  background: #d4e3fd;
+}
+.net-phone button.primary {
+  background: #165afa;
+  color: white;
+}
+.net-phone svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.net-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.net-row strong {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.net-phone > header {
+  padding: 5px 8px;
+}
+.net-phone > header img {
+  width: 28px;
+  margin-left: 4px;
+}
+.net-surface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+.net-zoom {
+  position: absolute;
+  right: 8px;
+  top: 10px;
+  display: grid;
+  background: white;
+  border-radius: 16px;
+  padding: 2px;
+  box-shadow: 0 4px 14px #0003;
+}
+.net-zoom button {
+  background: white;
+}
+.net-dock {
+  padding: 0 8px 8px;
+  flex: none;
+}
+.net-dock .net-row {
+  justify-content: space-between;
+}
+.net-dock .net-row button:first-child {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.net-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  min-height: 32px;
+  color: #506585;
+}
+.net-note button {
+  background: white;
+  color: #165afa;
+}
+.net-mask,
+.net-terminal {
+  position: absolute;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+}
+.net-mask {
+  background: #07122b70;
+  justify-content: flex-end;
+}
+.net-sheet {
+  background: white;
+  border-radius: 24px 24px 0 0;
+  padding: 0 16px calc(18px + env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 93%;
+  box-shadow: 0 -8px 40px #04153330;
+}
+.net-sheet > .net-row {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 12px 0;
+  font-size: 18px;
+}
+.net-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.net-sheet button {
+  min-height: 46px;
+}
+.net-sheet label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.net-sheet input {
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid #ccd8ec;
+  width: 61%;
+  font-size: 16px;
+  user-select: text;
+}
+.net-sheet [role='alert'] {
+  color: #b32727;
+}
+.net-terminal {
+  padding: env(safe-area-inset-top) 10px max(6px, env(safe-area-inset-bottom));
+  background: #0b162a;
+  color: #e7efff;
+}
+.net-terminal button {
+  background: #1e3351;
+}
+.net-terminal > .net-row {
+  height: 50px;
+  flex: none;
+}
+.net-terminal pre {
+  flex: 1;
+  min-height: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  user-select: text;
+  font: 14px/1.55 monospace;
+  padding: 10px 2px;
+}
+.net-terminal form .net-row {
+  gap: 4px;
+  margin-top: 5px;
+}
+.net-terminal input {
+  background: #172944;
+  color: white;
+  user-select: text;
+  font: 16px monospace;
+  flex: 1;
+  min-width: 0;
+  border-radius: 9px;
+  padding: 10px 6px;
+}
+.net-terminal code {
+  color: #7ee9b6;
+  max-width: 40%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .net-phone button {
+    padding: 0 6px;
+  }
+  .net-row {
+    gap: 3px;
+  }
+  .net-dock {
+    font-size: 12px;
+  }
+}
+@media (max-height: 460px) {
+  .net-note:not(:has(button)),
+  .net-terminal form .net-row:first-child {
+    display: none;
+  }
+  .net-dock {
+    padding: 3px 8px;
+  }
+  .net-sheet {
+    max-height: 100%;
+  }
+  .net-terminal > .net-row {
+    height: 42px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .net-sheet {
+    animation: net-up 0.16s ease-out;
+  }
+  @keyframes net-up {
+    from {
+      opacity: 0.5;
+      transform: translateY(14px);
+    }
+  }
+}
+#root:has(.net-phone) #owl-trigger {
+  display: none;
+}
+#root:has(.net-phone) .net-claude {
+  display: block;
+  position: fixed;
+  top: calc(5px + env(safe-area-inset-top));
+  right: calc(60px + env(safe-area-inset-right));
+  z-index: 40;
+}
+.net-phone > header strong {
+  padding-right: 42px;
+}
+.net-notice {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: white;
+  background: #0c1d43ed;
+  pointer-events: none;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

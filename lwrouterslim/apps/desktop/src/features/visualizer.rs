@@ -17,7 +17,8 @@ use crate::shared::theme::{
 };
 use crate::shared::{AppState, PendingRemoveConnDialog, PendingSerialDceDialog};
 
-pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn SimulationOps) {
+pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn SimulationOps, vertical: Option<f32>) -> Vec<egui::Rect> {
+    let touch = vertical.is_some();
     if ui.input(|i| i.key_pressed(egui::Key::Escape)) {
         state.pending_wire_start = None;
     }
@@ -30,10 +31,9 @@ pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn Simu
     painter.rect_filled(rect, 0.0, state.canvas_bg);
 
     // Exact 1:1 RouterSim Right-Click Popup Menu on the blue background (matches nv_popup_menu.gif!)
-    bg_resp.context_menu(|ui| {
-        render_canvas_context_menu(ui, state);
-    });
-
+    if !touch {
+        bg_resp.context_menu(|ui| render_canvas_context_menu(ui, state));
+    }
     // Scroll wheel zoom when pointer over canvas
     if bg_resp.hovered() {
         let scroll = ui.input(|i| i.raw_scroll_delta.y);
@@ -54,14 +54,14 @@ pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn Simu
 
     let ctx = ui.ctx().clone();
     let ppp = ctx.pixels_per_point().max(1.0);
-    let px_scale = state.canvas_zoom / ppp;
+    let px_scale = if touch { state.canvas_zoom.clamp(0.58, 1.65) } else { state.canvas_zoom / ppp };
     let offset = state.canvas_offset;
     let zoom = state.canvas_zoom;
 
     let to_screen = |x: f32, y: f32| -> egui::Pos2 {
         snap_to_pixel(
             &ctx,
-            egui::pos2(rect.min.x + offset.x + x * zoom, rect.min.y + offset.y + y * zoom),
+            egui::pos2(rect.min.x + offset.x + x * zoom, rect.min.y + offset.y + y * zoom * vertical.unwrap_or(1.)),
         )
     };
 
@@ -120,6 +120,7 @@ pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn Simu
             *sprite_rect,
             false,
             px_scale,
+            touch,
         );
 
         let box_rect = egui::Rect::from_min_max(
@@ -131,7 +132,7 @@ pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn Simu
             ui.make_persistent_id(("sm_node", key.short_label())),
             egui::Sense::click_and_drag(),
         );
-        if state.show_tooltips {
+        if !touch && state.show_tooltips {
             node_resp = node_resp.on_hover_text(
                 "Right mouse click - connect device\nDouble click - bring up console",
             );
@@ -146,7 +147,7 @@ pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn Simu
         if node_resp.double_clicked() {
             open_console = Some(key.clone());
         }
-        if node_resp.secondary_clicked() {
+        if !touch && node_resp.secondary_clicked() {
             toggle_expand = Some(key.clone());
             state.selected_device = Some(key.clone());
         }
@@ -185,6 +186,7 @@ pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn Simu
             *sprite_rect,
             true,
             px_scale,
+            touch,
         );
 
         let scale_rect = |r: egui::Rect| -> egui::Rect {
@@ -479,8 +481,12 @@ pub fn render_visualizer(ui: &mut egui::Ui, state: &mut AppState, sim: &dyn Simu
         handle_port_click(state, sim, dev_key, port_name, is_serial);
     }
 
+    if touch {
+        return dev_rects.into_iter().map(|(_, r, _)| r).collect();
+    }
     render_serial_dce_dialog(ui.ctx(), state, sim);
     render_remove_conn_dialog(ui.ctx(), state, sim);
+    Vec::new()
 }
 
 /// Computes a point along the cable starting at `origin` in direction `dir` that is guaranteed
@@ -639,6 +645,7 @@ fn draw_device_header_and_sprite(
     sprite_rect: egui::Rect,
     expanded: bool,
     px_scale: f32,
+    touch: bool,
 ) {
     let is_selected = state.selected_device.as_ref() == Some(key);
     let console_open = state
@@ -674,7 +681,7 @@ fn draw_device_header_and_sprite(
         egui::pos2(sprite_rect.center().x, sprite_rect.min.y - 3.0 * px_scale),
         egui::Align2::CENTER_BOTTOM,
         &label,
-        egui::FontId::proportional(11.5 * state.canvas_zoom.clamp(0.8, 1.3)),
+        egui::FontId::proportional(if touch {12.} else {11.5 * state.canvas_zoom.clamp(0.8, 1.3)}),
         label_color,
     );
 
@@ -886,7 +893,7 @@ fn draw_active_packet_flights(
     }
 }
 
-fn handle_port_click(
+pub(crate) fn handle_port_click(
     state: &mut AppState,
     sim: &dyn SimulationOps,
     dev_key: DeviceKey,
@@ -945,7 +952,7 @@ fn handle_port_click(
     }
 }
 
-fn finalize_connection(
+pub(crate) fn finalize_connection(
     state: &mut AppState,
     sim: &dyn SimulationOps,
     src_dev: DeviceKey,

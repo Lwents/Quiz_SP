@@ -68,7 +68,12 @@ impl PersistedUiPrefs {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
+pub(crate) mod mobile;
+
 pub struct LwRouterSlimApp {
+    #[cfg(target_arch = "wasm32")]
+    pub(crate) mobile: mobile::Mobile,
     state: AppState,
     sim: SimEngine,
     startup_frames: u8,
@@ -212,6 +217,8 @@ impl LwRouterSlimApp {
         Self {
             state,
             sim,
+            #[cfg(target_arch = "wasm32")]
+            mobile: mobile::Mobile::default(),
             startup_frames: 0,
             prefs_storage_key,
             last_saved_prefs,
@@ -285,7 +292,8 @@ impl LwRouterSlimApp {
                                 Ok(mut net) => {
                                     let pkts = self.sim.recompute_all(&mut net);
                                     self.state.packets.extend(pkts);
-                                    self.state.load_network(net, Some(p));
+                                    self.mobile.fit = true;
+                            self.state.load_network(net, Some(p));
                                 }
                                 Err(e) => {
                                     self.state.status_line = format!("Lab load error: {}", e);
@@ -641,6 +649,11 @@ impl eframe::App for LwRouterSlimApp {
             if self.state.dirty { " *" } else { "" }
         )));
 
+        #[cfg(target_arch = "wasm32")]
+        if self.mobile.update(ctx, &mut self.state, &self.sim) {
+            self.handle_actions(ctx);
+            return;
+        }
         self.handle_shortcuts(ctx);
 
         // Optional CCNA 5.0 Main Launcher Strip (main_menu.gif)
@@ -917,7 +930,7 @@ impl eframe::App for LwRouterSlimApp {
         egui::CentralPanel::default()
             .frame(egui::Frame::NONE)
             .show(ctx, |ui| {
-                features::visualizer::render_visualizer(ui, &mut self.state, &self.sim);
+                features::visualizer::render_visualizer(ui, &mut self.state, &self.sim, None);
             });
 
         // Floating RouterSim Windows

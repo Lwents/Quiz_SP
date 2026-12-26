@@ -806,7 +806,7 @@ fn is_cisco_config_mode(mode: &ConsoleMode) -> bool {
     )
 }
 
-fn advance_console_job(now: f64, tab: &mut ConsoleTab, state: &mut AppState) {
+pub(crate) fn advance_console_job(now: f64, tab: &mut ConsoleTab, state: &mut AppState) {
     let mut completed = false;
     let mut telnet_done: Option<TelnetComplete> = None;
 
@@ -874,7 +874,7 @@ fn record_history(tab: &mut ConsoleTab, trimmed: &str) {
     }
 }
 
-fn dispatch_console_command(
+pub(crate) fn dispatch_console_command(
     now: f64,
     prompt: &str,
     cmd: &str,

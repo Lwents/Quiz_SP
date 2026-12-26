@@ -162,6 +162,10 @@ pub fn render_host_config_dialog(
         });
     });
 
+    finish(state, sim, dlg, request_dhcp, apply, !keep_open || cancel);
+}
+
+pub(crate) fn finish(state: &mut AppState, sim: &dyn SimulationOps, mut dlg: crate::shared::HostConfigDialog, request_dhcp: bool, apply: bool, cancel: bool) {
     if request_dhcp {
         match sim.request_dhcp(&mut state.network, &dlg.device_key) {
             Ok((ip, mask, gw)) => {
@@ -210,7 +214,7 @@ pub fn render_host_config_dialog(
         }
         state.status_line = format!("Updated host {}.", dlg.device_key.display_label());
         state.host_config_dialog = None;
-    } else if !keep_open || cancel {
+    } else if cancel {
         state.host_config_dialog = None;
     } else {
         state.host_config_dialog = Some(dlg);
