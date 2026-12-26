@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bookmark, Flame, Layers, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, Flame, Layers, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { PageHead } from '../../banners/PageHead';
 import { SubjectArt, subjectStyle } from '../../../shared/components/SubjectArt';
 import { SubjectCardsLoading } from '../../../shared/components/SubjectCard';
+import { useAuthStore } from '../../../shared/stores/authStore';
 import { useFeature } from '../../../shared/stores/featureStore';
 import type { WrongQuestionSubjectSummary } from '../../../shared/types';
+import { getReviewDraftSummary } from '../reviewDraft';
 import { fetchWrongQuestionsSummary } from '../wrongQuestionsClient';
 
 export const ReviewBankPage: React.FC = () => {
   const navigate = useNavigate();
+  const userId = useAuthStore((s) => s.user?.id);
   const autoplay = useFeature('auto_subject_art');
   const [items, setItems] = useState<WrongQuestionSubjectSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -138,6 +141,8 @@ export const ReviewBankPage: React.FC = () => {
               const reviewCount = item.total_review_count ?? wrongCount;
               const name = item.subject_name || 'Môn học';
               const code = item.subject_code || '';
+              const draft = getReviewDraftSummary(userId, item.subject_id);
+              const draftTotal = draft ? Math.max(draft.totalCount, draft.answeredCount) : reviewCount;
               return (
                 <article
                   key={item.subject_id}
@@ -152,7 +157,9 @@ export const ReviewBankPage: React.FC = () => {
                   <button
                     type="button"
                     data-quiz-entry={item.subject_id}
-                    aria-label={`Ôn ${reviewCount} câu sai và đã ghim môn ${name}`}
+                    aria-label={draft
+                      ? `Làm tiếp ${draft.answeredCount}/${draftTotal} câu ôn môn ${name}`
+                      : `Ôn ${reviewCount} câu sai và đã ghim môn ${name}`}
                     onMouseEnter={() => { void import('./WrongQuestionsPage').catch(() => {}); }}
                     onClick={() => openUnifiedReview(item.subject_id)}
                     className="absolute inset-0 cursor-pointer rounded-[inherit]"
@@ -164,9 +171,15 @@ export const ReviewBankPage: React.FC = () => {
                         {code}
                       </span>
                     ) : <span />}
-                    <span className="rounded-full bg-white/92 px-3 py-1 text-xs font-extrabold text-slate-900 shadow-xs tabular-nums">
-                      {reviewCount} câu ôn
-                    </span>
+                    {draft ? (
+                      <span className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-extrabold text-white shadow-xs tabular-nums">
+                        Đang làm dở {draft.answeredCount}/{draftTotal}
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-white/92 px-3 py-1 text-xs font-extrabold text-slate-900 shadow-xs tabular-nums">
+                        {reviewCount} câu ôn
+                      </span>
+                    )}
                   </div>
 
                   <div className="subject-label pointer-events-none relative mx-3 mb-3 rounded-[22px] p-4">
@@ -189,16 +202,20 @@ export const ReviewBankPage: React.FC = () => {
 
                     <div className="mt-3.5 flex items-center justify-between gap-3 pt-2.5 border-t border-white/15">
                       <span className="text-xs font-semibold text-white/85">
-                        Gộp chung sai & ghim
+                        {draft ? `Đã lưu · đang ở câu ${draft.currentIndex + 1}` : 'Gộp chung sai & ghim'}
                       </span>
                       <button
                         type="button"
                         onMouseEnter={() => { void import('./WrongQuestionsPage').catch(() => {}); }}
                         onClick={() => openUnifiedReview(item.subject_id)}
                         className="subject-action pointer-events-auto"
-                        aria-label={`Làm lại ngay môn ${name}`}
+                        aria-label={draft ? `Làm tiếp môn ${name}` : `Làm lại ngay môn ${name}`}
                       >
-                        <RotateCcw className="size-3.5" /> Làm lại ngay <ArrowRight className="size-4" />
+                        {draft ? (
+                          <><Play className="size-3.5 fill-current" /> Làm tiếp <ArrowRight className="size-4" /></>
+                        ) : (
+                          <><RotateCcw className="size-3.5" /> Làm lại ngay <ArrowRight className="size-4" /></>
+                        )}
                       </button>
                     </div>
                   </div>

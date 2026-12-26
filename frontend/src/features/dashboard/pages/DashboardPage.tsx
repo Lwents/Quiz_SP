@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Bookmark, Flame, RotateCcw } from 'lucide-react';
+import { ArrowRight, Bookmark, Flame, Play, RotateCcw } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
 import { tabRequest } from '../../../shared/api/tabRequest';
 import { RollingNumber } from '../../../shared/components/RollingNumber';
 import { subjectStyle } from '../../../shared/components/SubjectArt';
+import { useAuthStore } from '../../../shared/stores/authStore';
 import type { WrongQuestionSubjectSummary } from '../../../shared/types';
+import { getReviewDraftSummary } from '../../quizzes/reviewDraft';
 import { fetchWrongQuestionsSummary } from '../../quizzes/wrongQuestionsClient';
 import { ScoreChart, dayOf, type AttemptSummary } from '../components/ScoreChart';
 
@@ -24,6 +26,7 @@ const scoreTone = (percentage: number) => (percentage >= 70 ? 'bg-emerald-100 te
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
+  const userId = useAuthStore((s) => s.user?.id);
   const [stats, setStats] = useState<Stats | null>(() => dashboardRequest.peek() ?? null);
   const [reviewSummaries, setReviewSummaries] = useState<WrongQuestionSubjectSummary[]>([]);
   const [failed, setFailed] = useState(false);
@@ -85,6 +88,8 @@ export const DashboardPage: React.FC = () => {
               const reviewCount = item.total_review_count ?? wrongCount;
               const name = item.subject_name || 'Môn học';
               const code = item.subject_code || '';
+              const draft = getReviewDraftSummary(userId, item.subject_id);
+              const draftTotal = draft ? Math.max(draft.totalCount, draft.answeredCount) : reviewCount;
               return (
                 <div
                   key={item.subject_id}
@@ -102,9 +107,15 @@ export const DashboardPage: React.FC = () => {
                         )}
                         <p className="mt-1.5 font-extrabold text-slate-900 leading-snug">{name}</p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-700 tabular-nums">
-                        {reviewCount} câu
-                      </span>
+                      {draft ? (
+                        <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-800 tabular-nums">
+                          Dở {draft.answeredCount}/{draftTotal}
+                        </span>
+                      ) : (
+                        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-700 tabular-nums">
+                          {reviewCount} câu
+                        </span>
+                      )}
                     </div>
                     <div className="mt-3 flex flex-wrap gap-1.5">
                       {wrongCount > 0 && (
@@ -123,9 +134,15 @@ export const DashboardPage: React.FC = () => {
                     type="button"
                     onMouseEnter={() => { void import('../../quizzes/pages/WrongQuestionsPage').catch(() => {}); }}
                     onClick={() => navigate(`/review-bank/${item.subject_id}`, { state: { returnTo: '/dashboard', initialMode: 'all' } })}
-                    className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-(--subject) px-4 text-xs font-bold text-white transition hover:bg-(--subject-dark)"
+                    className={`inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-xs font-bold text-white transition ${
+                      draft ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-(--subject) hover:bg-(--subject-dark)'
+                    }`}
                   >
-                    <RotateCcw className="size-3.5" /> Làm lại {reviewCount} câu
+                    {draft ? (
+                      <><Play className="size-3.5 fill-current" /> Làm tiếp ({draft.answeredCount}/{draftTotal} câu)</>
+                    ) : (
+                      <><RotateCcw className="size-3.5" /> Làm lại {reviewCount} câu</>
+                    )}
                   </button>
                 </div>
               );
