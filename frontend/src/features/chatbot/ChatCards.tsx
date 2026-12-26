@@ -213,7 +213,7 @@ function parseImage(raw: string): ImageCardData | null {
   }
 }
 
-function parseAssistantSegments(content: string): Segment[] {
+function parseAssistantSegments(content: string, allowGuides = true): Segment[] {
   const segments: Segment[] = [];
   let cursor = 0;
   BLOCK_PATTERN.lastIndex = 0;
@@ -222,6 +222,12 @@ function parseAssistantSegments(content: string): Segment[] {
     const start = match.index ?? 0;
     const rawKind = (match[1] ?? '').toLowerCase();
     const body = match[2];
+    if (rawKind === 'guide' && !allowGuides) {
+      const before = content.slice(cursor, start).trim();
+      if (before) segments.push({ type: 'markdown', content: before });
+      cursor = start + match[0].length;
+      continue;
+    }
     let resolvedKind: Segment['type'] | null = null;
     let parsed: ActionCardData | AIPracticeData | GuideCardData | DiagramCardData | ImageCardData | null = null;
 
@@ -704,11 +710,13 @@ const ImageSearchCard: React.FC<{ data: ImageCardData }> = ({ data }) => {
 export const AssistantReplyContent = React.memo(function AssistantReplyContent({
   content,
   onNavigate,
+  allowGuides = true,
 }: {
   content: string;
   onNavigate?: () => void;
+  allowGuides?: boolean;
 }) {
-  const segments = useMemo(() => parseAssistantSegments(content), [content]);
+  const segments = useMemo(() => parseAssistantSegments(content, allowGuides), [content, allowGuides]);
 
   return (
     <div className="space-y-2">

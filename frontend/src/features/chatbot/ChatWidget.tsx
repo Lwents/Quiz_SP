@@ -54,9 +54,11 @@ function saveSessionChat(key: string, items: Message[]) {
 const ChatMessageBubble = React.memo(function ChatMessageBubble({
   message,
   onNavigate,
+  allowServerGuides = true,
 }: {
   message: Message;
   onNavigate?: () => void;
+  allowServerGuides?: boolean;
 }) {
   const [zoomed, setZoomed] = useState(false);
 
@@ -130,7 +132,7 @@ const ChatMessageBubble = React.memo(function ChatMessageBubble({
           </p>
         )}
         {message.role === 'assistant' && !message.error ? (
-          <AssistantReplyContent content={message.content} onNavigate={onNavigate} />
+          <AssistantReplyContent content={message.content} onNavigate={onNavigate} allowGuides={allowServerGuides} />
         ) : (
           message.content
         )}
@@ -537,7 +539,7 @@ export const ChatWidget: React.FC = () => {
           </div>
         )}
         {messages.map((m, i) => (
-          <ChatMessageBubble key={i} message={m} onNavigate={handleCardNavigate} />
+          <ChatMessageBubble key={i} message={m} onNavigate={handleCardNavigate} allowServerGuides={!onLab && !onAiLab} />
         ))}
         {busy && (
           <div className="flex items-center gap-2.5">

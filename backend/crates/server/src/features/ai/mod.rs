@@ -12,7 +12,9 @@ use quiz_platform::App;
 use quiz_platform::ai::{AiError, AiServer, Ask};
 use quiz_platform::error::{ApiError, ApiResult};
 use quiz_platform::input::{Body, Payload, Query, Reader};
+use regex::Regex;
 use serde_json::{Value, json};
+use std::sync::LazyLock;
 use uuid::Uuid;
 
 use self::tutor::Screen;
@@ -269,6 +271,19 @@ const CHAT_MAX_TOTAL_CHARS: usize = 8000;
 const CHAT_MAX_IMAGE_BYTES: usize = 100 * 1024 * 1024;
 const CHAT_MAX_FILE_CHARS: usize = 10_000;
 
+fn strip_guide_blocks(answer: &str) -> String {
+    if !answer.contains("```") {
+        return answer.to_owned();
+    }
+    #[allow(clippy::expect_used)]
+    static GUIDE_BLOCK: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?i)```[ \t]*guide[ \t]*\r?\n[\s\S]*?(?:```|$)").expect("valid regex"));
+    #[allow(clippy::expect_used)]
+    static EXTRA_GAPS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n{3,}").expect("valid regex"));
+    let cleaned = GUIDE_BLOCK.replace_all(answer, "");
+    EXTRA_GAPS.replace_all(&cleaned, "\n\n").trim().to_owned()
+}
+
 fn is_chat_image_within(data: &str, max_bytes: usize) -> bool {
     let Some(base64) = ["png", "jpeg", "jpg", "webp", "gif"]
         .iter()
@@ -382,7 +397,16 @@ async fn chat(
     }
     let server = model(&app, "Trợ lý AI chưa được bật trên máy chủ.").await?;
     let guide = tutor::guide(&app, &user, request.screen.unwrap_or_default()).await?;
-    let system = format!("{}\n\n{}", include_str!("prompts/chat.txt"), guide.prompt);
+    let system = if guide.allows_server_guides() {
+        format!(
+            "{}\n\n{}\n\n{}",
+            include_str!("prompts/chat.txt"),
+            include_str!("prompts/server_guides.txt"),
+            guide.prompt
+        )
+    } else {
+        format!("{}\n\n{}", include_str!("prompts/chat.txt"), guide.prompt)
+    };
     let mut messages = vec![json!({"role": "system", "content": system})];
     let last_idx = request.messages.len().saturating_sub(1);
     for (idx, m) in request.messages.iter().enumerate() {
@@ -443,7 +467,12 @@ async fn chat(
     // Some proxies start every reply with their own "[Lwent]" tag.
     let answer = answer.trim();
     let answer = answer.strip_prefix("[Lwent]").unwrap_or(answer).trim();
-    let answer = image_search::enrich_image_blocks(&app.http, answer).await;
+    let answer = if guide.allows_server_guides() {
+        answer.to_owned()
+    } else {
+        strip_guide_blocks(answer)
+    };
+    let answer = image_search::enrich_image_blocks(&app.http, &answer).await;
     Ok(Json(json!({"answer": answer, "mode": guide.mode})))
 }
 
@@ -473,7 +502,16 @@ async fn search_chat_images(
 
 #[cfg(test)]
 mod tests {
-    use super::{fill, is_chat_image, is_chat_image_within};
+    use super::{fill, is_chat_image, is_chat_image_within, strip_guide_blocks};
+
+    #[test]
+    fn strip_guide_blocks_removes_only_guide_cards() {
+        let reply = "Kiểm tra cổng Router:\n\n```guide\n{\"id\": \"ipv4-static-dns\", \"caption\": \"Server\"}\n```\n\n```svg\n<svg></svg>\n```";
+        let stripped = strip_guide_blocks(reply);
+        assert!(!stripped.contains("ipv4-static-dns"));
+        assert!(stripped.contains("Kiểm tra cổng Router:"));
+        assert!(stripped.contains("```svg\n<svg></svg>\n```"));
+    }
 
     #[test]
     fn chat_image_validator_accepts_only_bounded_inline_images() {
