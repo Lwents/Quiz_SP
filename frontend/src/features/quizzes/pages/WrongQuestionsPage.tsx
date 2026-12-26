@@ -40,7 +40,6 @@ import {
   BookOpen,
   Shuffle,
   Check,
-  Save,
 } from 'lucide-react';
 
 const formatCorrectAnswer = (question: WrongQuestionCheckItem['question']): string => {
@@ -289,7 +288,7 @@ export const WrongQuestionsPage: React.FC = () => {
   const checkedCount = useMemo(() => Object.keys(checkedById).length, [checkedById]);
   const hasProgress = answeredCount > 0 || checkedCount > 0;
 
-  const handleSaveAndExit = () => {
+  const handleLeave = () => {
     if (subjectId && userId && !summaryResult && questions.length > 0) {
       saveReviewDraft(userId, subjectId, {
         limit,
@@ -299,9 +298,6 @@ export const WrongQuestionsPage: React.FC = () => {
         answers,
         checkedById,
       });
-    }
-    if (hasProgress) {
-      toast.success(`Đã lưu tiến độ (${answeredCount}/${questions.length} câu). Bạn có thể quay lại làm tiếp sau.`);
     }
     navigate(returnTo, { replace: true });
   };
@@ -557,7 +553,7 @@ export const WrongQuestionsPage: React.FC = () => {
             <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
               <button
                 type="button"
-                onClick={handleSaveAndExit}
+                onClick={handleLeave}
                 className="flex size-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-slate-100 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 sm:w-auto sm:px-3.5"
               >
                 <ArrowLeft className="size-4" />
@@ -595,17 +591,6 @@ export const WrongQuestionsPage: React.FC = () => {
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
-              {hasProgress && (
-                <button
-                  type="button"
-                  onClick={handleSaveAndExit}
-                  title="Lưu các câu đã làm để quay lại làm tiếp sau"
-                  className="hidden lg:inline-flex min-h-9.5 cursor-pointer items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 text-xs font-bold text-blue-700 transition hover:bg-blue-100"
-                >
-                  <Save className="size-3.5" /> Lưu làm tiếp sau
-                </button>
-              )}
-
               {questions.length > 1 && (
                 <button
                   type="button"
@@ -887,25 +872,16 @@ export const WrongQuestionsPage: React.FC = () => {
             </button>
 
             {hasProgress ? (
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={handleSaveAndExit}
-                  className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 text-xs font-bold text-blue-700 transition hover:bg-blue-100"
-                >
-                  <Save className="size-3.5" /> Lưu làm tiếp
-                </button>
-                <button
-                  type="button"
-                  onClick={handleResetDraft}
-                  className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-600 transition hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700"
-                >
-                  <RotateCcw className="size-3.5" /> Làm lại từ đầu
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleResetDraft}
+                className="mt-2.5 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+              >
+                <RotateCcw className="size-3.5" /> Làm lại từ đầu
+              </button>
             ) : (
               <p className="mt-3 text-center text-[11px] font-medium text-slate-400">
-                Các câu đã chọn sẽ tự động lưu để bạn làm tiếp sau.
+                Đáp án tự động lưu lại khi bạn chọn, không cần bấm lưu.
               </p>
             )}
           </div>
@@ -971,28 +947,16 @@ export const WrongQuestionsPage: React.FC = () => {
               {submittingAll ? 'Đang chấm...' : 'Nộp bài ôn tập'}
             </button>
             {hasProgress && (
-              <div className="mt-2.5 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileDrawerOpen(false);
-                    handleSaveAndExit();
-                  }}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 text-xs font-bold text-blue-700"
-                >
-                  <Save className="size-3.5" /> Lưu làm tiếp
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileDrawerOpen(false);
-                    handleResetDraft();
-                  }}
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-600"
-                >
-                  <RotateCcw className="size-3.5" /> Làm lại
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileDrawerOpen(false);
+                  handleResetDraft();
+                }}
+                className="mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-600"
+              >
+                <RotateCcw className="size-3.5" /> Làm lại từ đầu
+              </button>
             )}
           </div>
         </div>

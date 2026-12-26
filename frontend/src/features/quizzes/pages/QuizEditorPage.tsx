@@ -25,6 +25,7 @@ export const QuizEditorPage: React.FC = () => {
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [shuffleAnswers, setShuffleAnswers] = useState(false);
   const [showAnswerAfterSubmit, setShowAnswerAfterSubmit] = useState(true);
+  const [allowRestart, setAllowRestart] = useState(false);
 
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [topics, setTopics] = useState<Topic[]>([]);
@@ -94,6 +95,7 @@ export const QuizEditorPage: React.FC = () => {
       setShuffleQuestions(data.shuffle_questions);
       setShuffleAnswers(data.shuffle_answers);
       setShowAnswerAfterSubmit(data.show_answer_after_submit);
+      setAllowRestart(data.allow_restart ?? (data.duration_minutes === 0 && (data.max_attempts || 0) === 0));
       setQuestions(data.questions || []);
     } catch (err) {
       console.error('Error loading quiz:', err);
@@ -124,6 +126,7 @@ export const QuizEditorPage: React.FC = () => {
         shuffle_questions: shuffleQuestions,
         shuffle_answers: shuffleAnswers,
         show_answer_after_submit: showAnswerAfterSubmit,
+        allow_restart: allowRestart,
       };
 
       if (isNew) {
@@ -332,7 +335,11 @@ export const QuizEditorPage: React.FC = () => {
               type="number"
               min={0}
               value={durationMinutes}
-              onChange={(e) => setDurationMinutes(Number(e.target.value))}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                if (durationMinutes === 0 && next > 0) setAllowRestart(false);
+                setDurationMinutes(next);
+              }}
               className="min-w-0 w-full px-4 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             />
             <span className="text-xs text-slate-400 mt-1 block">0 = Không giới hạn thời gian</span>
@@ -374,7 +381,11 @@ export const QuizEditorPage: React.FC = () => {
               type="number"
               min={0}
               value={maxAttempts}
-              onChange={(e) => setMaxAttempts(Number(e.target.value))}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                if (maxAttempts === 0 && next > 0) setAllowRestart(false);
+                setMaxAttempts(next);
+              }}
               className="min-w-0 w-full px-4 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             />
             <span className="text-xs text-slate-400 mt-1 block">0 = Không giới hạn số lần làm</span>
@@ -397,7 +408,7 @@ export const QuizEditorPage: React.FC = () => {
         </div>
 
         {/* Checkbox Options */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs font-medium text-slate-700">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-100 text-xs font-medium text-slate-700">
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
@@ -425,7 +436,21 @@ export const QuizEditorPage: React.FC = () => {
             />
             <span>Hiện đáp án sau khi nộp</span>
           </label>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={allowRestart}
+              onChange={(e) => setAllowRestart(e.target.checked)}
+              className="w-4 h-4 rounded text-blue-600"
+            />
+            <span>Cho phép làm lại từ đầu khi đang làm dở</span>
+          </label>
         </div>
+        {allowRestart && (durationMinutes > 0 || maxAttempts > 0) && (
+          <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
+            Lưu ý: Đề đang bật tính giờ hoặc giới hạn số lượt. Nếu bật tùy chọn này, học viên có thể hủy bài đang làm dở để bắt đầu lại đồng hồ mới.
+          </p>
+        )}
       </div>
 
       {/* Questions Management Card */}

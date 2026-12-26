@@ -25,6 +25,7 @@ pub struct Quiz {
     pub shuffle_questions: bool,
     pub shuffle_answers: bool,
     pub show_answer_after_submit: bool,
+    pub allow_restart: bool,
     pub status: QuizStatus,
     pub created_by: Option<Uuid>,
     pub created_at: DateTime<Utc>,
@@ -45,7 +46,8 @@ impl Quiz {
             "topic_id": self.topic_id, "difficulty": self.difficulty, "duration_minutes": self.duration_minutes,
             "pass_score": self.pass_score, "max_attempts": self.max_attempts,
             "shuffle_questions": self.shuffle_questions, "shuffle_answers": self.shuffle_answers,
-            "show_answer_after_submit": self.show_answer_after_submit, "status": self.status, "id": self.id,
+            "show_answer_after_submit": self.show_answer_after_submit, "allow_restart": self.allow_restart,
+            "status": self.status, "id": self.id,
         })
     }
 

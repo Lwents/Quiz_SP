@@ -29,12 +29,17 @@ export const QuizListPage: React.FC = () => {
   const [quizModalOpen, setQuizModalOpen] = useState(false);
   const [selectedQuizForConfirm, setSelectedQuizForConfirm] = useState<ConfirmQuizInfo | null>(null);
 
-  const handleOpenQuizConfirm = (qz: { id: string; title: string; duration_minutes: number; pass_score?: number; question_count?: number }, inProgress?: boolean) => {
+  const handleOpenQuizConfirm = (
+    qz: { id: string; title: string; duration_minutes: number; pass_score?: number; max_attempts?: number; allow_restart?: boolean; question_count?: number },
+    inProgress?: boolean,
+  ) => {
     setSelectedQuizForConfirm({
       id: qz.id,
       title: qz.title,
       duration_minutes: qz.duration_minutes,
       pass_score: qz.pass_score,
+      max_attempts: qz.max_attempts,
+      allow_restart: qz.allow_restart,
       question_count: qz.question_count,
       isInProgress: inProgress,
     });

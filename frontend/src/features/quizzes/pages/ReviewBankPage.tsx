@@ -7,7 +7,8 @@ import { SubjectCardsLoading } from '../../../shared/components/SubjectCard';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { useFeature } from '../../../shared/stores/featureStore';
 import type { WrongQuestionSubjectSummary } from '../../../shared/types';
-import { getReviewDraftSummary } from '../reviewDraft';
+import { clearReviewDraft, getReviewDraftSummary } from '../reviewDraft';
+import { ConfirmReviewModal, type ConfirmReviewTarget } from '../components/ConfirmReviewModal';
 import { fetchWrongQuestionsSummary } from '../wrongQuestionsClient';
 
 export const ReviewBankPage: React.FC = () => {
@@ -16,6 +17,7 @@ export const ReviewBankPage: React.FC = () => {
   const autoplay = useFeature('auto_subject_art');
   const [items, setItems] = useState<WrongQuestionSubjectSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [pendingResume, setPendingResume] = useState<ConfirmReviewTarget | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -33,8 +35,21 @@ export const ReviewBankPage: React.FC = () => {
     return () => { active = false; };
   }, []);
 
-  const openUnifiedReview = (subjectId: string) => {
-    navigate(`/review-bank/${subjectId}`, {
+  const openUnifiedReview = (item: WrongQuestionSubjectSummary) => {
+    const draft = getReviewDraftSummary(userId, item.subject_id);
+    if (draft) {
+      setPendingResume({
+        subjectId: item.subject_id,
+        subjectName: item.subject_name || 'Môn học',
+        subjectCode: item.subject_code || '',
+        wrongCount: item.wrong_question_count || 0,
+        pinnedCount: item.pinned_question_count || 0,
+        reviewCount: item.total_review_count ?? item.wrong_question_count ?? 0,
+        draft,
+      });
+      return;
+    }
+    navigate(`/review-bank/${item.subject_id}`, {
       state: { returnTo: '/review-bank', initialMode: 'all' },
     });
   };
@@ -161,7 +176,7 @@ export const ReviewBankPage: React.FC = () => {
                       ? `Làm tiếp ${draft.answeredCount}/${draftTotal} câu ôn môn ${name}`
                       : `Ôn ${reviewCount} câu sai và đã ghim môn ${name}`}
                     onMouseEnter={() => { void import('./WrongQuestionsPage').catch(() => {}); }}
-                    onClick={() => openUnifiedReview(item.subject_id)}
+                    onClick={() => openUnifiedReview(item)}
                     className="absolute inset-0 cursor-pointer rounded-[inherit]"
                   />
 
@@ -207,14 +222,14 @@ export const ReviewBankPage: React.FC = () => {
                       <button
                         type="button"
                         onMouseEnter={() => { void import('./WrongQuestionsPage').catch(() => {}); }}
-                        onClick={() => openUnifiedReview(item.subject_id)}
+                        onClick={() => openUnifiedReview(item)}
                         className="subject-action pointer-events-auto"
-                        aria-label={draft ? `Làm tiếp môn ${name}` : `Làm lại ngay môn ${name}`}
+                        aria-label={draft ? `Làm tiếp môn ${name}` : `Ôn tập ngay môn ${name}`}
                       >
                         {draft ? (
                           <><Play className="size-3.5 fill-current" /> Làm tiếp <ArrowRight className="size-4" /></>
                         ) : (
-                          <><RotateCcw className="size-3.5" /> Làm lại ngay <ArrowRight className="size-4" /></>
+                          <><RotateCcw className="size-3.5" /> Ôn tập ngay <ArrowRight className="size-4" /></>
                         )}
                       </button>
                     </div>
@@ -225,6 +240,24 @@ export const ReviewBankPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <ConfirmReviewModal
+        target={pendingResume}
+        onClose={() => setPendingResume(null)}
+        onContinue={() => {
+          if (!pendingResume) return;
+          const sid = pendingResume.subjectId;
+          setPendingResume(null);
+          navigate(`/review-bank/${sid}`, { state: { returnTo: '/review-bank', initialMode: 'all' } });
+        }}
+        onRestart={() => {
+          if (!pendingResume) return;
+          const sid = pendingResume.subjectId;
+          clearReviewDraft(userId, sid);
+          setPendingResume(null);
+          navigate(`/review-bank/${sid}`, { state: { returnTo: '/review-bank', initialMode: 'all' } });
+        }}
+      />
     </div>
   );
 };

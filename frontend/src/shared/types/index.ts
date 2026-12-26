@@ -76,6 +76,7 @@ export interface Quiz {
   shuffle_questions: boolean;
   shuffle_answers: boolean;
   show_answer_after_submit: boolean;
+  allow_restart?: boolean;
   status: QuizStatus;
   created_by?: string;
   created_at: string;

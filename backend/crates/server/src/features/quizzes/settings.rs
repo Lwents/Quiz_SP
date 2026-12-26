@@ -24,6 +24,7 @@ pub struct NewQuiz {
     pub shuffle_questions: bool,
     pub shuffle_answers: bool,
     pub show_answer_after_submit: bool,
+    pub allow_restart: bool,
     pub status: QuizStatus,
 }
 
@@ -31,18 +32,23 @@ impl Payload for NewQuiz {
     fn read(f: &mut Reader<'_>) -> Self {
         // The slug always comes from the title.
         f.optional::<String>("slug");
+        let duration_minutes = f.or("duration_minutes", 30);
+        let max_attempts = f.or("max_attempts", 0);
         Self {
             title: f.required("title"),
             description: f.optional("description"),
             subject_id: f.optional("subject_id"),
             topic_id: f.optional("topic_id"),
             difficulty: f.or("difficulty", Difficulty::Medium),
-            duration_minutes: f.or("duration_minutes", 30),
+            duration_minutes,
             pass_score: f.or("pass_score", 5.0),
-            max_attempts: f.or("max_attempts", 0),
+            max_attempts,
             shuffle_questions: f.or("shuffle_questions", false),
             shuffle_answers: f.or("shuffle_answers", false),
             show_answer_after_submit: f.or("show_answer_after_submit", true),
+            allow_restart: f
+                .optional("allow_restart")
+                .unwrap_or(duration_minutes == 0 && max_attempts == 0),
             status: f.or("status", QuizStatus::Draft),
         }
     }
@@ -62,6 +68,7 @@ pub struct QuizChanges {
     pub shuffle_questions: Option<bool>,
     pub shuffle_answers: Option<bool>,
     pub show_answer_after_submit: Option<bool>,
+    pub allow_restart: Option<bool>,
     pub status: Option<QuizStatus>,
 }
 
@@ -80,6 +87,7 @@ impl Payload for QuizChanges {
             shuffle_questions: f.optional("shuffle_questions"),
             shuffle_answers: f.optional("shuffle_answers"),
             show_answer_after_submit: f.optional("show_answer_after_submit"),
+            allow_restart: f.optional("allow_restart"),
             status: f.optional("status"),
         }
     }

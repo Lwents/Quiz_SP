@@ -184,8 +184,8 @@ async fn create(
     let slug = free_slug(&mut db, &input.title, None).await?;
     let quiz: Quiz = sqlx::query_as(
         "INSERT INTO quizzes (id, title, slug, description, subject_id, topic_id, difficulty, duration_minutes, pass_score,
-             max_attempts, shuffle_questions, shuffle_answers, show_answer_after_submit, status, created_by, created_at, updated_at)
-         VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, now(), now()) RETURNING *",
+             max_attempts, shuffle_questions, shuffle_answers, show_answer_after_submit, allow_restart, status, created_by, created_at, updated_at)
+         VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now(), now()) RETURNING *",
     )
     .bind(input.title)
     .bind(slug)
@@ -199,6 +199,7 @@ async fn create(
     .bind(input.shuffle_questions)
     .bind(input.shuffle_answers)
     .bind(input.show_answer_after_submit)
+    .bind(input.allow_restart)
     .bind(input.status)
     .bind(user.id)
     .fetch_one(&mut *db)
@@ -274,10 +275,15 @@ async fn update(
         None if changes.title.is_some() => free_slug(&mut db, &title, Some(id)).await?,
         None => quiz.slug,
     };
+    let became_strict =
+        (quiz.duration_minutes == 0 && rules.duration_minutes > 0) || (quiz.max_attempts == 0 && rules.max_attempts > 0);
+    let allow_restart = changes
+        .allow_restart
+        .unwrap_or(if became_strict { false } else { quiz.allow_restart });
     let quiz: Quiz = sqlx::query_as(
         "UPDATE quizzes SET title = $2, slug = $3, description = $4, subject_id = $5, topic_id = $6, difficulty = $7,
              duration_minutes = $8, pass_score = $9, max_attempts = $10, shuffle_questions = $11, shuffle_answers = $12,
-             show_answer_after_submit = $13, status = $14, updated_at = now()
+             show_answer_after_submit = $13, allow_restart = $14, status = $15, updated_at = now()
          WHERE id = $1 RETURNING *",
     )
     .bind(id)
@@ -297,6 +303,7 @@ async fn update(
             .show_answer_after_submit
             .unwrap_or(quiz.show_answer_after_submit),
     )
+    .bind(allow_restart)
     .bind(status)
     .fetch_one(&mut *db)
     .await

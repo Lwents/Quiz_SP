@@ -7,7 +7,8 @@ import { RollingNumber } from '../../../shared/components/RollingNumber';
 import { subjectStyle } from '../../../shared/components/SubjectArt';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import type { WrongQuestionSubjectSummary } from '../../../shared/types';
-import { getReviewDraftSummary } from '../../quizzes/reviewDraft';
+import { clearReviewDraft, getReviewDraftSummary } from '../../quizzes/reviewDraft';
+import { ConfirmReviewModal, type ConfirmReviewTarget } from '../../quizzes/components/ConfirmReviewModal';
 import { fetchWrongQuestionsSummary } from '../../quizzes/wrongQuestionsClient';
 import { ScoreChart, dayOf, type AttemptSummary } from '../components/ScoreChart';
 
@@ -29,6 +30,7 @@ export const DashboardPage: React.FC = () => {
   const userId = useAuthStore((s) => s.user?.id);
   const [stats, setStats] = useState<Stats | null>(() => dashboardRequest.peek() ?? null);
   const [reviewSummaries, setReviewSummaries] = useState<WrongQuestionSubjectSummary[]>([]);
+  const [pendingResume, setPendingResume] = useState<ConfirmReviewTarget | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -133,7 +135,21 @@ export const DashboardPage: React.FC = () => {
                   <button
                     type="button"
                     onMouseEnter={() => { void import('../../quizzes/pages/WrongQuestionsPage').catch(() => {}); }}
-                    onClick={() => navigate(`/review-bank/${item.subject_id}`, { state: { returnTo: '/dashboard', initialMode: 'all' } })}
+                    onClick={() => {
+                      if (draft) {
+                        setPendingResume({
+                          subjectId: item.subject_id,
+                          subjectName: name,
+                          subjectCode: code,
+                          wrongCount,
+                          pinnedCount,
+                          reviewCount,
+                          draft,
+                        });
+                      } else {
+                        navigate(`/review-bank/${item.subject_id}`, { state: { returnTo: '/dashboard', initialMode: 'all' } });
+                      }
+                    }}
                     className={`inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-xs font-bold text-white transition ${
                       draft ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-(--subject) hover:bg-(--subject-dark)'
                     }`}
@@ -141,7 +157,7 @@ export const DashboardPage: React.FC = () => {
                     {draft ? (
                       <><Play className="size-3.5 fill-current" /> Làm tiếp ({draft.answeredCount}/{draftTotal} câu)</>
                     ) : (
-                      <><RotateCcw className="size-3.5" /> Làm lại {reviewCount} câu</>
+                      <><RotateCcw className="size-3.5" /> Ôn tập {reviewCount} câu</>
                     )}
                   </button>
                 </div>
@@ -183,6 +199,24 @@ export const DashboardPage: React.FC = () => {
           </div>
         </section>
       )}
+
+      <ConfirmReviewModal
+        target={pendingResume}
+        onClose={() => setPendingResume(null)}
+        onContinue={() => {
+          if (!pendingResume) return;
+          const sid = pendingResume.subjectId;
+          setPendingResume(null);
+          navigate(`/review-bank/${sid}`, { state: { returnTo: '/dashboard', initialMode: 'all' } });
+        }}
+        onRestart={() => {
+          if (!pendingResume) return;
+          const sid = pendingResume.subjectId;
+          clearReviewDraft(userId, sid);
+          setPendingResume(null);
+          navigate(`/review-bank/${sid}`, { state: { returnTo: '/dashboard', initialMode: 'all' } });
+        }}
+      />
     </div>
   );
 };

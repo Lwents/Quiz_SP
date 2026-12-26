@@ -170,6 +170,7 @@ fn learner_questions(app: &App, quiz: &Quiz, attempt: &Attempt, mut questions: V
 }
 
 /// Throws away the unfinished attempt with its answers and pins, so the next start is a fresh one.
+/// Refused when the quiz disables restart (default for timed or attempt-limited exams).
 async fn discard(
     State(app): State<App>,
     CurrentUser(user): CurrentUser,
@@ -178,6 +179,36 @@ async fn discard(
     students_only(&user, "Chỉ sinh viên mới được làm lại bài thi")?;
     let mut tx = app.db.begin().await?;
     take_turns(&mut tx, &user).await?;
+    let quiz = Quiz::find(&mut tx, quiz_id)
+        .await?
+        .ok_or_else(|| ApiError::coded(404, "QUIZ_NOT_FOUND", "Quiz not found"))?;
+    access::ensure_quiz(&app, &mut tx, &user, quiz_id).await?;
+    if !quiz.allow_restart {
+        return Err(ApiError::coded(
+            403,
+            "RESTART_NOT_ALLOWED",
+            "Đề này không cho phép hủy bài đang làm dở để làm lại từ đầu.",
+        ));
+    }
+    // Close any already-overdue attempt first so an expired timed attempt can never be erased.
+    let running: Option<Attempt> = sqlx::query_as(
+        "SELECT * FROM attempts WHERE quiz_id = $1 AND user_id = $2 AND status = 'IN_PROGRESS' ORDER BY started_at LIMIT 1",
+    )
+    .bind(quiz_id)
+    .bind(user.id)
+    .fetch_optional(&mut *tx)
+    .await?;
+    if let Some(attempt) = running
+        && attempt.is_overdue(&quiz)
+    {
+        finalize(&mut tx, attempt.id, true).await?;
+        tx.commit().await?;
+        return Err(ApiError::coded(
+            400,
+            "TIME_EXPIRED",
+            "Bài làm trước đó đã hết giờ và được tự động nộp.",
+        ));
+    }
     sqlx::query("DELETE FROM attempts WHERE quiz_id = $1 AND user_id = $2 AND status = 'IN_PROGRESS'")
         .bind(quiz_id)
         .bind(user.id)

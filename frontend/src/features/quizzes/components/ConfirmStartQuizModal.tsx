@@ -12,6 +12,8 @@ export interface ConfirmQuizInfo {
   title: string;
   duration_minutes: number;
   pass_score?: number;
+  max_attempts?: number;
+  allow_restart?: boolean;
   question_count?: number;
   isInProgress?: boolean;
 }
@@ -48,6 +50,10 @@ export const ConfirmStartQuizModal: React.FC<ConfirmStartQuizModalProps> = ({
 
   const duration = quiz.duration_minutes || 0;
   const passScore = quiz.pass_score ?? 5.0;
+  const maxAttempts = quiz.max_attempts ?? 0;
+  const canRestart = Boolean(
+    quiz.isInProgress && onRestart && (quiz.allow_restart ?? (duration === 0 && maxAttempts === 0)),
+  );
 
   return (
     <div data-quiz-overlay className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
@@ -104,7 +110,7 @@ export const ConfirmStartQuizModal: React.FC<ConfirmStartQuizModalProps> = ({
           </div>
         </div>
 
-        {quiz.isInProgress && onRestart && (
+        {canRestart ? (
           <div className="mx-6 mb-5 rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-xs sm:text-sm text-rose-950">
             {askRestart ? (
               <div className="space-y-3">
@@ -115,7 +121,7 @@ export const ConfirmStartQuizModal: React.FC<ConfirmStartQuizModalProps> = ({
                   <button
                     type="button"
                     disabled={restarting}
-                    onClick={async () => { setRestarting(true); try { await onRestart(); } finally { setRestarting(false); } }}
+                    onClick={async () => { setRestarting(true); try { await onRestart!(); } finally { setRestarting(false); } }}
                     className="rounded-xl bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-60 cursor-pointer"
                   >
                     {restarting ? 'Đang xóa…' : 'Xóa bài cũ và làm lại'}
@@ -136,7 +142,11 @@ export const ConfirmStartQuizModal: React.FC<ConfirmStartQuizModalProps> = ({
               </div>
             )}
           </div>
-        )}
+        ) : quiz.isInProgress ? (
+          <div className="mx-6 mb-5 rounded-2xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs sm:text-sm text-amber-950">
+            Đề này không cho phép hủy bài đang làm dở để làm lại từ đầu{duration > 0 ? ' (đồng hồ vẫn tiếp tục chạy)' : ''}. Hãy bấm <strong>Tiếp tục làm bài thi</strong> bên dưới.
+          </div>
+        ) : null}
 
         {/* Modal Footer */}
         <div className="p-5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">

@@ -13,7 +13,7 @@ use quiz_platform::error::{ApiError, ApiResult};
 use quiz_platform::input::{Body, Ids, Payload, Query, Reader};
 use quiz_platform::time::zulu_or_null;
 use serde_json::{Value, json};
-use sqlx::FromRow;
+use sqlx::{FromRow, PgConnection};
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
@@ -38,6 +38,29 @@ fn students_only(user: &User, message: &str) -> ApiResult<()> {
     } else {
         Err(ApiError::coded(403, "FORBIDDEN_ROLE", message))
     }
+}
+
+/// True while the learner has an unfinished timed exam whose clock has not expired yet.
+async fn timed_exam_running(db: &mut PgConnection, user: &User) -> sqlx::Result<bool> {
+    sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM attempts a JOIN quizzes q ON q.id = a.quiz_id
+             WHERE a.user_id = $1 AND a.status = 'IN_PROGRESS' AND q.duration_minutes > 0
+               AND a.started_at + make_interval(mins => q.duration_minutes + a.extra_minutes) > now())",
+    )
+    .bind(user.id)
+    .fetch_one(db)
+    .await
+}
+
+async fn ensure_no_timed_exam(db: &mut PgConnection, user: &User) -> ApiResult<()> {
+    if timed_exam_running(db, user).await? {
+        return Err(ApiError::coded(
+            403,
+            "TIMED_EXAM_IN_PROGRESS",
+            "Bạn đang làm bài thi tính giờ nên tạm khóa Kho ôn tập. Hãy nộp bài thi trước nhé.",
+        ));
+    }
+    Ok(())
 }
 
 #[derive(Debug, FromRow)]
@@ -245,6 +268,7 @@ async fn list_for_subject(
 ) -> ApiResult<Json<Value>> {
     students_only(&user, "Chỉ sinh viên mới được luyện lại câu sai và câu đã ghim")?;
     let mut db = app.db.acquire().await?;
+    ensure_no_timed_exam(&mut db, &user).await?;
     let subject: SubjectRow = sqlx::query_as("SELECT id, name, code FROM subjects WHERE id = $1")
         .bind(subject_id)
         .fetch_optional(&mut *db)
@@ -494,6 +518,7 @@ async fn check_for_subject(
 ) -> ApiResult<Json<Value>> {
     students_only(&user, "Chỉ sinh viên mới được kiểm tra bài ôn tập")?;
     let mut db = app.db.acquire().await?;
+    ensure_no_timed_exam(&mut db, &user).await?;
     let exists: Option<Uuid> = sqlx::query_scalar("SELECT id FROM subjects WHERE id = $1")
         .bind(subject_id)
         .fetch_optional(&mut *db)
