@@ -113,6 +113,27 @@ export interface AttemptStart {
 
 export type ReviewQuestionMode = 'all' | 'wrong' | 'pinned';
 
+export interface ReviewBankDraftSummary {
+  answered_count: number;
+  checked_count: number;
+  total_count: number;
+  current_index: number;
+  subset_only: boolean;
+  updated_at: string | null;
+}
+
+export interface ReviewBankServerDraft {
+  limit: number;
+  question_ids: string[];
+  subset_only: boolean;
+  current_index: number;
+  answers: Record<string, any>;
+  checked_by_id: Record<string, WrongQuestionCheckItem>;
+  answered_count: number;
+  total_count: number;
+  updated_at: string | null;
+}
+
 export interface WrongQuestionSubjectSummary {
   subject_id: string;
   subject_name?: string;
@@ -121,6 +142,7 @@ export interface WrongQuestionSubjectSummary {
   total_wrong_times: number;
   pinned_question_count?: number;
   total_review_count?: number;
+  draft?: ReviewBankDraftSummary | null;
 }
 
 export interface WrongQuestionItem extends BaseQuestion {
@@ -142,6 +164,7 @@ export interface WrongQuestionsForSubject {
   total_pinned_questions?: number;
   total_review_questions?: number;
   questions: WrongQuestionItem[];
+  draft?: ReviewBankServerDraft | null;
 }
 
 export interface WrongQuestionCheckItem {

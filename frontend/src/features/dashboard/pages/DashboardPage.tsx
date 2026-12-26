@@ -5,11 +5,10 @@ import { apiClient } from '../../../shared/api/client';
 import { tabRequest } from '../../../shared/api/tabRequest';
 import { RollingNumber } from '../../../shared/components/RollingNumber';
 import { subjectStyle } from '../../../shared/components/SubjectArt';
-import { useAuthStore } from '../../../shared/stores/authStore';
+import { toast } from '../../../shared/stores/toastStore';
 import type { WrongQuestionSubjectSummary } from '../../../shared/types';
-import { clearReviewDraft, getReviewDraftSummary } from '../../quizzes/reviewDraft';
 import { ConfirmReviewModal, type ConfirmReviewTarget } from '../../quizzes/components/ConfirmReviewModal';
-import { fetchWrongQuestionsSummary } from '../../quizzes/wrongQuestionsClient';
+import { deleteReviewBankDraft, fetchWrongQuestionsSummary } from '../../quizzes/wrongQuestionsClient';
 import { ScoreChart, dayOf, type AttemptSummary } from '../components/ScoreChart';
 
 interface Stats {
@@ -27,7 +26,6 @@ const scoreTone = (percentage: number) => (percentage >= 70 ? 'bg-emerald-100 te
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const userId = useAuthStore((s) => s.user?.id);
   const [stats, setStats] = useState<Stats | null>(() => dashboardRequest.peek() ?? null);
   const [reviewSummaries, setReviewSummaries] = useState<WrongQuestionSubjectSummary[]>([]);
   const [pendingResume, setPendingResume] = useState<ConfirmReviewTarget | null>(null);
@@ -90,8 +88,8 @@ export const DashboardPage: React.FC = () => {
               const reviewCount = item.total_review_count ?? wrongCount;
               const name = item.subject_name || 'Môn học';
               const code = item.subject_code || '';
-              const draft = getReviewDraftSummary(userId, item.subject_id);
-              const draftTotal = draft ? Math.max(draft.totalCount, draft.answeredCount) : reviewCount;
+              const draft = item.draft && (item.draft.answered_count > 0 || item.draft.checked_count > 0) ? item.draft : null;
+              const draftTotal = draft ? Math.max(draft.total_count, draft.answered_count, reviewCount) : reviewCount;
               return (
                 <div
                   key={item.subject_id}
@@ -111,7 +109,7 @@ export const DashboardPage: React.FC = () => {
                       </div>
                       {draft ? (
                         <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-800 tabular-nums">
-                          Dở {draft.answeredCount}/{draftTotal}
+                          Dở {draft.answered_count}/{draftTotal}
                         </span>
                       ) : (
                         <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-700 tabular-nums">
@@ -155,7 +153,7 @@ export const DashboardPage: React.FC = () => {
                     }`}
                   >
                     {draft ? (
-                      <><Play className="size-3.5 fill-current" /> Làm tiếp ({draft.answeredCount}/{draftTotal} câu)</>
+                      <><Play className="size-3.5 fill-current" /> Làm tiếp ({draft.answered_count}/{draftTotal} câu)</>
                     ) : (
                       <><RotateCcw className="size-3.5" /> Ôn tập {reviewCount} câu</>
                     )}
@@ -209,12 +207,16 @@ export const DashboardPage: React.FC = () => {
           setPendingResume(null);
           navigate(`/review-bank/${sid}`, { state: { returnTo: '/dashboard', initialMode: 'all' } });
         }}
-        onRestart={() => {
+        onRestart={async () => {
           if (!pendingResume) return;
           const sid = pendingResume.subjectId;
-          clearReviewDraft(userId, sid);
-          setPendingResume(null);
-          navigate(`/review-bank/${sid}`, { state: { returnTo: '/dashboard', initialMode: 'all' } });
+          try {
+            await deleteReviewBankDraft(sid);
+            setPendingResume(null);
+            navigate(`/review-bank/${sid}`, { state: { returnTo: '/dashboard', initialMode: 'all' } });
+          } catch (err: any) {
+            toast.error(err?.response?.data?.detail?.error?.message || 'Không xóa được bài làm dở. Hãy thử lại.');
+          }
         }}
       />
     </div>

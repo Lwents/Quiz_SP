@@ -1,4 +1,5 @@
 import { apiClient } from '../../shared/api/client';
+import { API_BASE_URL } from '../../shared/api/urls';
 import type {
   AttemptResult,
   BaseQuestion,
@@ -268,19 +269,22 @@ export async function fetchWrongQuestionsSummary(quizzes?: Quiz[]): Promise<Wron
 
 export async function fetchWrongQuestionsForSubject(
   subjectId: string,
-  limit = 500,
+  limit?: number,
   mode: ReviewQuestionMode = 'all',
 ): Promise<WrongQuestionsForSubject> {
   try {
+    const params: Record<string, string | number> = { mode };
+    if (typeof limit === 'number' && limit > 0) params.limit = limit;
     const { data } = await apiClient.get<WrongQuestionsForSubject>(
       `/attempts/wrong-questions/subject/${subjectId}`,
-      { params: { limit, mode } },
+      { params },
     );
     return data;
   } catch (err: any) {
     if (err?.response?.status !== 404) throw err;
 
     await buildFallbackIndex();
+    const effectiveLimit = limit ?? 500;
     const subjects = await apiClient.get<Subject[]>('/subjects').then((r) => r.data).catch(() => []);
     const sub = subjects.find((s) => s.id === subjectId);
     const allForSubject = Array.from(fallbackStore.values()).filter((r) => r.subjectId === subjectId);
@@ -303,7 +307,7 @@ export async function fetchWrongQuestionsForSubject(
         return b.wrongCount - a.wrongCount;
       });
 
-    const questions: WrongQuestionItem[] = matching.slice(0, limit).map((rec, idx) => ({
+    const questions: WrongQuestionItem[] = matching.slice(0, effectiveLimit).map((rec, idx) => ({
       ...rec.question,
       config: sanitizeConfigForStudent(rec.question),
       explanation: undefined,
@@ -326,18 +330,61 @@ export async function fetchWrongQuestionsForSubject(
       total_pinned_questions: totalPinned,
       total_review_questions: totalReview,
       questions,
+      draft: null,
     };
   }
+}
+
+export interface ReviewDraftSavePayload {
+  limit: number;
+  question_ids: string[];
+  subset_only: boolean;
+  current_index: number;
+  answers: Record<string, any>;
+  checked_ids: string[];
+}
+
+export async function saveReviewBankDraft(
+  subjectId: string,
+  payload: ReviewDraftSavePayload,
+): Promise<void> {
+  await apiClient.put(`/attempts/wrong-questions/subject/${subjectId}/draft`, payload);
+}
+
+export function saveReviewBankDraftKeepalive(
+  subjectId: string,
+  payload: ReviewDraftSavePayload,
+): void {
+  const token = localStorage.getItem('token');
+  if (!token) return;
+  try {
+    void fetch(`${API_BASE_URL}/attempts/wrong-questions/subject/${subjectId}/draft`, {
+      method: 'PUT',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    // Ignore keepalive errors on page unload
+  }
+}
+
+export async function deleteReviewBankDraft(subjectId: string): Promise<void> {
+  await apiClient.delete(`/attempts/wrong-questions/subject/${subjectId}/draft`);
 }
 
 export async function checkWrongQuestionsForSubject(
   subjectId: string,
   answers: { question_id: string; answer: any }[],
+  clearDraft = false,
 ): Promise<WrongQuestionCheckResponse> {
   try {
     const { data } = await apiClient.post<WrongQuestionCheckResponse>(
       `/attempts/wrong-questions/subject/${subjectId}/check`,
-      { answers },
+      { answers, clear_draft: clearDraft },
     );
     return data;
   } catch (err: any) {

@@ -3,16 +3,16 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import 'katex/dist/katex.min.css';
 import {
   checkWrongQuestionsForSubject,
+  deleteReviewBankDraft,
   fetchWrongQuestionsForSubject,
+  saveReviewBankDraft,
+  saveReviewBankDraftKeepalive,
+  type ReviewDraftSavePayload,
 } from '../wrongQuestionsClient';
 import {
-  clearReviewDraft,
   hasReviewAnswer,
-  loadReviewDraft,
   reconcileReviewDraft,
-  saveReviewDraft,
 } from '../reviewDraft';
-import { useAuthStore } from '../../../shared/stores/authStore';
 import { toast } from '../../../shared/stores/toastStore';
 import {
   WrongQuestionCheckItem,
@@ -86,10 +86,8 @@ export const WrongQuestionsPage: React.FC = () => {
     ? origin
     : '/review-bank';
 
-  const userId = useAuthStore((s) => s.user?.id);
-
-  // Always load combined wrong + pinned questions together (up to 500 by default, or saved draft limit).
-  const [limit, setLimit] = useState<number>(() => loadReviewDraft(useAuthStore.getState().user?.id, subjectId)?.limit ?? 500);
+  // Always load combined wrong + pinned questions together; server returns saved draft limit if present.
+  const [limit, setLimit] = useState<number>(500);
   const [payload, setPayload] = useState<WrongQuestionsForSubject | null>(null);
   const [questions, setQuestions] = useState<WrongQuestionItem[]>([]);
   const [subsetOnly, setSubsetOnly] = useState(false);
@@ -101,44 +99,58 @@ export const WrongQuestionsPage: React.FC = () => {
   const [checkedById, setCheckedById] = useState<Record<string, WrongQuestionCheckItem>>({});
   const [checkingSingle, setCheckingSingle] = useState(false);
   const [submittingAll, setSubmittingAll] = useState(false);
+  const [syncState, setSyncState] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [summaryResult, setSummaryResult] = useState<WrongQuestionCheckResponse | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'wrong' | 'correct'>('all');
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   const draftReadyForRef = useRef<string | null>(null);
   const announcedRestoreForRef = useRef<string | null>(null);
+  const dirtyRef = useRef(false);
+  const saveTimerRef = useRef<number | null>(null);
+  const latestDraftRef = useRef<ReviewDraftSavePayload | null>(null);
 
   const loadQuestions = useCallback(async (
-    fetchLimit: number,
+    fetchLimit?: number,
     options?: { restoreDraft?: boolean; announceRestore?: boolean },
   ) => {
     if (!subjectId) return;
     const restoreDraft = options?.restoreDraft ?? true;
     const announceRestore = options?.announceRestore ?? false;
     draftReadyForRef.current = null;
+    dirtyRef.current = false;
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
     setLoading(true);
     try {
       const data = await fetchWrongQuestionsForSubject(subjectId, fetchLimit, 'all');
       setPayload(data);
-      if (restoreDraft) {
-        const draft = loadReviewDraft(userId, subjectId);
-        const reconciled = reconcileReviewDraft(data.questions, draft);
+      if (restoreDraft && data.draft) {
+        const reconciled = reconcileReviewDraft(data.questions, data.draft);
+        setLimit(fetchLimit ?? data.draft.limit ?? 500);
         setQuestions(reconciled.questions);
         setAnswers(reconciled.answers);
         setCheckedById(reconciled.checkedById);
         setCurrentIndex(reconciled.currentIndex);
         setSubsetOnly(reconciled.subsetOnly);
+        setSyncState(reconciled.restored ? 'saved' : 'idle');
         if (reconciled.restored && announceRestore && announcedRestoreForRef.current !== subjectId) {
           announcedRestoreForRef.current = subjectId;
           toast.info(`Đã khôi phục tiến độ đang làm dở (${reconciled.answeredCount}/${reconciled.questions.length} câu).`);
         }
       } else {
+        setLimit(fetchLimit ?? 500);
         setQuestions(data.questions);
         setAnswers({});
         setCheckedById({});
         setCurrentIndex(0);
         setSubsetOnly(false);
-        clearReviewDraft(userId, subjectId);
+        setSyncState('idle');
+        if (!restoreDraft) {
+          void deleteReviewBankDraft(subjectId).catch(() => {});
+        }
       }
       setHasNavigated(false);
       setSummaryResult(null);
@@ -150,44 +162,80 @@ export const WrongQuestionsPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [subjectId, userId, navigate, returnTo]);
+  }, [subjectId, navigate, returnTo]);
 
   useEffect(() => {
-    const savedLimit = loadReviewDraft(userId, subjectId)?.limit ?? 500;
     announcedRestoreForRef.current = null;
-    setLimit(savedLimit);
-    void loadQuestions(savedLimit, { restoreDraft: true, announceRestore: true });
-  }, [subjectId, userId, loadQuestions]);
+    void loadQuestions(undefined, { restoreDraft: true, announceRestore: true });
+  }, [subjectId, loadQuestions]);
 
-  // Auto-save draft progress per user + subject so leaving or refreshing never loses work.
+  const buildDraftPayload = useCallback((): ReviewDraftSavePayload => ({
+    limit,
+    question_ids: questions.map((q) => q.id),
+    subset_only: subsetOnly,
+    current_index: currentIndex,
+    answers,
+    checked_ids: Object.keys(checkedById),
+  }), [limit, questions, subsetOnly, currentIndex, answers, checkedById]);
+
   useEffect(() => {
-    if (!subjectId || !userId || loading || summaryResult || draftReadyForRef.current !== subjectId) return;
-    saveReviewDraft(userId, subjectId, {
-      limit,
-      questionIds: questions.map((q) => q.id),
-      subsetOnly,
-      currentIndex,
-      answers,
-      checkedById,
-    });
-  }, [userId, subjectId, loading, summaryResult, limit, questions, subsetOnly, currentIndex, answers, checkedById]);
+    latestDraftRef.current = buildDraftPayload();
+  }, [buildDraftPayload]);
 
-  const handleLimitChange = (nextLimit: number) => {
+  // Auto-save draft progress directly to the server whenever answers/position/order change.
+  useEffect(() => {
+    if (!subjectId || loading || summaryResult || draftReadyForRef.current !== subjectId || !dirtyRef.current) {
+      return undefined;
+    }
+    const snapshot = buildDraftPayload();
+    setSyncState('saving');
+    const timer = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      dirtyRef.current = false;
+      void saveReviewBankDraft(subjectId, snapshot)
+        .then(() => setSyncState('saved'))
+        .catch(() => setSyncState('idle'));
+    }, 350);
+    saveTimerRef.current = timer;
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [subjectId, loading, summaryResult, buildDraftPayload]);
+
+  // Flush pending auto-save via keepalive if the learner closes the tab or switches route.
+  useEffect(() => {
+    const flushKeepalive = () => {
+      if (!subjectId || !dirtyRef.current || !latestDraftRef.current || summaryResult) return;
+      dirtyRef.current = false;
+      saveReviewBankDraftKeepalive(subjectId, latestDraftRef.current);
+    };
+    window.addEventListener('pagehide', flushKeepalive);
+    return () => {
+      window.removeEventListener('pagehide', flushKeepalive);
+      flushKeepalive();
+    };
+  }, [subjectId, summaryResult]);
+
+  const handleLimitChange = async (nextLimit: number) => {
     setLimit(nextLimit);
-    if (subjectId && userId && !summaryResult) {
-      saveReviewDraft(userId, subjectId, {
+    if (subjectId && !summaryResult && questions.length > 0) {
+      const nextPayload: ReviewDraftSavePayload = {
+        ...buildDraftPayload(),
         limit: nextLimit,
-        questionIds: questions.map((q) => q.id),
-        subsetOnly: false,
-        currentIndex,
-        answers,
-        checkedById,
-      });
+        subset_only: false,
+      };
+      dirtyRef.current = false;
+      try {
+        await saveReviewBankDraft(subjectId, nextPayload);
+      } catch {
+        // Ignore save errors before reload
+      }
     }
     void loadQuestions(nextLimit, { restoreDraft: true, announceRestore: false });
   };
 
   const goTo = (index: number) => {
+    dirtyRef.current = true;
     setHasNavigated(true);
     setDirection(index < currentIndex ? -1 : 1);
     setCurrentIndex(index);
@@ -195,6 +243,7 @@ export const WrongQuestionsPage: React.FC = () => {
 
   const handleShuffle = () => {
     if (questions.length < 2) return;
+    dirtyRef.current = true;
     setQuestions((prev) => shuffleList(prev));
     setCurrentIndex(0);
     setHasNavigated(false);
@@ -202,6 +251,7 @@ export const WrongQuestionsPage: React.FC = () => {
   };
 
   const handleAnswerChange = (questionId: string, val: any) => {
+    dirtyRef.current = true;
     setAnswers((prev) => ({ ...prev, [questionId]: val }));
     if (checkedById[questionId]) {
       setCheckedById((prev) => {
@@ -221,11 +271,14 @@ export const WrongQuestionsPage: React.FC = () => {
     }
     setCheckingSingle(true);
     try {
-      const data = await checkWrongQuestionsForSubject(subjectId, [
-        { question_id: q.id, answer: answers[q.id] },
-      ]);
+      const data = await checkWrongQuestionsForSubject(
+        subjectId,
+        [{ question_id: q.id, answer: answers[q.id] }],
+        false,
+      );
       const item = data.results[0];
       if (item) {
+        dirtyRef.current = true;
         setCheckedById((prev) => ({ ...prev, [q.id]: item }));
       }
     } catch (err: any) {
@@ -238,6 +291,11 @@ export const WrongQuestionsPage: React.FC = () => {
   const handleSubmitAll = async () => {
     if (!subjectId || submittingAll || questions.length === 0) return;
     setSubmittingAll(true);
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    dirtyRef.current = false;
     try {
       const data = await checkWrongQuestionsForSubject(
         subjectId,
@@ -245,12 +303,13 @@ export const WrongQuestionsPage: React.FC = () => {
           question_id: q.id,
           answer: answers[q.id] ?? null,
         })),
+        true,
       );
       setSummaryResult(data);
       const nextChecked: Record<string, WrongQuestionCheckItem> = {};
       data.results.forEach((item) => { nextChecked[item.question_id] = item; });
       setCheckedById(nextChecked);
-      clearReviewDraft(userId, subjectId);
+      setSyncState('idle');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
       toast.error(err.response?.data?.detail?.error?.message || 'Không thể chấm bài ôn tập');
@@ -269,7 +328,8 @@ export const WrongQuestionsPage: React.FC = () => {
       void loadQuestions(limit, { restoreDraft: false, announceRestore: false });
       return;
     }
-    clearReviewDraft(userId, subjectId);
+    dirtyRef.current = false;
+    if (subjectId) void deleteReviewBankDraft(subjectId).catch(() => {});
     setQuestions(remaining);
     setSubsetOnly(true);
     setCurrentIndex(0);
@@ -277,6 +337,7 @@ export const WrongQuestionsPage: React.FC = () => {
     setAnswers({});
     setCheckedById({});
     setSummaryResult(null);
+    setSyncState('idle');
     setReviewFilter('all');
   };
 
@@ -288,27 +349,20 @@ export const WrongQuestionsPage: React.FC = () => {
   const checkedCount = useMemo(() => Object.keys(checkedById).length, [checkedById]);
   const hasProgress = answeredCount > 0 || checkedCount > 0;
 
-  const handleLeave = () => {
-    if (subjectId && userId && !summaryResult && questions.length > 0) {
-      saveReviewDraft(userId, subjectId, {
-        limit,
-        questionIds: questions.map((q) => q.id),
-        subsetOnly,
-        currentIndex,
-        answers,
-        checkedById,
-      });
+  const handleLeave = async () => {
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    if (subjectId && !summaryResult && dirtyRef.current && questions.length > 0) {
+      dirtyRef.current = false;
+      try {
+        await saveReviewBankDraft(subjectId, buildDraftPayload());
+      } catch {
+        // Ignore network errors while leaving
+      }
     }
     navigate(returnTo, { replace: true });
-  };
-
-  const handleResetDraft = () => {
-    if (hasProgress && !window.confirm('Xóa toàn bộ đáp án đang làm dở để làm lại từ câu 1?')) {
-      return;
-    }
-    clearReviewDraft(userId, subjectId);
-    toast.success('Đã làm mới bài ôn tập.');
-    void loadQuestions(limit, { restoreDraft: false, announceRestore: false });
   };
 
   const checkedCorrectCount = useMemo(
@@ -553,7 +607,7 @@ export const WrongQuestionsPage: React.FC = () => {
             <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
               <button
                 type="button"
-                onClick={handleLeave}
+                onClick={() => void handleLeave()}
                 className="flex size-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-slate-100 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 sm:w-auto sm:px-3.5"
               >
                 <ArrowLeft className="size-4" />
@@ -573,7 +627,7 @@ export const WrongQuestionsPage: React.FC = () => {
                   <span className="text-slate-800">Đã làm {answeredCount}/{totalQuestions} câu</span>
                   {hasProgress && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.25 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
-                      <Check className="size-3" /> Đã tự lưu
+                      <Check className="size-3" /> {syncState === 'saving' ? 'Đang lưu…' : 'Đã tự lưu'}
                     </span>
                   )}
                   {totalWrong > 0 && (
@@ -606,7 +660,7 @@ export const WrongQuestionsPage: React.FC = () => {
                 <select
                   aria-label="Số câu trong lượt ôn"
                   value={limit}
-                  onChange={(e) => handleLimitChange(Number(e.target.value))}
+                  onChange={(e) => void handleLimitChange(Number(e.target.value))}
                   className="hidden sm:block min-h-9.5 cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
                 >
                   <option value={500}>Tất cả ({totalReview} câu)</option>
@@ -871,19 +925,9 @@ export const WrongQuestionsPage: React.FC = () => {
               <Send className="w-4 h-4" /> {submittingAll ? 'Đang chấm...' : 'Nộp toàn bộ bài ôn tập'}
             </button>
 
-            {hasProgress ? (
-              <button
-                type="button"
-                onClick={handleResetDraft}
-                className="mt-2.5 inline-flex min-h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-              >
-                <RotateCcw className="size-3.5" /> Làm lại từ đầu
-              </button>
-            ) : (
-              <p className="mt-3 text-center text-[11px] font-medium text-slate-400">
-                Đáp án tự động lưu lại khi bạn chọn, không cần bấm lưu.
-              </p>
-            )}
+            <p className="mt-3 text-center text-[11px] font-medium text-slate-400">
+              Đáp án tự động lưu trên máy chủ khi bạn chọn.
+            </p>
           </div>
         </div>
       </div>
@@ -946,18 +990,6 @@ export const WrongQuestionsPage: React.FC = () => {
             >
               {submittingAll ? 'Đang chấm...' : 'Nộp bài ôn tập'}
             </button>
-            {hasProgress && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileDrawerOpen(false);
-                  handleResetDraft();
-                }}
-                className="mt-2.5 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-600"
-              >
-                <RotateCcw className="size-3.5" /> Làm lại từ đầu
-              </button>
-            )}
           </div>
         </div>
       )}

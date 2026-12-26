@@ -4,16 +4,14 @@ import { ArrowLeft, ArrowRight, Bookmark, Flame, Layers, Play, RotateCcw, Sparkl
 import { PageHead } from '../../banners/PageHead';
 import { SubjectArt, subjectStyle } from '../../../shared/components/SubjectArt';
 import { SubjectCardsLoading } from '../../../shared/components/SubjectCard';
-import { useAuthStore } from '../../../shared/stores/authStore';
 import { useFeature } from '../../../shared/stores/featureStore';
+import { toast } from '../../../shared/stores/toastStore';
 import type { WrongQuestionSubjectSummary } from '../../../shared/types';
-import { clearReviewDraft, getReviewDraftSummary } from '../reviewDraft';
 import { ConfirmReviewModal, type ConfirmReviewTarget } from '../components/ConfirmReviewModal';
-import { fetchWrongQuestionsSummary } from '../wrongQuestionsClient';
+import { deleteReviewBankDraft, fetchWrongQuestionsSummary } from '../wrongQuestionsClient';
 
 export const ReviewBankPage: React.FC = () => {
   const navigate = useNavigate();
-  const userId = useAuthStore((s) => s.user?.id);
   const autoplay = useFeature('auto_subject_art');
   const [items, setItems] = useState<WrongQuestionSubjectSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +34,8 @@ export const ReviewBankPage: React.FC = () => {
   }, []);
 
   const openUnifiedReview = (item: WrongQuestionSubjectSummary) => {
-    const draft = getReviewDraftSummary(userId, item.subject_id);
-    if (draft) {
+    const draft = item.draft ?? null;
+    if (draft && (draft.answered_count > 0 || draft.checked_count > 0)) {
       setPendingResume({
         subjectId: item.subject_id,
         subjectName: item.subject_name || 'Môn học',
@@ -156,8 +154,8 @@ export const ReviewBankPage: React.FC = () => {
               const reviewCount = item.total_review_count ?? wrongCount;
               const name = item.subject_name || 'Môn học';
               const code = item.subject_code || '';
-              const draft = getReviewDraftSummary(userId, item.subject_id);
-              const draftTotal = draft ? Math.max(draft.totalCount, draft.answeredCount) : reviewCount;
+              const draft = item.draft && (item.draft.answered_count > 0 || item.draft.checked_count > 0) ? item.draft : null;
+              const draftTotal = draft ? Math.max(draft.total_count, draft.answered_count, reviewCount) : reviewCount;
               return (
                 <article
                   key={item.subject_id}
@@ -173,7 +171,7 @@ export const ReviewBankPage: React.FC = () => {
                     type="button"
                     data-quiz-entry={item.subject_id}
                     aria-label={draft
-                      ? `Làm tiếp ${draft.answeredCount}/${draftTotal} câu ôn môn ${name}`
+                      ? `Làm tiếp ${draft.answered_count}/${draftTotal} câu ôn môn ${name}`
                       : `Ôn ${reviewCount} câu sai và đã ghim môn ${name}`}
                     onMouseEnter={() => { void import('./WrongQuestionsPage').catch(() => {}); }}
                     onClick={() => openUnifiedReview(item)}
@@ -188,7 +186,7 @@ export const ReviewBankPage: React.FC = () => {
                     ) : <span />}
                     {draft ? (
                       <span className="rounded-full bg-emerald-500 px-3 py-1 text-xs font-extrabold text-white shadow-xs tabular-nums">
-                        Đang làm dở {draft.answeredCount}/{draftTotal}
+                        Đang làm dở {draft.answered_count}/{draftTotal}
                       </span>
                     ) : (
                       <span className="rounded-full bg-white/92 px-3 py-1 text-xs font-extrabold text-slate-900 shadow-xs tabular-nums">
@@ -217,7 +215,7 @@ export const ReviewBankPage: React.FC = () => {
 
                     <div className="mt-3.5 flex items-center justify-between gap-3 pt-2.5 border-t border-white/15">
                       <span className="text-xs font-semibold text-white/85">
-                        {draft ? `Đã lưu · đang ở câu ${draft.currentIndex + 1}` : 'Gộp chung sai & ghim'}
+                        {draft ? `Đang dừng ở câu ${draft.current_index + 1}` : 'Gộp chung sai & ghim'}
                       </span>
                       <button
                         type="button"
@@ -250,12 +248,16 @@ export const ReviewBankPage: React.FC = () => {
           setPendingResume(null);
           navigate(`/review-bank/${sid}`, { state: { returnTo: '/review-bank', initialMode: 'all' } });
         }}
-        onRestart={() => {
+        onRestart={async () => {
           if (!pendingResume) return;
           const sid = pendingResume.subjectId;
-          clearReviewDraft(userId, sid);
-          setPendingResume(null);
-          navigate(`/review-bank/${sid}`, { state: { returnTo: '/review-bank', initialMode: 'all' } });
+          try {
+            await deleteReviewBankDraft(sid);
+            setPendingResume(null);
+            navigate(`/review-bank/${sid}`, { state: { returnTo: '/review-bank', initialMode: 'all' } });
+          } catch (err: any) {
+            toast.error(err?.response?.data?.detail?.error?.message || 'Không xóa được bài làm dở. Hãy thử lại.');
+          }
         }}
       />
     </div>

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bookmark, CheckCircle2, Flame, Play, RotateCcw, X } from 'lucide-react';
 import { subjectStyle } from '../../../shared/components/SubjectArt';
-import type { ReviewDraftSummary } from '../reviewDraft';
+import type { ReviewBankDraftSummary } from '../../../shared/types';
 
 export interface ConfirmReviewTarget {
   subjectId: string;
@@ -11,17 +11,17 @@ export interface ConfirmReviewTarget {
   wrongCount: number;
   pinnedCount: number;
   reviewCount: number;
-  draft: ReviewDraftSummary;
+  draft: ReviewBankDraftSummary;
 }
 
 interface ConfirmReviewModalProps {
   target: ConfirmReviewTarget | null;
   onClose: () => void;
   onContinue: () => void;
-  onRestart: () => void;
+  onRestart: () => Promise<void> | void;
 }
 
-/** Lets a learner resume a saved review-bank session or discard the draft and start fresh from question 1. */
+/** Lets a learner resume a server-saved review-bank session or discard the draft and start fresh from question 1. */
 export const ConfirmReviewModal: React.FC<ConfirmReviewModalProps> = ({
   target,
   onClose,
@@ -29,15 +29,20 @@ export const ConfirmReviewModal: React.FC<ConfirmReviewModalProps> = ({
   onRestart,
 }) => {
   const [askRestart, setAskRestart] = useState(false);
+  const [restarting, setRestarting] = useState(false);
 
   useEffect(() => {
-    if (!target) setAskRestart(false);
-    else void import('../pages/WrongQuestionsPage').catch(() => {});
+    if (!target) {
+      setAskRestart(false);
+      setRestarting(false);
+    } else {
+      void import('../pages/WrongQuestionsPage').catch(() => {});
+    }
   }, [target]);
 
   if (!target) return null;
 
-  const draftTotal = Math.max(target.draft.totalCount, target.draft.answeredCount, target.reviewCount);
+  const draftTotal = Math.max(target.draft.total_count, target.draft.answered_count, target.reviewCount);
 
   return createPortal(
     <div
@@ -84,7 +89,7 @@ export const ConfirmReviewModal: React.FC<ConfirmReviewModalProps> = ({
             <div>
               <span className="block text-[11px] font-semibold text-slate-500">Đã trả lời</span>
               <span className="text-sm sm:text-base font-extrabold text-emerald-900 tabular-nums">
-                {target.draft.answeredCount} / {draftTotal} câu
+                {target.draft.answered_count} / {draftTotal} câu
               </span>
             </div>
           </div>
@@ -94,7 +99,7 @@ export const ConfirmReviewModal: React.FC<ConfirmReviewModalProps> = ({
             <div>
               <span className="block text-[11px] font-semibold text-slate-500">Đang dừng ở</span>
               <span className="text-sm sm:text-base font-extrabold text-(--subject-dark) tabular-nums">
-                Câu {target.draft.currentIndex + 1}
+                Câu {target.draft.current_index + 1}
               </span>
             </div>
           </div>
@@ -119,20 +124,29 @@ export const ConfirmReviewModal: React.FC<ConfirmReviewModalProps> = ({
           {askRestart ? (
             <div className="space-y-3">
               <p>
-                Tiến độ đang làm dở ({target.draft.answeredCount} câu đã chọn) sẽ bị <strong>xóa</strong> để bắt đầu lại từ câu 1. Không hoàn tác được.
+                Tiến độ đang làm dở ({target.draft.answered_count} câu đã chọn) sẽ bị <strong>xóa</strong> để bắt đầu lại từ câu 1. Không hoàn tác được.
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={onRestart}
-                  className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700"
+                  disabled={restarting}
+                  onClick={async () => {
+                    setRestarting(true);
+                    try {
+                      await onRestart();
+                    } finally {
+                      setRestarting(false);
+                    }
+                  }}
+                  className="cursor-pointer rounded-xl bg-rose-600 px-4 py-2 font-bold text-white hover:bg-rose-700 disabled:opacity-60"
                 >
-                  Xóa bản nháp và làm lại
+                  {restarting ? 'Đang xóa…' : 'Xóa bài cũ và làm lại'}
                 </button>
                 <button
                   type="button"
+                  disabled={restarting}
                   onClick={() => setAskRestart(false)}
-                  className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100"
+                  className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60"
                 >
                   Giữ bài cũ
                 </button>
@@ -155,15 +169,17 @@ export const ConfirmReviewModal: React.FC<ConfirmReviewModalProps> = ({
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 bg-slate-50 p-5">
           <button
             type="button"
+            disabled={restarting}
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+            className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
           >
             Hủy bỏ
           </button>
           <button
             type="button"
+            disabled={restarting}
             onClick={onContinue}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-amber-500/20 transition hover:bg-amber-700"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md shadow-amber-500/20 transition hover:bg-amber-700 disabled:opacity-50"
           >
             <Play className="size-4 fill-white" />
             <span>Tiếp tục làm bài ôn</span>

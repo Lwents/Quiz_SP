@@ -1,7 +1,8 @@
 //! Redo frequently wrong and pinned (bookmarked) questions per subject for students.
 
 use axum::extract::State;
-use axum::routing::{get, post};
+use axum::http::StatusCode;
+use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use chrono::{DateTime, Utc};
 use quiz_domain::classwork::percentage;
@@ -11,8 +12,8 @@ use quiz_domain::student_view::learner_config;
 use quiz_platform::App;
 use quiz_platform::error::{ApiError, ApiResult};
 use quiz_platform::input::{Body, Ids, Payload, Query, Reader};
-use quiz_platform::time::zulu_or_null;
-use serde_json::{Value, json};
+use quiz_platform::time::{zulu, zulu_or_null};
+use serde_json::{Map, Value, json};
 use sqlx::{FromRow, PgConnection};
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
@@ -24,12 +25,17 @@ use crate::features::quizzes::model::Question;
 
 const MAX_CHECK_ANSWERS: usize = 500;
 const MAX_ANSWER_BYTES: usize = 64 * 1024;
+const MAX_DRAFT_ANSWERS_BYTES: usize = 256 * 1024;
 
 pub fn routes() -> Router<App> {
     Router::new()
         .route("/attempts/wrong-questions/summary", get(summary))
         .route("/attempts/wrong-questions/subject/{id}", get(list_for_subject))
         .route("/attempts/wrong-questions/subject/{id}/check", post(check_for_subject))
+        .route(
+            "/attempts/wrong-questions/subject/{id}/draft",
+            put(save_draft).delete(delete_draft),
+        )
 }
 
 fn students_only(user: &User, message: &str) -> ApiResult<()> {
@@ -72,6 +78,25 @@ struct SummaryRow {
     total_wrong_times: i64,
     pinned_question_count: i64,
     total_review_count: i64,
+    draft_answered_count: Option<i32>,
+    draft_checked_count: Option<i32>,
+    draft_total_count: Option<i32>,
+    draft_current_index: Option<i32>,
+    draft_subset_only: Option<bool>,
+    draft_updated_at: Option<DateTime<Utc>>,
+}
+
+#[derive(Debug, FromRow)]
+struct ReviewDraftRow {
+    question_limit: i32,
+    question_ids: Value,
+    subset_only: bool,
+    current_index: i32,
+    answers: Value,
+    checked_ids: Value,
+    answered_count: i32,
+    total_count: i32,
+    updated_at: DateTime<Utc>,
 }
 
 /// Counts of missed and pinned questions per subject for the signed-in student.
@@ -160,11 +185,21 @@ async fn summary(State(app): State<App>, CurrentUser(user): CurrentUser) -> ApiR
                 COALESCE(w.wrong_question_count, 0)::bigint AS wrong_question_count,
                 COALESCE(w.total_wrong_times, 0)::bigint AS total_wrong_times,
                 COALESCE(p.pinned_question_count, 0)::bigint AS pinned_question_count,
-                u.total_review_count
+                u.total_review_count,
+                d.answered_count AS draft_answered_count,
+                CASE WHEN d.id IS NOT NULL AND jsonb_typeof(d.checked_ids) = 'array'
+                     THEN jsonb_array_length(d.checked_ids)::integer
+                     ELSE NULL
+                END AS draft_checked_count,
+                d.total_count AS draft_total_count,
+                d.current_index AS draft_current_index,
+                d.subset_only AS draft_subset_only,
+                d.updated_at AS draft_updated_at
          FROM union_by_sub u
          JOIN subjects s ON s.id = u.subject_id
          LEFT JOIN wrong_by_sub w ON w.subject_id = u.subject_id
          LEFT JOIN pin_by_sub p ON p.subject_id = u.subject_id
+         LEFT JOIN review_bank_drafts d ON d.user_id = $1 AND d.subject_id = u.subject_id
          ORDER BY GREATEST(
              COALESCE(w.last_at, '1970-01-01'::timestamptz),
              COALESCE(p.last_at, '1970-01-01'::timestamptz)
@@ -178,6 +213,28 @@ async fn summary(State(app): State<App>, CurrentUser(user): CurrentUser) -> ApiR
         .into_iter()
         .filter(|row| !blocked.contains(&row.subject_id))
         .map(|row| {
+            let answered = row.draft_answered_count.unwrap_or(0);
+            let checked = row.draft_checked_count.unwrap_or(0);
+            let draft = if (answered > 0 || checked > 0) && row.draft_updated_at.is_some() {
+                let total = row
+                    .draft_total_count
+                    .unwrap_or(row.total_review_count as i32)
+                    .max(answered);
+                let current_index = row
+                    .draft_current_index
+                    .unwrap_or(0)
+                    .clamp(0, total.saturating_sub(1));
+                json!({
+                    "answered_count": answered,
+                    "checked_count": checked,
+                    "total_count": total,
+                    "current_index": current_index,
+                    "subset_only": row.draft_subset_only.unwrap_or(false),
+                    "updated_at": zulu_or_null(row.draft_updated_at),
+                })
+            } else {
+                Value::Null
+            };
             json!({
                 "subject_id": row.subject_id,
                 "subject_name": row.subject_name,
@@ -186,6 +243,7 @@ async fn summary(State(app): State<App>, CurrentUser(user): CurrentUser) -> ApiR
                 "total_wrong_times": row.total_wrong_times,
                 "pinned_question_count": row.pinned_question_count,
                 "total_review_count": row.total_review_count,
+                "draft": draft,
             })
         })
         .collect();
@@ -210,7 +268,7 @@ impl ReviewMode {
 }
 
 struct ListQuery {
-    limit: i64,
+    limit: Option<i64>,
     mode: ReviewMode,
 }
 
@@ -227,7 +285,7 @@ impl Payload for ListQuery {
             _ => ReviewMode::All,
         };
         Self {
-            limit: f.optional_int("limit", 1, 500).unwrap_or(500),
+            limit: f.optional_int("limit", 1, 500),
             mode,
         }
     }
@@ -275,6 +333,23 @@ async fn list_for_subject(
         .await?
         .ok_or_else(|| ApiError::coded(404, "SUBJECT_NOT_FOUND", "Không tìm thấy môn học"))?;
     access::ensure_subject(&app, &mut db, &user, Some(subject.id)).await?;
+
+    let saved_draft: Option<ReviewDraftRow> = sqlx::query_as(
+        "SELECT question_limit, question_ids, subset_only, current_index, answers, checked_ids,
+                answered_count, total_count, updated_at
+         FROM review_bank_drafts
+         WHERE user_id = $1 AND subject_id = $2",
+    )
+    .bind(user.id)
+    .bind(subject.id)
+    .fetch_optional(&mut *db)
+    .await?;
+
+    let effective_limit = query
+        .limit
+        .or_else(|| saved_draft.as_ref().map(|d| i64::from(d.question_limit)))
+        .unwrap_or(500)
+        .clamp(1, 500);
 
     let totals: SubjectTotalsRow = sqlx::query_as(
         "WITH attempt_activity AS (
@@ -437,9 +512,60 @@ async fn list_for_subject(
     let rows: Vec<ReviewQuestionRow> = sqlx::query_as(&sql)
         .bind(user.id)
         .bind(subject.id)
-        .bind(query.limit)
+        .bind(effective_limit)
         .fetch_all(&mut *db)
         .await?;
+
+    let draft_json = saved_draft.as_ref().map(|draft| {
+        let by_id: HashMap<String, (usize, &Question)> = rows
+            .iter()
+            .enumerate()
+            .map(|(idx, r)| (r.question.id.to_string(), (idx, &r.question)))
+            .collect();
+        let answers_obj = draft.answers.as_object();
+        let mut checked_by_id = Map::new();
+        if let Some(checked_arr) = draft.checked_ids.as_array() {
+            for raw_id in checked_arr {
+                let Some(id_str) = raw_id.as_str() else {
+                    continue;
+                };
+                let Some((idx, question)) = by_id.get(id_str) else {
+                    continue;
+                };
+                let answer = answers_obj
+                    .and_then(|m| m.get(id_str))
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                if is_blank(&answer) {
+                    continue;
+                }
+                let points = question.points;
+                let graded = score(question.kind, &question.config(), &answer, points);
+                checked_by_id.insert(
+                    id_str.to_owned(),
+                    json!({
+                        "question_id": question.id,
+                        "user_answer": answer,
+                        "is_correct": graded.verdict(),
+                        "score": graded.score,
+                        "max_score": points,
+                        "question": question.full_view(points, *idx as i32),
+                    }),
+                );
+            }
+        }
+        json!({
+            "limit": draft.question_limit,
+            "question_ids": draft.question_ids,
+            "subset_only": draft.subset_only,
+            "current_index": draft.current_index,
+            "answers": draft.answers,
+            "checked_by_id": Value::Object(checked_by_id),
+            "answered_count": draft.answered_count,
+            "total_count": draft.total_count,
+            "updated_at": zulu(draft.updated_at),
+        })
+    });
 
     let questions: Vec<Value> = rows
         .into_iter()
@@ -478,7 +604,163 @@ async fn list_for_subject(
         "total_pinned_questions": totals.total_pinned_questions,
         "total_review_questions": totals.total_review_questions,
         "questions": questions,
+        "draft": draft_json,
     })))
+}
+
+struct DraftInput {
+    limit: i32,
+    question_ids: Vec<Uuid>,
+    subset_only: bool,
+    current_index: i32,
+    answers: Map<String, Value>,
+    checked_ids: Vec<Uuid>,
+}
+
+impl Payload for DraftInput {
+    fn read(f: &mut Reader<'_>) -> Self {
+        let limit = f.int("limit", 500, 1, 500) as i32;
+        let question_ids = f.list::<Uuid>("question_ids", 0, MAX_CHECK_ANSWERS);
+        let subset_only = f.or("subset_only", false);
+        let current_index = f.int("current_index", 0, 0, MAX_CHECK_ANSWERS as i64) as i32;
+        let checked_ids = f.list::<Uuid>("checked_ids", 0, MAX_CHECK_ANSWERS);
+        let raw_answers = f.optional::<Value>("answers").unwrap_or_else(|| json!({}));
+        let answers = match raw_answers {
+            Value::Object(map) => {
+                if Value::Object(map.clone()).to_string().len() > MAX_DRAFT_ANSWERS_BYTES {
+                    f.reject("answers", "Dữ liệu bản nháp quá lớn");
+                    Map::new()
+                } else {
+                    map
+                }
+            }
+            _ => {
+                f.reject("answers", "Danh sách đáp án không hợp lệ");
+                Map::new()
+            }
+        };
+        Self {
+            limit,
+            question_ids,
+            subset_only,
+            current_index,
+            answers,
+            checked_ids,
+        }
+    }
+}
+
+/// Auto-save the learner's in-progress review session on the server.
+async fn save_draft(
+    State(app): State<App>,
+    CurrentUser(user): CurrentUser,
+    Ids([subject_id]): Ids<1>,
+    Body(input): Body<DraftInput>,
+) -> ApiResult<Json<Value>> {
+    students_only(&user, "Chỉ sinh viên mới được lưu tiến độ ôn tập")?;
+    let mut db = app.db.acquire().await?;
+    ensure_no_timed_exam(&mut db, &user).await?;
+    let exists: Option<Uuid> = sqlx::query_scalar("SELECT id FROM subjects WHERE id = $1")
+        .bind(subject_id)
+        .fetch_optional(&mut *db)
+        .await?;
+    if exists.is_none() {
+        return Err(ApiError::coded(404, "SUBJECT_NOT_FOUND", "Không tìm thấy môn học"));
+    }
+    access::ensure_subject(&app, &mut db, &user, Some(subject_id)).await?;
+
+    let mut seen_q = HashSet::new();
+    let question_ids: Vec<String> = input
+        .question_ids
+        .into_iter()
+        .filter(|id| seen_q.insert(*id))
+        .map(|id| id.to_string())
+        .collect();
+    let valid_ids: HashSet<&str> = question_ids.iter().map(String::as_str).collect();
+
+    let mut clean_answers = Map::new();
+    for (k, v) in input.answers {
+        if Uuid::parse_str(&k).is_ok() && (valid_ids.is_empty() || valid_ids.contains(k.as_str())) && !is_blank(&v) {
+            clean_answers.insert(k, v);
+        }
+    }
+
+    let mut seen_c = HashSet::new();
+    let checked_ids: Vec<String> = input
+        .checked_ids
+        .into_iter()
+        .filter(|id| seen_c.insert(*id))
+        .map(|id| id.to_string())
+        .filter(|id| clean_answers.contains_key(id))
+        .collect();
+
+    let answered_count = clean_answers.len() as i32;
+    if answered_count == 0 && checked_ids.is_empty() {
+        sqlx::query("DELETE FROM review_bank_drafts WHERE user_id = $1 AND subject_id = $2")
+            .bind(user.id)
+            .bind(subject_id)
+            .execute(&mut *db)
+            .await?;
+        return Ok(Json(json!({"saved": false, "answered_count": 0})));
+    }
+
+    let total_count = (question_ids.len() as i32).max(answered_count);
+    let current_index = input.current_index.clamp(0, total_count.saturating_sub(1));
+    let updated_at: DateTime<Utc> = sqlx::query_scalar(
+        "INSERT INTO review_bank_drafts (
+             id, user_id, subject_id, question_limit, question_ids, subset_only,
+             current_index, answers, checked_ids, answered_count, total_count, created_at, updated_at
+         )
+         VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, now(), now())
+         ON CONFLICT (user_id, subject_id) DO UPDATE SET
+             question_limit = excluded.question_limit,
+             question_ids = excluded.question_ids,
+             subset_only = excluded.subset_only,
+             current_index = excluded.current_index,
+             answers = excluded.answers,
+             checked_ids = excluded.checked_ids,
+             answered_count = excluded.answered_count,
+             total_count = excluded.total_count,
+             updated_at = now()
+         RETURNING updated_at",
+    )
+    .bind(user.id)
+    .bind(subject_id)
+    .bind(input.limit)
+    .bind(json!(question_ids))
+    .bind(input.subset_only)
+    .bind(current_index)
+    .bind(Value::Object(clean_answers))
+    .bind(json!(checked_ids))
+    .bind(answered_count)
+    .bind(total_count)
+    .fetch_one(&mut *db)
+    .await?;
+
+    Ok(Json(json!({
+        "saved": true,
+        "answered_count": answered_count,
+        "total_count": total_count,
+        "updated_at": zulu(updated_at),
+    })))
+}
+
+/// Discard the learner's saved review session on the server so they can start over from question 1.
+async fn delete_draft(
+    State(app): State<App>,
+    CurrentUser(user): CurrentUser,
+    Ids([subject_id]): Ids<1>,
+) -> ApiResult<StatusCode> {
+    students_only(&user, "Chỉ sinh viên mới được xóa bản nháp ôn tập")?;
+    let mut db = app.db.acquire().await?;
+    ensure_no_timed_exam(&mut db, &user).await?;
+    access::ensure_subject(&app, &mut db, &user, Some(subject_id)).await?;
+    sqlx::query("DELETE FROM review_bank_drafts WHERE user_id = $1 AND subject_id = $2")
+        .bind(user.id)
+        .bind(subject_id)
+        .execute(&mut *db)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
 struct CheckItem {
@@ -499,12 +781,14 @@ impl Payload for CheckItem {
 
 struct CheckRequest {
     answers: Vec<CheckItem>,
+    clear_draft: bool,
 }
 
 impl Payload for CheckRequest {
     fn read(f: &mut Reader<'_>) -> Self {
         Self {
             answers: f.objects("answers", 1, MAX_CHECK_ANSWERS),
+            clear_draft: f.or("clear_draft", false),
         }
     }
 }
@@ -635,6 +919,14 @@ async fn check_for_subject(
             "max_score": points,
             "question": question.full_view(points, index as i32),
         }));
+    }
+
+    if payload.clear_draft {
+        sqlx::query("DELETE FROM review_bank_drafts WHERE user_id = $1 AND subject_id = $2")
+            .bind(user.id)
+            .bind(subject_id)
+            .execute(&mut *db)
+            .await?;
     }
 
     let pct = percentage(total_score, max_score);
