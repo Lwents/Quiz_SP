@@ -24,6 +24,7 @@ pub(crate) struct Mobile {
     controls: Controls,
     notify: Option<js_sys::Function>,
     enabled: bool,
+    compact_desktop: bool,
     pub fit: bool,
     last_size: egui::Vec2,
     css_width: f32,
@@ -60,6 +61,16 @@ impl Mobile {
             ctx.request_repaint();
         }
         for (action, arg) in self.controls.queue.take() {
+            if action == "desktop-fit" {
+                self.compact_desktop = arg == "on";
+                self.fit = self.compact_desktop;
+                if !self.compact_desktop {
+                    ctx.set_zoom_factor(1.);
+                    s.canvas_zoom = 1.;
+                    s.canvas_offset = egui::vec2(20., 20.);
+                }
+                continue;
+            }
             if action == "mode" {
                 if self.enabled == (arg == "mobile") {
                     continue;
@@ -72,6 +83,39 @@ impl Mobile {
                     ctx.set_zoom_factor(1.);
                     s.canvas_zoom = 1.;
                     s.canvas_offset = egui::vec2(20., 20.);
+                }
+                continue;
+            }
+            // Send only simulator labels and cable endpoints, on an explicit user request.
+            if action == "diagram" {
+                let data = json!({
+                    "diagram": {
+                        "devices": s.network.devices.iter().map(|d|json!({"id":d.key().short_label(),"name":d.key().display_label()})).collect::<Vec<_>>(),
+                        "links": s.network.connections.iter().map(|c|format!("{} {} ↔ {} {}", c.initiating.device_key().display_label(),c.initiating.interface,c.destination.device_key().display_label(),c.destination.interface)).collect::<Vec<_>>(),
+                        "selected":s.selected_device.as_ref().map(|k|k.display_label())
+                    }
+                });
+                if let Some(cb) = &self.notify {
+                    let _ = cb.call1(&wasm_bindgen::JsValue::NULL, &data.to_string().into());
+                }
+                continue;
+            }
+            if action == "highlight" {
+                if let Some(d) = s
+                    .network
+                    .devices
+                    .iter()
+                    .find(|d| d.key().short_label() == arg)
+                {
+                    s.selected_device = Some(d.key());
+                    let y = if self.enabled {
+                        self.vertical.max(1.)
+                    } else {
+                        1.
+                    };
+                    s.canvas_offset = size * 0.5
+                        - egui::vec2(d.point.x as f32, d.point.y as f32 * y) * s.canvas_zoom
+                        - egui::vec2(25., 18.);
                 }
                 continue;
             }
@@ -234,7 +278,15 @@ impl Mobile {
                 _ => {}
             }
         }
-        if !self.enabled {
+        // Keep native menus, dialogs and hit testing in the same egui coordinate space.
+        if self.compact_desktop {
+            let native = size * ctx.zoom_factor();
+            let zoom = (native.y / 530.).min(native.x / 680.).clamp(0.25, 1.);
+            if native.x > 1. && native.y > 1. && (ctx.zoom_factor() - zoom).abs() > 0.002 {
+                ctx.set_zoom_factor(zoom);
+                ctx.request_repaint();
+            }
+        } else if !self.enabled {
             return false;
         }
         if self.css_width > 0. && (size.x - self.css_width).abs() > 1. && size.x > 1. {
@@ -252,12 +304,12 @@ impl Mobile {
             }
             if !s.network.devices.is_empty() {
                 let width = (size.x - 74.).max(1.);
-                let height = (size.y - 84.).max(1.);
+                let height = (size.y - if self.compact_desktop { 175. } else { 84. }).max(1.);
                 let scale_x = width / bounds.width().max(1.);
                 let scale_y = height / bounds.height().max(1.);
                 s.canvas_zoom = scale_x.min(scale_y).clamp(0.05, 1.45);
                 // Preserve the saved graph coordinates. Use extra vertical room on portrait phones.
-                self.vertical = if size.y > size.x {
+                self.vertical = if !self.compact_desktop && size.y > size.x {
                     (scale_y / s.canvas_zoom).clamp(1., 2.5)
                 } else {
                     1.
@@ -278,7 +330,14 @@ impl Mobile {
                     extents.extend_with(anchor + dim + egui::vec2(0., 16.));
                 }
                 s.canvas_offset = size * 0.5 - extents.center().to_vec2();
+                if self.compact_desktop {
+                    // Native desktop draws relative to the area below both toolbars.
+                    s.canvas_offset.y -= 65.;
+                }
             }
+        }
+        if self.compact_desktop {
+            return false;
         }
         let rects = egui::CentralPanel::default()
             .frame(egui::Frame::NONE)

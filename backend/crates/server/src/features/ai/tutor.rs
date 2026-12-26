@@ -38,7 +38,7 @@ const GENERAL_RULES: &str = include_str!("prompts/general_rules.txt");
 
 #[derive(Default)]
 pub struct Screen {
-    path: String,
+    pub(super) path: String,
     attempt_id: Option<Uuid>,
     question_id: Option<Uuid>,
     lesson_id: Option<Uuid>,
@@ -92,7 +92,7 @@ impl Guide {
 }
 
 /// Markdown/HTML reduced to readable text, so images and tags do not waste the model's context.
-fn plain(value: &str, limit: usize) -> String {
+pub(super) fn plain(value: &str, limit: usize) -> String {
     #[allow(clippy::expect_used)]
     fn regex(pattern: &str) -> Regex {
         Regex::new(pattern).expect("valid pattern")

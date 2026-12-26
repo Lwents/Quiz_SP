@@ -225,7 +225,7 @@ async function extractPdfText(file: File): Promise<string> {
 }
 
 /** Reads an uncompressed image (<= 100 MB) or document file (<= 100 MB) in the browser. */
-export async function prepareChatAttachment(file: File): Promise<PendingAttachment> {
+export async function prepareChatAttachment(file: File, maxChars = MAX_FILE_TEXT_CHARS): Promise<PendingAttachment> {
   if (file.size === 0) {
     throw new Error('Tệp rỗng, không có dữ liệu để gửi.');
   }
@@ -260,7 +260,7 @@ export async function prepareChatAttachment(file: File): Promise<PendingAttachme
   if (!normalized) {
     throw new Error('Tệp không có nội dung văn bản để Claude đọc.');
   }
-  const truncated = normalized.length > MAX_FILE_TEXT_CHARS;
-  const text = truncated ? normalized.slice(0, MAX_FILE_TEXT_CHARS) : normalized;
+  const truncated = normalized.length > maxChars;
+  const text = truncated ? normalized.slice(0, maxChars) : normalized;
   return { kind: 'file', name, ext: ext.toUpperCase() || 'FILE', text, bytes: file.size, sizeLabel, truncated };
 }

@@ -29,7 +29,12 @@ export function PythonEditor({ source, label, onChange, onRun }: Props) {
   const actions = useRef({ onChange, onRun, source, label });
   useLayoutEffect(() => {
     actions.current = { onChange, onRun, source, label };
-    view.current?.contentDOM.setAttribute('aria-label', label);
+    const editor=view.current;
+    editor?.contentDOM.setAttribute('aria-label', label);
+    // Programmatic edits join CodeMirror's own undo history.
+    if(editor && editor.state.doc.toString()!==source){
+      editor.dispatch({changes:{from:0,to:editor.state.doc.length,insert:source}});
+    }
   }, [onChange, onRun, source, label]);
 
   useLayoutEffect(() => {

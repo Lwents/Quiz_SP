@@ -16,10 +16,15 @@ pub enum AiError {
     Timeout,
     Unreachable,
     PayloadTooLarge,
+    Rejected,
+    RateLimited,
+    Temporary,
+    Empty,
     /// The server answered with an error or with nothing usable.
     Failed,
 }
 
+#[derive(Clone)]
 pub struct Ask {
     pub model: String,
     pub messages: Value,
@@ -56,15 +61,21 @@ impl AiServer {
         if !response.status().is_success() {
             let status = response.status();
             tracing::warn!("AI server answered {status}");
-            if status.as_u16() == 413 {
-                return Err(AiError::PayloadTooLarge);
-            }
-            return Err(AiError::Failed);
+            return Err(match status.as_u16() {
+                401 | 403 => AiError::Rejected,
+                413 => AiError::PayloadTooLarge,
+                429 => AiError::RateLimited,
+                408 | 500 | 502..=504 => AiError::Temporary,
+                _ => AiError::Failed,
+            });
         }
         let text = response.text().await.map_err(network)?;
         reply_text(&text)
             .filter(|reply| !reply.trim().is_empty())
-            .ok_or(AiError::Failed)
+            .ok_or_else(|| {
+                tracing::warn!("AI reply missing text ({} bytes)", text.len());
+                AiError::Empty
+            })
     }
 }
 
@@ -75,7 +86,7 @@ fn reply_text(body: &str) -> Option<String> {
     }
     let pieces = body
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("data: "))
+        .filter_map(|line| line.trim().strip_prefix("data:"))
         .filter_map(|data| {
             let event: Value = serde_json::from_str(data).ok()?;
             event["choices"][0]["delta"]["content"].as_str().map(str::to_owned)

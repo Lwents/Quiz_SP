@@ -14,7 +14,10 @@ export interface AskClaudeRequest {
   selectedText?: string;
 }
 
+export type Diagram={devices:{id:string;name:string}[];links:string[];selected:string|null};
 interface ScreenState {
+  diagram: Diagram|null;
+  network: ((action:'diagram'|'highlight',id?:string)=>void)|null;
   quiz: QuizScreen | null;
   setQuiz: (quiz: QuizScreen | null) => void;
   askRequest: AskClaudeRequest | null;
@@ -25,6 +28,7 @@ interface ScreenState {
 let askSeq = 1;
 
 export const useScreenStore = create<ScreenState>((set) => ({
+  network:null, diagram:null,
   quiz: null,
   setQuiz: (quiz) => set({ quiz }),
   askRequest: null,

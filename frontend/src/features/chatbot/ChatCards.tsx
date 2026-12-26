@@ -214,6 +214,10 @@ function parseImage(raw: string): ImageCardData | null {
 }
 
 function parseAssistantSegments(content: string, allowGuides = true): Segment[] {
+  // Remove renderer notes around generated diagrams, without editing code blocks.
+  if (content.includes('</svg>')) {
+    content = content.replace(/\n+DONE\s*$/, '').replace(/^[ \t]*(?:Khối [`"']?layers[`"']? trên là sơ đồ chính|Không có mã nguồn vẽ sơ đồ ở đây)[^\n]*$/gm, '');
+  }
   const segments: Segment[] = [];
   let cursor = 0;
   BLOCK_PATTERN.lastIndex = 0;

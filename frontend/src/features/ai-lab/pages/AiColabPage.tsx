@@ -1,3 +1,4 @@
+import type { NotebookChange } from '../../chatbot/notebookIntent';
 import '../lab.css';
 import { ChatWidget } from '../../chatbot/ChatWidget';
 import React, { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -470,6 +471,41 @@ export const AiColabPage: React.FC = () => {
   const backHref = subjectId ? '/courses/' + subjectId : '/courses';
   const actions = {
     insertCode: (source: string) => handleInsertCell('code', currentIndex < 0 ? undefined : currentIndex, source),
+    cells: activeNotebook.cells,
+    writeCode: (notebookId:string, blocks:string[], target?:NotebookCell, replace=false):NotebookChange|undefined=>{
+      if (busy || notebookId!==activeNotebook.id || !blocks.length) return;
+      const cells=activeNotebook.cells;
+      const anchor=target ? cells.findIndex(c=>c.id===target.id) : cells.length-1;
+      if(target && (anchor<0 || cells[anchor].source!==target.source || cells[anchor].kind!==target.kind)) return;
+      if(replace && (!target || target.kind!=='code'))return;
+      const index=replace ? anchor : anchor+1;
+      const added=blocks.map(code=>makeCell('code',code));
+      if(replace && target)added[0].id=target.id;
+      const next=cells.slice();
+      next.splice(index,replace?1:0,...added);
+      updateActiveNotebook(nb=>({...nb,cells:next}));
+      setSelectedCellId(added[0].id);
+      requestAnimationFrame(()=>document.querySelector('[data-cell="'+CSS.escape(added[0].id)+'"]')?.scrollIntoView({block:'nearest'}));
+      return {before:replace?cells[anchor]:undefined,added,index};
+    },
+    undoCode:(notebookId:string,change:NotebookChange)=>{
+      if(busy || notebookId!==activeNotebook.id)return false;
+      const cells=activeNotebook.cells;
+      const index=cells.findIndex(c=>c.id===change.added[0].id);
+      if(index<0 || !change.added.every((a,i)=>cells[index+i]?.id===a.id && cells[index+i].kind==='code' && cells[index+i].source===a.source))return false;
+      const next=cells.slice();
+      next.splice(index,change.added.length,...(change.before?[change.before]:[]));
+      if(!next.length)next.push(makeCell('code'));
+      updateActiveNotebook(nb=>({...nb,cells:next}));
+      setSelectedCellId(next[Math.min(index,next.length-1)].id);
+      return true;
+    },
+    replace: (id:string, before:string, after:string)=>{
+      if(busy || !activeNotebook.cells.some(c=>c.id===id && c.kind==='code' && c.source===before))return false;
+      updateActiveNotebook(nb=>({...nb,cells:nb.cells.map(c=>c.id===id?{...c,source:after,outputs:[],executionCount:null,status:'idle' as const}:c)}));
+      setSelectedCellId(id);
+      return true;
+    },
     activeCell: activeNotebook.cells[currentIndex],
     select: setSelectedCellId, change: handleCellChange, execute, stop: handleRestartRuntime,
     move: handleMoveCell, duplicate: handleDuplicateCell, clear: handleClearCellOutput, remove: handleDeleteCell,
@@ -486,13 +522,20 @@ export const AiColabPage: React.FC = () => {
     onClearOutput: () => latest.current.clear(id),
     onDelete: () => latest.current.remove(id),
   }), []);
+  const errorCell = activeNotebook.cells.findIndex(c=>c.status==='error')+1;
   const labChat = useMemo(() => ({
     id: activeNotebook.id,
     number: currentIndex + 1,
     busy,
+    errorCell,
+    cells:()=>latest.current.cells,
+    write:(blocks:string[],target?:NotebookCell,replace?:boolean)=>latest.current.writeCode(activeNotebook.id,blocks,target,replace),
+    undo:(change:NotebookChange)=>latest.current.undoCode(activeNotebook.id,change),
+    replace:(id:string,before:string,after:string)=>latest.current.replace(id,before,after),
+    run:(id:string)=>{void latest.current.execute(id);focusCell(id)},
     read: () => latest.current.activeCell,
     insert: (source: string) => latest.current.insertCode(source),
-  }), [activeNotebook.id, currentIndex, busy]);
+  }), [activeNotebook.id, currentIndex, busy,errorCell]);
   const toggle = (id: SidebarTab) => {
     setSidebar(old => old === id ? null : id);
     setMore(false);
