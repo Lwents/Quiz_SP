@@ -1,10 +1,52 @@
 import React, { useEffect, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { Download, FileJson, Upload, AlertTriangle, Database, CheckCircle2 } from 'lucide-react';
+import { Download, FileJson, Upload, AlertTriangle, Database, CheckCircle2, Cloud, RefreshCw } from 'lucide-react';
 import { apiClient } from '../../../shared/api/client';
 import { useAuthStore } from '../../../shared/stores/authStore';
 import { toast } from '../../../shared/stores/toastStore';
+
+type R2BackupConfig = {
+  enabled: boolean;
+  endpoint: string;
+  bucket: string;
+  prefix: string;
+  retention_days: number;
+  schedule_hour_vn: number;
+};
+
+type R2BackupState = {
+  last_run_date_vn?: string | null;
+  last_run_at?: string | null;
+  last_status?: string | null;
+  last_key?: string | null;
+  last_size_bytes?: number | null;
+  last_total_rows?: number | null;
+  last_deleted_count?: number | null;
+  last_error?: string | null;
+};
+
+type R2BackupFile = {
+  key: string;
+  size: number;
+  last_modified?: string | null;
+};
+
+type R2Overview = {
+  config: R2BackupConfig;
+  access_key_configured: boolean;
+  secret_key_configured: boolean;
+  ready: boolean;
+  state: R2BackupState;
+  files: R2BackupFile[];
+  list_error?: string | null;
+};
+
+const formatBytes = (bytes: number) => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+};
 
 type BackupSummary = {
   format: string;
@@ -57,13 +99,98 @@ export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
   const [currentData, setCurrentData] = useState<BackupSummary | null>(null);
   const [lastExport, setLastExport] = useState<BackupSummary | null>(null);
   const [confirmation, setConfirmation] = useState('');
-  const [busy, setBusy] = useState<'export' | 'preview' | 'restore' | null>(null);
+  const [busy, setBusy] = useState<'export' | 'preview' | 'restore' | 'r2-save' | 'r2-run' | 'r2-download' | null>(null);
+  const [r2Overview, setR2Overview] = useState<R2Overview | null>(null);
+  const [r2Form, setR2Form] = useState<R2BackupConfig>({
+    enabled: false,
+    endpoint: '',
+    bucket: '',
+    prefix: 'daily/',
+    retention_days: 7,
+    schedule_hour_vn: 3,
+  });
+  const [r2AccessKey, setR2AccessKey] = useState('');
+  const [r2SecretKey, setR2SecretKey] = useState('');
+
+  const loadR2Overview = () => {
+    apiClient.get<R2Overview>('/backups/r2')
+      .then((res) => {
+        setR2Overview(res.data);
+        setR2Form(res.data.config);
+      })
+      .catch(() => setR2Overview(null));
+  };
 
   useEffect(() => {
     apiClient.get<BackupSummary>('/backups/status')
       .then((response) => setCurrentData(response.data))
       .catch(() => setCurrentData(null));
+    loadR2Overview();
   }, []);
+
+  const saveR2Config = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy('r2-save');
+    try {
+      const res = await apiClient.put<R2Overview>('/backups/r2', {
+        ...r2Form,
+        ...(r2AccessKey.trim() ? { access_key_id: r2AccessKey.trim() } : {}),
+        ...(r2SecretKey.trim() ? { secret_access_key: r2SecretKey.trim() } : {}),
+      });
+      setR2Overview(res.data);
+      setR2Form(res.data.config);
+      setR2AccessKey('');
+      setR2SecretKey('');
+      toast.success('Đã lưu cấu hình sao lưu tự động Cloudflare R2');
+    } catch (error) {
+      toast.error(errorMessage(error, 'Không lưu được cấu hình Cloudflare R2'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const runR2BackupNow = async () => {
+    setBusy('r2-run');
+    try {
+      const res = await apiClient.post<{
+        key: string;
+        size_bytes: number;
+        total_rows: number;
+        deleted_count: number;
+      }>('/backups/r2/run');
+      const pruned = res.data.deleted_count > 0 ? ` · đã tự xóa ${res.data.deleted_count} bản cũ quá hạn` : '';
+      toast.success(`Đã sao lưu ${res.data.total_rows} bản ghi lên R2 (${formatBytes(res.data.size_bytes)})${pruned}`);
+      loadR2Overview();
+    } catch (error) {
+      toast.error(errorMessage(error, 'Sao lưu lên Cloudflare R2 thất bại'));
+      loadR2Overview();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const downloadFromR2 = async (key: string) => {
+    setBusy('r2-download');
+    try {
+      const response = await apiClient.get('/backups/r2/download', {
+        params: { key },
+        responseType: 'blob',
+      });
+      const filename = key.split('/').pop() || 'quiz-sp-backup.json';
+      const url = URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      toast.error(errorMessage(error, 'Không tải được bản sao lưu từ R2'));
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const downloadBackup = async () => {
     setBusy('export');
@@ -191,6 +318,202 @@ export const BackupSettingsPage: React.FC<Props> = ({ embedded = false }) => {
           </div>
         </section>
       )}
+
+      <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold flex items-center gap-2">
+              <Cloud className="w-5 h-5 text-blue-600" /> Sao lưu tự động hằng ngày lên Cloudflare R2
+            </h2>
+            <p className="text-sm text-slate-600 mt-1">
+              Mỗi ngày hệ thống tự xuất toàn bộ CSDL lên Cloudflare R2 và tự xóa các bản sao lưu cũ hơn {r2Form.retention_days} ngày theo vòng lặp hàng tuần.
+            </p>
+          </div>
+          {r2Overview && (
+            <span className={`rounded-full px-3 py-1 text-xs font-bold border ${
+              r2Overview.config.enabled && r2Overview.ready
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-slate-100 text-slate-600 border-slate-200'
+            }`}>
+              {r2Overview.config.enabled && r2Overview.ready ? 'Đang bật tự động' : 'Đang tắt / chưa cấu hình'}
+            </span>
+          )}
+        </div>
+
+        <form onSubmit={saveR2Config} className="space-y-4">
+          <label className="flex items-center gap-2.5 text-sm font-semibold text-slate-800 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={r2Form.enabled}
+              onChange={(e) => setR2Form({ ...r2Form, enabled: e.target.checked })}
+              className="size-4 rounded border-slate-300 text-blue-600"
+            />
+            <span>Bật tự động sao lưu hằng ngày lên R2</span>
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Endpoint S3 của R2</span>
+              <input
+                type="url"
+                placeholder="https://<account-id>.r2.cloudflarestorage.com"
+                value={r2Form.endpoint}
+                onChange={(e) => setR2Form({ ...r2Form, endpoint: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tên Bucket</span>
+              <input
+                type="text"
+                placeholder="lwent-backups"
+                value={r2Form.bucket}
+                onChange={(e) => setR2Form({ ...r2Form, bucket: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Thư mục lưu (Prefix)</span>
+              <input
+                type="text"
+                placeholder="daily/"
+                value={r2Form.prefix}
+                onChange={(e) => setR2Form({ ...r2Form, prefix: e.target.value })}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              />
+              <span className="text-[11px] text-slate-500">Chỉ tự xóa tệp sao lưu đúng tên trong thư mục này, không đụng tệp khác.</span>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Giờ chạy (VN)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={23}
+                  value={r2Form.schedule_hour_vn}
+                  onChange={(e) => setR2Form({ ...r2Form, schedule_hour_vn: Number(e.target.value) })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                />
+                <span className="text-[11px] text-slate-500">0–23h (mặc định 3h)</span>
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Giữ tối đa (ngày)</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={90}
+                  value={r2Form.retention_days}
+                  onChange={(e) => setR2Form({ ...r2Form, retention_days: Number(e.target.value) })}
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                />
+                <span className="text-[11px] text-slate-500">Mặc định 7 ngày</span>
+              </label>
+            </div>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Access Key ID {r2Overview?.access_key_configured ? '· (Đã lưu)' : ''}
+              </span>
+              <input
+                type="password"
+                autoComplete="off"
+                placeholder={r2Overview?.access_key_configured ? 'Để trống nếu giữ nguyên khóa cũ' : 'Nhập R2 Access Key ID'}
+                value={r2AccessKey}
+                onChange={(e) => setR2AccessKey(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              />
+            </label>
+            <label className="block space-y-1">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Secret Access Key {r2Overview?.secret_key_configured ? '· (Đã lưu)' : ''}
+              </span>
+              <input
+                type="password"
+                autoComplete="off"
+                placeholder={r2Overview?.secret_key_configured ? 'Để trống nếu giữ nguyên khóa cũ' : 'Nhập R2 Secret Access Key'}
+                value={r2SecretKey}
+                onChange={(e) => setR2SecretKey(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={busy !== null}
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50 cursor-pointer"
+            >
+              {busy === 'r2-save' ? 'Đang lưu...' : 'Lưu cấu hình R2'}
+            </button>
+            <button
+              type="button"
+              disabled={busy !== null || !r2Overview?.ready}
+              onClick={() => void runR2BackupNow()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`w-4 h-4 ${busy === 'r2-run' ? 'animate-spin' : ''}`} />
+              {busy === 'r2-run' ? 'Đang sao lưu lên R2...' : 'Sao lưu lên R2 ngay'}
+            </button>
+          </div>
+        </form>
+
+        {r2Overview?.state.last_run_at && (
+          <div className={`rounded-xl border p-3.5 text-xs sm:text-sm ${
+            r2Overview.state.last_status === 'ok'
+              ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
+              : 'border-rose-200 bg-rose-50 text-rose-900'
+          }`}>
+            <p className="font-semibold">
+              Lần chạy gần nhất: {new Date(r2Overview.state.last_run_at).toLocaleString('vi-VN')}
+              {r2Overview.state.last_status === 'ok' && r2Overview.state.last_total_rows != null && r2Overview.state.last_size_bytes != null
+                ? ` · ${r2Overview.state.last_total_rows} bản ghi (${formatBytes(r2Overview.state.last_size_bytes)})`
+                : ''}
+              {r2Overview.state.last_deleted_count ? ` · đã tự xóa ${r2Overview.state.last_deleted_count} bản cũ quá hạn` : ''}
+            </p>
+            {r2Overview.state.last_key && (
+              <p className="mt-0.5 font-mono text-xs opacity-80">{r2Overview.state.last_key}</p>
+            )}
+            {r2Overview.state.last_error && (
+              <p className="mt-1 text-xs font-medium text-rose-700">{r2Overview.state.last_error}</p>
+            )}
+          </div>
+        )}
+
+        {r2Overview?.list_error && (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            Không đọc được danh sách tệp trên R2: {r2Overview.list_error}
+          </p>
+        )}
+
+        {r2Overview && r2Overview.files.length > 0 && (
+          <div className="space-y-2 border-t border-slate-100 pt-4">
+            <h3 className="text-sm font-bold text-slate-800">
+              Các bản sao lưu hiện có trên R2 ({r2Overview.files.length} bản)
+            </h3>
+            <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+              {r2Overview.files.map((item) => (
+                <div key={item.key} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs sm:text-sm">
+                  <div className="min-w-0">
+                    <p className="truncate font-mono font-semibold text-slate-800">{item.key}</p>
+                    <p className="text-xs text-slate-500">
+                      {formatBytes(item.size)}
+                      {item.last_modified ? ` · ${new Date(item.last_modified).toLocaleString('vi-VN')}` : ''}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => void downloadFromR2(item.key)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Tải về
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
 
       <section className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
         <h2 className="text-lg font-semibold flex items-center gap-2"><Download className="w-5 h-5 text-blue-600" /> Xuất bản sao lưu</h2>

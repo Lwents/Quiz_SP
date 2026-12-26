@@ -275,8 +275,8 @@ async fn update(
         None if changes.title.is_some() => free_slug(&mut db, &title, Some(id)).await?,
         None => quiz.slug,
     };
-    let became_strict =
-        (quiz.duration_minutes == 0 && rules.duration_minutes > 0) || (quiz.max_attempts == 0 && rules.max_attempts > 0);
+    let became_strict = (quiz.duration_minutes == 0 && rules.duration_minutes > 0)
+        || (quiz.max_attempts == 0 && rules.max_attempts > 0);
     let allow_restart = changes
         .allow_restart
         .unwrap_or(if became_strict { false } else { quiz.allow_restart });

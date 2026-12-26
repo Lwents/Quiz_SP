@@ -32,7 +32,19 @@ pub struct Settings {
     pub ttdpt_service_token: String,
     pub ttdpt_auth_upstream: String,
     pub smtp: SmtpDefaults,
+    pub r2_backup: R2BackupDefaults,
     pub integrations_env_file: String,
+}
+
+pub struct R2BackupDefaults {
+    pub enabled: bool,
+    pub endpoint: String,
+    pub bucket: String,
+    pub prefix: String,
+    pub access_key_id: String,
+    pub secret_access_key: String,
+    pub retention_days: i64,
+    pub schedule_hour_vn: u32,
 }
 
 pub struct SmtpDefaults {
@@ -122,6 +134,16 @@ impl Settings {
                 password: text("SMTP_PASSWORD", ""),
                 from_email: text("SMTP_FROM_EMAIL", ""),
                 from_name: text("SMTP_FROM_NAME", "Lwent"),
+            },
+            r2_backup: R2BackupDefaults {
+                enabled: parsed("R2_BACKUP_ENABLED", false)?,
+                endpoint: text("R2_BACKUP_ENDPOINT", "").trim_end_matches('/').to_owned(),
+                bucket: text("R2_BACKUP_BUCKET", "").trim().to_owned(),
+                prefix: text("R2_BACKUP_PREFIX", "daily/").trim().to_owned(),
+                access_key_id: text("R2_BACKUP_ACCESS_KEY_ID", "").trim().to_owned(),
+                secret_access_key: text("R2_BACKUP_SECRET_ACCESS_KEY", "").trim().to_owned(),
+                retention_days: parsed("R2_BACKUP_RETENTION_DAYS", 7i64)?.clamp(1, 90),
+                schedule_hour_vn: parsed("R2_BACKUP_HOUR_VN", 3u32)?.min(23),
             },
             integrations_env_file: text("INTEGRATIONS_ENV_FILE", ".private/integrations.env"),
         })

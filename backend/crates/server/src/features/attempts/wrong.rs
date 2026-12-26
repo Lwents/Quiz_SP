@@ -220,10 +220,7 @@ async fn summary(State(app): State<App>, CurrentUser(user): CurrentUser) -> ApiR
                     .draft_total_count
                     .unwrap_or(row.total_review_count as i32)
                     .max(answered);
-                let current_index = row
-                    .draft_current_index
-                    .unwrap_or(0)
-                    .clamp(0, total.saturating_sub(1));
+                let current_index = row.draft_current_index.unwrap_or(0).clamp(0, total.saturating_sub(1));
                 json!({
                     "answered_count": answered,
                     "checked_count": checked,
@@ -532,10 +529,7 @@ async fn list_for_subject(
                 let Some((idx, question)) = by_id.get(id_str) else {
                     continue;
                 };
-                let answer = answers_obj
-                    .and_then(|m| m.get(id_str))
-                    .cloned()
-                    .unwrap_or(Value::Null);
+                let answer = answers_obj.and_then(|m| m.get(id_str)).cloned().unwrap_or(Value::Null);
                 if is_blank(&answer) {
                     continue;
                 }

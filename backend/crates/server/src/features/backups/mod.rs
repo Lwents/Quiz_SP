@@ -4,6 +4,8 @@
 //! leaves out environment variables and files that are only referenced by a link.
 
 mod catalog;
+mod r2;
+pub mod schedule;
 mod snapshot;
 
 use axum::extract::{Multipart, State};
@@ -14,11 +16,13 @@ use axum::{Json, Router};
 use chrono::Utc;
 use quiz_platform::App;
 use quiz_platform::error::{ApiError, ApiResult};
+use quiz_platform::input::{Body, Payload, Query, Reader};
 use quiz_platform::time::iso;
 use serde_json::{Map, Value, json};
 use sqlx::{Postgres, Transaction};
 
 use self::catalog::Table;
+use self::schedule::R2ConfigInput;
 use self::snapshot::{Backup, MAX_BYTES};
 use crate::features::auth::session::Admin;
 
@@ -28,6 +32,9 @@ pub fn routes() -> Router<App> {
         .route("/backups/status", get(status))
         .route("/backups/preview", post(preview))
         .route("/backups/restore", post(restore))
+        .route("/backups/r2", get(read_r2).put(save_r2))
+        .route("/backups/r2/run", post(run_r2))
+        .route("/backups/r2/download", get(download_r2))
 }
 
 /// A read-only view of one moment, with the tables found in it.
@@ -40,9 +47,11 @@ async fn moment(app: &App) -> ApiResult<(Transaction<'static, Postgres>, Vec<Tab
     Ok((tx, tables))
 }
 
-async fn export(State(app): State<App>, _: Admin) -> ApiResult<Response> {
-    let (mut tx, tables) = moment(&app).await?;
+/// Builds a consistent full-database snapshot in JSON bytes along with total row count.
+pub(crate) async fn build_snapshot_bytes(app: &App) -> ApiResult<(Vec<u8>, usize)> {
+    let (mut tx, tables) = moment(app).await?;
     let mut contents = Map::new();
+    let mut total_rows = 0usize;
     for table in &tables {
         let order: Vec<String> = table.primary.iter().map(|c| format!(r#"t."{c}""#)).collect();
         let sql = format!(
@@ -51,6 +60,7 @@ async fn export(State(app): State<App>, _: Admin) -> ApiResult<Response> {
             order.join(", ")
         );
         let mut rows: Vec<Value> = sqlx::query_scalar(&sql).fetch_all(&mut *tx).await?;
+        total_rows += rows.len();
         for row in &mut rows {
             for column in &table.columns {
                 row[&column.name] = snapshot::encode(column, row[&column.name].take());
@@ -64,6 +74,12 @@ async fn export(State(app): State<App>, _: Admin) -> ApiResult<Response> {
     if content.len() > MAX_BYTES {
         return Err(ApiError::new(413, "Backup exceeds the 50 MB download limit"));
     }
+    Ok((content.into_bytes(), total_rows))
+}
+
+async fn export(State(app): State<App>, _: Admin) -> ApiResult<Response> {
+    let created_at = Utc::now();
+    let (content, _) = build_snapshot_bytes(&app).await?;
     let filename = format!(
         "attachment; filename=\"quiz-sp-backup-{}.json\"",
         created_at.format("%Y%m%d-%H%M%S")
@@ -74,6 +90,55 @@ async fn export(State(app): State<App>, _: Admin) -> ApiResult<Response> {
         (CACHE_CONTROL, "no-store".to_owned()),
     ];
     Ok((headers, content).into_response())
+}
+
+async fn read_r2(State(app): State<App>, _: Admin) -> ApiResult<Json<Value>> {
+    schedule::read_overview(&app).await.map(Json)
+}
+
+async fn save_r2(
+    State(app): State<App>,
+    Admin(admin): Admin,
+    Body(input): Body<R2ConfigInput>,
+) -> ApiResult<Json<Value>> {
+    schedule::save_config(&app, &admin, input).await.map(Json)
+}
+
+async fn run_r2(State(app): State<App>, Admin(admin): Admin) -> ApiResult<Json<Value>> {
+    schedule::run_now(&app, Some(&admin)).await.map(Json)
+}
+
+struct DownloadKey {
+    key: String,
+}
+
+impl Payload for DownloadKey {
+    fn read(f: &mut Reader<'_>) -> Self {
+        Self {
+            key: f.text("key", 1, 260).trim().to_owned(),
+        }
+    }
+}
+
+async fn download_r2(State(app): State<App>, _: Admin, Query(query): Query<DownloadKey>) -> ApiResult<Response> {
+    let mut db = app.db.acquire().await?;
+    let config = schedule::load_config(&app, &mut db).await?;
+    drop(db);
+    let target =
+        schedule::resolve_target(&app, &config)?.ok_or_else(|| ApiError::new(400, "Chưa cấu hình Cloudflare R2."))?;
+    if r2::backup_date_from_key(&target.prefix, &query.key).is_none() {
+        return Err(ApiError::new(400, "Tên tệp sao lưu không hợp lệ."));
+    }
+    let bytes = r2::get_object(&app.http, &target, &query.key)
+        .await
+        .map_err(|e| ApiError::new(502, format!("Không tải được tệp từ R2: {e}")))?;
+    let filename = query.key.rsplit('/').next().unwrap_or("quiz-sp-backup.json");
+    let headers = [
+        (CONTENT_TYPE, "application/json".to_owned()),
+        (CONTENT_DISPOSITION, format!("attachment; filename=\"{filename}\"")),
+        (CACHE_CONTROL, "no-store".to_owned()),
+    ];
+    Ok((headers, bytes).into_response())
 }
 
 /// Shows exactly what a backup made now would contain.
