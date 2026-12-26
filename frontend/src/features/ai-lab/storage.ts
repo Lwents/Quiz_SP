@@ -64,11 +64,11 @@ export function loadSavedNotebooks(userId: string | undefined): AiNotebook[] {
   }
 }
 
-export function saveNotebooks(userId: string | undefined, notebooks: AiNotebook[]): void {
+export function saveNotebooks(userId: string | undefined, notebooks: AiNotebook[]): boolean {
   const key = `${NB_KEY_PREFIX}${userId || 'guest'}`;
   try {
     // Strip huge base64 PNG outputs from localStorage so quota never overflows; keep code & text outputs.
-    const compact = notebooks.slice(0, 20).map((nb) => ({
+    const compact = notebooks.map((nb) => ({
       ...nb,
       cells: nb.cells.map((c) => ({
         ...c,
@@ -77,8 +77,9 @@ export function saveNotebooks(userId: string | undefined, notebooks: AiNotebook[
       })),
     }));
     localStorage.setItem(key, JSON.stringify(compact));
+    return true;
   } catch {
-    // Ignore storage quota errors gracefully
+    return false;
   }
 }
 

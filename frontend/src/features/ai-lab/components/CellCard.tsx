@@ -7,12 +7,14 @@ import {
   Download,
   Eraser,
   Maximize2,
+  MoreHorizontal,
   Pencil,
   Play,
   Square,
   Trash2,
   X,
 } from 'lucide-react';
+import { PythonEditor } from './PythonEditor';
 import { MathText } from '../../../shared/components/MathText';
 import type { CellOutput, NotebookCell } from '../types';
 
@@ -107,6 +109,7 @@ interface CellCardProps {
   index: number;
   total: number;
   selected: boolean;
+  busy: boolean;
   onSelect: () => void;
   onChange: (source: string) => void;
   onRun: (advance: boolean) => void;
@@ -117,11 +120,12 @@ interface CellCardProps {
   onDelete: () => void;
 }
 
-export const CellCard: React.FC<CellCardProps> = ({
+export const CellCard = React.memo(function CellCard({
   cell,
   index,
   total,
   selected,
+  busy,
   onSelect,
   onChange,
   onRun,
@@ -130,12 +134,12 @@ export const CellCard: React.FC<CellCardProps> = ({
   onDuplicate,
   onClearOutput,
   onDelete,
-}) => {
+}: CellCardProps) {
   const [editingMd, setEditingMd] = useState(() => cell.kind === 'markdown' && cell.source.trim() === '');
   const [zoomImg, setZoomImg] = useState<string | null>(null);
   const textRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const lineCount = Math.max(1, cell.source.split('\n').length);
+  const [tools, setTools] = useState(false);
 
   useEffect(() => {
     const el = textRef.current;
@@ -154,27 +158,16 @@ export const CellCard: React.FC<CellCardProps> = ({
       }
       return;
     }
-    if (e.key === 'Tab' && cell.kind === 'code') {
-      e.preventDefault();
-      const target = e.currentTarget;
-      const start = target.selectionStart;
-      const end = target.selectionEnd;
-      const next = `${cell.source.slice(0, start)}    ${cell.source.slice(end)}`;
-      onChange(next);
-      requestAnimationFrame(() => {
-        target.selectionStart = target.selectionEnd = start + 4;
-      });
-    }
   };
 
-  const downloadPng = (dataUrl: string) => {
+  const downloadPng = React.useCallback((dataUrl: string) => {
     const a = document.createElement('a');
     a.href = dataUrl;
     a.download = `colab_plot_cell_${index + 1}.png`;
     a.click();
-  };
+  }, [index]);
 
-  const renderOutput = (out: CellOutput, oi: number) => {
+  const output = React.useMemo(() => cell.outputs.map((out: CellOutput, oi: number) => {
     if (out.type === 'stdout') {
       return (
         <pre key={oi} className="whitespace-pre-wrap break-words font-mono text-[13px] leading-relaxed text-slate-800">
@@ -213,7 +206,7 @@ export const CellCard: React.FC<CellCardProps> = ({
             alt={`Biểu đồ kết quả ô ${index + 1}`}
             className="block max-h-[460px] max-w-full rounded-lg object-contain"
           />
-          <div className="absolute right-3 top-3 flex gap-1.5 opacity-0 transition group-hover/img:opacity-100">
+          <div className="lab-image-tools absolute right-3 top-3 flex gap-1.5 opacity-0 transition group-hover/img:opacity-100">
             <button
               type="button"
               onClick={() => setZoomImg(out.dataUrl)}
@@ -242,32 +235,25 @@ export const CellCard: React.FC<CellCardProps> = ({
         )}
       </div>
     );
-  };
+  }), [cell.outputs, index, downloadPng]);
 
   const isRunning = cell.status === 'running';
 
   return (
     <div
-      onMouseDown={onSelect}
-      className={`group relative rounded-xl border transition-all ${
-        selected
-          ? 'border-blue-300 bg-white shadow-[0_6px_24px_-14px_rgba(37,99,235,0.4)] ring-1 ring-blue-200/70'
-          : 'border-slate-200/90 bg-white hover:border-slate-300'
-      }`}
+      data-cell={cell.id}
+      data-kind={cell.kind}
+      data-selected={selected}
+      onClick={onSelect}
+      onFocus={onSelect}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setTools(false); }}
+      onKeyDown={event => { if (event.key === 'Escape') setTools(false); }}
+      className="lab-cell group"
     >
-      {/* Active left accent bar like Google Colab */}
-      <div
-        className={`pointer-events-none absolute inset-y-0 left-0 w-[3px] rounded-l-xl transition-colors ${
-          selected ? (cell.kind === 'code' ? 'bg-blue-600' : 'bg-amber-500') : 'bg-transparent'
-        }`}
-      />
-
-      {/* Floating Colab Cell Action Toolbar */}
-      <div
-        className={`absolute -top-3.5 right-3 z-10 flex items-center gap-0.5 rounded-lg border border-slate-200 bg-white px-1 py-0.5 shadow-sm transition ${
-          selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-        }`}
-      >
+      <div className="lab-actions" data-open={selected && tools}>
+        <button className="lab-more" aria-label="Thao tác với ô" aria-expanded={selected && tools}
+          onClick={() => setTools(!tools)}><MoreHorizontal /></button>
+        <div className="lab-tools" onClick={event => { event.stopPropagation(); setTools(false); }}>
         {cell.kind === 'markdown' && (
           <button
             type="button"
@@ -280,7 +266,7 @@ export const CellCard: React.FC<CellCardProps> = ({
         )}
         <button
           type="button"
-          disabled={index === 0}
+          disabled={busy || index === 0}
           onClick={() => onMove(-1)}
           title="Chuyển ô lên"
           className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
@@ -289,7 +275,7 @@ export const CellCard: React.FC<CellCardProps> = ({
         </button>
         <button
           type="button"
-          disabled={index === total - 1}
+          disabled={busy || index === total - 1}
           onClick={() => onMove(1)}
           title="Chuyển ô xuống"
           className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-30 cursor-pointer"
@@ -298,7 +284,7 @@ export const CellCard: React.FC<CellCardProps> = ({
         </button>
         <button
           type="button"
-          onClick={onDuplicate}
+          disabled={busy} onClick={onDuplicate}
           title="Nhân đôi ô"
           className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
         >
@@ -307,7 +293,7 @@ export const CellCard: React.FC<CellCardProps> = ({
         {cell.kind === 'code' && cell.outputs.length > 0 && (
           <button
             type="button"
-            onClick={onClearOutput}
+            disabled={busy} onClick={onClearOutput}
             title="Xóa kết quả ô này"
             className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
           >
@@ -316,33 +302,34 @@ export const CellCard: React.FC<CellCardProps> = ({
         )}
         <button
           type="button"
-          disabled={total <= 1}
+          disabled={busy || total <= 1}
           onClick={onDelete}
           title="Xóa ô"
           className="rounded p-1 text-slate-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-30 cursor-pointer"
         >
           <Trash2 className="size-3.5" />
         </button>
+        </div>
       </div>
 
       {cell.kind === 'markdown' ? (
         <div
-          className="px-5 py-4"
+          className="lab-markdown"
           onDoubleClick={() => setEditingMd(true)}
         >
           {editingMd ? (
             <div className="space-y-2">
               <textarea
-                ref={textRef}
+                ref={textRef} aria-label="Nội dung văn bản"
                 value={cell.source}
                 onChange={(e) => onChange(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Viết nội dung Markdown và công thức LaTeX ($...$ hoặc $$...$$)... Nhấn Shift+Enter để xem."
+                placeholder="Viết ghi chú Markdown…"
                 className="w-full resize-none rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-sm leading-relaxed text-slate-800 focus:border-blue-400 focus:bg-white focus:outline-none"
                 rows={3}
               />
               <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>Hỗ trợ Markdown &amp; toán học KaTeX · Nhấn Shift + Enter để hiển thị</span>
+                <span>Markdown · LaTeX</span>
                 <button
                   type="button"
                   onClick={() => setEditingMd(false)}
@@ -360,72 +347,23 @@ export const CellCard: React.FC<CellCardProps> = ({
         </div>
       ) : (
         <div>
-          {/* Code cell input row */}
-          <div className="flex items-stretch">
-            {/* Left Colab run gutter */}
-            <div className="flex w-14 shrink-0 flex-col items-center gap-1.5 border-r border-slate-100 bg-slate-50/70 py-3">
-              <button
-                type="button"
+          <div className="lab-input">
+            <div className="lab-gutter">
+              <button type="button" className="lab-play" disabled={busy && !isRunning}
                 aria-label={isRunning ? 'Dừng chạy ô mã' : `Chạy ô mã ${index + 1}`}
-                title={isRunning ? 'Dừng thực thi (Khởi động lại runtime)' : 'Chạy ô này (Shift + Enter)'}
-                onClick={() => (isRunning ? onStop() : onRun(false))}
-                className={`relative flex size-8 cursor-pointer items-center justify-center rounded-full transition ${
-                  isRunning
-                    ? 'bg-amber-500 text-white shadow-xs hover:bg-rose-600'
-                    : 'bg-slate-800 text-white hover:bg-blue-600 shadow-2xs'
-                }`}
-              >
-                {isRunning ? (
-                  <>
-                    <span className="absolute inset-0 animate-spin rounded-full border-2 border-amber-200 border-t-white" />
-                    <Square className="size-3 fill-current" />
-                  </>
-                ) : (
-                  <Play className="size-3.5 translate-x-[1px] fill-current" />
-                )}
+                title={isRunning ? 'Dừng và đặt lại Python' : 'Chạy ô (Ctrl + Enter)'}
+                onClick={() => isRunning ? onStop() : onRun(false)}>
+                {isRunning ? <Square /> : <Play />}
               </button>
-              <span className="font-mono text-[11px] font-semibold text-slate-400 tabular-nums">
-                [{isRunning ? '*' : cell.executionCount ?? ' '}]
-              </span>
-              {cell.status === 'ok' && typeof cell.durationMs === 'number' && (
-                <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-600 tabular-nums" title="Thời gian thực thi">
-                  <Check className="size-2.5" />
-                  {cell.durationMs < 1000 ? `${cell.durationMs}ms` : `${(cell.durationMs / 1000).toFixed(1)}s`}
-                </span>
-              )}
+              {cell.executionCount != null && !isRunning && <small title={`${cell.durationMs ?? 0} ms`}>[{cell.executionCount}]</small>}
             </div>
-
-            {/* Monospace editor with line numbers */}
-            <div className="flex min-w-0 flex-1 bg-[#f8fafc]/60">
-              <div
-                aria-hidden="true"
-                className="select-none py-3 pl-2.5 pr-2 text-right font-mono text-[12px] leading-[1.6] text-slate-400"
-              >
-                {Array.from({ length: lineCount }, (_, i) => (
-                  <div key={i}>{i + 1}</div>
-                ))}
-              </div>
-              <textarea
-                ref={textRef}
-                value={cell.source}
-                onChange={(e) => onChange(e.target.value)}
-                onKeyDown={handleKeyDown}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoComplete="off"
-                autoCorrect="off"
-                aria-label={`Mã Python ô ${index + 1}`}
-                placeholder="# Nhập mã Python và nhấn Shift + Enter để chạy..."
-                className="min-h-[48px] w-full resize-none bg-transparent py-3 pr-4 font-mono text-[13.5px] leading-[1.6] text-slate-900 focus:outline-none"
-              />
-            </div>
+            <PythonEditor source={cell.source} label={`Mã Python ô ${index + 1}`} onChange={onChange} onRun={onRun} />
           </div>
-
           {/* Code cell output area */}
           {cell.outputs.length > 0 && (
-            <div className="border-t border-slate-100 bg-white px-4 py-3 sm:pl-16">
+            <div className="lab-output">
               <div className="space-y-2.5">
-                {cell.outputs.map(renderOutput)}
+                {output}
               </div>
             </div>
           )}
@@ -452,4 +390,4 @@ export const CellCard: React.FC<CellCardProps> = ({
       )}
     </div>
   );
-};
+});

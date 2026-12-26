@@ -177,16 +177,8 @@ export function createBlankNotebook(index = 1): AiNotebook {
     cells: [
       {
         id: makeCellId(),
-        kind: 'markdown',
-        source: '# Notebook thực hành Trí tuệ nhân tạo\nViết mã Python, dùng `numpy`, `matplotlib`, `pandas`, `scikit-learn` trực tiếp ngay tại đây.',
-        outputs: [],
-        executionCount: null,
-        status: 'idle',
-      },
-      {
-        id: makeCellId(),
         kind: 'code',
-        source: `import sys\nimport numpy as np\n\nprint("Python:", sys.version.split()[0])\nprint("NumPy :", np.__version__)\narr = np.arange(1, 6)\narr ** 2`,
+        source: '',
         outputs: [],
         executionCount: null,
         status: 'idle',

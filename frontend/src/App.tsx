@@ -338,7 +338,7 @@ const AppFrame: React.FC = () => {
   return <div className={isNetworkLab ? 'min-h-screen bg-[#ece9d8]' : isAiLab ? 'min-h-screen bg-[#f8f9fa]' : 'app-ui min-h-screen bg-(--soft-ground) flex flex-col text-slate-900 antialiased font-sans'}>
     <ToastContainer />
     <PopupAnnouncements />
-    <ChatWidget />
+    {!isAiLab && <ChatWidget />}
     <IssueReportModal />
     {!isFullLab && !isLogin && !isQuiz && <Navbar prepareTab={prepareTab} />}
     <main data-page-content data-staff={/^\/(teacher|admin)(\/|$)/.test(pathname) || undefined} className={isFullLab ? '' : `flex-1 ${hasTabBar ? 'has-tab-bar' : ''}`}>

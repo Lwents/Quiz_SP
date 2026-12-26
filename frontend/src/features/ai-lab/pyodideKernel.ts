@@ -11,6 +11,8 @@ const PYODIDE_INDEX = 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/';
 const WORKER_SOURCE = `
 const PYODIDE_INDEX = ${JSON.stringify(PYODIDE_INDEX)};
 let pyodide = null;
+let context = null;
+let pendingFiles = null;
 let bootPromise = null;
 let pyodideScriptLoaded = false;
 let runQueue = Promise.resolve();
@@ -164,7 +166,8 @@ function ensurePyodide() {
         pyodideScriptLoaded = true;
       }
       const instance = await loadPyodide({ indexURL: PYODIDE_INDEX });
-      await instance.runPythonAsync(BOOTSTRAP_PY);
+      context = instance.runPython('dict()');
+      instance.runPython(BOOTSTRAP_PY, { globals: context });
       pyodide = instance;
       self.postMessage({ type: 'status', state: 'ready', detail: 'Python 3.12 · Sẵn sàng' });
       return instance;
@@ -193,11 +196,13 @@ function syncFilesToFS(instance, files) {
 self.onmessage = (event) => {
   const msg = event.data;
   if (!msg) return;
+  if (msg.files) pendingFiles = msg.files;
 
   if (msg.type === 'init') {
     ensurePyodide()
       .then((instance) => {
-        syncFilesToFS(instance, msg.files);
+        syncFilesToFS(instance, pendingFiles);
+        pendingFiles = null;
         self.postMessage({ type: 'inited' });
       })
       .catch((err) => {
@@ -207,21 +212,19 @@ self.onmessage = (event) => {
   }
 
   if (msg.type === 'sync_files') {
-    if (pyodide) syncFilesToFS(pyodide, msg.files);
+    if (pyodide) { syncFilesToFS(pyodide, pendingFiles); pendingFiles = null; }
     return;
   }
 
   if (msg.type === 'run') {
-    const { runId, cellId, code, files } = msg;
+    const { runId, cellId, code } = msg;
     runQueue = runQueue.then(async () => {
       const t0 = performance.now();
       let instance = null;
       try {
         instance = await ensurePyodide();
-        if (!instance.globals.has('_lwent_exec_cell')) {
-          await instance.runPythonAsync(BOOTSTRAP_PY);
-        }
-        syncFilesToFS(instance, files);
+        syncFilesToFS(instance, pendingFiles);
+        pendingFiles = null;
         self.postMessage({ type: 'status', state: 'running', detail: 'Đang kiểm tra thư viện & chạy mã...' });
         try {
           await instance.loadPackagesFromImports(code, {
@@ -234,9 +237,9 @@ self.onmessage = (event) => {
         } catch (_) {
           // Unknown third-party import will surface cleanly as Python ModuleNotFoundError
         }
-        instance.globals.set('_lwent_pending_code', code);
-        const rawRes = await instance.runPythonAsync('_lwent_exec_cell(_lwent_pending_code)');
-        const rawVars = await instance.runPythonAsync('_lwent_inspect_vars()');
+        context.set('_lwent_pending_code', code);
+        const rawRes = await instance.runPython('_lwent_exec_cell(_lwent_pending_code)', { globals: context });
+        const rawVars = await instance.runPython('_lwent_inspect_vars()', { globals: context });
         const parsed = JSON.parse(rawRes);
         const variables = JSON.parse(rawVars);
         const durationMs = Math.round(performance.now() - t0);
@@ -328,6 +331,7 @@ export class PyodideKernel {
         });
       }
       this.pending.clear();
+      this.dispose();
     };
     this.worker = worker;
     return worker;
@@ -344,11 +348,12 @@ export class PyodideKernel {
   }
 
   runCell(cellId: string, code: string, files: WorkspaceFile[]): Promise<PyodideRunResult> {
+    const initialFiles = this.worker ? undefined : files;
     const w = this.spawn();
     const runId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     return new Promise((resolve) => {
       this.pending.set(runId, resolve);
-      w.postMessage({ type: 'run', runId, cellId, code, files });
+      w.postMessage({ type: 'run', runId, cellId, code, files: initialFiles });
     });
   }
 
