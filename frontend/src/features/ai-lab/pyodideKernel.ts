@@ -11,8 +11,9 @@ const PYODIDE_INDEX = 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/';
 const WORKER_SOURCE = `
 const PYODIDE_INDEX = ${JSON.stringify(PYODIDE_INDEX)};
 let pyodide = null;
-let ready = false;
-let initializedEnv = false;
+let bootPromise = null;
+let pyodideScriptLoaded = false;
+let runQueue = Promise.resolve();
 
 const BOOTSTRAP_PY = \`
 import sys, io, os, ast, base64, json, traceback
@@ -152,105 +153,126 @@ def _lwent_exec_cell(code):
         sys.stdout, sys.stderr = old_out, old_err
 \`;
 
-async function ensurePyodide() {
-  if (ready && pyodide) return pyodide;
-  self.postMessage({ type: 'status', state: 'loading', detail: 'Đang khởi tạo Python 3.12 (Pyodide WASM)...' });
-  importScripts(PYODIDE_INDEX + 'pyodide.js');
-  pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
-  if (!initializedEnv) {
-    await pyodide.runPythonAsync(BOOTSTRAP_PY);
-    initializedEnv = true;
-  }
-  ready = true;
-  self.postMessage({ type: 'status', state: 'ready', detail: 'Python 3.12 · Sẵn sàng' });
-  return pyodide;
+function ensurePyodide() {
+  if (pyodide) return Promise.resolve(pyodide);
+  if (bootPromise) return bootPromise;
+  bootPromise = (async () => {
+    try {
+      self.postMessage({ type: 'status', state: 'loading', detail: 'Đang khởi tạo Python 3.12 (Pyodide WASM)...' });
+      if (!pyodideScriptLoaded) {
+        importScripts(PYODIDE_INDEX + 'pyodide.js');
+        pyodideScriptLoaded = true;
+      }
+      const instance = await loadPyodide({ indexURL: PYODIDE_INDEX });
+      await instance.runPythonAsync(BOOTSTRAP_PY);
+      pyodide = instance;
+      self.postMessage({ type: 'status', state: 'ready', detail: 'Python 3.12 · Sẵn sàng' });
+      return instance;
+    } catch (err) {
+      bootPromise = null;
+      pyodide = null;
+      throw err;
+    }
+  })();
+  return bootPromise;
 }
 
-function syncFilesToFS(files) {
-  if (!pyodide || !Array.isArray(files)) return;
+function syncFilesToFS(instance, files) {
+  if (!instance || !Array.isArray(files)) return;
   try {
-    pyodide.FS.mkdirTree('/workspace');
+    instance.FS.mkdirTree('/workspace');
   } catch (_) {}
   for (const f of files) {
     if (f && typeof f.name === 'string' && typeof f.content === 'string') {
       const safe = f.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      pyodide.FS.writeFile('/workspace/' + safe, f.content, { encoding: 'utf8' });
+      instance.FS.writeFile('/workspace/' + safe, f.content, { encoding: 'utf8' });
     }
   }
 }
 
-self.onmessage = async (event) => {
+self.onmessage = (event) => {
   const msg = event.data;
   if (!msg) return;
 
   if (msg.type === 'init') {
-    try {
-      await ensurePyodide();
-      syncFilesToFS(msg.files);
-      self.postMessage({ type: 'inited' });
-    } catch (err) {
-      self.postMessage({ type: 'status', state: 'error', detail: String(err?.message || err) });
-    }
+    ensurePyodide()
+      .then((instance) => {
+        syncFilesToFS(instance, msg.files);
+        self.postMessage({ type: 'inited' });
+      })
+      .catch((err) => {
+        self.postMessage({ type: 'status', state: 'error', detail: String(err?.message || err) });
+      });
     return;
   }
 
   if (msg.type === 'sync_files') {
-    if (ready && pyodide) syncFilesToFS(msg.files);
+    if (pyodide) syncFilesToFS(pyodide, msg.files);
     return;
   }
 
   if (msg.type === 'run') {
     const { runId, cellId, code, files } = msg;
-    const t0 = performance.now();
-    try {
-      await ensurePyodide();
-      syncFilesToFS(files);
-      self.postMessage({ type: 'status', state: 'running', detail: 'Đang kiểm tra thư viện & chạy mã...' });
+    runQueue = runQueue.then(async () => {
+      const t0 = performance.now();
+      let instance = null;
       try {
-        await pyodide.loadPackagesFromImports(code, {
-          messageCallback: (m) => {
-            if (typeof m === 'string' && m.trim()) {
-              self.postMessage({ type: 'status', state: 'running', detail: m.slice(0, 80) });
-            }
-          },
+        instance = await ensurePyodide();
+        if (!instance.globals.has('_lwent_exec_cell')) {
+          await instance.runPythonAsync(BOOTSTRAP_PY);
+        }
+        syncFilesToFS(instance, files);
+        self.postMessage({ type: 'status', state: 'running', detail: 'Đang kiểm tra thư viện & chạy mã...' });
+        try {
+          await instance.loadPackagesFromImports(code, {
+            messageCallback: (m) => {
+              if (typeof m === 'string' && m.trim()) {
+                self.postMessage({ type: 'status', state: 'running', detail: m.slice(0, 80) });
+              }
+            },
+          });
+        } catch (_) {
+          // Unknown third-party import will surface cleanly as Python ModuleNotFoundError
+        }
+        instance.globals.set('_lwent_pending_code', code);
+        const rawRes = await instance.runPythonAsync('_lwent_exec_cell(_lwent_pending_code)');
+        const rawVars = await instance.runPythonAsync('_lwent_inspect_vars()');
+        const parsed = JSON.parse(rawRes);
+        const variables = JSON.parse(rawVars);
+        const durationMs = Math.round(performance.now() - t0);
+        self.postMessage({
+          type: 'run_result',
+          runId,
+          cellId,
+          ok: parsed.ok,
+          outputs: parsed.outputs,
+          variables,
+          durationMs,
         });
-      } catch (_) {
-        // Unknown third-party import will surface cleanly as Python ModuleNotFoundError
+        self.postMessage({ type: 'status', state: 'ready', detail: 'Python 3.12 · Sẵn sàng' });
+      } catch (err) {
+        const durationMs = Math.round(performance.now() - t0);
+        self.postMessage({
+          type: 'run_result',
+          runId,
+          cellId,
+          ok: false,
+          outputs: [{
+            type: 'error',
+            ename: 'RuntimeError',
+            evalue: String(err?.message || err),
+            traceback: String(err?.stack || err),
+          }],
+          variables: [],
+          durationMs,
+        });
+        if (instance) {
+          self.postMessage({ type: 'status', state: 'ready', detail: 'Python 3.12 · Sẵn sàng' });
+        } else {
+          self.postMessage({ type: 'status', state: 'error', detail: 'Lỗi khởi tạo runtime Python' });
+        }
       }
-      pyodide.globals.set('_lwent_pending_code', code);
-      const rawRes = await pyodide.runPythonAsync('_lwent_exec_cell(_lwent_pending_code)');
-      const rawVars = await pyodide.runPythonAsync('_lwent_inspect_vars()');
-      const parsed = JSON.parse(rawRes);
-      const variables = JSON.parse(rawVars);
-      const durationMs = Math.round(performance.now() - t0);
-      self.postMessage({
-        type: 'run_result',
-        runId,
-        cellId,
-        ok: parsed.ok,
-        outputs: parsed.outputs,
-        variables,
-        durationMs,
-      });
-      self.postMessage({ type: 'status', state: 'ready', detail: 'Python 3.12 · Sẵn sàng' });
-    } catch (err) {
-      const durationMs = Math.round(performance.now() - t0);
-      self.postMessage({
-        type: 'run_result',
-        runId,
-        cellId,
-        ok: false,
-        outputs: [{
-          type: 'error',
-          ename: 'RuntimeError',
-          evalue: String(err?.message || err),
-          traceback: String(err?.stack || err),
-        }],
-        variables: [],
-        durationMs,
-      });
-      self.postMessage({ type: 'status', state: 'error', detail: 'Lỗi khởi tạo runtime Python' });
-    }
+    });
   }
 };
 `;
